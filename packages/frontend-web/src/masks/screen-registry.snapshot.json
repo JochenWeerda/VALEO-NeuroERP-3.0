@@ -5140,6 +5140,66 @@
    "title": "Betriebsauftrag drucken"
   },
   "versand/versand-avis": {
+   "actions": [
+    {
+     "commandEndpoint": "/api/v1/logistik/versand/avise",
+     "dangerLevel": "safe",
+     "inputFields": [
+      {
+       "key": "lieferschein_nr",
+       "label": "Lieferschein-Nr. (verknuepft Beleg und Tour)",
+       "type": "text"
+      },
+      {
+       "key": "kunden_nr",
+       "label": "Kunden-Nr.",
+       "type": "text"
+      },
+      {
+       "key": "lieferant_nr",
+       "label": "Lieferant-Nr.",
+       "type": "text"
+      },
+      {
+       "key": "avis_datum",
+       "label": "Avis-Datum",
+       "required": true,
+       "type": "date"
+      },
+      {
+       "key": "lieferdatum_erwartet",
+       "label": "Erwartetes Lieferdatum",
+       "type": "date"
+      },
+      {
+       "key": "artikel_nr",
+       "label": "Artikel-Nr.",
+       "type": "text"
+      },
+      {
+       "key": "menge",
+       "label": "Menge",
+       "type": "number"
+      },
+      {
+       "key": "mengeneinheit",
+       "label": "Mengeneinheit",
+       "type": "text"
+      },
+      {
+       "key": "notiz",
+       "label": "Notiz",
+       "type": "textarea"
+      }
+     ],
+     "key": "anlegen",
+     "kind": "primary",
+     "label": "Avis anlegen",
+     "method": "POST",
+     "permission": "logistik.avis.create",
+     "zone": "header"
+    }
+   ],
    "adapter": {
     "sourceId": "versand/versand-avis",
     "temporary": false,
@@ -5177,7 +5237,7 @@
     "touchTargetPx": 44
    },
    "mode": "list",
-   "noWorkflowReason": "Das Versand-Avis ist eine Druckliste, kein Beleg mit eigenem Status.",
+   "noWorkflowReason": "Das Avis fuehrt seinen Status selbst (offen, bestaetigt, abgeschlossen, storniert); abgeschlossen wird es durch den Abgleich mit der Zustellung.",
    "performance": {
     "bundleGroup": "logistics",
     "initialPayloadBudgetKb": 24,
@@ -5242,12 +5302,36 @@
        "label": "Status",
        "renderKind": "status",
        "width": 120
+      },
+      {
+       "key": "zugestellt_am",
+       "label": "Zugestellt",
+       "renderKind": "date",
+       "sortable": true,
+       "width": 120
       }
      ],
      "dataSourceKey": "list",
      "key": "list",
      "label": "Versand-Avis",
      "pageSize": 50,
+     "rowActions": [
+      {
+       "commandEndpoint": "/api/v1/logistik/versand/avise/{entity_id}/abgleichen",
+       "dangerLevel": "safe",
+       "key": "abgleichen",
+       "label": "Mit Zustellung abgleichen",
+       "method": "POST",
+       "permission": "logistik.avis.abgleichen",
+       "visibleWhen": {
+        "field": "status",
+        "values": [
+         "offen",
+         "bestaetigt"
+        ]
+       }
+      }
+     ],
      "rowHeight": 36,
      "serverPagination": false,
      "virtualized": true

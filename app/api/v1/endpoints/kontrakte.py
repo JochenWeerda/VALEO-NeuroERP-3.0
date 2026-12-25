@@ -144,6 +144,28 @@ async def list_kontrakte(
     return {"items": payload, "total": total, "skip": skip, "limit": limit}
 
 
+# Statische GET-Pfade vor ``/{contract_id}`` (KS-02, 25.12.2026); der Positionsmonitor steht in kontrakte_positionen.py.
+@router.get("/amendment-templates", response_model=KontraktOut, summary="Amendment templates auflisten")
+async def list_amendment_templates(
+    activeOnly: bool = Query(True),
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+    user: User = Depends(get_current_user),
+):
+    _require_roles(user, KontraktSecurityService.ROLE_LESEN, KontraktSecurityService.ROLE_BEARBEITEN, KontraktSecurityService.ROLE_ADMIN)
+    q = db.query(AmendmentTemplate)
+    if activeOnly:
+        q = q.filter(AmendmentTemplate.is_active.is_(True))
+    templates = q.order_by(AmendmentTemplate.name.asc()).all()
+    return {"items": [AmendmentTemplateResponse(
+        id=t.id, code=t.code, name=t.name, description=t.description,
+        body_markdown=t.body_markdown, sections_schema=t.sections_schema,
+        is_active=t.is_active, created_at=t.created_at,
+    ).model_dump() for t in templates]}
+
+
+
+
 # ── Detail ────────────────────────────────────────────────────────────────────
 
 @router.get("/{contract_id}", response_model=KontraktOut, summary="Kontrakt abrufen")
@@ -836,25 +858,6 @@ async def list_kontrakt_audit(
 
 # ── Amendments (NOTE: /amendment-templates MUST be before /{contract_id}/amendments) ──
 
-@router.get("/amendment-templates", response_model=KontraktOut, summary="Amendment templates auflisten")
-async def list_amendment_templates(
-    activeOnly: bool = Query(True),
-    db: Session = Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-    user: User = Depends(get_current_user),
-):
-    _require_roles(user, KontraktSecurityService.ROLE_LESEN, KontraktSecurityService.ROLE_BEARBEITEN, KontraktSecurityService.ROLE_ADMIN)
-    q = db.query(AmendmentTemplate)
-    if activeOnly:
-        q = q.filter(AmendmentTemplate.is_active.is_(True))
-    templates = q.order_by(AmendmentTemplate.name.asc()).all()
-    return {"items": [AmendmentTemplateResponse(
-        id=t.id, code=t.code, name=t.name, description=t.description,
-        body_markdown=t.body_markdown, sections_schema=t.sections_schema,
-        is_active=t.is_active, created_at=t.created_at,
-    ).model_dump() for t in templates]}
-
-
 @router.get("/{contract_id}/amendments", response_model=KontraktOut, summary="Amendments auflisten")
 async def list_amendments(
     contract_id: str,
@@ -973,22 +976,6 @@ async def lookup_verkauf_kontrakte(
                 "bezeichnung": article_lookup.get_label(line.article_id, line.description1),
             })
     return {"items": result}
-
-
-# ── Positionsmonitor ──────────────────────────────────────────────────────────
-
-@router.get("/positionen", response_model=KontraktOut, summary="Positionen abrufen")
-def get_positionen(
-    article_ids: Optional[str] = Query(None, description="Komma-separierte Artikel-IDs"),
-    include_done: bool = Query(False),
-    db: Session = Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-    user: User = Depends(get_current_user),
-):
-    """Rohwaren-Positionsmonitor: Long/Short pro Artikel."""
-    from app.services.kontrakt_position_service import KontraktPositionService
-    ids = [a.strip() for a in article_ids.split(",") if a.strip()] if article_ids else None
-    return KontraktPositionService(db).compute_positions(tenant_id, article_ids=ids, include_done=include_done).to_dict()
 
 
 # ── Dispositionen (Abruf kontrahierter Mengen) ───────────────────────────────

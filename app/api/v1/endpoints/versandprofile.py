@@ -14,7 +14,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -22,7 +22,6 @@ from app.core.database import get_db
 from app.core.dependencies import get_tenant_id
 from app.core.uuid7 import uuid7
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.versandprofile_schemas import VersandprofileOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
@@ -96,6 +95,10 @@ class LieferavisOut(BaseModel):
     mengeneinheit: Optional[str]
     notiz: Optional[str]
     created_at: datetime
+    # LO-08 (25.12.2026): Bezug zu Verkaufslieferschein und Tour, Zustellung aus dem Abgleich
+    lieferschein_id: Optional[str] = None
+    tour_id: Optional[str] = None
+    zugestellt_am: Optional[datetime] = None
 
 
 # ── Versandprofile ────────────────────────────────────────────────────────────
@@ -228,7 +231,9 @@ def create_avis(
     tenant_id: str = Depends(get_tenant_id),
 ):
     new_id = uuid7()
-    avis_nr = payload.avis_nr or f"AV-{new_id[:8].upper()}"
+    # Zufallsanteil der UUIDv7: die ersten Stellen sind die Zeit - zwei Avise kurz hintereinander bekamen
+    # dieselbe Nummer und das zweite scheiterte mit 409 (25.12.2026).
+    avis_nr = payload.avis_nr or f"AV-{str(new_id).replace('-', '')[-10:].upper()}"
 
     existing = db.execute(text("""
         SELECT id FROM domain_shared.lieferavise
@@ -236,16 +241,20 @@ def create_avis(
     """), {"tid": tenant_id, "nr": avis_nr}).fetchone()
     if existing:
         raise HTTPException(409, f"Avis {avis_nr} bereits vorhanden.")
+    from app.core.lieferavis_abgleich import verknuepfung
+
+    bezug = verknuepfung(db, tenant_id, payload.lieferschein_nr)
 
     db.execute(text("""
         INSERT INTO domain_shared.lieferavise
             (id, tenant_id, avis_nr, lieferant_nr, kunden_nr, lieferschein_nr,
-             avis_datum, lieferdatum_erwartet, artikel_nr, menge, mengeneinheit, notiz)
-        VALUES (:id, :tid, :nr, :lnr, :knr, :lsnr, :adatum, :ldatum, :anr, :menge, :me, :notiz)
+             avis_datum, lieferdatum_erwartet, artikel_nr, menge, mengeneinheit, notiz, lieferschein_id, tour_id)
+        VALUES (:id, :tid, :nr, :lnr, :knr, :lsnr, :adatum, :ldatum, :anr, :menge, :me, :notiz, :lsid, :tour)
     """), {
         "id": new_id, "tid": tenant_id, "nr": avis_nr,
         "lnr": payload.lieferant_nr, "knr": payload.kunden_nr,
-        "lsnr": payload.lieferschein_nr, "adatum": payload.avis_datum,
+        "lsnr": bezug["lieferschein_nr"], "lsid": bezug["lieferschein_id"], "tour": bezug["tour_id"],
+        "adatum": payload.avis_datum,
         "ldatum": payload.lieferdatum_erwartet, "anr": payload.artikel_nr,
         "menge": payload.menge, "me": payload.mengeneinheit, "notiz": payload.notiz,
     })
@@ -284,3 +293,31 @@ def avis_status(
         "SELECT * FROM domain_shared.lieferavise WHERE tenant_id = :tid AND avis_nr = :nr"
     ), {"tid": tenant_id, "nr": avis_nr}).fetchone()
     return LieferavisOut(**dict(updated._mapping))
+
+
+@router.post("/avise/{avis_nr}/abgleichen", response_model=LieferavisOut, summary="Avis mit der Zustellung abgleichen",
+             dependencies=SCHREIBEN["LOGISTIK"])
+def avis_abgleichen(
+    avis_nr: str,  # Avis-Nr. oder ID (Zeilenaktion der Maske)
+    db=Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+):
+    """LO-08: Avis abschliessen, sobald der Tourstopp seines Lieferscheins zugestellt ist (sonst 409 mit Stand)."""
+    from app.core.lieferavis_abgleich import abgleichen
+
+    row = db.execute(text(
+        "SELECT * FROM domain_shared.lieferavise WHERE tenant_id = :tid AND (avis_nr = :nr OR id::text = :nr) "
+        "ORDER BY (id::text = :nr) DESC LIMIT 1 FOR UPDATE"),
+        {"tid": tenant_id, "nr": avis_nr}).mappings().first()
+    if not row:
+        raise HTTPException(404, "Avis nicht gefunden.")
+    werte = abgleichen(db, tenant_id, dict(row))
+    db.execute(text(
+        "UPDATE domain_shared.lieferavise SET status = :status, tour_id = :tour, "
+        "zugestellt_am = coalesce(:am, now()) WHERE id = :id AND tenant_id = :tid"),
+        {"status": werte["status"], "tour": werte["tour_id"], "am": werte["zugestellt_am"], "id": row["id"],
+         "tid": tenant_id})
+    db.commit()
+    updated = db.execute(text("SELECT * FROM domain_shared.lieferavise WHERE id = :id"), {"id": row["id"]}).fetchone()
+    return LieferavisOut(**dict(updated._mapping))
+

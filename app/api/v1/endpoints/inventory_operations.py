@@ -39,15 +39,7 @@ _LOT_UNAVAILABLE = "Chargendienst vorübergehend nicht verfügbar"
 
 # ── Reason Codes ────────────────────────────────────────────────
 
-REASON_CODES = {
-    "schwund": "Lagerschwund",
-    "bruch": "Bruch / Beschädigung",
-    "mhd_verfall": "MHD-Verfall / Ablauf",
-    "diebstahl": "Diebstahl / Verlust",
-    "messdifferenz": "Messdifferenz / Zählfehler",
-    "qualitaetsmangel": "Qualitätsmangel",
-    "sonstige": "Sonstige Korrektur",
-}
+from app.core.bestandskorrektur_gruende import REASON_CODES  # noqa: E402 - eine Quelle mit der Maske (LG-04)
 
 # SKR03 default accounts
 DEFAULT_ACCOUNTS = {
@@ -62,8 +54,8 @@ DEFAULT_ACCOUNTS = {
 # ── Schemas ─────────────────────────────────────────────────────
 
 class BestandskorrekturIn(BaseModel):
-    article_id: str = Field(..., description="Artikel-ID")
-    warehouse_id: str = Field(..., description="Lagerort-ID")
+    article_id: str = Field(..., min_length=1, description="Artikel-ID oder Artikelnummer")
+    warehouse_id: str = Field(..., min_length=1, description="Lagerort-ID oder Lagerkennung")
     menge: float = Field(..., description="Korrekturbetrag (positiv=Zugang, negativ=Abgang)")
     grund: str = Field(..., description="Grund-Code: schwund, bruch, mhd_verfall, diebstahl, messdifferenz, qualitaetsmangel, sonstige")
     bemerkung: Optional[str] = Field(None, description="Freitextbemerkung")
@@ -163,6 +155,19 @@ async def list_reason_codes():
     return [{"code": k, "label": v} for k, v in REASON_CODES.items()]
 
 
+def _stamm_id(db: Session, tenant_id: str, tabelle: str, nummer: str, referenz: str, art: str) -> str:
+    """ID eines Artikels oder Lagers im Mandanten zu ID oder Nummer; die ID gewinnt vor einer gleichlautenden Nummer."""
+    ref = referenz.strip()
+    zeile = db.execute(
+        text(f"SELECT id::text FROM {tabelle} WHERE tenant_id::text = :t AND (id::text = :r OR {nummer}::text = :r) "
+             "ORDER BY (id::text = :r) DESC LIMIT 1"),  # nosec B608  # Tabelle und Spalte fest im Code, Werte gebunden
+        {"t": tenant_id, "r": ref},
+    ).first()
+    if zeile is None:
+        raise HTTPException(422, f"{art} {ref} ist in diesem Mandanten nicht bekannt")
+    return zeile[0]
+
+
 @router.post("/bestandskorrektur", response_model=BestandskorrekturOut, status_code=201, tags=["lager"], summary="Bestandskorrektur anlegen", dependencies=SCHREIBEN["LAGER"])
 async def create_bestandskorrektur(
     payload: BestandskorrekturIn,
@@ -176,6 +181,15 @@ async def create_bestandskorrektur(
     tid = tenant_id
     if payload.grund not in REASON_CODES:
         raise HTTPException(400, f"Unbekannter Grund-Code: {payload.grund}. Erlaubt: {list(REASON_CODES.keys())}")
+    if payload.menge == 0:
+        raise HTTPException(422, "Korrekturmenge 0 bucht nichts")
+    # LG-04 (25.12.2026): die Erfassungsmaske nennt Artikel und Lager ueber Nummer bzw. Kennung; aufgeloest wird im
+    # eigenen Mandanten, ein fremder oder unbekannter Stamm ist 422 statt einer Bewegung auf eine lose Kennung.
+    payload = payload.model_copy(update={
+        "article_id": _stamm_id(db, tid, "domain_inventory.articles", "article_number", payload.article_id, "Artikel"),
+        "warehouse_id": _stamm_id(db, tid, "domain_inventory.warehouses", "warehouse_code", payload.warehouse_id,
+                                  "Lager"),
+    })
 
     korrektur_id = str(uuid4())
     posting_date = payload.buchungsdatum or date.today()
@@ -325,12 +339,23 @@ async def list_korrekturen(
         params,
     ).scalar() or 0
 
+    from app.services.customer_reference import resolve_reference
+
+    def _art(aid: object):
+        return resolve_reference(db, tid, "article", aid)
+
+    def _lag(wid: object):
+        return resolve_reference(db, tid, "warehouse", wid)
+
     return {
         "items": [
             {
                 "id": str(r["id"]),
                 "article_id": str(r["article_id"]),
+                "article_number": (a := _art(r["article_id"])).number,
+                "article_name": a.name,
                 "warehouse_id": str(r["warehouse_id"]),
+                "warehouse_name": (w := _lag(r["warehouse_id"])).name or w.number,
                 "menge": float(r["quantity"]),
                 "charge": r["charge"],
                 "reference_number": r["reference_number"],

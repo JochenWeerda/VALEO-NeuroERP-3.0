@@ -324,20 +324,30 @@ class ProcurementMatchService:
             ),
             {"t": self.tenant_id, "pid": po_id},
         ).mappings().all()
-        return [
-            {
-                "id": str(r["id"]),
+        # Eine Sammelrechnung (EK-05) haengt an mehreren Wareneingaengen: eine Zeile je Rechnung, die Wareneingaenge
+        # verbunden. Bis 25.12.2026 stand sie je Wareneingang einmal da und zaehlte im Rechnungswert doppelt - jede
+        # Sammelrechnung war eine "Wertabweichung".
+        je_rechnung: dict[str, dict] = {}
+        for r in rows:
+            kennung = str(r["id"])
+            eintrag = je_rechnung.setdefault(kennung, {
+                "id": kennung,
                 "rechnungsnummer": r["doc_number"],
                 "datum": r["document_date"].isoformat() if r["document_date"] else None,
                 "gesamt_netto": _f(r["total_net"]),
                 "gesamt_brutto": _f(r["total_gross"]),
                 "zugeordneter_auftrag": bestellnummer,
-                "zugeordneter_lieferschein": r["wareneingang"],
+                "_eingaenge": [],
                 "status": r["status"],
                 "quelle": "docflow",
-            }
-            for r in rows
-        ]
+            })
+            if r["wareneingang"] and r["wareneingang"] not in eintrag["_eingaenge"]:
+                eintrag["_eingaenge"].append(r["wareneingang"])
+        ergebnis = []
+        for eintrag in je_rechnung.values():
+            eingaenge = sorted(eintrag.pop("_eingaenge"))
+            ergebnis.append({**eintrag, "zugeordneter_lieferschein": ", ".join(eingaenge) if eingaenge else None})
+        return ergebnis
 
     def _invoices_for_po(self, bestellnummer: str) -> list[dict]:
         rows = self.db.execute(

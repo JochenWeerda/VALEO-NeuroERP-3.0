@@ -1096,6 +1096,7 @@
     "app/auth/portal_kunde.py",
     "app/core/customer_master_profile.py",
     "app/core/flow_spine_registry.py",
+    "app/core/fremdware_empfangsschein.py",
     "app/core/public_kunden_mandant.py",
     "app/core/screen_definitions_finance_capture.py",
     "app/crm/__init__.py",
@@ -2286,6 +2287,7 @@
    "schreiber": [
     "app/api/v1/endpoints/nawaro_raps.py",
     "app/api/v1/endpoints/weighing_tickets.py",
+    "app/core/hofliste_offene_wiegungen.py",
     "app/domains/operations/repository.py",
     "app/services/agrar_contract_service.py",
     "app/services/harvest_acceptance_service.py",
@@ -2662,6 +2664,8 @@
     "app/api/v1/endpoints/logistik_frachtbriefe.py",
     "app/api/v1/endpoints/pick_lists.py",
     "app/core/flow_spine_registry.py",
+    "app/core/frachtbrief_druck.py",
+    "app/core/lieferavis_abgleich.py",
     "app/core/screen_definitions_capture.py",
     "app/core/screen_definitions_cluster_eigene_wege.py",
     "app/core/tour_aendern.py",
@@ -2678,12 +2682,14 @@
    ],
    "schreiber": [
     "app/api/v1/endpoints/tours.py",
+    "app/api/v1/endpoints/versandprofile.py",
     "app/domains/verladung/repository.py",
     "app/services/mobile_sync_service.py"
    ],
    "worker": [],
    "identitaet": {
     "dienst": 1,
+    "kopfzeile": 1,
     "nutzlast": 1,
     "token": 6
    },
@@ -2816,6 +2822,7 @@
     "app/core/screen_definitions_cluster_futter.py",
     "app/core/screen_definitions_cluster_lager.py",
     "app/core/screen_definitions_domain_batch15.py",
+    "app/core/screen_definitions_kontrolle_batch12.py",
     "app/core/screen_definitions_lager_workbench.py",
     "app/core/screen_definitions_stamm_batch13.py",
     "app/core/settlement_e2e_reference.py",
@@ -2860,6 +2867,7 @@
     "app/api/v1/endpoints/reklamation_api.py",
     "app/api/v1/endpoints/tax_keys.py",
     "app/core/beleg_maske_parent.py",
+    "app/core/chargen_kette.py",
     "app/core/ki_action_registry.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_intake_weighing.py",
@@ -2874,6 +2882,7 @@
     "app/services/inventory_compat_service.py",
     "app/services/l3_report_catalog_service.py",
     "app/services/pos_verkauf.py",
+    "app/services/production_control_service.py",
     "app/services/warehouse_service.py",
     "modules/agrar/services/partie_service.py",
     "services/ki-usability/app/services/intent_resolver.py"
@@ -2929,6 +2938,7 @@
     "app/api/v1/schemas/verladung_schemas.py",
     "app/core/belegvertrag.py",
     "app/core/database.py",
+    "app/core/frachtbrief_druck.py",
     "app/core/screen_definitions_capture.py",
     "app/core/screen_definitions_cluster_eigene_wege.py",
     "app/core/screen_definitions_cockpit.py",
@@ -3301,6 +3311,7 @@
     "app/api/v1/endpoints/inventory_auxiliary.py",
     "app/api/v1/endpoints/kontrakt_vorgang.py",
     "app/api/v1/endpoints/kontrakte_auswahl.py",
+    "app/api/v1/endpoints/kontrakte_positionen.py",
     "app/api/v1/endpoints/l3_report_catalog.py",
     "app/api/v1/endpoints/legacy_interface_adapters.py",
     "app/api/v1/endpoints/mail_workspace.py",
@@ -3423,7 +3434,7 @@
     "kopfzeile": 1,
     "nutzlast": 9,
     "standardmandant": 3,
-    "token": 68
+    "token": 69
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/rations_optimization.py:6336",

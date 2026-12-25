@@ -11,8 +11,11 @@ Fachliche Logik (Landhandel / Agrargenossenschaft):
     Positiv = Long  (Ueberdeckung, Ware am Lager/gesichert)
     Negativ = Short (Unterdeckung → Boersenrisiko bei steigenden Preisen!)
 
-  Zusaetzlich: gewichteter Durchschnittspreis pro Seite (EK vs. VK)
+  Zusaetzlich: gewichteter Durchschnittspreis pro Seite (EK vs. VK), gewichtet mit der Kontraktmenge
   → Spread = VK-avg minus EK-avg  (positiv = Marge, negativ = Verlust)
+
+  KS-02 (25.12.2026): Vorher war der Preis das ungewichtete Mittel der Zeilen (1 t zu 300 und 99 t zu 200 ergab
+  250 statt 201), und stornierte Umsatzbewegungen minderten den Rest.
 """
 from __future__ import annotations
 
@@ -47,6 +50,12 @@ class ArticlePosition:
     sell_rest_qty: Decimal = Decimal("0")
     sell_avg_price: Optional[Decimal] = None
     sell_contract_count: int = 0
+
+    # Summen fuer den gewichteten Preis: Menge mal Preis und Menge der Zeilen mit Preis.
+    _buy_wert: Decimal = Decimal("0")
+    _buy_menge_mit_preis: Decimal = Decimal("0")
+    _sell_wert: Decimal = Decimal("0")
+    _sell_menge_mit_preis: Decimal = Decimal("0")
 
     @property
     def net_position(self) -> Decimal:
@@ -178,19 +187,19 @@ class KontraktPositionService:
                 pos.sell_moved_qty += qty_moved
                 pos.sell_rest_qty += qty_rest
                 pos.sell_contract_count += 1
-                if price is not None:
-                    pos.sell_avg_price = self._running_avg(
-                        pos.sell_avg_price, pos.sell_contract_count - 1, price
-                    )
+                if price is not None and qty_contract > 0:
+                    pos._sell_wert += qty_contract * price
+                    pos._sell_menge_mit_preis += qty_contract
+                    pos.sell_avg_price = pos._sell_wert / pos._sell_menge_mit_preis
             else:
                 pos.buy_contract_qty += qty_contract
                 pos.buy_moved_qty += qty_moved
                 pos.buy_rest_qty += qty_rest
                 pos.buy_contract_count += 1
-                if price is not None:
-                    pos.buy_avg_price = self._running_avg(
-                        pos.buy_avg_price, pos.buy_contract_count - 1, price
-                    )
+                if price is not None and qty_contract > 0:
+                    pos._buy_wert += qty_contract * price
+                    pos._buy_menge_mit_preis += qty_contract
+                    pos.buy_avg_price = pos._buy_wert / pos._buy_menge_mit_preis
 
         positions = sorted(article_map.values(), key=lambda p: p.net_position)
 
@@ -218,16 +227,9 @@ class KontraktPositionService:
             .filter(
                 KonContractMovement.tenant_id == tenant_id,
                 KonContractMovement.line_id.in_(line_ids),
+                KonContractMovement.is_storniert.is_(False),
             )
             .group_by(KonContractMovement.line_id)
             .all()
         )
         return {r.line_id: Decimal(str(r.total_moved)) for r in results}
-
-    @staticmethod
-    def _running_avg(
-        current_avg: Optional[Decimal], prev_count: int, new_value: Decimal
-    ) -> Decimal:
-        if current_avg is None or prev_count == 0:
-            return new_value
-        return (current_avg * prev_count + new_value) / (prev_count + 1)

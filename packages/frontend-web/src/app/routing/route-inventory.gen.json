@@ -4131,7 +4131,7 @@
       "source": "auto"
     },
     {
-      "module": "@/pages/inventory",
+      "module": "@/pages/lager/bestandskorrektur",
       "path": "inventory/adjust",
       "source": "alias"
     },
@@ -4434,6 +4434,11 @@
       "module": "@/pages/logistik/frachttabellen",
       "path": "logistik/frachttabellen",
       "source": "auto"
+    },
+    {
+      "module": "@/pages/logistik/spediteur-rechnungen",
+      "path": "logistik/spediteur-rechnungen",
+      "source": "alias"
     },
     {
       "module": "@/pages/logistik/tour-fracht-arbeitsraum",

@@ -106,6 +106,12 @@ def feed_seed(feed_context, monkeypatch):
             {"t": TENANT_ID, "k1": ids["k1"], "k2": ids["k2"],
              "r": ids["rezept"], "ef1": ids["ef1"], "ef2": ids["ef2"]},
         )
+        # PM-04: die Freigabe verlangt ein aktives Lager fuer die Komponentenbuchung
+        if not db.execute(text("SELECT 1 FROM domain_inventory.warehouses WHERE tenant_id = :t "
+                               "AND COALESCE(is_active, true)"), {"t": TENANT_ID}).first():
+            db.execute(text("INSERT INTO domain_inventory.warehouses (id, tenant_id, warehouse_code, name, is_active, "
+                            "created_at) VALUES (:id, :t, :code, 'IT Mischanlage', true, now())"),
+                       {"id": f"IT-WH-{suffix}", "t": TENANT_ID, "code": f"WH-{suffix}"})
         db.commit()
         yield ids
     finally:
@@ -357,3 +363,121 @@ class TestFertigwarenzugang:
         charge_body = self.client.get(f"/api/v1/chargen/{fertig['charge_id']}", headers=HEADERS).json()
         prozess = charge_body.get("produktionsprozess") or {}
         assert (prozess.get("lagerzugang") or {}).get("article_id") == str(artikel_id)
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestFreigabeFailClosed:
+    """PM-04: Komponente ohne Einzelfuttermittel oder ohne Lager - keine Freigabe, kein stiller Bestandsabzug."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def test_komponente_ohne_einzelfutter_blockiert_die_freigabe(self, feed_seed):
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            db.execute(text("INSERT INTO domain_shared.futtermittel_rezept_komponenten "
+                            "(id, tenant_id, rezept_id, komponente_name, anteil, einzelfutter_id, sortierung) "
+                            "VALUES (:id, :t, :r, 'IT Freie Zutat', 0.0, NULL, 9)"),
+                       {"id": f"IT-RK3-{uuid.uuid4().hex[:6]}", "t": TENANT_ID, "r": feed_seed["rezept"]})
+            db.commit()
+        finally:
+            db.close()
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        body = self._patch_status(auftrag["id"], "freigegeben", expected=409)
+        assert "IT Freie Zutat" in str(body)
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0), "kein stiller Bestandsabzug"
+
+    def test_ohne_aktives_lager_keine_freigabe(self, feed_seed, monkeypatch):
+        from app.services.feed_inventory_link_service import FeedInventoryLinkService
+        monkeypatch.setattr(FeedInventoryLinkService, "resolve_warehouse_id", lambda self: None)
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        body = self._patch_status(auftrag["id"], "freigegeben", expected=409)
+        assert "Lager" in str(body)
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0)
+        assert _bestand(feed_seed["ef2"]) == pytest.approx(100.0)
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestLeitstandFuehrtDenAuftrag:
+    """PM-07: Leitstand und Mischfutterauftrag laufen nicht mehr auseinander."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def _sync(self) -> None:
+        r = self.client.post("/api/v1/production-control/sync", json={"reason": "Test PM-07 Abgleich"},
+                             headers=HEADERS)
+        assert r.status_code == 200, r.text
+
+    def _vorgang(self, auftrag_id: str) -> tuple[str, str]:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            zeile = db.execute(text("SELECT id, status FROM domain_ops.production_operations WHERE tenant_id = :t "
+                                    "AND source_type = 'mischfutterauftrag' AND source_ref = :r"),
+                               {"t": TENANT_ID, "r": auftrag_id}).one()
+            return str(zeile[0]), str(zeile[1])
+        finally:
+            db.close()
+
+    def _auftragsstatus(self, auftrag_id: str) -> str:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            return str(db.execute(text("SELECT status FROM domain_shared.futtermittel_produktionsauftraege "
+                                       "WHERE id = :i"), {"i": auftrag_id}).scalar_one())
+        finally:
+            db.close()
+
+    def _schalten(self, vorgang: str, ziel: str, expected: int = 200):
+        r = self.client.post(f"/api/v1/production-control/operations/{vorgang}/transition",
+                             json={"target": ziel, "reason": "Test PM-07 Leitstand"}, headers=HEADERS)
+        assert r.status_code == expected, r.text
+        return r
+
+    def test_leitstand_freigeben_bucht_und_fertig_meldet_den_auftrag(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._sync()
+        vorgang, stand = self._vorgang(auftrag["id"])
+        assert stand == "queued"
+        self._schalten(vorgang, "released")
+        assert self._auftragsstatus(auftrag["id"]) == "freigegeben"
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(94.0), "Freigabe im Leitstand bucht die Komponenten ab"
+        self._schalten(vorgang, "running")
+        self._schalten(vorgang, "rework")
+        self._schalten(vorgang, "released")  # Rueckschritt nach Nacharbeit: der Auftrag bleibt in Produktion
+        assert self._auftragsstatus(auftrag["id"]) == "in_produktion"
+        self._schalten(vorgang, "running")
+        self._schalten(vorgang, "completed")
+        assert self._auftragsstatus(auftrag["id"]) == "fertig"
+
+    def test_abgelehnter_auftragsweg_haelt_den_leitstand_an(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._sync()
+        vorgang, _ = self._vorgang(auftrag["id"])
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            db.execute(text("UPDATE domain_shared.futtermittel_einzelfutter SET verfuegbar_t = 1 WHERE id = :i"),
+                       {"i": feed_seed["ef1"]})
+            db.commit()
+        finally:
+            db.close()
+        self._schalten(vorgang, "released", expected=409)
+        assert self._vorgang(auftrag["id"])[1] == "queued"
+        assert self._auftragsstatus(auftrag["id"]) == "erstellt"
+
+    def test_sync_uebernimmt_den_status_des_auftrags(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._sync()
+        self._patch_status(auftrag["id"], "freigegeben")
+        self._patch_status(auftrag["id"], "in_produktion")
+        self._patch_status(auftrag["id"], "fertig")
+        self._sync()
+        assert self._vorgang(auftrag["id"])[1] == "completed"
+

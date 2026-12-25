@@ -23605,6 +23605,10 @@
    ],
    "indizes": [
     [
+     "ix_lieferavise_lieferschein",
+     "CREATE INDEX ix_lieferavise_lieferschein ON domain_shared.lieferavise USING btree (tenant_id, lieferschein_id) WHERE (lieferschein_id IS NOT NULL)"
+    ],
+    [
      "lieferavise_pkey",
      "CREATE UNIQUE INDEX lieferavise_pkey ON domain_shared.lieferavise USING btree (id)"
     ],
@@ -26514,6 +26518,16 @@
   "public.einkauf_frachtauftraege": {
    "regeln": [
     [
+     "check",
+     "ck_einkauf_frachtauftrag_gewicht",
+     "CHECK (((gewicht_kg IS NULL) OR (gewicht_kg >= (0)::numeric)))"
+    ],
+    [
+     "check",
+     "ck_einkauf_frachtauftrag_preis",
+     "CHECK (((fracht_preis IS NULL) OR (fracht_preis >= (0)::numeric)))"
+    ],
+    [
      "eindeutig",
      "uq_einkauf_frachtauftrag_nr_tenant",
      "UNIQUE (tenant_id, frachtauftrag_nr)"
@@ -26536,6 +26550,10 @@
     [
      "ix_einkauf_frachtauftraege_tenant_id",
      "CREATE INDEX ix_einkauf_frachtauftraege_tenant_id ON public.einkauf_frachtauftraege USING btree (tenant_id)"
+    ],
+    [
+     "uq_einkauf_frachtauftrag_lieferschein",
+     "CREATE UNIQUE INDEX uq_einkauf_frachtauftrag_lieferschein ON public.einkauf_frachtauftraege USING btree (tenant_id, lieferschein_id) WHERE (lieferschein_id IS NOT NULL)"
     ],
     [
      "uq_einkauf_frachtauftrag_nr_tenant",

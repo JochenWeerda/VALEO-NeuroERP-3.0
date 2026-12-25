@@ -1906,6 +1906,22 @@
         ]
       ]
     },
+    "einkauf/frachtauftraege-liste": {
+      "einkauf.frachtauftrag.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.frachtauftrag.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/funktionale-gruppen": {
       "stammdaten.funktionale_gruppe.create": [
         [
@@ -2927,6 +2943,22 @@
         ]
       ]
     },
+    "lager/bestandskorrektur": {
+      "lager.bestandskorrektur.create": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "lager.bestandskorrektur.storno": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "lager/massebilanz": {
       "lager.massebilanz.create": [
         [
@@ -3011,6 +3043,19 @@
         ]
       ],
       "logistics.frachttabelle.delete": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "logistik/spediteur-rechnungen": {
+      "logistik.frachtrechnung.create": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -3282,6 +3327,63 @@
         ]
       ]
     },
+    "produktion/mischfutter-produktion": {
+      "produktion.auftrag.create": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "produktion.auftrag.freigeben": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "produktion.auftrag.starten": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "produktion.auftrag.fertig": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "produktion.auftrag.stornieren": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "produktion/produktionsleitstand": {
       "production.control.write": [
         [
@@ -3366,6 +3468,26 @@
           "LAGER_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "rezepte/editor": {
+      "futtermittel.rezept.create": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "futtermittel.rezept.delete": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
           "admin"
         ]
       ]
@@ -3681,6 +3803,39 @@
         ]
       ],
       "logistik.verladung.update": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "versand/versand-avis": {
+      "logistik.avis.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "logistik.avis.abgleichen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "waage/hofliste": {
+      "waage.zweitwiegung.create": [
         [
           "LAGER_ADMIN",
           "LAGER_BEARBEITEN",

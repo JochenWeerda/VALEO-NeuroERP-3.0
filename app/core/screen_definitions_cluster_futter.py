@@ -32,6 +32,16 @@ def build_futter_einzel_liste() -> dict[str, Any]:
     )
 
 
+def _statuswechsel(key: str, label: str, ziel: str, von: list[str], gefahr: str) -> dict[str, Any]:
+    """Zeilenaktion fuer einen Statuswechsel des Produktionsauftrags (PATCH .../status)."""
+    return {"key": key, "label": label, "dangerLevel": gefahr, "permission": f"produktion.auftrag.{key}",
+            "requiresConfirmation": gefahr != "safe",
+            "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status", "method": "PATCH",
+            "visibleWhen": {"field": "status", "values": von},
+            "inputFields": [{"key": "status", "label": "Status", "type": "text", "required": True,
+                             "defaultValue": ziel}]}
+
+
 def build_produktion_mischfutter_produktion() -> dict[str, Any]:
     return build_stamm_list_screen(
         screen_id="produktion/mischfutter-produktion", domain="futtermittel", bundle="produktion",
@@ -39,12 +49,33 @@ def build_produktion_mischfutter_produktion() -> dict[str, Any]:
         title="Mischfutter-Produktion", subtitle="Produktionsauftraege mit Rezept, Menge, Charge und Bestandsabzug",
         endpoint="/api/v1/produktion/mischfutter/auftraege", row_route=None,
         columns=[text("rezept_name", "Rezept", "primary"), menge("menge_t", "Menge", einheit="t", anzeige="dt", summe=True),
-                 status(), text("charge_id", "Charge"), janein("bestands_abzug_erfolgt", "Bestand abgebucht"),
+                 status(), text("chargen_id", "Chargen-Nr."), janein("bestands_abzug_erfolgt", "Bestand abgebucht"),
                  text("fibu_journal_ref", "FiBu-Buchung", "tertiary"), datum("created_at", "Angelegt")],
-        actions=[_EXPORT], row_actions=[],
-        purpose="Produktionsauftraege verfolgen: Was ist produziert, abgebucht und gebucht?",
+        # PM-04 (25.12.2026): vorher nur lesend - Auftrag anlegen, freigeben (Komponentenabzug), starten, fertig melden
+        # (Charge und Fertigwarenzugang) und stornieren laufen jetzt ueber die Liste.
+        actions=[
+            {"key": "anlegen", "label": "Produktionsauftrag anlegen", "kind": "primary", "dangerLevel": "safe",
+             "zone": "header", "permission": "produktion.auftrag.create",
+             "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag", "method": "POST",
+             "inputFields": [
+                 {"key": "rezept_id", "label": "Rezept", "type": "select", "required": True,
+                  "optionsSource": {"endpoint": "/api/v1/produktion/mischfutter/rezepte", "valueKey": "id",
+                                    "labelKey": "name"}},
+                 {"key": "menge_t", "label": "Menge (t)", "type": "number", "required": True, "min": 0},
+                 {"key": "chargen_id", "label": "Chargen-Nr. (leer = fortlaufend)", "type": "text"},
+                 {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            _statuswechsel("freigeben", "Freigeben (Komponenten abbuchen)", "freigegeben", ["erstellt"], "moderate"),
+            _statuswechsel("starten", "Produktion starten", "in_produktion", ["freigegeben"], "safe"),
+            _statuswechsel("fertig", "Fertig melden (Charge, Lagerzugang)", "fertig", ["in_produktion"], "moderate"),
+            _statuswechsel("stornieren", "Stornieren", "storniert", ["erstellt", "freigegeben"], "moderate"),
+        ],
+        purpose="Produktionsauftraege anlegen, freigeben, fertig melden und verfolgen: Was ist produziert, abgebucht "
+                "und gebucht?",
         prompts=["Welche Auftraege sind noch nicht vom Bestand abgebucht?", "Wie viel Milchviehfutter lief diese Woche?"],
-        no_workflow="Auswertungsliste; Freigabe und Abschluss im Produktionsleitstand.",
+        no_workflow="Der Auftrag fuehrt seinen Status selbst (erstellt, freigegeben, in_produktion, fertig, storniert).",
     )
 
 

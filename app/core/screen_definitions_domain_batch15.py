@@ -1150,21 +1150,40 @@ def build_kontrakte_mengenzeitraeume_screen_definition() -> dict[str, Any]:
 
 
 def build_kontrakte_positionen_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    """KS-02 (25.12.2026): Kontraktvergleich EK/VK je Artikel statt der Kontraktliste.
+
+    Long/Short aus den offenen Restmengen, Preis je Seite mit der Kontraktmenge gewichtet, Spread VK minus EK.
+    """
+    def spalte(key: str, label: str, typ: str = "number", width: int = 120) -> dict[str, Any]:
+        return {"key": key, "label": label, "type": typ, "sortable": True, "width": width}
+
+    columns = [
+        {"key": "article_desc", "label": "Artikel", "sortable": True, "filterable": True, "width": 220},
+        {"key": "signal", "label": "Position", "type": "status", "sortable": True, "filterable": True, "width": 110},
+        spalte("net_position", "Netto (Rest EK - VK)", width=150),
+        spalte("buy_rest_qty", "EK-Rest"),
+        spalte("buy_avg_price", "EK-Preis (gewichtet)", "currency", 150),
+        spalte("sell_rest_qty", "VK-Rest"),
+        spalte("sell_avg_price", "VK-Preis (gewichtet)", "currency", 150),
+        spalte("spread", "Spread VK - EK", "currency", 140),
+        spalte("coverage_pct", "Deckung %"),
+        spalte("buy_contract_count", "EK-Kontrakte"),
+        spalte("sell_contract_count", "VK-Kontrakte"),
+    ]
     return build_stamm_list_screen(
         screen_id="kontrakte/positionen",
         domain="kontrakte",
-        title="KontraktPositionsmonitor",
-        subtitle="kontrakte",
-        endpoint="/api/v1/kontrakte",
+        title="Kontraktvergleich EK/VK",
+        subtitle="Long/Short je Artikel aus den offenen Kontrakten",
+        endpoint="/api/v1/kontrakte/positionen/artikel",
         row_route=None,
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="KontraktPositionsmonitor im kontrakte-Bereich finden und auswerten.",
-        prompts=["Zeige KontraktPositionsmonitor.", _FILTER_LIST_PROMPT],
+        purpose="Je Artikel sehen, ob Einkaufs- und Verkaufskontrakte sich decken (Long/Short) und zu welchem Spread.",
+        prompts=["Wo sind wir short?", "Zeige den Spread je Artikel.", _FILTER_LIST_PROMPT],
         bundle="kontrakte",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Auswertung: Kontrakte werden in den Kontraktmasken geaendert.",
     )
 
 
@@ -1188,21 +1207,55 @@ def build_lager_auslagerung_screen_definition() -> dict[str, Any]:
 
 
 def build_lager_bestandskorrektur_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    """LG-04 (25.12.2026): Korrekturbuchungen statt der Bestandsliste, mit Erfassung und Storno."""
+    from app.core.bestandskorrektur_gruende import REASON_CODES
+
+    columns = [
+        {"key": "buchungsdatum", "label": "Buchungsdatum", "type": "date", "sortable": True, "width": 120},
+        {"key": "reference_number", "label": "Beleg", "sortable": True, "filterable": True, "width": 140},
+        {"key": "article_number", "label": "Artikel-Nr.", "sortable": True, "filterable": True, "width": 130},
+        {"key": "article_name", "label": "Artikel", "sortable": True, "filterable": True, "width": 200},
+        {"key": "warehouse_name", "label": "Lager", "sortable": True, "filterable": True, "width": 140},
+        {"key": "menge", "label": "Menge (t)", "type": "number", "sortable": True, "width": 110},
+        {"key": "charge", "label": "Charge", "sortable": True, "filterable": True, "width": 120},
+        {"key": "bemerkung", "label": "Grund / Bemerkung", "filterable": True, "width": 260},
+    ]
+    anlegen = {
+        "key": "anlegen", "label": "Korrektur buchen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+        "permission": "lager.bestandskorrektur.create", "requiresConfirmation": True,
+        "commandEndpoint": "/api/v1/lager/bestandskorrektur", "method": "POST",
+        "inputFields": [
+            {"key": "warehouse_id", "label": "Lagerhalle", "type": "select", "required": True,
+             "optionsSource": {"endpoint": "/api/v1/inventory/warehouses/", "valueKey": "id", "labelKey": "name"}},
+            {"key": "article_id", "label": "Artikelnummer", "type": "text", "required": True},
+            {"key": "menge", "label": "Differenzmenge t (+ Zugang, - Abgang)", "type": "number", "required": True},
+            {"key": "grund", "label": "Grund", "type": "select", "required": True,
+             "options": [{"value": code, "label": text} for code, text in REASON_CODES.items()]},
+            {"key": "charge", "label": "Charge", "type": "text"},
+            {"key": "buchungsdatum", "label": "Buchungsdatum", "type": "date"},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+        ],
+    }
+    storno = {
+        "key": "stornieren", "label": "Stornieren", "dangerLevel": "moderate", "requiresConfirmation": True,
+        "permission": "lager.bestandskorrektur.storno",
+        "commandEndpoint": "/api/v1/lager/korrekturen/{entity_id}/storno", "method": "POST",
+        "inputFields": [{"key": "bemerkung", "label": "Grund des Stornos", "type": "text", "required": True}],
+    }
     return build_stamm_list_screen(
         screen_id="lager/bestandskorrektur",
         domain="lager",
         title="Bestandskorrektur",
-        subtitle="lager",
-        endpoint="/api/v1/lager/bestaende",
+        subtitle="Korrekturbuchungen mit Grund, Charge und Storno",
+        endpoint="/api/v1/lager/korrekturen",
         row_route=None,
         columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Bestandskorrektur im lager-Bereich finden und auswerten.",
-        prompts=["Zeige Bestandskorrektur.", _FILTER_LIST_PROMPT],
+        actions=[anlegen, stamm_list_export_action()],
+        row_actions=[storno],
+        purpose="Bestandsdifferenzen mit Grund buchen und Korrekturen nachvollziehen oder stornieren.",
+        prompts=["Welche Korrekturen wurden diese Woche gebucht?", _FILTER_LIST_PROMPT],
         bundle="lager",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Jede Korrektur ist eine gebuchte Lagerbewegung; Rueckgaengig nur ueber Storno (Gegenbuchung).",
     )
 
 
@@ -2146,21 +2199,66 @@ def build_reports_deckungsbeitrag_screen_definition() -> dict[str, Any]:
 
 
 def build_rezepte_editor_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    """PM-01 (25.12.2026): Rezepturen des Mandanten anlegen und deaktivieren, mit Komponenten in Prozent.
+
+    Die Komponente nennt ihr Einzelfuttermittel per Artikel-Nr., Kennung oder Name; der Server loest es im Mandanten
+    auf und sperrt Anteile, die nicht 100 % ergeben. Quelle ist ``/futter/rezepte`` (domain_shared.futtermittel_rezepte),
+    dieselbe Rezeptur, die der Mischfutterauftrag liest - vorher zeigte die Maske auf /futtermittel/rezepte, das
+    ein anderes Modell schreibt und keine Liste hat.
+    """
+    columns = [
+        {"key": "rezept_code", "label": "Rezeptur-Nr.", "sortable": True, "filterable": True, "width": 130},
+        {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "width": 220},
+        {"key": "tierart", "label": "Tierart", "sortable": True, "filterable": True, "width": 130},
+        {"key": "version", "label": "Version", "type": "number", "sortable": True, "width": 90},
+        {"key": "protein_ziel", "label": "Protein-Ziel %", "type": "number", "sortable": True, "width": 120},
+        {"key": "energie_ziel", "label": "Energie-Ziel MJ", "type": "number", "sortable": True, "width": 120},
+        {"key": "gueltig_ab", "label": "Gueltig ab", "type": "date", "sortable": True, "width": 110},
+        {"key": "gueltig_bis", "label": "Gueltig bis", "type": "date", "sortable": True, "width": 110},
+        {"key": "aktiv", "label": "Aktiv", "type": "boolean", "sortable": True, "width": 80},
+    ]
+    anlegen = {
+        "key": "anlegen", "label": "Rezeptur anlegen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+        "permission": "futtermittel.rezept.create", "commandEndpoint": "/api/v1/futter/rezepte",
+        "method": "POST",
+        "inputFields": [
+            {"key": "rezept_code", "label": "Rezeptur-Nr.", "type": "text", "required": True},
+            {"key": "name", "label": "Bezeichnung", "type": "text", "required": True},
+            {"key": "tierart", "label": "Tierart", "type": "text", "required": True},
+            {"key": "protein_ziel", "label": "Protein-Ziel %", "type": "number"},
+            {"key": "energie_ziel", "label": "Energie-Ziel MJ", "type": "number"},
+            {"key": "gueltig_ab", "label": "Gueltig ab", "type": "date"},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+            {"key": "komponenten", "label": "Komponenten", "type": "table", "required": True,
+             "helpText": "Anteile in Prozent, zusammen 100.",
+             "rowFields": [
+                 {"key": "einzelfutter_id", "label": "Einzelfuttermittel (Artikel-Nr. oder Name)", "type": "text",
+                  "required": True},
+                 {"key": "anteil_prozent", "label": "Anteil %", "type": "number", "required": True},
+                 {"key": "sortierung", "label": "Reihenfolge", "type": "number"},
+             ],
+             "tableEditing": {"allowAdd": True, "allowDelete": True, "maxRows": 60}},
+        ],
+    }
+    deaktivieren = {
+        "key": "deaktivieren", "label": "Deaktivieren", "kind": "danger", "dangerLevel": "moderate", "zone": "row",
+        "permission": "futtermittel.rezept.delete", "requiresConfirmation": True,
+        "commandEndpoint": "/api/v1/futter/rezepte/{entity_id}", "method": "DELETE",
+    }
     return build_stamm_list_screen(
         screen_id="rezepte/editor",
         domain="rezepte",
-        title="Grunddaten",
-        subtitle="rezepte",
-        endpoint="/api/v1/futtermittel/rezepte",
+        title="Rezepturen",
+        subtitle="Mischfutter-Rezepturen mit Komponenten",
+        endpoint="/api/v1/futter/rezepte",
         row_route=None,
         columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Grunddaten im rezepte-Bereich finden und auswerten.",
-        prompts=["Zeige Grunddaten.", _FILTER_LIST_PROMPT],
+        actions=[anlegen, stamm_list_export_action()],
+        row_actions=[deaktivieren],
+        purpose="Rezepturen anlegen, ihre Komponenten in Prozent festlegen und alte Rezepturen deaktivieren.",
+        prompts=["Lege eine Rezeptur an.", "Welche Rezepturen gelten fuer Milchvieh?", _FILTER_LIST_PROMPT],
         bundle="rezepte",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Stammdaten: eine Rezeptur ist aktiv oder deaktiviert.",
     )
 
 

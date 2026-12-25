@@ -5,9 +5,9 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1112
-    screens_with_actions: 502
-    domains: 52
+    actions: 1131
+    screens_with_actions: 505
+    domains: 53
 mcp_write_tools:
 - crm.contact.log
 - crm.activity.create
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 590
-  mask_mutations_considered: 525
+  mask_actions_considered: 607
+  mask_mutations_considered: 542
   by_coverage:
     blocked_human_only: 216
-    blocked_unreleased: 264
+    blocked_unreleased: 281
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -3450,6 +3450,46 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:aendern
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: aendern
+  label: Ändern
+  command_endpoint: /api/v1/einkauf/frachtauftraege/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:anlegen
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: anlegen
+  label: Frachtauftrag anlegen
+  command_endpoint: /api/v1/einkauf/frachtauftraege
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:aus_lieferschein
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: aus_lieferschein
+  label: Aus Lieferschein
+  command_endpoint: /api/v1/einkauf/frachtauftraege/aus-lieferschein
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:fracht_ermitteln
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: fracht_ermitteln
+  label: Fracht ermitteln
+  command_endpoint: /api/v1/einkauf/frachtauftraege/{entity_id}/fracht-ermitteln
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:einkauf/funktionale-gruppen:bearbeiten
   mask: einkauf/funktionale-gruppen
   domain: einkauf
@@ -5063,6 +5103,26 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/bestandskorrektur:anlegen
+  mask: lager/bestandskorrektur
+  domain: lager
+  action_key: anlegen
+  label: Korrektur buchen
+  command_endpoint: /api/v1/lager/bestandskorrektur
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/bestandskorrektur:stornieren
+  mask: lager/bestandskorrektur
+  domain: lager
+  action_key: stornieren
+  label: Stornieren
+  command_endpoint: /api/v1/lager/korrekturen/{entity_id}/storno
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:lager/foreign-goods-queue:complete
   mask: lager/foreign-goods-queue
   domain: inventory
@@ -5303,6 +5363,16 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:logistik/spediteur-rechnungen:anlegen
+  mask: logistik/spediteur-rechnungen
+  domain: logistics
+  action_key: anlegen
+  label: Spediteur-Rechnung erfassen
+  command_endpoint: /api/v1/logistik/freight-cost/carrier-invoice
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:logistik/tour-fracht-arbeitsraum:storno
   mask: logistik/tour-fracht-arbeitsraum
   domain: logistics
@@ -5730,6 +5800,56 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:anlegen
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: anlegen
+  label: Produktionsauftrag anlegen
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:fertig
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: fertig
+  label: Fertig melden (Charge, Lagerzugang)
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:freigeben
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: freigeben
+  label: Freigeben (Komponenten abbuchen)
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:starten
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: starten
+  label: Produktion starten
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:stornieren
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: stornieren
+  label: Stornieren
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:produktion/produktionsleitstand:complete
   mask: produktion/produktionsleitstand
   domain: agrar
@@ -5820,6 +5940,26 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:rezepte/editor:anlegen
+  mask: rezepte/editor
+  domain: rezepte
+  action_key: anlegen
+  label: Rezeptur anlegen
+  command_endpoint: /api/v1/futter/rezepte
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:rezepte/editor:deaktivieren
+  mask: rezepte/editor
+  domain: rezepte
+  action_key: deaktivieren
+  label: Deaktivieren
+  command_endpoint: /api/v1/futter/rezepte/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:schaeden/liste:neu
   mask: schaeden/liste
   domain: finance
@@ -6082,6 +6222,36 @@ mappings:
   action_key: verladen
   label: Verladen melden
   command_endpoint: /api/v1/verladung/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:versand/versand-avis:abgleichen
+  mask: versand/versand-avis
+  domain: logistics
+  action_key: abgleichen
+  label: Mit Zustellung abgleichen
+  command_endpoint: /api/v1/logistik/versand/avise/{entity_id}/abgleichen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:versand/versand-avis:anlegen
+  mask: versand/versand-avis
+  domain: logistics
+  action_key: anlegen
+  label: Avis anlegen
+  command_endpoint: /api/v1/logistik/versand/avise
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:waage/hofliste:zweitwiegung
+  mask: waage/hofliste
+  domain: agrar
+  action_key: zweitwiegung
+  label: Zweitwiegung
+  command_endpoint: /api/v1/waage/hofliste/offene-wiegungen/{entity_id}/zweitwiegung
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

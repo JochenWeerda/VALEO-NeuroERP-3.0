@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-25
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-25T13:49:16Z'
+generated_at: '2026-12-25T19:07:09Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -484,6 +484,7 @@ domains:
     - kontrakt_vorgang
     - kontrakte
     - kontrakte_auswahl
+    - kontrakte_positionen
     - nawaro
     - nawaro_raps
     - partiestamm
@@ -1915,6 +1916,7 @@ domains:
     - /logistik/frachtbrief/neu
     - /logistik/frachtbriefe
     - /logistik/frachttabellen
+    - /logistik/spediteur-rechnungen
     - /logistik/tour-fracht-arbeitsraum
     - /logistik/tourenplanung
     - /logistik/verladungen
@@ -2546,12 +2548,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1175
-  frontend_routes_mapped: 1175
+  frontend_routes_total: 1176
+  frontend_routes_mapped: 1176
   backend_services_total: 411
   backend_services_mapped: 411
-  backend_endpoints_total: 514
-  backend_endpoints_mapped: 514
+  backend_endpoints_total: 515
+  backend_endpoints_mapped: 515
 unmapped:
   frontend_routes: []
   backend_services: []

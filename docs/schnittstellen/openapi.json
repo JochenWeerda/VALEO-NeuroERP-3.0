@@ -24326,7 +24326,8 @@
       "BestandskorrekturIn": {
         "properties": {
           "article_id": {
-            "description": "Artikel-ID",
+            "description": "Artikel-ID oder Artikelnummer",
+            "minLength": 1,
             "title": "Article Id",
             "type": "string"
           },
@@ -24378,7 +24379,8 @@
             "type": "number"
           },
           "warehouse_id": {
-            "description": "Lagerort-ID",
+            "description": "Lagerort-ID oder Lagerkennung",
+            "minLength": 1,
             "title": "Warehouse Id",
             "type": "string"
           }
@@ -36277,6 +36279,107 @@
           }
         },
         "title": "ChargeUpdate",
+        "type": "object"
+      },
+      "ChargenKettenZeile": {
+        "properties": {
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lager": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lager"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner"
+          },
+          "richtung": {
+            "description": "rueckwaerts, lager oder vorwaerts",
+            "title": "Richtung",
+            "type": "string"
+          },
+          "stufe": {
+            "title": "Stufe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "richtung",
+          "stufe"
+        ],
+        "title": "ChargenKettenZeile",
         "type": "object"
       },
       "ChargenbindungIn": {
@@ -78915,6 +79018,35 @@
         "title": "ForeignGoodsTransferOut",
         "type": "object"
       },
+      "FrachtErmittelnIn": {
+        "description": "LO-09: Frachtermittlung am Frachtauftrag - Spediteur und Gewicht aus dem Auftrag, Zonen aus den PLZ.",
+        "properties": {
+          "entfernung_km": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Entfernung Km",
+            "type": "number"
+          },
+          "plz_nach": {
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Plz Nach",
+            "type": "string"
+          },
+          "plz_von": {
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Plz Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plz_von",
+          "plz_nach"
+        ],
+        "title": "FrachtErmittelnIn",
+        "type": "object"
+      },
       "Frachtauftrag": {
         "properties": {
           "belegnummer": {
@@ -78955,6 +79087,18 @@
             ],
             "title": "Email"
           },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
           "frachtauftrag_erzeugt": {
             "anyOf": [
               {
@@ -78970,6 +79114,18 @@
           "frachtauftrag_nr": {
             "title": "Frachtauftrag Nr",
             "type": "string"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
           },
           "id": {
             "title": "Id",
@@ -79008,6 +79164,17 @@
               }
             ],
             "title": "Lade Datum"
+          },
+          "lieferschein_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferschein Id"
           },
           "liefertermin": {
             "anyOf": [
@@ -79085,6 +79252,180 @@
         "title": "Frachtauftrag",
         "type": "object"
       },
+      "FrachtauftragAusBeleg": {
+        "description": "Maskenweg der Ableitung: der Lieferschein ueber seine Nummer, dazu Spediteur und Preis.",
+        "properties": {
+          "belegnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegnummer"
+          },
+          "debitoren_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debitoren Filter"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
+          "frachtauftrag_erzeugt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frachtauftrag Erzeugt"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
+          },
+          "kunde_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Id"
+          },
+          "kunde_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Name"
+          },
+          "lade_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lade Datum"
+          },
+          "lieferschein_nr": {
+            "minLength": 1,
+            "title": "Lieferschein Nr",
+            "type": "string"
+          },
+          "liefertermin": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liefertermin"
+          },
+          "niederlassung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niederlassung"
+          },
+          "spediteur_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spediteur Name"
+          },
+          "spediteur_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spediteur Nr"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
+          }
+        },
+        "required": [
+          "lieferschein_nr"
+        ],
+        "title": "FrachtauftragAusBeleg",
+        "type": "object"
+      },
       "FrachtauftragCreate": {
         "properties": {
           "belegnummer": {
@@ -79120,6 +79461,18 @@
             ],
             "title": "Email"
           },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
           "frachtauftrag_erzeugt": {
             "anyOf": [
               {
@@ -79135,6 +79488,18 @@
           "frachtauftrag_nr": {
             "title": "Frachtauftrag Nr",
             "type": "string"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
           },
           "kunde_id": {
             "anyOf": [
@@ -79169,6 +79534,17 @@
               }
             ],
             "title": "Lade Datum"
+          },
+          "lieferschein_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferschein Id"
           },
           "liefertermin": {
             "anyOf": [
@@ -79268,6 +79644,18 @@
             ],
             "title": "Email"
           },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
           "frachtauftrag_erzeugt": {
             "anyOf": [
               {
@@ -79279,6 +79667,18 @@
               }
             ],
             "title": "Frachtauftrag Erzeugt"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
           },
           "kunde_id": {
             "anyOf": [
@@ -79480,6 +79880,25 @@
           "datum"
         ],
         "title": "FrachtbriefCreate",
+        "type": "object"
+      },
+      "FrachtbriefDruckOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateiname",
+          "pdf"
+        ],
+        "title": "FrachtbriefDruckOut",
         "type": "object"
       },
       "FrachtbriefOut": {
@@ -80354,6 +80773,7 @@
             "title": "Charge"
           },
           "eigentuemer_id": {
+            "minLength": 1,
             "title": "Eigentuemer Id",
             "type": "string"
           },
@@ -80380,13 +80800,27 @@
             "title": "Einheit"
           },
           "einlagerungs_nr": {
-            "title": "Einlagerungs Nr",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einlagerungs Nr"
           },
           "einlagerungsdatum": {
-            "format": "date",
-            "title": "Einlagerungsdatum",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einlagerungsdatum"
           },
           "einlagerungstyp": {
             "default": "fremdware",
@@ -80433,6 +80867,7 @@
             "title": "Lagerort"
           },
           "menge_eingelagert": {
+            "exclusiveMinimum": 0.0,
             "title": "Menge Eingelagert",
             "type": "number"
           },
@@ -80471,10 +80906,8 @@
           }
         },
         "required": [
-          "einlagerungs_nr",
           "eigentuemer_id",
-          "menge_eingelagert",
-          "einlagerungsdatum"
+          "menge_eingelagert"
         ],
         "title": "FremdwarenCreate",
         "type": "object"
@@ -101499,6 +101932,124 @@
         "title": "KontraktVariante",
         "type": "string"
       },
+      "KontraktVergleichZeile": {
+        "description": "Eine Zeile des Kontraktvergleichs je Artikel.",
+        "properties": {
+          "article_desc": {
+            "title": "Article Desc",
+            "type": "string"
+          },
+          "article_id": {
+            "title": "Article Id",
+            "type": "string"
+          },
+          "buy_avg_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Avg Price"
+          },
+          "buy_contract_count": {
+            "title": "Buy Contract Count",
+            "type": "integer"
+          },
+          "buy_contract_qty": {
+            "title": "Buy Contract Qty",
+            "type": "number"
+          },
+          "buy_moved_qty": {
+            "title": "Buy Moved Qty",
+            "type": "number"
+          },
+          "buy_rest_qty": {
+            "title": "Buy Rest Qty",
+            "type": "number"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "net_position": {
+            "title": "Net Position",
+            "type": "number"
+          },
+          "sell_avg_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sell Avg Price"
+          },
+          "sell_contract_count": {
+            "title": "Sell Contract Count",
+            "type": "integer"
+          },
+          "sell_contract_qty": {
+            "title": "Sell Contract Qty",
+            "type": "number"
+          },
+          "sell_moved_qty": {
+            "title": "Sell Moved Qty",
+            "type": "number"
+          },
+          "sell_rest_qty": {
+            "title": "Sell Rest Qty",
+            "type": "number"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "spread": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spread"
+          }
+        },
+        "required": [
+          "id",
+          "article_id",
+          "article_desc",
+          "buy_contract_qty",
+          "buy_moved_qty",
+          "buy_rest_qty",
+          "buy_contract_count",
+          "sell_contract_qty",
+          "sell_moved_qty",
+          "sell_rest_qty",
+          "sell_contract_count",
+          "net_position",
+          "signal"
+        ],
+        "title": "KontraktVergleichZeile",
+        "type": "object"
+      },
       "KontraktVorgangKopf": {
         "additionalProperties": false,
         "description": "Ein Kopf fuer alle Vorgangsvarianten: Erfuellung, Fixierung, Abrechnung.",
@@ -110180,6 +110731,17 @@
             ],
             "title": "Lieferdatum Erwartet"
           },
+          "lieferschein_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferschein Id"
+          },
           "lieferschein_nr": {
             "anyOf": [
               {
@@ -110227,6 +110789,29 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "tour_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tour Id"
+          },
+          "zugestellt_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zugestellt Am"
           }
         },
         "required": [
@@ -125512,6 +126097,147 @@
           }
         },
         "title": "OeffnenIn",
+        "type": "object"
+      },
+      "OffeneWiegungOut": {
+        "description": "EW-01: Zeile der Arbeitsliste - Wiegeschein mit Erstwiegung, ohne Zweitwiegung.",
+        "properties": {
+          "artikelgruppe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelgruppe"
+          },
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "erstgewicht_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstgewicht Kg"
+          },
+          "erstwiegung_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstwiegung Am"
+          },
+          "fahrer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrer Name"
+          },
+          "hofliste_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hofliste Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kennzeichen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kennzeichen"
+          },
+          "kontrakt_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontrakt Nr"
+          },
+          "lieferant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferant Name"
+          },
+          "richtung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Richtung"
+          },
+          "wiegeschein_nr": {
+            "title": "Wiegeschein Nr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "wiegeschein_nr"
+        ],
+        "title": "OffeneWiegungOut",
         "type": "object"
       },
       "OffenerBonOut": {
@@ -195088,6 +195814,67 @@
         "title": "ZustellversuchOut",
         "type": "object"
       },
+      "ZweitwiegungIn": {
+        "properties": {
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Gewicht der Zweitwiegung in kg",
+            "title": "Gewicht Kg"
+          }
+        },
+        "required": [
+          "gewicht_kg"
+        ],
+        "title": "ZweitwiegungIn",
+        "type": "object"
+      },
+      "ZweitwiegungOut": {
+        "properties": {
+          "brutto_kg": {
+            "title": "Brutto Kg",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "netto_kg": {
+            "title": "Netto Kg",
+            "type": "number"
+          },
+          "tara_kg": {
+            "title": "Tara Kg",
+            "type": "number"
+          },
+          "wiegeschein_nr": {
+            "title": "Wiegeschein Nr",
+            "type": "string"
+          },
+          "zweitwiegung_am": {
+            "format": "date-time",
+            "title": "Zweitwiegung Am",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "wiegeschein_nr",
+          "brutto_kg",
+          "tara_kg",
+          "netto_kg",
+          "zweitwiegung_am"
+        ],
+        "title": "ZweitwiegungOut",
+        "type": "object"
+      },
       "_AndiImportBody": {
         "properties": {
           "xml": {
@@ -260786,6 +261573,58 @@
         ]
       }
     },
+    "/api/v1/chargen/{charge_id}/kette": {
+      "get": {
+        "description": "LG-10: Herkunft, Lagerbewegungen und Abnehmer einer Charge als Zeilen; fremde Charge 404.",
+        "operationId": "get_chargen_kette_api_v1_chargen__charge_id__kette_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChargenKettenZeile"
+                  },
+                  "title": "Response Get Chargen Kette Api V1 Chargen  Charge Id  Kette Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kette der Charge rueckwaerts und vorwaerts (Lieferant, Lager, Lieferschein, Kunde)",
+        "tags": [
+          "Charges"
+        ]
+      }
+    },
     "/api/v1/chargen/{charge_id}/qs-readiness": {
       "get": {
         "operationId": "get_qs_readiness_api_v1_chargen__charge_id__qs_readiness_get",
@@ -301722,6 +302561,122 @@
         ]
       }
     },
+    "/api/v1/einkauf/frachtauftraege/aus-lieferschein": {
+      "post": {
+        "description": "Wie ``aus-lieferschein/{id}``, der Lieferschein ueber seine Nummer im eigenen Mandanten.",
+        "operationId": "frachtauftrag_aus_lieferschein_nr_api_v1_einkauf_frachtauftraege_aus_lieferschein_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrachtauftragAusBeleg"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frachtauftrag"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtauftrag aus Einkaufslieferschein (Nummer)",
+        "tags": [
+          "einkauf",
+          "lieferschein",
+          "frachtauftrag"
+        ]
+      }
+    },
+    "/api/v1/einkauf/frachtauftraege/aus-lieferschein/{lieferschein_id}": {
+      "post": {
+        "description": "LO-05 (L3-Schaltflaeche Frachtauftrag): Beleg, Niederlassung, Termine, Lieferant und Gewicht aus dem Lieferschein.\n\nJe Lieferschein hoechstens ein Frachtauftrag (409); Spediteur, Preis und Termine aus dem Rumpf ueberschreiben die\nVorbelegung.",
+        "operationId": "frachtauftrag_aus_lieferschein_api_v1_einkauf_frachtauftraege_aus_lieferschein__lieferschein_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lieferschein_id",
+            "required": true,
+            "schema": {
+              "title": "Lieferschein Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FrachtauftragUpdate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frachtauftrag"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtauftrag aus Einkaufslieferschein",
+        "tags": [
+          "einkauf",
+          "lieferschein",
+          "frachtauftrag"
+        ]
+      }
+    },
     "/api/v1/einkauf/frachtauftraege/{fa_id}": {
       "delete": {
         "operationId": "delete_frachtauftrag_api_v1_einkauf_frachtauftraege__fa_id__delete",
@@ -301814,6 +302769,66 @@
           }
         ],
         "summary": "Frachtauftrag aktualisieren",
+        "tags": [
+          "einkauf",
+          "lieferschein",
+          "frachtauftrag"
+        ]
+      }
+    },
+    "/api/v1/einkauf/frachtauftraege/{fa_id}/fracht-ermitteln": {
+      "post": {
+        "description": "LO-09 (25.12.2026): wendet den aktiven Tarif des Spediteurs (freight_tariffs: Zone, Gewichtsstaffel, Preis je\n100 kg, Mindestfracht) auf den Frachtauftrag an und schreibt den Frachtpreis. Vorher entstanden Frachtkosten nur\ndurch manuelle Eingabe. Ohne Spediteur oder Gewicht 422, ohne passenden Tarif 404.",
+        "operationId": "fracht_ermitteln_api_v1_einkauf_frachtauftraege__fa_id__fracht_ermitteln_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fa_id",
+            "required": true,
+            "schema": {
+              "title": "Fa Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrachtErmittelnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frachtauftrag"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fracht nach Spediteurtarif ermitteln",
         "tags": [
           "einkauf",
           "lieferschein",
@@ -351135,7 +352150,7 @@
     },
     "/api/v1/kontrakte/positionen": {
       "get": {
-        "description": "Rohwaren-Positionsmonitor: Long/Short pro Artikel.",
+        "description": "Rohwaren-Positionsmonitor: Long/Short pro Artikel mit Kennzahlen.",
         "operationId": "get_positionen_api_v1_kontrakte_positionen_get",
         "parameters": [
           {
@@ -351172,7 +352187,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KontraktOut"
+                  "$ref": "#/components/schemas/TypedObjectOut"
                 }
               }
             },
@@ -351195,6 +352210,60 @@
           }
         ],
         "summary": "Positionen abrufen",
+        "tags": [
+          "kontrakte",
+          "kontrakte"
+        ]
+      }
+    },
+    "/api/v1/kontrakte/positionen/artikel": {
+      "get": {
+        "description": "Die Zeilen des Positionsmonitors fuer die Studio-Liste ``kontrakte/positionen``.",
+        "operationId": "get_positionen_je_artikel_api_v1_kontrakte_positionen_artikel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_done",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Done",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KontraktVergleichZeile"
+                  },
+                  "title": "Response Get Positionen Je Artikel Api V1 Kontrakte Positionen Artikel Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontraktvergleich EK/VK je Artikel (Long/Short, gewichteter Preis, Spread)",
         "tags": [
           "kontrakte",
           "kontrakte"
@@ -361058,6 +362127,57 @@
         ]
       }
     },
+    "/api/v1/logistik/frachtbriefe/{frachtbrief_id}/druck": {
+      "get": {
+        "description": "Frachtbrief nach Kennung oder Nummer im Mandanten als PDF; fremd oder unbekannt 404.",
+        "operationId": "drucke_frachtbrief_api_v1_logistik_frachtbriefe__frachtbrief_id__druck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "frachtbrief_id",
+            "required": true,
+            "schema": {
+              "title": "Frachtbrief Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrachtbriefDruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtbrief als PDF (LO-06)",
+        "tags": [
+          "logistik",
+          "frachtbriefe",
+          "logistik",
+          "frachtbriefe"
+        ]
+      }
+    },
     "/api/v1/logistik/frachttabellen": {
       "get": {
         "operationId": "list_frachttabellen_api_v1_logistik_frachttabellen_get",
@@ -363596,6 +364716,63 @@
           }
         ],
         "summary": "Avis anlegen",
+        "tags": [
+          "Logistik - Versandprofile & Avise"
+        ]
+      }
+    },
+    "/api/v1/logistik/versand/avise/{avis_nr}/abgleichen": {
+      "post": {
+        "description": "LO-08: Avis abschliessen, sobald der Tourstopp seines Lieferscheins zugestellt ist (sonst 409 mit Stand).",
+        "operationId": "avis_abgleichen_api_v1_logistik_versand_avise__avis_nr__abgleichen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "avis_nr",
+            "required": true,
+            "schema": {
+              "title": "Avis Nr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LieferavisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Avis mit der Zustellung abgleichen",
         "tags": [
           "Logistik - Versandprofile & Avise"
         ]
@@ -437615,6 +438792,125 @@
           }
         ],
         "summary": "Anmelden",
+        "tags": [
+          "Waage - Hofliste"
+        ]
+      }
+    },
+    "/api/v1/waage/hofliste/offene-wiegungen": {
+      "get": {
+        "description": "EW-01: Fahrzeuge mit Erstwiegung und ohne Zweitwiegung, aelteste zuerst.",
+        "operationId": "offene_wiegungen_liste_api_v1_waage_hofliste_offene_wiegungen_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OffeneWiegungOut"
+                  },
+                  "title": "Response Offene Wiegungen Liste Api V1 Waage Hofliste Offene Wiegungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Wiegungen (Arbeitsliste)",
+        "tags": [
+          "Waage - Hofliste"
+        ]
+      }
+    },
+    "/api/v1/waage/hofliste/offene-wiegungen/{ticket_id}/zweitwiegung": {
+      "post": {
+        "description": "EW-01: fehlendes Gewicht setzen, Netto berechnen, Wiegeschein schliessen, Hoflisteneintrag auf gewogen.",
+        "operationId": "zweitwiegung_buchen_api_v1_waage_hofliste_offene_wiegungen__ticket_id__zweitwiegung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZweitwiegungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZweitwiegungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zweitwiegung buchen",
         "tags": [
           "Waage - Hofliste"
         ]

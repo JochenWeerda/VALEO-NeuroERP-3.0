@@ -8738,7 +8738,7 @@
     },
     {
       "mask_id": "charge/chargen-verfolgung",
-      "title": "Chargen verfolgung",
+      "title": "Chargenverfolgung",
       "domain": "charge",
       "process_keys": [],
       "rollout_route": "/mask-rollout/charge__chargen-verfolgung/:entityId",
@@ -14865,6 +14865,28 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Frachtauftrag anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "einkauf.frachtauftrag.create",
+          "commandEndpoint": "/api/v1/einkauf/frachtauftraege",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "aus_lieferschein",
+          "label": "Aus Lieferschein",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "einkauf.frachtauftrag.create",
+          "commandEndpoint": "/api/v1/einkauf/frachtauftraege/aus-lieferschein",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",
@@ -19863,6 +19885,17 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Produktionsauftrag anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "produktion.auftrag.create",
+          "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",
@@ -20861,7 +20894,7 @@
     },
     {
       "mask_id": "kontrakte/positionen",
-      "title": "KontraktPositionsmonitor",
+      "title": "Kontraktvergleich EK/VK",
       "domain": "kontrakte",
       "process_keys": [],
       "rollout_route": "/mask-rollout/kontrakte__positionen/:entityId",
@@ -21817,6 +21850,17 @@
       "readiness_url": "/api/v1/masks/lager/bestandskorrektur/readiness",
       "risk_summary": "low",
       "actions": [
+        {
+          "key": "anlegen",
+          "label": "Korrektur buchen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "lager.bestandskorrektur.create",
+          "commandEndpoint": "/api/v1/lager/bestandskorrektur",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",
@@ -23306,6 +23350,51 @@
       ]
     },
     {
+      "mask_id": "logistik/spediteur-rechnungen",
+      "title": "Spediteur-Rechnungen",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/logistik__spediteur-rechnungen/:entityId",
+      "agent_contract_url": "/api/v1/masks/logistik/spediteur-rechnungen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/logistik/spediteur-rechnungen/screen-definition",
+      "readiness_url": "/api/v1/masks/logistik/spediteur-rechnungen/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Spediteur-Rechnung erfassen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistik.frachtrechnung.create",
+          "commandEndpoint": "/api/v1/logistik/freight-cost/carrier-invoice",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
       "mask_id": "logistik/tour-fracht-arbeitsraum",
       "title": "Tour & Fracht",
       "domain": "logistics",
@@ -23729,7 +23818,19 @@
       "screen_definition_url": "/api/v1/masks/versand/versand-avis/screen-definition",
       "readiness_url": "/api/v1/masks/versand/versand-avis/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Avis anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistik.avis.create",
+          "commandEndpoint": "/api/v1/logistik/versand/avise",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",
@@ -26964,7 +27065,7 @@
     },
     {
       "mask_id": "rezepte/editor",
-      "title": "Grunddaten",
+      "title": "Rezepturen",
       "domain": "rezepte",
       "process_keys": [],
       "rollout_route": "/mask-rollout/rezepte__editor/:entityId",
@@ -26973,6 +27074,17 @@
       "readiness_url": "/api/v1/masks/rezepte/editor/readiness",
       "risk_summary": "low",
       "actions": [
+        {
+          "key": "anlegen",
+          "label": "Rezeptur anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "futtermittel.rezept.create",
+          "commandEndpoint": "/api/v1/futter/rezepte",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",

@@ -28,7 +28,6 @@ from app.infrastructure.models.futtermittel_models import (
     RezeptKomponente,
 )
 
-from app.api.v1.schemas.base import BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 
@@ -87,6 +86,21 @@ class RezeptKomponenteIn(BaseModel):
     einzelfutter_id: Optional[str] = None
     komponente_name: str = Field(..., min_length=1)
     anteil: float = Field(..., gt=0, le=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _aus_der_maske(cls, daten):
+        """PM-01 (25.12.2026): Die Maske erfasst den Anteil in Prozent und das Einzelfuttermittel als Kennung,
+        Artikel-Nr. oder Name; ohne Komponentenname gilt das Einzelfuttermittel als Name (aufgeloest wird beim
+        Speichern im Mandanten)."""
+        if not isinstance(daten, dict):
+            return daten
+        daten = dict(daten)
+        if daten.get("anteil") in (None, "") and daten.get("anteil_prozent") not in (None, ""):
+            daten["anteil"] = float(daten["anteil_prozent"]) / 100
+        if not daten.get("komponente_name") and daten.get("einzelfutter_id"):
+            daten["komponente_name"] = str(daten["einzelfutter_id"])
+        return daten
     min_anteil: Optional[float] = None
     max_anteil: Optional[float] = None
     sortierung: int = 0
@@ -370,6 +384,28 @@ async def get_rezept(
     return item
 
 
+def _komponenten_im_mandanten(db: Session, tenant_id: str,
+                              komponenten: list[RezeptKomponenteIn]) -> list[RezeptKomponenteIn]:
+    """PM-01: Jede Komponente zeigt auf ein Einzelfuttermittel des Mandanten (Kennung, Artikel-Nr. oder eindeutiger
+    Name). Unbekannt ist 422 - die Freigabe des Auftrags verlangt die Verknuepfung ohnehin (PM-04)."""
+    ergebnis: list[RezeptKomponenteIn] = []
+    for komp in komponenten:
+        ref = (komp.einzelfutter_id or komp.komponente_name or "").strip()
+        basis = db.query(Einzelfuttermittel).filter(Einzelfuttermittel.tenant_id == tenant_id)
+        treffer = basis.filter(Einzelfuttermittel.id == ref).first() or basis.filter(
+            Einzelfuttermittel.artikel_nummer == ref).first()
+        if treffer is None:
+            namen = basis.filter(Einzelfuttermittel.name == ref).limit(2).all()
+            if len(namen) > 1:
+                raise HTTPException(422, f"Einzelfuttermittel '{ref}' ist mehrdeutig - bitte die Artikel-Nr. angeben")
+            treffer = namen[0] if namen else None
+        if treffer is None:
+            raise HTTPException(422, f"Einzelfuttermittel '{ref}' ist in diesem Mandanten nicht bekannt")
+        name = komp.komponente_name if komp.komponente_name and komp.komponente_name != ref else treffer.name
+        ergebnis.append(komp.model_copy(update={"einzelfutter_id": str(treffer.id), "komponente_name": name}))
+    return ergebnis
+
+
 @router.post("/rezepte", response_model=RezeptOut, status_code=201,
              summary="Rezept anlegen", dependencies=SCHREIBEN["FUTTERMITTEL"])
 async def create_rezept(
@@ -390,9 +426,10 @@ async def create_rezept(
         gueltig_ab=payload.gueltig_ab,
         gueltig_bis=payload.gueltig_bis,
     )
-    for komp in payload.komponenten:
+    for komp in _komponenten_im_mandanten(db, tenant_id, payload.komponenten):
         rezept.komponenten.append(RezeptKomponente(
             id=uuid7(),
+            tenant_id=tenant_id,
             komponente_name=komp.komponente_name,
             einzelfutter_id=komp.einzelfutter_id,
             anteil=komp.anteil,
@@ -437,9 +474,10 @@ async def update_rezept(
     for old in rezept.komponenten:
         db.delete(old)
     db.flush()
-    for komp in payload.komponenten:
+    for komp in _komponenten_im_mandanten(db, tenant_id, payload.komponenten):
         rezept.komponenten.append(RezeptKomponente(
             id=uuid7(),
+            tenant_id=tenant_id,
             komponente_name=komp.komponente_name,
             einzelfutter_id=komp.einzelfutter_id,
             anteil=komp.anteil,

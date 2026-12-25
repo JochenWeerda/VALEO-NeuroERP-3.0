@@ -14256,6 +14256,7 @@
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/api/v1/schemas/crm.py",
             "app/auth/portal_kunde.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/core/public_kunden_mandant.py",
             "app/core/screen_definitions_finance_capture.py",
             "app/domains/logistik/strecke.py",
@@ -16560,8 +16561,10 @@
             "app/api/v1/endpoints/purchase_invoice_verification.py",
             "app/api/v1/endpoints/sales_reports.py",
             "app/api/v1/endpoints/sustainability.py",
+            "app/core/chargen_kette.py",
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
+            "app/core/lieferavis_abgleich.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/aufrechnung.py",
             "app/finance/rohertrag_vorgang.py",
@@ -16885,6 +16888,7 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/api/v1/endpoints/zusammenfassende_meldung.py",
             "app/core/chargen_freigabe.py",
+            "app/core/chargen_kette.py",
             "app/core/dms_ocr_contracts.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/rohertrag_vorgang.py",
@@ -19479,6 +19483,7 @@
           "read_by": [
             "app/api/v1/endpoints/foreign_goods_worklist.py",
             "app/api/v1/schemas/ops_worklist_bundle_schemas.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/services/docflow_source_proposals.py",
             "app/services/foreign_goods_worklist_service.py"
@@ -33212,6 +33217,7 @@
             "app/api/v1/endpoints/stmd_duplikat.py",
             "app/api/v1/endpoints/supplier_portal.py",
             "app/api/v1/endpoints/warengruppen.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/core/kontrakt_anlage.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/steuerfindung/beleg.py",
@@ -34282,6 +34288,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/chargen_kette.py",
             "app/domains/inventory/api/charge_lineage.py"
           ],
           "written_by": [
@@ -36397,6 +36404,7 @@
             "app/api/v1/endpoints/mask_actions.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/core/chargen_freigabe.py",
+            "app/core/chargen_kette.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/l3c_models.py",
@@ -40088,6 +40096,8 @@
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/api/v1/schemas/docflow_schemas.py",
+            "app/core/chargen_kette.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",
@@ -40434,6 +40444,7 @@
             "app/api/v1/endpoints/supplier_portal.py",
             "app/api/v1/endpoints/waage.py",
             "app/core/database.py",
+            "app/core/hofliste_offene_wiegungen.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
@@ -40442,6 +40453,9 @@
             "app/services/mcp_execution_service.py",
             "app/services/supply_chain_trace_service.py",
             "app/services/wiegung_service.py"
+          ],
+          "written_by": [
+            "app/core/hofliste_offene_wiegungen.py"
           ]
         }
       }
@@ -41430,6 +41444,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/lieferavis_abgleich.py",
             "app/core/tour_aendern.py",
             "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py",
@@ -41496,6 +41511,7 @@
           "read_by": [
             "app/api/v1/endpoints/logistics_freight.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/lieferavis_abgleich.py",
             "app/core/tour_aendern.py",
             "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py"
@@ -43610,6 +43626,7 @@
           "read_by": [
             "app/api/v1/endpoints/export_service.py",
             "app/api/v1/endpoints/quality_lot_binding.py",
+            "app/core/chargen_kette.py",
             "app/domains/operations/models.py",
             "app/infrastructure/models/futtermittel_models.py",
             "app/services/feed_production_chain_service.py"
@@ -58144,6 +58161,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/screen_definitions_domain_batch15.py",
             "app/infrastructure/models/futtermittel_models.py"
           ]
         },
@@ -62328,6 +62346,21 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp without time zone"
+            },
+            {
+              "name": "lieferschein_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "tour_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "zugestellt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
             }
           ],
           "foreign_keys": [],
@@ -66899,10 +66932,12 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/hofliste.py"
+            "app/api/v1/endpoints/hofliste.py",
+            "app/core/hofliste_offene_wiegungen.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/hofliste.py"
+            "app/api/v1/endpoints/hofliste.py",
+            "app/core/hofliste_offene_wiegungen.py"
           ]
         },
         "waage_wiegungsgruppen": {

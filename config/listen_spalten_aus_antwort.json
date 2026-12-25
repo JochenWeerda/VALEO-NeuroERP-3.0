@@ -631,9 +631,19 @@
     "date"
    ],
    [
+    "gewicht_kg",
+    "Gewicht kg",
+    "number"
+   ],
+   [
+    "fracht_preis",
+    "Frachtpreis",
+    "currency"
+   ],
+   [
     "frachtauftrag_erzeugt",
     "Erzeugt",
-    "boolean"
+    "datetime"
    ]
   ],
   "fibu/kostenstellen-liste": [
@@ -1085,48 +1095,6 @@
     "kennzeichen",
     "Kennzeichen",
     "text"
-   ],
-   [
-    "status",
-    "Status",
-    "status"
-   ]
-  ],
-  "waage/hofliste": [
-   [
-    "ankunft_zeit",
-    "Ankunft",
-    "datetime"
-   ],
-   [
-    "kfz_kennzeichen",
-    "Kennzeichen",
-    "text"
-   ],
-   [
-    "lieferant_name",
-    "Lieferant",
-    "text"
-   ],
-   [
-    "fahrer_name",
-    "Fahrer",
-    "text"
-   ],
-   [
-    "artikel_name",
-    "Artikel",
-    "text"
-   ],
-   [
-    "kontrakt_nr",
-    "Kontrakt",
-    "text"
-   ],
-   [
-    "geplante_menge_t",
-    "Menge t",
-    "number"
    ],
    [
     "status",

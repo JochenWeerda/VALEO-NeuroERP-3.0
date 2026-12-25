@@ -4068,6 +4068,8 @@ def build_transporte_fahrer_liste() -> dict[str, Any]:
 def build_einkauf_frachtauftraege_liste() -> dict[str, Any]:
     return _liste(
         screen_id="einkauf/frachtauftraege-liste", domain="einkauf", title="Frachtauftraege", subtitle="Fracht zu Einkaufslieferscheinen",
+        # LO-05 (25.12.2026): vorher nur Export - Anlegen und Aendern waren im Browser nicht moeglich. Spalten kommen
+        # aus der Antwortzeile (config/listen_spalten_aus_antwort.json).
         endpoint="/api/v1/einkauf/frachtauftraege", row_route=None, bundle="einkauf",
         columns=[
             {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
@@ -4075,9 +4077,54 @@ def build_einkauf_frachtauftraege_liste() -> dict[str, Any]:
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
             {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
         ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Frachtauftraege: Eintraege finden und Details oeffnen.",
+        actions=[
+            {"key": "anlegen", "label": "Frachtauftrag anlegen", "kind": "primary", "dangerLevel": "safe",
+             "zone": "header", "permission": "einkauf.frachtauftrag.create",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege", "method": "POST",
+             "inputFields": [{"key": "frachtauftrag_nr", "label": "Frachtauftrag-Nr.", "type": "text", "required": True},
+                             *[
+                 {"key": "belegnummer", "label": "Lieferschein / Beleg", "type": "text"},
+                 {"key": "niederlassung", "label": "Niederlassung", "type": "text"},
+                 {"key": "spediteur_nr", "label": "Spediteur-Nr.", "type": "text"},
+                 {"key": "spediteur_name", "label": "Spediteur", "type": "text"},
+                 {"key": "email", "label": "E-Mail Spediteur", "type": "email"},
+                 {"key": "telefon", "label": "Telefon Spediteur", "type": "text"},
+                 {"key": "kunde_name", "label": "Kunde / Empfaenger", "type": "text"},
+                 {"key": "lade_datum", "label": "Ladedatum", "type": "date"},
+                 {"key": "liefertermin", "label": "Liefertermin", "type": "date"}]]},
+            {"key": "aus_lieferschein", "label": "Aus Lieferschein", "kind": "secondary", "dangerLevel": "safe",
+             "zone": "header", "permission": "einkauf.frachtauftrag.create",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege/aus-lieferschein", "method": "POST",
+             "inputFields": [
+                 {"key": "lieferschein_nr", "label": "Einkaufslieferschein", "type": "text", "required": True},
+                 {"key": "spediteur_nr", "label": "Spediteur-Nr.", "type": "text"},
+                 {"key": "spediteur_name", "label": "Spediteur", "type": "text"},
+                 {"key": "email", "label": "E-Mail Spediteur", "type": "email"},
+                 {"key": "fracht_preis", "label": "Frachtpreis EUR", "type": "number", "min": 0}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "aendern", "label": "Ändern", "dangerLevel": "safe", "permission": "einkauf.frachtauftrag.update",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}", "method": "PATCH",
+             "inputFields": [
+                 {"key": "belegnummer", "label": "Lieferschein / Beleg", "type": "text"},
+                 {"key": "niederlassung", "label": "Niederlassung", "type": "text"},
+                 {"key": "spediteur_nr", "label": "Spediteur-Nr.", "type": "text"},
+                 {"key": "spediteur_name", "label": "Spediteur", "type": "text"},
+                 {"key": "email", "label": "E-Mail Spediteur", "type": "email"},
+                 {"key": "telefon", "label": "Telefon Spediteur", "type": "text"},
+                 {"key": "kunde_name", "label": "Kunde / Empfaenger", "type": "text"},
+                 {"key": "lade_datum", "label": "Ladedatum", "type": "date"},
+                 {"key": "liefertermin", "label": "Liefertermin", "type": "date"}]},
+            {"key": "fracht_ermitteln", "label": "Fracht ermitteln", "dangerLevel": "safe",
+             "permission": "einkauf.frachtauftrag.update",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}/fracht-ermitteln", "method": "POST",
+             "inputFields": [
+                 {"key": "plz_von", "label": "PLZ Beladestelle", "type": "text", "required": True},
+                 {"key": "plz_nach", "label": "PLZ Entladestelle", "type": "text", "required": True},
+                 {"key": "entfernung_km", "label": "Entfernung km", "type": "number", "min": 0}]},
+        ],
+        purpose="Frachtauftraege an Spediteure anlegen und pflegen (Beleg, Spediteur, Lade- und Liefertermin).",
         prompts=["Welche offenen Frachtauftraege?", "Zeige aktuelle Frachtauftraege."],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
@@ -4430,20 +4477,36 @@ def build_verladung_liste() -> dict[str, Any]:
     )
 
 def build_waage_hofliste_liste() -> dict[str, Any]:
+    """EW-01 (25.12.2026): Arbeitsliste der Waage - offene Wiegungen, von dort die Zweitwiegung (wie L3-Hofliste)."""
     return _liste(
-        screen_id="waage/hofliste", domain="agrar", title="Hofliste Waage", subtitle="Warteschlange und Annahmen am Hof",
-        endpoint="/api/v1/waage/hofliste", row_route=None, bundle="agrar",
+        screen_id="waage/hofliste", domain="agrar", title="Hofliste Waage",
+        subtitle="Fahrzeuge mit Erstwiegung, Zweitwiegung offen",
+        endpoint="/api/v1/waage/hofliste/offene-wiegungen", row_route=None, bundle="agrar",
         columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
+            {"key": "erstwiegung_am", "label": "Uhrzeit", "renderKind": "datetime", "sortable": True,
+             "priority": "primary"},
+            {"key": "wiegeschein_nr", "label": "Wiegeschein-Nr.", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "kennzeichen", "label": "Kennzeichen", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "erstgewicht_kg", "label": "Erstgewicht kg", "numeric": True, "sortable": True,
+             "priority": "primary"},
+            {"key": "lieferant_name", "label": "Name", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "fahrer_name", "label": "Fahrer", "filterable": True, "priority": "secondary"},
+            {"key": "richtung", "label": "Richtung", "filterable": True, "priority": "secondary"},
+            {"key": "artikelgruppe", "label": "Artikelgruppe", "filterable": True, "priority": "secondary"},
+            {"key": "kontrakt_nr", "label": "Kontrakt", "filterable": True, "priority": "tertiary"},
         ],
         actions=[_EXPORT],
-        row_actions=[],
-        purpose="Hofliste Waage: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Hofliste Waage?", "Zeige aktuelle Hofliste Waage."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
+        row_actions=[
+            {"key": "zweitwiegung", "label": "Zweitwiegung", "dangerLevel": "moderate", "requiresConfirmation": True,
+             "permission": "waage.zweitwiegung.create",
+             "commandEndpoint": "/api/v1/waage/hofliste/offene-wiegungen/{entity_id}/zweitwiegung", "method": "POST",
+             "inputFields": [{"key": "gewicht_kg", "label": "Gewicht Zweitwiegung (kg)", "type": "number",
+                              "required": True, "min": 0}]},
+        ],
+        purpose="Hofliste der Waage: offene Wiegungen sehen und die Zweitwiegung buchen.",
+        prompts=["Welche Fahrzeuge warten auf die Zweitwiegung?", "Seit wann steht das Fahrzeug auf dem Hof?"],
+        no_workflow="Arbeitsliste: eine Zeile verschwindet mit der gebuchten Zweitwiegung (Wiegeschein geschlossen).",
     )
 
 def build_waage_waagen_liste() -> dict[str, Any]:

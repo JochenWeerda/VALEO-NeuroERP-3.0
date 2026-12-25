@@ -437,7 +437,7 @@
       "path": "fibu/abschluss-checklist-detail/:id"
     },
     {
-      "module": "@/pages/inventory",
+      "module": "@/pages/lager/bestandskorrektur",
       "path": "inventory/adjust"
     },
     {
@@ -1655,6 +1655,10 @@
     {
       "module": "@/pages/logistik/frachtbriefe",
       "path": "logistik/frachtbriefe"
+    },
+    {
+      "module": "@/pages/logistik/spediteur-rechnungen",
+      "path": "logistik/spediteur-rechnungen"
     },
     {
       "module": "@/pages/logistik/tourenplanung",

@@ -241,6 +241,42 @@ async def list_charges(
     }
 
 
+# Statische Pfade vor ``/{charge_id}`` - sonst faengt die Detailroute sie ab (LG-10, 25.12.2026: /stats/summary
+# antwortete vorher 404 "Charge nicht gefunden").
+@router.get("/stats/summary", response_model=ChargeOut, summary="Charge stats abrufen")
+async def get_charge_stats(
+    db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)
+) -> dict:
+    repo = ChargeRepository(db, tenant_id)
+    return repo.get_stats()
+
+
+
+
+class ChargenKettenZeile(BaseModel):
+    id: str
+    richtung: str = Field(description="rueckwaerts, lager oder vorwaerts")
+    stufe: str
+    datum: Optional[str] = None
+    beleg: Optional[str] = None
+    partner: Optional[str] = None
+    lager: Optional[str] = None
+    menge: Optional[float] = None
+    einheit: Optional[str] = None
+    charge: Optional[str] = None
+
+
+@router.get("/{charge_id}/kette", response_model=list[ChargenKettenZeile],
+            summary="Kette der Charge rueckwaerts und vorwaerts (Lieferant, Lager, Lieferschein, Kunde)")
+async def get_chargen_kette(
+    charge_id: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)
+) -> list[dict]:
+    """LG-10: Herkunft, Lagerbewegungen und Abnehmer einer Charge als Zeilen; fremde Charge 404."""
+    from app.core.chargen_kette import kette
+
+    return kette(db, tenant_id, charge_id)
+
+
 @router.get("/{charge_id}", response_model=ChargeOut, summary="Charge abrufen")
 async def get_charge(
     charge_id: str,
@@ -412,14 +448,6 @@ async def delete_charge(
             raise HTTPException(status_code=404, detail="Charge not found")
     except ValueError as fehler:
         raise HTTPException(status_code=409, detail=str(fehler)) from fehler
-
-
-@router.get("/stats/summary", response_model=ChargeOut, summary="Charge stats abrufen")
-async def get_charge_stats(
-    db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)
-) -> dict:
-    repo = ChargeRepository(db, tenant_id)
-    return repo.get_stats()
 
 
 @router.get(

@@ -212,8 +212,9 @@ class PfandBuchungCreate(BaseModel):
 
 
 class FremdwarenCreate(BaseModel):
-    einlagerungs_nr: str
-    eigentuemer_id: str
+    # LG-06 (25.12.2026): Nummer optional (Server vergibt ES-<Datum>-<n>), Menge > 0, Datum vorbelegt mit heute
+    einlagerungs_nr: Optional[str] = None
+    eigentuemer_id: str = Field(..., min_length=1)
     eigentuemer_name: Optional[str] = None
     niederlassung_id: Optional[str] = None
     warehouse_id: Optional[str] = None
@@ -223,9 +224,9 @@ class FremdwarenCreate(BaseModel):
     artikel_bezeichnung: Optional[str] = None
     charge: Optional[str] = None
     einlagerungstyp: str = "fremdware"
-    menge_eingelagert: float
+    menge_eingelagert: float = Field(..., gt=0)
     einheit: Optional[str] = None
-    einlagerungsdatum: date
+    einlagerungsdatum: Optional[date] = None
     geplante_auslagerung: Optional[date] = None
     gebuehr_pro_tag: Optional[float] = None
     gebuehr_einheit: str = "t"
@@ -783,7 +784,9 @@ async def create_fremdwaren_einlagerung(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
-    return _svc(db, tenant_id).create_fremdwaren(data.model_dump())
+    from app.core.fremdware_empfangsschein import pruefe_empfangsschein
+
+    return _svc(db, tenant_id).create_fremdwaren(pruefe_empfangsschein(db, tenant_id, data.model_dump()))
 
 
 @router.put("/einkauf/fremdwaren-einlagerung/{einlagerung_id}", summary="Fremdwaren einlagerung aktualisieren",

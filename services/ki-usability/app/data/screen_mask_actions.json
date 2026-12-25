@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1112,
-    "screens_with_actions": 502,
-    "domains": 52
+    "actions": 1131,
+    "screens_with_actions": 505,
+    "domains": 53
   },
   "actions": [
     {
@@ -7479,6 +7479,72 @@
       }
     },
     {
+      "id": "mask:charge/chargen-verfolgung:kette",
+      "label": "Kette anzeigen",
+      "description": "Kette anzeigen (charge/chargen-verfolgung)",
+      "category": "mask-action",
+      "domain": "charge",
+      "mask": "charge/chargen-verfolgung",
+      "intent_phrases": [
+        "Kette anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "charge/chargen-verfolgung",
+        "actionKey": "kette",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/chargen/{entity_id}/kette",
+          "columns": [
+            {
+              "key": "richtung",
+              "label": "Richtung"
+            },
+            {
+              "key": "stufe",
+              "label": "Stufe"
+            },
+            {
+              "key": "datum",
+              "label": "Datum",
+              "renderKind": "date"
+            },
+            {
+              "key": "beleg",
+              "label": "Beleg"
+            },
+            {
+              "key": "partner",
+              "label": "Lieferant / Kunde"
+            },
+            {
+              "key": "lager",
+              "label": "Lager"
+            },
+            {
+              "key": "menge",
+              "label": "Menge",
+              "renderKind": "number"
+            },
+            {
+              "key": "einheit",
+              "label": "Einheit"
+            },
+            {
+              "key": "charge",
+              "label": "Charge"
+            }
+          ]
+        },
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:charge/liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (charge/liste)",
@@ -12331,6 +12397,74 @@
       }
     },
     {
+      "id": "mask:einkauf/frachtauftraege-liste:aendern",
+      "label": "Ändern",
+      "description": "Ändern (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Ändern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "aendern",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "einkauf.frachtauftrag.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:anlegen",
+      "label": "Frachtauftrag anlegen",
+      "description": "Frachtauftrag anlegen (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Frachtauftrag anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.frachtauftrag.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:aus_lieferschein",
+      "label": "Aus Lieferschein",
+      "description": "Aus Lieferschein (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Aus Lieferschein"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "aus_lieferschein",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege/aus-lieferschein",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.frachtauftrag.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:einkauf/frachtauftraege-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/frachtauftraege-liste)",
@@ -12348,6 +12482,30 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:fracht_ermitteln",
+      "label": "Fracht ermitteln",
+      "description": "Fracht ermitteln (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Fracht ermitteln"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "fracht_ermitteln",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}/fracht-ermitteln",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.frachtauftrag.update",
         "dangerLevel": "safe"
       }
     },
@@ -20140,6 +20298,29 @@
       }
     },
     {
+      "id": "mask:lager/bestandskorrektur:anlegen",
+      "label": "Korrektur buchen",
+      "description": "Korrektur buchen (lager/bestandskorrektur)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/bestandskorrektur",
+      "intent_phrases": [
+        "Korrektur buchen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/bestandskorrektur",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/lager/bestandskorrektur",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.bestandskorrektur.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:lager/bestandskorrektur:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/bestandskorrektur)",
@@ -20158,6 +20339,31 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/bestandskorrektur:stornieren",
+      "label": "Stornieren",
+      "description": "Stornieren (lager/bestandskorrektur)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/bestandskorrektur",
+      "intent_phrases": [
+        "Stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/bestandskorrektur",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/lager/korrekturen/{entity_id}/storno",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.bestandskorrektur.storno",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -21161,6 +21367,49 @@
         "method": null,
         "permission": "logistics:write",
         "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/spediteur-rechnungen:anlegen",
+      "label": "Spediteur-Rechnung erfassen",
+      "description": "Spediteur-Rechnung erfassen (logistik/spediteur-rechnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/spediteur-rechnungen",
+      "intent_phrases": [
+        "Spediteur-Rechnung erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/spediteur-rechnungen",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/logistik/freight-cost/carrier-invoice",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.frachtrechnung.create",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:logistik/spediteur-rechnungen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (logistik/spediteur-rechnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/spediteur-rechnungen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/spediteur-rechnungen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
         "dangerLevel": "safe"
       }
     },
@@ -23108,6 +23357,28 @@
       }
     },
     {
+      "id": "mask:produktion/mischfutter-produktion:anlegen",
+      "label": "Produktionsauftrag anlegen",
+      "description": "Produktionsauftrag anlegen (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Produktionsauftrag anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "produktion.auftrag.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:produktion/mischfutter-produktion:export",
       "label": "CSV-Export",
       "description": "CSV-Export (produktion/mischfutter-produktion)",
@@ -23126,6 +23397,106 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:fertig",
+      "label": "Fertig melden (Charge, Lagerzugang)",
+      "description": "Fertig melden (Charge, Lagerzugang) (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Fertig melden (Charge, Lagerzugang)"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "fertig",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.fertig",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:freigeben",
+      "label": "Freigeben (Komponenten abbuchen)",
+      "description": "Freigeben (Komponenten abbuchen) (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Freigeben (Komponenten abbuchen)"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "freigeben",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.freigeben",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:starten",
+      "label": "Produktion starten",
+      "description": "Produktion starten (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Produktion starten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "starten",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.starten",
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:stornieren",
+      "label": "Stornieren",
+      "description": "Stornieren (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.stornieren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -23503,6 +23874,53 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:rezepte/editor:anlegen",
+      "label": "Rezeptur anlegen",
+      "description": "Rezeptur anlegen (rezepte/editor)",
+      "category": "mask-action",
+      "domain": "rezepte",
+      "mask": "rezepte/editor",
+      "intent_phrases": [
+        "Rezeptur anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "rezepte/editor",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/futter/rezepte",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rezept.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:rezepte/editor:deaktivieren",
+      "label": "Deaktivieren",
+      "description": "Deaktivieren (rezepte/editor)",
+      "category": "mask-action",
+      "domain": "rezepte",
+      "mask": "rezepte/editor",
+      "intent_phrases": [
+        "Deaktivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "rezepte/editor",
+        "actionKey": "deaktivieren",
+        "commandEndpoint": "/api/v1/futter/rezepte/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
+        "permission": "futtermittel.rezept.delete",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -24760,6 +25178,52 @@
       }
     },
     {
+      "id": "mask:versand/versand-avis:abgleichen",
+      "label": "Mit Zustellung abgleichen",
+      "description": "Mit Zustellung abgleichen (versand/versand-avis)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "versand/versand-avis",
+      "intent_phrases": [
+        "Mit Zustellung abgleichen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "versand/versand-avis",
+        "actionKey": "abgleichen",
+        "commandEndpoint": "/api/v1/logistik/versand/avise/{entity_id}/abgleichen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.avis.abgleichen",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:versand/versand-avis:anlegen",
+      "label": "Avis anlegen",
+      "description": "Avis anlegen (versand/versand-avis)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "versand/versand-avis",
+      "intent_phrases": [
+        "Avis anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "versand/versand-avis",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/logistik/versand/avise",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.avis.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:versicherungen/liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (versicherungen/liste)",
@@ -24883,6 +25347,31 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:waage/hofliste:zweitwiegung",
+      "label": "Zweitwiegung",
+      "description": "Zweitwiegung (waage/hofliste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "waage/hofliste",
+      "intent_phrases": [
+        "Zweitwiegung"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "waage/hofliste",
+        "actionKey": "zweitwiegung",
+        "commandEndpoint": "/api/v1/waage/hofliste/offene-wiegungen/{entity_id}/zweitwiegung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "waage.zweitwiegung.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

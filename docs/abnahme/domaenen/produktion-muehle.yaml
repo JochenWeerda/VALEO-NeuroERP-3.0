@@ -51,6 +51,7 @@ prozesse:
       - tests/test_rls_domain_shared.py::test_mandantengrenze_je_tabelle
       - tests/test_rls_domain_shared.py::test_kein_verweis_auf_fremden_eltern
       - tests/test_rezeptur_pruefung.py
+      - tests/test_rezeptur_maske_pruefstand.py
     status: teilweise
     befund: >-
       Die Rezeptur, aus der die Produktion bucht, ist domain_shared.futtermittel_rezepte mit futtermittel_rezept_komponenten
@@ -68,9 +69,10 @@ prozesse:
       mit 100-%-Pruefung bei activate) und feed_rezepturen (feed_rezeptur_service.py, 100-%-Pruefung bei FREIGEGEBEN, nur
       mit MagicMock getestet). Keines davon speist die Produktion.
       Seit 25.12.2026 weist das Speichern (RezeptIn) eine Anteilsumme ungleich 100 % (Toleranz 0,1 Prozentpunkte) und Anteile ausserhalb Min/Max ab und nennt die Differenz (app/core/rezeptur_pruefung.py, tests/test_futter_stamm.py, tests/test_rezeptur_pruefung.py); ein Freigabestatus fehlt weiter.
+      Stand 25.12.2026: rezepte/editor ist die Rezepturliste des Mandanten (GET /futter/rezepte, dieselbe Rezeptur wie der Mischfutterauftrag; vorher zeigte die Maske auf /futtermittel/rezepte, ein zweites Modell ohne Liste) mit Anlage samt Komponententabelle (Einzelfuttermittel per Artikel-Nr., Kennung oder eindeutigem Namen, Anteil in Prozent; der Server loest im Mandanten auf, unbekannt/fremd/mehrdeutig 422, Summe ungleich 100 % 422) und Deaktivieren je Zeile. Jede gespeicherte Komponente traegt damit die Einzelfuttermittel-Verknuepfung, die die Freigabe des Auftrags verlangt. Behoben: die Komponenten wurden ohne Mandant geschrieben (Pflichtspalte seit der RLS-Migration), jede Anlage scheiterte.
     luecken:
-      - text: Rezeptur ist ueber keine Maske erfassbar oder sichtbar — rezepte/editor ist Platzhalter mit falscher Quelle (Kreditoren), der Rezeptur-Reiter des Mischfuttermittels ist ein leerer Stub
-        prio: P1
+      - text: "Rezeptur aendern (neue Version mit Komponenten) in der Maske fehlt - PUT /futtermittel/rezepte/{id} nur per API; der Rezeptur-Reiter des Mischfuttermittels bleibt ein Stub"
+        prio: P2
       - text: Drei konkurrierende Rezeptmodelle (futtermittel_rezepte, feed_recipes, feed_rezepturen) mit eigenen Endpunkten — nur das erste speist Produktion und Lagerbuchung; die anderen haben weder Anbindung noch Datenbanktest
         prio: P2
       - text: Rezeptaenderung ersetzt die Komponenten ohne Versionshistorie (nur Zaehler version); der Rezeptstand zur Produktion ist nur ueber den Verbrauchs-Snapshot des Auftrags nachvollziehbar
@@ -133,6 +135,8 @@ prozesse:
       - tests/test_feed_chain_004.py::TestFeedChain004::test_freigabe_schreibt_inventory_stock_movements
       - tests/test_feed_chain_004.py::TestFeedChain004::test_storno_idempotent_inventory_movements
       - tests/test_rls_domain_shared.py::test_mandantengrenze_je_tabelle
+      - tests/test_feed_production_chain.py::TestFreigabeFailClosed
+      - tests/test_mischfutter_produktion_maske.py
     status: teilweise
     befund: >-
       Der Weg POST /produktion/mischfutter/auftrag, PATCH .../auftrag/{id}/status (erstellt -> freigegeben -> in_produktion ->
@@ -157,14 +161,12 @@ prozesse:
       Auftragsweg /futtermittel/produktion/auftraege (kg, domain_futtermittel.feed_produktionsauftraege, QS-Status bis
       AUSGELAGERT) ohne jede Bestandsbuchung, ohne Maske und nur mit MagicMock getestet.
       Seit 25.12.2026 legt POST /produktion/mischfutter/auftrag nur aus einem aktiven, am Tag gueltigen Rezept mit Anteilsumme 100 % an, sonst 422 mit Gruenden (hinderungsgruende; test_auftrag_abgewiesen_wenn_anteile_nicht_100_prozent in tests/test_feed_production_chain.py).
+      Stand 25.12.2026: Die Freigabe ist fail-closed - eine Komponente ohne Einzelfuttermittel, kein aktives Lager oder eine uebersprungene Komponentenbuchung weisen sie mit 409 zurueck, bevor der Einzelfutter-Bestand sinkt (Rollback); Bestandsfuehrung und Bewegungsbuch laufen nicht mehr auseinander.
+      Die Liste produktion/mischfutter-produktion (Route produktion/mischfutter) legt Produktionsauftraege an (Rezept aus der Rezeptauswahl, Menge, Chargen-Nr.) und fuehrt sie je Zeile durch den Status: Freigeben (Komponentenabzug, mit Bestaetigung), Produktion starten, Fertig melden (Charge und Fertigwarenzugang, mit Bestaetigung), Stornieren; sie zeigt die Chargen-Nr. statt der internen Charge-ID.
     luecken:
-      - text: Produktionsauftrag ist ueber die Oberflaeche weder anlegbar noch freigebbar oder stornierbar — Maske produktion/mischfutter ist eine nur lesende Liste, die Hooks in lib/api/produktion.ts haben keinen Aufrufer, das Leitstand-Freigeben bucht nichts
-        prio: P1
-      - text: Komponenten ohne einzelfutter_id werden weder geprueft noch abgebucht, und eine Freigabe ohne aktives Lager (ok False) laesst den Einzelfutter-Bestand sinken, ohne dass eine Lagerbewegung entsteht — Bestandsfuehrung und Bewegungsbuch laufen still auseinander
-        prio: P1
-      - text: Urheber der Freigabe und der Lagerbuchung kommen aus dem Body (freigegeben_von) statt aus dem Token, erstellt_von bleibt leer, kein Grund beim Storno; kein Test auf Rolle (403) und fremden Mandanten der Produktionsendpunkte
+      - text: "Zeilenaktion zum Oeffnen von Charge oder Trace fehlt in der Produktionsauftragsliste"
         prio: P2
-      - text: Maske zeigt die interne Charge-ID statt der Chargen-Nr. (Spalte charge_id, nicht chargen_id) und keine Zeilenaktion zum Oeffnen von Charge oder Trace
+      - text: Urheber der Freigabe und der Lagerbuchung kommen aus dem Body (freigegeben_von) statt aus dem Token, erstellt_von bleibt leer, kein Grund beim Storno; kein Test auf Rolle (403) und fremden Mandanten der Produktionsendpunkte
         prio: P2
       - text: get_verfuegbarkeit und get_rezepte schlucken jede Ausnahme und liefern eine leere Liste (kein Fehler fuer den Nutzer)
         prio: P2
@@ -230,6 +232,7 @@ prozesse:
       - tests/test_production_control_mask_commands.py::test_ohne_bearbeitungsrolle_kein_schreiben
       - tests/test_production_control_mask_commands.py::test_unerlaubter_uebergang_trockenlauf_fremder_mandant
       - tests/test_production_control.py::test_status_transition_contract_covers_rework
+      - tests/test_feed_production_chain.py::TestLeitstandFuehrtDenAuftrag
     status: teilweise
     befund: >-
       /production-control (production_control.py, production_control_service.py): Vorgaenge registrieren, Seite, Kennzahlen,
@@ -247,11 +250,8 @@ prozesse:
       produktion/produktionsleitstand hat die Zeilenaktionen freigeben, starten, fertig, Nachbearbeitung, Ursprung, Drucken
       (Seite produktionsleitstand.tsx), fragt den Grund per window.prompt und bricht bei weniger als fuenf Zeichen ohne Meldung
       ab; sie steht nicht in route-aliases.json. Browserkette fehlt.
+      Stand 25.12.2026: Ein Statuswechsel im Leitstand an einem synchronisierten Mischfutterauftrag laeuft ueber den bestandsfuehrenden Auftragsweg (wechsle_auftragsstatus, derselbe wie PATCH .../auftrag/{id}/status): Freigeben bucht die Komponenten ab, Fertig meldet Charge und Fertigwarenzugang, Storno storniert; lehnt der Auftragsweg ab (z. B. Unterdeckung, 409), bleibt auch der Leitstand stehen. Ein Rueckschritt nach Nacharbeit laesst den weiter stehenden Auftrag unberuehrt. Der Sync uebernimmt den Auftragsstatus auch fuer bestehende Vorgaenge (Pause und Nacharbeit kennt nur der Leitstand und bleiben erhalten).
     luecken:
-      - text: Leitstand-Status und Mischfutterauftrag laufen auseinander — Statuswechsel im Leitstand buchen nichts und schreiben nicht zurueck, der Sync uebernimmt den Status nur beim Einfuegen
-        prio: P1
-      - text: Sync Mischfutterauftraege -> Leitstand ohne Datenbanktest (nur MagicMock)
-        prio: P2
       - text: Vorgangsarten stock_transfer, batch_posting, rework und mill_run haben keinen Buchungsweg und keine Erfassungsmaske (Registrieren nur per API)
         prio: P2
       - text: Maske produktion/produktionsleitstand steht nicht in route-aliases.json und damit nicht im Masken-Inventar

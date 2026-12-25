@@ -282,6 +282,15 @@ async def update_auftrag_status(
     db: Session = Depends(get_db),
 ):
     """Produktionsauftrag-Status ändern. Bei 'freigegeben' wird Bestand abgezogen."""
+    return wechsle_auftragsstatus(auftrag_id, payload, tenant_id, db)
+
+
+def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn, tenant_id: str, db: Session):
+    """Statuswechsel des Mischfutterauftrags mit Komponentenabzug, Charge und Fertigwarenzugang.
+
+    Ein Weg fuer den Endpunkt und den Produktionsleitstand (PM-07, 25.12.2026): vorher schaltete der Leitstand nur
+    seine Projektion weiter, ohne dass Auftrag, Bestand oder Charge sich aenderten.
+    """
     auftrag = db.query(ProduktionsAuftrag).filter(
         and_(ProduktionsAuftrag.id == auftrag_id, ProduktionsAuftrag.tenant_id == tenant_id)
     ).first()
@@ -315,10 +324,20 @@ async def update_auftrag_status(
                     status_code=409,
                     detail={"message": "Unzureichende Komponentenbestände bei Freigabe", "fehlend": fehlend},
                 )
-            chain.apply_verbrauch(snapshot, richtung=-1)
+            # PM-04 (25.12.2026): fail-closed. Eine Komponente ohne Einzelfuttermittel wurde weder geprueft noch
+            # abgebucht, und ohne aktives Lager sank der Einzelfutter-Bestand ohne Lagerbewegung - Bestandsfuehrung
+            # und Bewegungsbuch liefen still auseinander.
+            ohne_stamm = [str(r.get("name")) for r in snapshot if not r.get("einzelfutter_id")]
+            if ohne_stamm:
+                raise HTTPException(status_code=409, detail={
+                    "message": "Komponenten ohne Einzelfuttermittel lassen sich nicht abbuchen",
+                    "komponenten": ohne_stamm})
             inv_link = FeedInventoryLinkService(db, tenant_id)
+            if not inv_link.resolve_warehouse_id():
+                raise HTTPException(status_code=409, detail="Kein aktives Lager fuer die Komponentenbuchung")
+            chain.apply_verbrauch(snapshot, richtung=-1)
             try:
-                inv_link.book_snapshot_movements(
+                buchung = inv_link.book_snapshot_movements(
                     snapshot=snapshot,
                     direction=-1,
                     production_order_id=auftrag.id,
@@ -328,6 +347,11 @@ async def update_auftrag_status(
                 # Lagerbestand reicht nicht (Buchungsdienst, 25.11.2026) - Freigabe ohne Teilbuchung zurueckweisen.
                 db.rollback()
                 raise HTTPException(status_code=409, detail=f"Lagerbestand reicht nicht: {fehler}") from fehler
+            if not buchung.get("ok") or buchung.get("skipped"):
+                db.rollback()
+                raise HTTPException(status_code=409, detail={
+                    "message": "Komponentenbuchung unvollstaendig - Freigabe zurueckgewiesen",
+                    "uebersprungen": buchung.get("skipped") or [buchung.get("reason")]})
             auftrag.verbrauch = snapshot
             auftrag.bestands_abzug_erfolgt = True
         auftrag.freigegeben_von = payload.freigegeben_von

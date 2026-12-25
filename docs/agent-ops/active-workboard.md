@@ -11,6 +11,49 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
+
+KS-02 (P1): `kontrakte/positionen` als Kontraktvergleich EK/VK je Artikel (`/kontrakte/positionen/artikel`), Preis
+mengengewichtet, stornierte Bewegungen ausgenommen, statische GET-Routen vor `/{contract_id}`. PM-01 (P1):
+`rezepte/editor` mit Anlage (Komponenten in Prozent, Einzelfuttermittel im Mandanten aufgeloest) und Deaktivieren. LG-10 (P1):
+`charge/chargen-verfolgung` mit Kette je Charge (`/chargen/{id}/kette`, `app/core/chargen_kette.py`). LO-06 (P1): Frachtbrief-PDF
+(`/logistik/frachtbriefe/{id}/druck`). LO-10 (P1, Teil): Maske `logistik/spediteur-rechnungen`; Gutschrift und
+Sammelabrechnung bleiben offen.
+
+## M4-EW01-HOFLISTE-20261225 — zur CI-Abnahme, Claude (M4)
+
+EW-01 (P1): `waage/hofliste` als Arbeitsliste der offenen Wiegungen (`/waage/hofliste/offene-wiegungen`) mit
+Zweitwiegung je Zeile (`app/core/hofliste_offene_wiegungen.py`: Tara/Brutto, Netto, Wiegeschein schliessen, Hofliste
+gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstandwechsel am Mischfutterauftrag ueber
+`wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`). EK-05 (P1):
+Sammelrechnung aus mehreren Wareneingaengen belegt; Drei-Wege-Abgleich zaehlte sie doppelt (behoben).
+
+## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach
+Zustellung (`/avise/{avis}/abgleichen`, `app/core/lieferavis_abgleich.py`); Maske `versand/versand-avis` legt an und
+gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag ermittelt Fracht nach Spediteurtarif
+(`/frachtauftraege/{id}/fracht-ermitteln`). Offen LO-09: Staffelzeilen der Frachttabelle im Browser.
+
+## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
+
+LG-06 (P1): Empfangsschein der Fremdeinlagerung in `lager/fremdware` erfassen (`EmpfangsscheinDialog`); Server prueft
+Lager, Eigentuemer (Kundennummer) und Artikel im Mandanten (422), Nummer fortlaufend `ES-<Datum>-<n>`, doppelt 409
+(`app/core/fremdware_empfangsschein.py`). Offen P2: mehrere Positionen, L3-Druck.
+
+## M4-LG04-BESTANDSKORREKTUR-MASKE-20261225 — zur CI-Abnahme, Claude (M4)
+
+LG-04 (2x P1): `lager/bestandskorrektur` (auch Route `inventory/adjust`) liest `/lager/korrekturen` beschriftet und bucht
+Korrekturen (Lager, Artikelnummer, Menge, Grund, Charge), Storno je Zeile; Artikel/Lager im Mandanten aufgeloest (422).
+Bewertete Korrektur und Inventur bestehen seit M3 (Entwurf zum gleitenden Durchschnitt) - Blaetter LG-04/LG-07 nachgezogen.
+
+## M4-LO05-FRACHTAUFTRAG-BELEG-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-05 (2x P1): Frachtauftrag aus dem Einkaufslieferschein (`POST /einkauf/frachtauftraege/aus-lieferschein[/{id}]`,
+Migration `frachtauftrag_belegbezug_20261225`: lieferschein_id je Lieferschein eindeutig, gewicht_kg, fracht_preis >= 0);
+Maske `einkauf/frachtauftraege-liste` mit Anlegen, Aus Lieferschein und Aendern. Rundreise der Migration gruen.
+Offen P2: Positionen, Tour und Frachtbrief am Frachtauftrag.
+
 ## M4-LO07-VERLADUNG-TEST-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-07: Datenbanktest fuer die Verladung-Endpunkte (`tests/test_verladung_pruefstand.py`: CRUD, Mandantengrenze, Rolle,
@@ -21,7 +64,9 @@ Verladung beginnen, Verladen melden; Status nur im Wertebereich.
 
 PM-05 (P1): Fertigmeldung bucht den Zugang des Mischfutters mit Charge ins Lager der Komponenten
 (`FeedInventoryLinkService.book_finished_goods`, idempotent ueber Buchungsschluessel); Artikel aus Mischfutter/Rezept,
-bei Bedarf angelegt. Nachweis: `TestFertigwarenzugang` in `tests/test_feed_production_chain.py` (Pruefstand gruen).
+bei Bedarf angelegt. PM-04: Freigabe fail-closed (Komponente ohne Einzelfutter, kein Lager, uebersprungene
+Buchung = 409 ohne Bestandsabzug; `TestFreigabeFailClosed`). PM-04 Maske: Produktionsauftraege anlegen, freigeben,
+starten, fertig melden, stornieren (`produktion/mischfutter-produktion`). Nachweis: `TestFertigwarenzugang` in `tests/test_feed_production_chain.py` (Pruefstand gruen).
 
 ## M4-LO03-TOUR-AENDERN-20261225 — zur CI-Abnahme, Claude (M4)
 

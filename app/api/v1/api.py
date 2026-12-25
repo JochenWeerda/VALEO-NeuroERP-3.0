@@ -2393,6 +2393,8 @@ api_router.include_router(transporte.router, tags=["transporte", "fahrer"])
 # Kontrakte — Amendments & Amendment-Templates
 from app.api.v1.endpoints import kontrakte_auswahl  # noqa: E402
 api_router.include_router(kontrakte_auswahl.router, tags=["kontrakte"])  # vor kontrakte: feste Pfade zuerst
+from app.api.v1.endpoints import kontrakte_positionen  # noqa: E402
+api_router.include_router(kontrakte_positionen.router, tags=["kontrakte"])  # vor kontrakte: /positionen (KS-02)
 from app.api.v1.endpoints import kontrakte  # noqa: E402
 api_router.include_router(kontrakte.router, tags=["kontrakte"])
 

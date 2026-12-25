@@ -200,11 +200,10 @@ prozesse:
       migrierte Umgebungen) und verbirgt damit Fehler vor dem Nutzer. Es gibt keinen Test fuer Frachtauftraege (kein Treffer in
       tests/). Der Beleg-Pfad Frachtauftrag aus der Bestellung ist auch im Blatt einkauf als Luecke gefuehrt.
       Stand 25.12.2026: Endpunkte gegen den Pruefstand belegt (Anlegen/Lesen/Aendern/Loeschen, fremder Mandant 404, Nummer je Mandant eindeutig - doppelt 409 statt 500 -, Pflichtfeld 422); die Liste gibt Datenbankfehler nicht mehr still als leere Liste zurueck.
+      Stand 25.12.2026: POST /einkauf/frachtauftraege/aus-lieferschein/{id} (Maskenweg: aus-lieferschein mit Lieferscheinnummer, Kopfaktion Aus Lieferschein) leitet den Frachtauftrag aus dem Einkaufslieferschein ab - Belegbezug lieferschein_id (je Lieferschein hoechstens einer, 409), Belegnummer, Niederlassung, Lade- und Liefertermin, Lieferant, Gewicht aus summe_gewicht; Frachtpreis und Gewicht nicht negativ (Pruefbedingungen, Migration frachtauftrag_belegbezug_20261225). Die Liste einkauf/frachtauftraege-liste legt an und aendert (Spediteur, Kontakt, Termine, Preis).
     luecken:
-      - text: "Frachtauftrag entsteht nicht aus Bestellung oder Lieferschein (L3-Schaltflaeche): keine Belegverknuepfung, keine Positionen, kein Gewicht, kein Preis, keine Verbindung zu Tour und Frachtbrief"
-        prio: P1
-      - text: "Beide Routen zeigen die Platzhaltermaske einkauf/frachtauftraege-liste; Anlegen und Aendern ist im Browser nicht moeglich"
-        prio: P1
+      - text: "Positionen des Lieferscheins und Verbindung zu Tour und Frachtbrief am Frachtauftrag fehlen (nur Kopf, Gewicht und Preis)"
+        prio: P2
       - text: "Uebergabe des Frachtauftrags an den Spediteur (Druck, E-Mail) fehlt; die Nummer ist je Mandant eindeutig (uq_einkauf_frachtauftrag_nr_tenant, doppelt = 409)"
         prio: P2
 
@@ -219,6 +218,7 @@ prozesse:
       - tests/test_log_frachtbrief.py::test_status_transition_is_applied
       - tests/test_log_frachtbrief.py::test_status_patch_rejects_invalid_enum
       - tests/test_frachtbrief_service.py::test_vollstaendige_verladung_ist_bereit
+      - tests/test_log_frachtbrief.py::TestFrachtbriefeEndpoint::test_druck_liefert_den_frachtbrief_als_pdf
     status: teilweise
     befund: >-
       Der Frachtbrief-Vertrag ist gegen PostgreSQL geprueft: Anlegen und Liste, doppelte Nummer liefert 409, Statusuebergang
@@ -230,9 +230,10 @@ prozesse:
       rendert ebenfalls nur die Liste. update_frachtbrief_status prueft nur den Wertebereich, keine Uebergaenge. Im Code gibt es
       keinen Beleg-Renderer (PDF, Druck) fuer den Frachtbrief und keinen Versand an den Spediteur (kein Treffer ausserhalb von
       Service, Endpunkt und Masken).
+      Stand 25.12.2026: logistik/frachtbriefe druckt je Zeile den Frachtbrief als PDF (GET /logistik/frachtbriefe/{id oder Nummer}/druck, app/core/frachtbrief_druck.py): Absender, Empfaenger, Transportgut, Menge, Kennzeichen, Lieferschein- und Tourbezug, Unterschriftsfelder Absender, Frachtfuehrer, Empfaenger nach CMR-Gliederung; unbekannt oder fremd 404.
     luecken:
-      - text: "Kein Druck, PDF oder Versand des Frachtbriefs (Speditionsauftrag) an den Spediteur im Code gefunden; Maske ist reine Liste mit Export"
-        prio: P1
+      - text: "Versand des Frachtbriefs an den Spediteur (Mail ueber sende_mail) fehlt; der Frachtbrief fuehrt weder Spediteur noch dessen Adresse"
+        prio: P2
       - text: "Frachtbrief ist im Browser nicht anlegbar oder aenderbar (logistik/frachtbrief/neu rendert die Liste, Statuswechsel nur ueber die API)"
         prio: P2
       - text: "Statuswechsel ohne Uebergangspruefung (update_frachtbrief_status prueft nur den Wertebereich)"
@@ -272,6 +273,9 @@ prozesse:
     routen: [versand/versand-avis]
     rolle: SCHREIBEN LOGISTIK (/logistik/versand/*); Mandant aus dem Token
     nachweise: []
+    nachweise:
+      - tests/test_lieferavis_abgleich_pruefstand.py
+      - tests/test_versand_avis_maske.py
     status: teilweise
     befund: >-
       app/api/v1/endpoints/versandprofile.py verwaltet Versandprofile (Anlegen, Deaktivieren ueber den versionierten Weg mit
@@ -284,14 +288,11 @@ prozesse:
       Versandprofil-Versand selbst (E-Mail, Fax, EDI) ist im Code nicht an ein Senden angeschlossen. Es gibt keinen Datenbanktest
       fuer Avise; test_versandprofil_commands.py ist Mock-gestuetzt (nicht gezaehlt), die Browser-Specs fachliche-vertiefung-*
       fangen das Backend ab (nicht gezaehlt).
+      Stand 25.12.2026: Ein Avis wird beim Anlegen an den Verkaufslieferschein (DocFlow sales_delivery, Nummer oder ID, im eigenen Mandanten; unbekannt oder fremd = 422) und die Tour gebunden, deren Stopp ihn ausliefert (Migration lieferavis_beleg_tour_20261225: lieferschein_id, tour_id, zugestellt_am). POST /logistik/versand/avise/{avis}/abgleichen schliesst das Avis ab, sobald der Stopp zugestellt ist (ABGELIEFERT/GELIEFERT, Zustellzeit aus dem Stopp), sucht eine spaeter geplante Tour nach und meldet sonst 409 mit dem Stand. Die Maske versand/versand-avis legt Avise an und gleicht je Zeile ab. Nebenbei behoben: die vergebene Avis-Nr. nahm den Zeitanteil der UUIDv7 und kollidierte bei zwei Avisen kurz hintereinander (409).
     luecken:
-      - text: "Lieferavis ist nicht mit Lieferschein oder Tour verknuepft (nur Textspalte lieferschein_nr); kein Abgleich nach Wareneingang oder Zustellung"
-        prio: P1
-      - text: "Kein Datenbanktest fuer Avise und Versandprofile (Anlegen, Statuswechsel, Mandantengrenze)"
+      - text: "Versandprofile (SMTP, Fax, EDI) werden nicht zum Senden des Avis verwendet; Anlegen eines Versandprofils im Browser fehlt"
         prio: P2
       - text: "Versand-Avis kann nicht gedruckt oder versendet werden; Versandprofile (SMTP, Fax, EDI) werden nirgends zum Senden verwendet"
-        prio: P2
-      - text: "Avis und Versandprofil sind im Browser nicht anlegbar (Aktionen nicht verfuegbar); Statuswechsel nur ueber die API"
         prio: P2
       - text: "avis_status prueft keine Uebergaenge (bestaetigt zurueck auf offen moeglich), nur abgeschlossene Avise sind gesperrt"
         prio: P3
@@ -307,6 +308,7 @@ prozesse:
       - tests/test_logistics_integration.py::test_freight_tariff_cancel_soft_and_excludes_from_simulate
       - tests/test_rls_domain_logistics.py::test_frachttarife_und_spediteur_rechnung
       - tests/test_rls_domain_ops_teil2.py::test_frachttarife_und_rahmenvertraege_im_eigenen_mandanten
+      - tests/test_einkauf_frachtauftraege.py
     status: teilweise
     befund: >-
       Es gibt drei getrennte Frachtpreis-Speicher: domain_logistics.freight_tariffs (Spediteur, Gewichtsstaffel, Berechnung und
@@ -323,9 +325,10 @@ prozesse:
       und Outbox, ist aber nur mit Mock-Datenbank getestet (test_mcp_mask_ce_sanctions_fracht.py, nicht gezaehlt); die Maske hat
       kein Datenbankspec (page.route-Spec nicht gezaehlt). Die Strecke-Frachttarif-Maske strecke/speditionen-fracht-preise ist
       im Blatt kontrakte-strecke als Platzhalter gefuehrt.
+      Stand 25.12.2026: Der Frachtauftrag ermittelt seine Fracht (POST /einkauf/frachtauftraege/{id}/fracht-ermitteln, Zeilenaktion Fracht ermitteln mit PLZ Belade- und Entladestelle): aktiver Tarif des Spediteurs aus freight_tariffs (Zone, Gewichtsstaffel, Preis je 100 kg, Mindestfracht) auf das Gewicht des Auftrags, Ergebnis als fracht_preis; ohne Spediteur oder Gewicht 422, ohne Tarif 404, fremder Mandant 404. Gewicht und Frachtpreis stehen als Spalten in der Liste.
     luecken:
-      - text: "Frachtermittlung ist nirgends angebunden: lookup_frachttabelle und calculate_freight werden von Lieferschein, Tour und Faktura nicht aufgerufen — Frachtkosten entstehen nur durch manuelle Eingabe"
-        prio: P1
+      - text: "Lieferschein, Tour und Faktura rufen die Frachtermittlung nicht selbst auf (nur der Frachtauftrag)"
+        prio: P2
       - text: "Frachttabelle ohne Staffelzeilen im Browser unbrauchbar: Aktion Position anlegen ist nicht verfuegbar, Zuordnung und Tarif-Anlage nur per API"
         prio: P1
       - text: "Drei konkurrierende Frachtpreis-Speicher (freight_tariffs, logistik_frachttabellen, strecke_speditionen) ohne Beziehung zueinander"
@@ -344,6 +347,7 @@ prozesse:
     rolle: SCHREIBEN LOGISTIK (POST /logistik/freight-cost/carrier-invoice); Mandant aus dem Token
     nachweise:
       - tests/test_rls_domain_logistics.py::test_frachttarife_und_spediteur_rechnung
+      - tests/test_rls_domain_logistics.py::test_spediteur_rechnung_in_der_maskenliste
     status: teilweise
     befund: >-
       logistics_freight.py create_carrier_invoice erfasst eine Spediteur-Eingangsrechnung zur Tour (404 fuer fremde Tour, 409 bei
@@ -356,8 +360,9 @@ prozesse:
       oder Frachtabrechnung ueber mehrere Touren (Suche nach Frachtabrechnung und Frachtgutschrift in app/ ohne Treffer). Einen
       HTTP-Happy-Path-Test fuer die Rechnung (Betraege, Buchung) gibt es nicht, nur den Mandantentest. Der Test mit
       Mock-Datenbank (test_logistics_tour_freight.py) zaehlt nicht.
+      Stand 25.12.2026: logistik/spediteur-rechnungen (Navigation Logistik) listet die Spediteur-Rechnungen des Mandanten mit Netto, Vorsteuer, Brutto, Status und FiBu-Entwurf und erfasst eine Rechnung zur Tour (Tourauswahl, Spediteur, Nummer, Datum, Betraege) ueber POST /logistik/freight-cost/carrier-invoice.
     luecken:
-      - text: "Spediteur-Rechnung und Frachtabrechnung sind im Browser nicht bedienbar (kein Frontend-Aufruf, keine Maske); Gutschrift an den Spediteur und Sammelabrechnung ueber mehrere Touren fehlen"
+      - text: "Gutschrift an den Spediteur und Sammelabrechnung ueber mehrere Touren fehlen (eine Spediteur-Rechnung bezieht sich auf genau eine Tour)"
         prio: P1
       - text: "Kein Soll-Ist-Vergleich der Spediteur-Rechnung mit der berechneten Fracht (calculate_freight/simulate_freight), keine Freigabe bei Abweichung"
         prio: P2

@@ -100,6 +100,41 @@ def list_frachtbriefe(
     return [FrachtbriefOut.model_validate(dict(r)) for r in rows]
 
 
+class FrachtbriefDruckOut(BaseSchema):
+    dateiname: str
+    pdf: str = Field(description="PDF base64-kodiert")
+
+
+@router.get(
+    "/frachtbriefe/{frachtbrief_id}/druck",
+    response_model=FrachtbriefDruckOut,
+    summary="Frachtbrief als PDF (LO-06)",
+)
+def drucke_frachtbrief(
+    frachtbrief_id: str,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> FrachtbriefDruckOut:
+    """Frachtbrief nach Kennung oder Nummer im Mandanten als PDF; fremd oder unbekannt 404."""
+    import base64
+
+    from app.core.frachtbrief_druck import dateiname, frachtbrief_pdf
+
+    try:
+        zeile = db.execute(
+            text("SELECT * FROM domain_logistics.frachtbriefe WHERE tenant_id = :t AND (id::text = :r OR nummer = :r) "
+                 "ORDER BY (id::text = :r) DESC LIMIT 1"),
+            {"t": tenant_id, "r": frachtbrief_id},
+        ).mappings().first()
+    except SQLAlchemyError as exc:
+        raise _db_unavailable(exc, db) from exc
+    if zeile is None:
+        raise HTTPException(status_code=404, detail=f"Frachtbrief {frachtbrief_id} nicht gefunden")
+    frachtbrief = dict(zeile)
+    return FrachtbriefDruckOut(dateiname=dateiname(frachtbrief),
+                               pdf=base64.b64encode(frachtbrief_pdf(frachtbrief)).decode("ascii"))
+
+
 @router.post(
     "/frachtbriefe",
     response_model=FrachtbriefOut,

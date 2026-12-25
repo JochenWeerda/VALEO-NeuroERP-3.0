@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (846 Masken).
+> Generiert aus `app/core/screen_definitions.py` (847 Masken).
 
 ## Übersicht
 
@@ -294,7 +294,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `betrieb/standorte` | Standorte | operations | niedrig | — | `GET /api/v1/masks/betrieb/standorte/agent-contract` |
 | `betrieb/unterweisungen` | Unterweisungen | operations | niedrig | — | `GET /api/v1/masks/betrieb/unterweisungen/agent-contract` |
 | `betrieb/wartungsplan` | Wartungsplan | operations | niedrig | — | `GET /api/v1/masks/betrieb/wartungsplan/agent-contract` |
-| `charge/chargen-verfolgung` | Chargen verfolgung | charge | niedrig | — | `GET /api/v1/masks/charge/chargen-verfolgung/agent-contract` |
+| `charge/chargen-verfolgung` | Chargenverfolgung | charge | niedrig | — | `GET /api/v1/masks/charge/chargen-verfolgung/agent-contract` |
 | `charge/etiketten` | Etiketten | inventory | niedrig | — | `GET /api/v1/masks/charge/etiketten/agent-contract` |
 | `charge/liste` | Chargen | lager | niedrig | — | `GET /api/v1/masks/charge/liste/agent-contract` |
 | `charge/mischung` | Chargen-Mischung | inventory | niedrig | — | `GET /api/v1/masks/charge/mischung/agent-contract` |
@@ -638,7 +638,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `kontrakte/kontraktklassen` | Kontraktklassen | agrar | niedrig | — | `GET /api/v1/masks/kontrakte/kontraktklassen/agent-contract` |
 | `kontrakte/kontraktklassen-liste` | Kontraktklassen | agrar | niedrig | — | `GET /api/v1/masks/kontrakte/kontraktklassen-liste/agent-contract` |
 | `kontrakte/mengenzeitraeume` | Kontrakt-Mengenzeiträume und Zu-/Abschläge | kontrakte | mittel | — | `GET /api/v1/masks/kontrakte/mengenzeitraeume/agent-contract` |
-| `kontrakte/positionen` | KontraktPositionsmonitor | kontrakte | niedrig | — | `GET /api/v1/masks/kontrakte/positionen/agent-contract` |
+| `kontrakte/positionen` | Kontraktvergleich EK/VK | kontrakte | niedrig | — | `GET /api/v1/masks/kontrakte/positionen/agent-contract` |
 | `labor/proben-liste` | Laborproben | qualitaet | niedrig | — | `GET /api/v1/masks/labor/proben-liste/agent-contract` |
 | `lager/article-stock` | Artikelbestand | lager | niedrig | `inventory-to-settlement` | `GET /api/v1/masks/lager/article-stock/agent-contract` |
 | `lager/artikelvorlagen` | Artikelvorlagen | lager | niedrig | — | `GET /api/v1/masks/lager/artikelvorlagen/agent-contract` |
@@ -674,6 +674,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `logistik/frachtbrief` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbrief/agent-contract` |
 | `logistik/frachtbriefe` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbriefe/agent-contract` |
 | `logistik/frachttabellen` | Frachttabellen | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttabellen/agent-contract` |
+| `logistik/spediteur-rechnungen` | Spediteur-Rechnungen | logistics | mittel | — | `GET /api/v1/masks/logistik/spediteur-rechnungen/agent-contract` |
 | `logistik/tour-fracht-arbeitsraum` | Tour & Fracht | logistics | niedrig | — | `GET /api/v1/masks/logistik/tour-fracht-arbeitsraum/agent-contract` |
 | `logistik/tourenplanung` | Tourenplanung | logistics | niedrig | — | `GET /api/v1/masks/logistik/tourenplanung/agent-contract` |
 | `logistik/verladung` | Verladung | logistics | niedrig | — | `GET /api/v1/masks/logistik/verladung/agent-contract` |
@@ -753,7 +754,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `reports` | Reports | workspace | niedrig | — | `GET /api/v1/masks/reports/agent-contract` |
 | `reports/ReportsDashboardCharts` | ReportsDashboardCharts | reports | niedrig | — | `GET /api/v1/masks/reports/ReportsDashboardCharts/agent-contract` |
 | `reports/deckungsbeitrag` | Deckungsbeitrag | reports | niedrig | — | `GET /api/v1/masks/reports/deckungsbeitrag/agent-contract` |
-| `rezepte/editor` | Grunddaten | rezepte | niedrig | — | `GET /api/v1/masks/rezepte/editor/agent-contract` |
+| `rezepte/editor` | Rezepturen | rezepte | niedrig | — | `GET /api/v1/masks/rezepte/editor/agent-contract` |
 | `rezepte/rezept` | Rezept | produktion | niedrig | — | `GET /api/v1/masks/rezepte/rezept/agent-contract` |
 | `sales/auftrag-lieferschein-abgleich` | Auftrag lieferschein abgleich | sales | niedrig | — | `GET /api/v1/masks/sales/auftrag-lieferschein-abgleich/agent-contract` |
 | `sales/auftragskette` | Auftragskette | sales | niedrig | — | `GET /api/v1/masks/sales/auftragskette/agent-contract` |
@@ -8078,7 +8079,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `waage/hofliste` — Hofliste Waage
 
-**Zweck:** Hofliste Waage: Eintraege finden und Details oeffnen.
+**Zweck:** Hofliste der Waage: offene Wiegungen sehen und die Zweitwiegung buchen.
 
 | | |
 |---|---|
@@ -8090,7 +8091,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/waage/hofliste`
+- `list` → `/api/v1/waage/hofliste/offene-wiegungen`
 
 **MCP-Tools (Domäne):**
 
@@ -8104,8 +8105,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche offenen Hofliste Waage?
-- Zeige aktuelle Hofliste Waage.
+- Welche Fahrzeuge warten auf die Zweitwiegung?
+- Seit wann steht das Fahrzeug auf dem Hof?
 
 **Actions:**
 
@@ -8401,9 +8402,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ## Domäne: charge
 
-### `charge/chargen-verfolgung` — Chargen verfolgung
+### `charge/chargen-verfolgung` — Chargenverfolgung
 
-**Zweck:** Chargen verfolgung mandantensicher als Kontroll-Worklist abarbeiten.
+**Zweck:** Chargenverfolgung mandantensicher als Kontroll-Worklist abarbeiten.
 
 | | |
 |---|---|
@@ -8415,13 +8416,13 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `entity` → `/api/v1/chargen/stats/summary`
-- `items` → `/api/v1/chargen/stats/summary`
+- `entity` → `/api/v1/chargen`
+- `items` → `/api/v1/chargen`
 
 **Beispiel-Prompts:**
 
-- Zeige offene Chargen verfolgung.
-- Was ist in Chargen verfolgung faellig?
+- Zeige offene Chargenverfolgung.
+- Was ist in Chargenverfolgung faellig?
 
 ---
 
@@ -14181,7 +14182,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `einkauf/frachtauftraege-liste` — Frachtauftraege
 
-**Zweck:** Frachtauftraege: Eintraege finden und Details oeffnen.
+**Zweck:** Frachtauftraege an Spediteure anlegen und pflegen (Beleg, Spediteur, Lade- und Liefertermin).
 
 | | |
 |---|---|
@@ -14211,6 +14212,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Frachtauftrag anlegen | safe | nein | `/api/v1/einkauf/frachtauftraege` |
+| `aus_lieferschein` | Aus Lieferschein | safe | nein | `/api/v1/einkauf/frachtauftraege/aus-lieferschein` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
@@ -19363,7 +19366,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `produktion/mischfutter-produktion` — Mischfutter-Produktion
 
-**Zweck:** Produktionsauftraege verfolgen: Was ist produziert, abgebucht und gebucht?
+**Zweck:** Produktionsauftraege anlegen, freigeben, fertig melden und verfolgen: Was ist produziert, abgebucht und gebucht?
 
 | | |
 |---|---|
@@ -19386,6 +19389,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Produktionsauftrag anlegen | safe | nein | `/api/v1/produktion/mischfutter/auftrag` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
@@ -20362,9 +20366,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `kontrakte/positionen` — KontraktPositionsmonitor
+### `kontrakte/positionen` — Kontraktvergleich EK/VK
 
-**Zweck:** KontraktPositionsmonitor im kontrakte-Bereich finden und auswerten.
+**Zweck:** Je Artikel sehen, ob Einkaufs- und Verkaufskontrakte sich decken (Long/Short) und zu welchem Spread.
 
 | | |
 |---|---|
@@ -20376,11 +20380,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/kontrakte`
+- `list` → `/api/v1/kontrakte/positionen/artikel`
 
 **Beispiel-Prompts:**
 
-- Zeige KontraktPositionsmonitor.
+- Wo sind wir short?
+- Zeige den Spread je Artikel.
 - Filtere die Liste.
 
 **Actions:**
@@ -21367,7 +21372,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `lager/bestandskorrektur` — Bestandskorrektur
 
-**Zweck:** Bestandskorrektur im lager-Bereich finden und auswerten.
+**Zweck:** Bestandsdifferenzen mit Grund buchen und Korrekturen nachvollziehen oder stornieren.
 
 | | |
 |---|---|
@@ -21379,7 +21384,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/lager/bestaende`
+- `list` → `/api/v1/lager/korrekturen`
 
 **MCP-Tools (Domäne):**
 
@@ -21390,13 +21395,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige Bestandskorrektur.
+- Welche Korrekturen wurden diese Woche gebucht?
 - Filtere die Liste.
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Korrektur buchen | safe | nein | `/api/v1/lager/bestandskorrektur` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
@@ -22933,6 +22939,46 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `logistik/spediteur-rechnungen` — Spediteur-Rechnungen
+
+**Zweck:** Spediteur-Rechnungen zur Tour erfassen und sehen, welche einen Buchungsentwurf haben.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/logistik/spediteur-rechnungen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/logistik/spediteur-rechnungen/agent-contract` |
+| Readiness | `GET /api/v1/masks/logistik/spediteur-rechnungen/readiness` |
+| Rollout-Route | `/mask-rollout/logistik__spediteur-rechnungen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/logistik/freight-cost/carrier-invoices`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Erfasse die Rechnung der Spedition Meyer zur Tour von heute.
+- Welche Spediteur-Rechnungen haben keinen FiBu-Entwurf?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Spediteur-Rechnung erfassen | moderate | nein | `/api/v1/logistik/freight-cost/carrier-invoice` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `logistik/tour-fracht-arbeitsraum` — Tour & Fracht
 
 **Zweck:** Touren, Frachtbriefe und Tarife gemeinsam sichten. Die Ampel folgt Bestand und Chargensperre.
@@ -23333,6 +23379,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Avise stehen zum Drucken an?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Avis anlegen | safe | nein | `/api/v1/logistik/versand/avise` |
 
 ---
 
@@ -26818,9 +26870,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ## Domäne: rezepte
 
-### `rezepte/editor` — Grunddaten
+### `rezepte/editor` — Rezepturen
 
-**Zweck:** Grunddaten im rezepte-Bereich finden und auswerten.
+**Zweck:** Rezepturen anlegen, ihre Komponenten in Prozent festlegen und alte Rezepturen deaktivieren.
 
 | | |
 |---|---|
@@ -26832,17 +26884,19 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/futtermittel/rezepte`
+- `list` → `/api/v1/futter/rezepte`
 
 **Beispiel-Prompts:**
 
-- Zeige Grunddaten.
+- Lege eine Rezeptur an.
+- Welche Rezepturen gelten fuer Milchvieh?
 - Filtere die Liste.
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Rezeptur anlegen | safe | nein | `/api/v1/futter/rezepte` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
