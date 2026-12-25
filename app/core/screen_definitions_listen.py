@@ -3695,14 +3695,21 @@ def build_qualitaet_reklamationen_liste() -> dict[str, Any]:
 def build_crm_leads_liste() -> dict[str, Any]:
     return _liste(
         screen_id="crm/leads-liste", domain="crm", title="Leads", subtitle="Vertriebs-Leads und Qualifizierung",
-        endpoint="/api/v1/crm/leads", row_route="/crm/leads/{id}", bundle="crm",
+        # Detail und Anlage laufen ueber crm/lead (pages/crm/lead-detail): /crm/lead/{id}, /crm/leads/new.
+        endpoint="/api/v1/crm/leads", row_route="/crm/lead/{id}", bundle="crm",
         columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "company_name", "label": "Firma", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "contact_person", "label": "Ansprechpartner", "filterable": True, "priority": "primary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
+            {"key": "priority", "label": "Prioritaet", "filterable": True, "priority": "secondary"},
+            {"key": "estimated_value", "label": "Potenzial", "numeric": True, "renderKind": "currency", "sortable": True,
+             "priority": "secondary"},
+            {"key": "source", "label": "Quelle", "filterable": True, "priority": "secondary"},
+            {"key": "phone", "label": "Telefon", "priority": "secondary"},
+            {"key": "email", "label": "E-Mail", "priority": "secondary"},
+            {"key": "created_at", "label": "Angelegt", "renderKind": "date", "sortable": True, "priority": "secondary"},
         ],
-        actions=[_neu("Neu", "/crm/leads/neu"), _EXPORT],
+        actions=[_neu("Neu", "/crm/leads/new"), _EXPORT],
         row_actions=[],
         purpose="Leads: Eintraege finden und Details oeffnen.",
         prompts=["Welche offenen Leads?", "Zeige aktuelle Leads."],

@@ -32,8 +32,8 @@ id: crm
 titel: 'CRM (Kundenakte bis Wiedervorlage)'
 reifematrix: D04
 l3_referenz: l3-crm-organisation-referenz
-erhoben: 2026-11-26
-pruefer: Cursor
+erhoben: 2026-12-25
+pruefer: Claude (Nachpruefung der P1-Luecken; Erhebung 2026-11-26 Cursor)
 bereiche: [crm, termine, benachrichtigungen, marketing, prospecting]
 screen_domains: [crm]
 prozesse:
@@ -43,6 +43,7 @@ prozesse:
     routen: [crm/kunden, crm/kunden/:id, crm/customers, verkauf/kunden-liste, verkauf/kunde/neu, verkauf/kunde/:id]
     rolle: SCHREIBEN CRM (Anlage, Pflegeaktionen); Mandant aus Token/Header, Body-Mandant fremd wird mit 403 abgewiesen
     nachweise:
+      - tests/test_m4_crm_p1_vertraege.py::test_kundenliste_oeffnet_die_kundenakte
       - tests/test_debitor_anlage_kundenstamm_postgres.py::test_created_debtor_is_listed_and_opens_in_detail
       - tests/test_debitor_anlage_kundenstamm_postgres.py::test_legacy_route_uses_the_same_action_and_numbers_are_unique_per_tenant
       - tests/test_debitor_anlage_kundenstamm_postgres.py::test_creation_needs_finance_write_role
@@ -69,8 +70,6 @@ prozesse:
       Anlage ueber verkauf/kunde/neu ist als Route vorhanden; eine Browserkette Anlegen > in der Liste finden >
       Akte oeffnen gegen echtes Backend fehlt.
     luecken:
-      - text: Zeile der Kundenliste oeffnet die Akte nicht — Lookup liefert kein Feld id, Zielroute /crm/kunden/{id} wird leer aufgeloest; Spalten Telefon, E-Mail und Status sind nicht im Lookup-Vertrag und bleiben leer
-        prio: P1
       - text: Pflegeweg public.kunden hat keinen eigenen Mandantenbezug in der Tabelle (Grenze nur ueber Partner/Customers); Alt-Sollwert test_ein_reiner_bestandskunde_oeffnet_die_akte ist durch test_unverbundener_bestandskunde_ist_404 abgeloest — Restabgleich der Akte-Lesetests offen
         prio: P1
       - text: Browserkette Kunde anlegen > Liste > Akte oeffnen > Feld aendern gegen echtes Backend fehlt
@@ -106,6 +105,7 @@ prozesse:
     routen: [crm/kunden/:id, crm/kontakte, crm/kontakt/:id]
     rolle: SCHREIBEN CRM; Pflegeaktionen nur in der Kundenakte (test_pflegeaktionen_nur_in_der_kundenakte)
     nachweise:
+      - tests/test_m4_crm_p1_vertraege.py::test_ansprechpartner_der_akte_zeigen_die_ganze_person
       - tests/test_partner_rollenfelder_postgres.py::test_bank_und_skonto_landen_am_partner_und_in_der_detailmaske
       - tests/test_partner_rollenfelder_postgres.py::test_ungueltige_iban_und_bank_beim_kreditor_aendern
       - tests/test_kunden_stamm_pflege.py::test_rabatt_mit_ungueltigem_prozentsatz_abgelehnt
@@ -125,8 +125,6 @@ prozesse:
       L3-Kundenmaske) fehlt laut Parity-Slice. Zahlungsbedingung wird als Feld des Stammprofils gefuehrt; eine
       Pruefung des Wirkens in Auftrag/Rechnung ist nicht Teil dieses Blatts.
     luecken:
-      - text: Ansprechpartner-Detail (Person mit Funktion, Telefon, Mail, Rolle) fehlt in der Kundenakte
-        prio: P1
       - text: Zahlungsbedingung und Bankverbindung der Akte ohne Browserkette gegen echtes Backend
         prio: P2
   - id: CR-04
@@ -135,6 +133,7 @@ prozesse:
     routen: [crm/customer-360/:id, crm/kunden/:id]
     rolle: CRM lesen; Mandant aus Token/Header (get_tenant_id)
     nachweise:
+      - tests/test_crm360_kunde_wird_gefunden.py::test_kennzahl_kunden_nr_der_akte_ist_belegt
       - tests/test_crm360_kunde_wird_gefunden.py::test_die_360_sicht_findet_den_kunden
       - tests/test_crm360_kunde_wird_gefunden.py::test_jedes_register_findet_den_kunden
       - tests/test_crm360_kunde_wird_gefunden.py::test_offene_posten_erscheinen_in_dokumenten_und_im_kopf
@@ -161,10 +160,6 @@ prozesse:
       Beleg aus dem Register oeffnen, Sprung in OP-Debitoren, Leads/Karte, Unterlagenablage. Die Browserkette
       crm360-kundenakte.spec.ts liegt nur auf dem Branch cursor/m0-e2e-full-uat-20261123.
     luecken:
-      - text: Akte ohne Drucken, Waehlen/TAPI, KI-Zusammenfassung, Angebot mit Kundenkontext, Beleg aus dem Register oeffnen und Sprung in OP-Debitoren (Slice M4-CRM-KUNDENAKTE-PARITAET-20261123)
-        prio: P1
-      - text: Kennzahl Kunden-Nr. der Akte zeigt - (Summary-Kachel kunden_nr)
-        prio: P1
       - text: Register lesen mit stillem Leerfall und 25-Zeilen-Deckel (_query_many/_query_one schlucken SQL-Fehler) — Fehler und Abschneiden sind fuer Bediener unsichtbar
         prio: P2
       - text: Lesetests der Akte laufen auf valeo_neuro_erp statt dem Pruefstand valeo_probe; Browserkette der Akte nicht im Worktree
@@ -175,6 +170,7 @@ prozesse:
     routen: [crm/aktivitaeten, crm/activities, crm/activities/neu, crm/aktivitaet/:id, crm/kontakte, crm/kontakt/:id]
     rolle: SCHREIBEN CRM (Aktivitaeten-Aktion mit Recht CRM, Urheber aus Token); fremder Mandant 404, ungenuegende Rolle 403
     nachweise:
+      - tests/test_m4_crm_p1_vertraege.py::test_aktivitaet_aus_der_akte_passt_in_den_umschlag
       - tests/test_crm_activity_canonical_sql.py::test_real_creation_replay_and_changed_repeat_are_atomic
       - tests/test_crm_activity_canonical_sql.py::test_foreign_records_and_insufficient_roles_cannot_write
       - tests/test_crm_activity_canonical_sql.py::test_delete_checks_version_and_replays_without_duplicate_effect
@@ -198,8 +194,6 @@ prozesse:
       Token. Zwei Datenhaltungen (domain_crm.activities und public.kunden_kontakte) laufen nebeneinander. Browserkette
       gegen echtes Backend fehlt.
     luecken:
-      - text: Maskenaktion create_activity der Kundenakte liefert 422 (Envelope ohne _idempotencyKey bzw. mit zusaetzlichen Schluesseln) — Aktivitaet aus der Akte nicht erfassbar
-        prio: P1
       - text: Zwei Datenhaltungen fuer Kontakte/Aktivitaeten (domain_crm.activities und public.kunden_kontakte) ohne fuehrende Quelle in der Akte
         prio: P2
       - text: POST /crm/kunden-kontakte uebernimmt den Bediener aus dem Body statt aus dem verifizierten Token
@@ -275,6 +269,8 @@ prozesse:
     routen: [crm/leads, crm/lead/:id, prospecting/leads, crm/opportunities, crm/opportunity/:id, crm/opportunity/new, crm/opportunities-kanban]
     rolle: Leads require_roles; Opportunities SCHREIBEN CRM; Mandant aus Token, Kunde muss zum Mandanten gehoeren
     nachweise:
+      - tests/test_m4_crm_p1_vertraege.py::test_lead_liste_oeffnet_zeilen_und_anlage_unter_vorhandenen_routen
+      - tests/test_m4_crm_p1_vertraege.py::test_lead_liste_zeigt_nur_felder_der_lead_antwort
       - tests/test_user_decisions_lead_pdf.py::test_local_crud_pagination_and_tenant_authority
       - tests/test_user_decisions_lead_pdf.py::test_qualification_real_opportunity_and_no_duplicate
       - tests/test_user_decisions_lead_pdf.py::test_foreign_customer_lead_and_read_only_role_rejected
@@ -291,11 +287,9 @@ prozesse:
       test_user_decisions_lead_pdf.py nutzen monkeypatch fuer Fehlerinjektion. Die Lead-Liste crm/leads-liste ist
       faktisch eine Platzhaltermaske: Spalten id, name, status, datum, keine Zeilenaktion, und ihre Ziele sind tote
       Routen — die Zeile verweist auf /crm/leads/{id} und Neu auf /crm/leads/neu, der Routenbaum kennt aber nur
-      crm/lead/$id, crm/leads und crm/leads/new (aus dem Quelltext, nicht im Browser gelaufen). Die Lead-Detailmaske
+      crm/lead/$id, crm/leads und crm/leads/new (aus dem Quelltext, nicht im Browser gelaufen). Stand 25.12.2026 (Claude): behoben - Zeile /crm/lead/{id}, Neu /crm/leads/new, Spalten aus der Lead-Antwort (Firma, Ansprechpartner, Status, Prioritaet, Potenzial, Quelle, Telefon, E-Mail, Angelegt). Die Lead-Detailmaske
       crm/lead hat Daten, Aktivitaeten, Aufgaben und die Aktion Als Opportunity qualifizieren.
     luecken:
-      - text: Lead-Liste verweist auf nicht vorhandene Routen (/crm/leads/{id}, /crm/leads/neu) — Lead aus der Liste weder oeffnen noch anlegen; Spalten nur id/name/status/datum
-        prio: P1
       - text: Browserkette Lead erfassen > qualifizieren > Opportunity gegen echtes Backend fehlt (leads-smoke.spec.ts ist nur ein Ladetest)
         prio: P2
       - text: Zwei Interessenten-Zugaenge (crm/leads und prospecting/leads) mit getrennten Listen

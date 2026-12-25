@@ -1033,7 +1033,9 @@ Ziel: Architekturindex nach aktuellen Routen abgleichen und den beschaedigten Vo
 Stand 25.12.2026 (Claude): Alle Schnellaktionen des frueheren Cockpits sind in der nativen Akte `crm/customer-360` scharf (Drucken, Waehlen mit Kontaktprotokoll #509, Ansprechpartner-Detail, KI-Zusammenfassung #507, Angebot/Auftrag mit Kundenkontext, Beleg aus dem Register, offene Posten, Leads/Karte #510, Unterlagenablage #514). Offen nur die Abnahme im Browser und der Codex-Teil M4-CRM-KUNDENLISTE-AKTENROUTE.
 
 
-### M4-CRM-KUNDENLISTE-AKTENROUTE — in Arbeit, Codex
+### M4-CRM-KUNDENLISTE-AKTENROUTE — zur Abnahme, Claude (Codex-Claim verfallen; Nachpruefung 25.12.2026)
+
+Stand 25.12.2026 (Claude): Kundenliste liest `/api/v1/crm/customers/` (mit `id`), Zeilenroute `/crm/kunden/{id}` fuehrt in `customer-360-native`; belegt durch `tests/test_m4_crm_p1_vertraege.py`. Im selben Zug CR-09 behoben: Die Lead-Liste verwies auf `/crm/leads/{id}` und `/crm/leads/neu` (beide ohne Route) und zeigte die Spalten `name`/`datum`, die die Lead-Antwort nicht kennt; jetzt `/crm/lead/{id}`, Anlage `/crm/leads/new`, Spalten aus der Antwort. CR-03, CR-04 und CR-05 als erledigt belegt (Ansprechpartner-Detail, Kennzahl Kunden-Nr., Aktivitaetsumschlag). Offen im CRM nur P1 CR-01 "public.kunden ohne eigene Mandantenspalte" (Grenze heute ueber `app/core/public_kunden_mandant.py`) und die Browserabnahme.
 
 Teilabnahme CR-01. Dateibesitz: ScreenDefinition der CRM-Kundenliste, ihre generierten Projektionen und der Browserfall Liste → Kundenakte. Abnahme: Eine Zeile verwendet die ID aus dem mandantengebundenen Aktenvertrag und öffnet dieselbe Akte wie der Detail-Endpunkt.
 

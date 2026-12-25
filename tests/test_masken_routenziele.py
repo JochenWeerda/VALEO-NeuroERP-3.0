@@ -34,7 +34,6 @@ ALTBESTAND = {
     "agrar/vermehrungsvertraege detailRoute=/agrar/vermehrungsvertraege/{entity_id}",
     "crm/betriebsprofil detailRoute=/crm/betriebsprofile/{entity_id}",
     "crm/betriebsprofile-liste rowRouteTemplate=/crm/betriebsprofile/{id}",
-    "crm/leads-liste rowRouteTemplate=/crm/leads/{id}",
     "crm/vertreter detailRoute=/crm/vertreterstamm/{entity_id}",
     "einkauf/kontrakte-service-liste rowRouteTemplate=/einkauf/kontrakt/{id}",
     "fibu/buchungsjournal-liste rowRouteTemplate=/fibu/buchungsjournal/{id}",

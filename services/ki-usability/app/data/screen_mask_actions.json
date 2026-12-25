@@ -10293,7 +10293,7 @@
         "screenId": "crm/leads-liste",
         "actionKey": "neu",
         "commandEndpoint": null,
-        "navigationRoute": "/crm/leads/neu",
+        "navigationRoute": "/crm/leads/new",
         "command": null,
         "method": null,
         "dangerLevel": "safe"
