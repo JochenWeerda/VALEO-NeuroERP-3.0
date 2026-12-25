@@ -1412,10 +1412,12 @@ export const transporteFahrerScreen = {
       "key": "neu",
       "label": "Neuer Fahrer",
       "command": "driver.create",
+      "navigationRoute": "/transporte/fahrer/neu",
+      "localEffect": "navigation",
+      "permission": "logistics:write",
       "kind": "primary",
       "dangerLevel": "safe",
-      "zone": "header",
-      "stubReason": "Oeffnet das bestehende Fahrerformular."
+      "zone": "header"
     },
     {
       "key": "touren",
