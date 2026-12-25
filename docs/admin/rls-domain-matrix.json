@@ -268,6 +268,7 @@
     "app/core/agrar_units.py",
     "app/core/belegvertrag.py",
     "app/core/preisbezug.py",
+    "app/core/screen_definitions_stamm_batch13.py",
     "app/finance/agrar_rollenkatalog.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
