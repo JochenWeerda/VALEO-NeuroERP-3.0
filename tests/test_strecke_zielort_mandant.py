@@ -54,8 +54,8 @@ def _kunde(db: Session, mandant: str, nr: str, partner_id: str | None) -> str:
     kunden_id = str(uuid.uuid4())
     db.execute(
         text(
-            "INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, business_partner_id, "
-            "address, postal_code, city) VALUES (:id, :tid, :nr, 'Hof', :pid, 'Dorfstr. 1', '26789', 'Leer')"
+            "INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, business_partner_id) "
+            "VALUES (:id, :tid, :nr, 'Hof', :pid)"
         ),
         {"id": kunden_id, "tid": mandant, "nr": nr, "pid": partner_id},
     )
@@ -80,4 +80,4 @@ def test_fremde_koordinate_bei_gleicher_kundennummer(db) -> None:
     assert (eigen["lat"], eigen["lng"]) == (53.23, 7.45)
     fremd = _zielort_lesen(db, mandant_a, kunde_a)
     assert (fremd["lat"], fremd["lng"]) == (None, None)
-    assert fremd["address"] == "Dorfstr. 1, 26789, Leer"  # Adresse aus dem eigenen Stamm bleibt
+    assert fremd["address"] is None  # keine Adresse im eigenen Stamm, auch keine fremde
