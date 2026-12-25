@@ -106,6 +106,12 @@ def feed_seed(feed_context, monkeypatch):
             {"t": TENANT_ID, "k1": ids["k1"], "k2": ids["k2"],
              "r": ids["rezept"], "ef1": ids["ef1"], "ef2": ids["ef2"]},
         )
+        # PM-04: die Freigabe verlangt ein aktives Lager fuer die Komponentenbuchung
+        if not db.execute(text("SELECT 1 FROM domain_inventory.warehouses WHERE tenant_id = :t "
+                               "AND COALESCE(is_active, true)"), {"t": TENANT_ID}).first():
+            db.execute(text("INSERT INTO domain_inventory.warehouses (id, tenant_id, warehouse_code, name, is_active, "
+                            "created_at) VALUES (:id, :t, :code, 'IT Mischanlage', true, now())"),
+                       {"id": f"IT-WH-{suffix}", "t": TENANT_ID, "code": f"WH-{suffix}"})
         db.commit()
         yield ids
     finally:
@@ -357,3 +363,39 @@ class TestFertigwarenzugang:
         charge_body = self.client.get(f"/api/v1/chargen/{fertig['charge_id']}", headers=HEADERS).json()
         prozess = charge_body.get("produktionsprozess") or {}
         assert (prozess.get("lagerzugang") or {}).get("article_id") == str(artikel_id)
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestFreigabeFailClosed:
+    """PM-04: Komponente ohne Einzelfuttermittel oder ohne Lager - keine Freigabe, kein stiller Bestandsabzug."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def test_komponente_ohne_einzelfutter_blockiert_die_freigabe(self, feed_seed):
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            db.execute(text("INSERT INTO domain_shared.futtermittel_rezept_komponenten "
+                            "(id, tenant_id, rezept_id, komponente_name, anteil, einzelfutter_id, sortierung) "
+                            "VALUES (:id, :t, :r, 'IT Freie Zutat', 0.0, NULL, 9)"),
+                       {"id": f"IT-RK3-{uuid.uuid4().hex[:6]}", "t": TENANT_ID, "r": feed_seed["rezept"]})
+            db.commit()
+        finally:
+            db.close()
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        body = self._patch_status(auftrag["id"], "freigegeben", expected=409)
+        assert "IT Freie Zutat" in str(body)
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0), "kein stiller Bestandsabzug"
+
+    def test_ohne_aktives_lager_keine_freigabe(self, feed_seed, monkeypatch):
+        from app.services.feed_inventory_link_service import FeedInventoryLinkService
+        monkeypatch.setattr(FeedInventoryLinkService, "resolve_warehouse_id", lambda self: None)
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        body = self._patch_status(auftrag["id"], "freigegeben", expected=409)
+        assert "Lager" in str(body)
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0)
+        assert _bestand(feed_seed["ef2"]) == pytest.approx(100.0)
+

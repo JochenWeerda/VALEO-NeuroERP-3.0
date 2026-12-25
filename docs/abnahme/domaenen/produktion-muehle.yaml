@@ -133,6 +133,7 @@ prozesse:
       - tests/test_feed_chain_004.py::TestFeedChain004::test_freigabe_schreibt_inventory_stock_movements
       - tests/test_feed_chain_004.py::TestFeedChain004::test_storno_idempotent_inventory_movements
       - tests/test_rls_domain_shared.py::test_mandantengrenze_je_tabelle
+      - tests/test_feed_production_chain.py::TestFreigabeFailClosed
     status: teilweise
     befund: >-
       Der Weg POST /produktion/mischfutter/auftrag, PATCH .../auftrag/{id}/status (erstellt -> freigegeben -> in_produktion ->
@@ -157,10 +158,9 @@ prozesse:
       Auftragsweg /futtermittel/produktion/auftraege (kg, domain_futtermittel.feed_produktionsauftraege, QS-Status bis
       AUSGELAGERT) ohne jede Bestandsbuchung, ohne Maske und nur mit MagicMock getestet.
       Seit 25.12.2026 legt POST /produktion/mischfutter/auftrag nur aus einem aktiven, am Tag gueltigen Rezept mit Anteilsumme 100 % an, sonst 422 mit Gruenden (hinderungsgruende; test_auftrag_abgewiesen_wenn_anteile_nicht_100_prozent in tests/test_feed_production_chain.py).
+      Stand 25.12.2026: Die Freigabe ist fail-closed - eine Komponente ohne Einzelfuttermittel, kein aktives Lager oder eine uebersprungene Komponentenbuchung weisen sie mit 409 zurueck, bevor der Einzelfutter-Bestand sinkt (Rollback); Bestandsfuehrung und Bewegungsbuch laufen nicht mehr auseinander.
     luecken:
       - text: Produktionsauftrag ist ueber die Oberflaeche weder anlegbar noch freigebbar oder stornierbar — Maske produktion/mischfutter ist eine nur lesende Liste, die Hooks in lib/api/produktion.ts haben keinen Aufrufer, das Leitstand-Freigeben bucht nichts
-        prio: P1
-      - text: Komponenten ohne einzelfutter_id werden weder geprueft noch abgebucht, und eine Freigabe ohne aktives Lager (ok False) laesst den Einzelfutter-Bestand sinken, ohne dass eine Lagerbewegung entsteht — Bestandsfuehrung und Bewegungsbuch laufen still auseinander
         prio: P1
       - text: Urheber der Freigabe und der Lagerbuchung kommen aus dem Body (freigegeben_von) statt aus dem Token, erstellt_von bleibt leer, kein Grund beim Storno; kein Test auf Rolle (403) und fremden Mandanten der Produktionsendpunkte
         prio: P2
