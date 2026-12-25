@@ -481,3 +481,80 @@ class TestLeitstandFuehrtDenAuftrag:
         self._sync()
         assert self._vorgang(auftrag["id"])[1] == "completed"
 
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestRohwarenchargen:
+    """PM-12: verbrauchte Wareneingangschargen gehen FIFO in die Abbuchung und als Vorgaenger an die Fertigcharge."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def _wareneingaenge(self, ef_id: str, suffix: str) -> tuple[str, str]:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        from app.services.feed_inventory_link_service import FeedInventoryLinkService
+
+        db = SessionLocal()
+        try:
+            dienst = FeedInventoryLinkService(db, TENANT_ID)
+            artikel, lager = dienst.ensure_article_link(ef_id)["article_id"], dienst.resolve_warehouse_id()
+            for charge, menge, tag in ((f"WE-A-{suffix}", 4, "2026-11-01"), (f"WE-B-{suffix}", 10, "2026-11-15")):
+                db.execute(text(
+                    "INSERT INTO domain_inventory.inventory_stock_movements (id, tenant_id, article_id, warehouse_id, "
+                    "movement_type, quantity, unit, previous_stock, new_stock, movement_date, ownership_type, "
+                    "storage_fee_relevant, charge) VALUES (:id, :t, :a, :w, 'wareneingang', :m, 't', 0, :m, :d, "
+                    "'owned', false, :c)"),
+                    {"id": str(uuid.uuid4()), "t": TENANT_ID, "a": artikel, "w": lager, "m": menge, "d": tag,
+                     "c": charge})
+            db.commit()
+            return artikel, lager
+        finally:
+            db.close()
+
+    def _abgaenge(self, auftrag_id: str, ef_id: str) -> list[tuple]:
+        from feed_identity_fixture import scoped_session as SessionLocal
+
+        db = SessionLocal()
+        try:
+            return [(r[0], float(r[1])) for r in db.execute(text(
+                "SELECT charge, quantity FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :t "
+                "AND source_document_id = :doc AND movement_type = 'out' ORDER BY charge NULLS LAST"),
+                {"t": TENANT_ID, "doc": f"{auftrag_id}:{ef_id}"}).all()]
+        finally:
+            db.close()
+
+    def test_fifo_abbuchung_und_kette_rohware_bis_fertigcharge(self, feed_seed):
+        suffix = uuid.uuid4().hex[:6]
+        self._wareneingaenge(feed_seed["ef1"], suffix)
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)  # Weizen 6 t, Soja 4 t
+        freigegeben = self._patch_status(auftrag["id"], "freigegeben")
+
+        # Aelteste Charge zuerst: 4 t aus WE-A, 2 t aus WE-B; Soja ohne Chargenbestand bleibt ohne Charge.
+        assert self._abgaenge(auftrag["id"], feed_seed["ef1"]) == [(f"WE-A-{suffix}", 4.0), (f"WE-B-{suffix}", 2.0)]
+        assert self._abgaenge(auftrag["id"], feed_seed["ef2"]) == [(None, 4.0)]
+        weizen = next(z for z in freigegeben["verbrauch"] if z["einzelfutter_id"] == feed_seed["ef1"])
+        assert [(t["charge"], t["menge_t"]) for t in weizen["chargen"]] == [(f"WE-A-{suffix}", 4.0),
+                                                                           (f"WE-B-{suffix}", 2.0)]
+
+        self._patch_status(auftrag["id"], "in_produktion")
+        self._patch_status(auftrag["id"], "fertig")
+        trace = self.client.get(f"/api/v1/produktion/mischfutter/auftraege/{auftrag['chargen_id']}/trace",
+                                headers=HEADERS).json()
+        assert {z["charge"] for z in trace["rohwarenchargen"] if z["charge"]} == {f"WE-A-{suffix}", f"WE-B-{suffix}"}
+        assert isinstance(trace["verwendung"], list)
+
+        # Chargenkette (LG-10) von der Rohwarencharge vorwaerts bis zur Fertigcharge
+        from feed_identity_fixture import scoped_session as SessionLocal
+        from app.core.chargen_kette import kette
+
+        db = SessionLocal()
+        try:
+            vorwaerts = [z for z in kette(db, TENANT_ID, f"WE-A-{suffix}") if z["stufe"] == "Folgecharge"]
+            rueckwaerts = [z for z in kette(db, TENANT_ID, auftrag["chargen_id"]) if z["stufe"] == "Vorgaengercharge"]
+        finally:
+            db.close()
+        assert [z["charge"] for z in vorwaerts] == [auftrag["chargen_id"]]
+        assert {z["charge"] for z in rueckwaerts} == {f"WE-A-{suffix}", f"WE-B-{suffix}"}
+        assert sum(z["menge"] for z in rueckwaerts) == pytest.approx(6.0)

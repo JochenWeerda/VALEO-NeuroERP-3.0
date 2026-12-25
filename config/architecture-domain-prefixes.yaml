@@ -300,6 +300,7 @@ domains:
       - gebinde_
       - bestandsbewertung
       - produktionsbewertung
+      - produktion_rohwarenchargen
       - lagergeld_
       - articles_
       - article_

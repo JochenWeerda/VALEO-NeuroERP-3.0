@@ -360,6 +360,9 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
             from app.services.produktionsbewertung import bewerte_verbrauch
             artikel = {str(r["einzelfutter_id"]): inv_link.ensure_article_link(str(r["einzelfutter_id"]))["article_id"]
                        for r in snapshot}
+            # PM-12: welche Rohwarencharge abgebucht wurde (FIFO-Teile der Lagerbewegung)
+            teile = {m.get("einzelfutter_id"): m.get("chargen") for m in buchung.get("movements", []) if m.get("chargen")}
+            snapshot = [{**r, "chargen": teile.get(str(r["einzelfutter_id"]), r.get("chargen"))} for r in snapshot]
             auftrag.verbrauch = bewerte_verbrauch(db, tenant_id, snapshot, artikel, business_today())
             auftrag.bestands_abzug_erfolgt = True
         auftrag.freigegeben_von = payload.freigegeben_von
@@ -388,6 +391,9 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
             db.rollback()
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         charge.produktionsprozess = {**(charge.produktionsprozess or {}), "lagerzugang": zugang}
+        from app.services.produktion_rohwarenchargen import verknuepfe_mit_fertigcharge
+        verknuepfe_mit_fertigcharge(db, tenant_id, auftrag.verbrauch, auftrag.chargen_id, zugang.get("movement_id"),
+                                    payload.freigegeben_von or auftrag.freigegeben_von)
         auftrag.fertig_am = datetime.now()
 
         if not auftrag.fibu_journal_ref and zugang.get("article_id"):

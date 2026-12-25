@@ -307,5 +307,24 @@ class FeedProductionChainService:
             if charge is not None
             else None,
             "komponenten": komponenten,
+            # PM-12: verbrauchte Wareneingangschargen und Verwendung der Fertigcharge (Lieferschein, Kunde)
+            "rohwarenchargen": [
+                {"komponente": k.get("name"), "einzelfutter_id": k.get("einzelfutter_id"), **teil}
+                for k in komponenten for teil in (k.get("chargen") or [])
+            ],
+            "verwendung": self._verwendung(auftrag.chargen_id),
             "kette_geschlossen": charge is not None,
         }
+
+    def _verwendung(self, chargen_nr: str) -> list[dict]:
+        """Vorwaerts-Zeilen der Chargenkette (Lagerabgang, Lieferschein, Rechnung, Kasse) der Fertigcharge."""
+        from fastapi import HTTPException
+
+        from app.core.chargen_kette import kette
+
+        try:
+            zeilen = kette(self.db, self.tenant_id, chargen_nr)
+        except HTTPException:
+            return []  # Fertigcharge noch ohne Bewegung: keine Verwendung
+        return [{k: (str(v) if k == "datum" and v is not None else v) for k, v in z.items()}
+                for z in zeilen if z.get("richtung") == "vorwaerts"]

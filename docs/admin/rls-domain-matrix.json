@@ -2846,6 +2846,7 @@
     "app/services/feed_produktion_lifecycle_service.py",
     "app/services/lagergeld_rechnung.py",
     "app/services/pos_ruecknahme.py",
+    "app/services/produktion_rohwarenchargen.py",
     "app/services/report_print_service.py",
     "app/services/saatgut_aufzeichnungen.py",
     "app/services/saatgut_position.py",

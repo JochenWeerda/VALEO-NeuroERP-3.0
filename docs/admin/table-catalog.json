@@ -34290,11 +34290,13 @@
           ],
           "read_by": [
             "app/core/chargen_kette.py",
-            "app/domains/inventory/api/charge_lineage.py"
+            "app/domains/inventory/api/charge_lineage.py",
+            "app/services/produktion_rohwarenchargen.py"
           ],
           "written_by": [
             "app/domains/inventory/api/charge_lineage.py",
-            "app/domains/inventory/api/stock_movements.py"
+            "app/domains/inventory/api/stock_movements.py",
+            "app/services/produktion_rohwarenchargen.py"
           ]
         },
         "consignment_storage_fee_charges": {
@@ -36421,6 +36423,7 @@
             "app/services/inventory_stock_balance.py",
             "app/services/mcp_execution_service.py",
             "app/services/procurement_service.py",
+            "app/services/produktion_rohwarenchargen.py",
             "app/services/spiegel_uebernahme.py"
           ],
           "written_by": [
