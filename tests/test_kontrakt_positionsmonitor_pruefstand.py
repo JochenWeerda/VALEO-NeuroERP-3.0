@@ -11,7 +11,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
-from app.api.v1.endpoints import kontrakte
+from app.api.v1.endpoints import kontrakte, kontrakte_positionen
 from app.core.database import get_db
 from app.services.kontrakt_position_service import KontraktPositionService
 from testgrenze import ALLE_FACHROLLEN, ersetze_mandant, ersetze_nutzer, pruefstand_erlaubt
@@ -35,6 +35,7 @@ def umgebung():
                 session.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:id, :id, true)"),
                                 {"id": mandant})
                 app = FastAPI()
+                app.include_router(kontrakte_positionen.router, prefix="/api/v1")
                 app.include_router(kontrakte.router, prefix="/api/v1")
                 ersetze_nutzer(app, *ALLE_FACHROLLEN)
                 ersetze_mandant(app)
@@ -95,7 +96,7 @@ def test_leseweg_fuer_die_maske_und_statische_route(umgebung):
     assert r.status_code == 200, r.text
     zeile = next(z for z in r.json() if z["article_id"] == artikel)
     assert (zeile["id"], zeile["signal"], zeile["buy_rest_qty"]) == (artikel, "LONG", 50.0)
-    # /positionen faengt die Detailroute /{contract_id} nicht mehr ab.
+    # /positionen steht vor der Detailroute /{contract_id} (Router-Reihenfolge wie in api.py).
     r = umgebung["client"].get("/api/v1/kontrakte/positionen", headers=kopf)
     assert r.status_code == 200 and "positions" in r.json(), r.text
     from app.core.screen_definitions import get_screen_definition

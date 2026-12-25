@@ -101932,6 +101932,124 @@
         "title": "KontraktVariante",
         "type": "string"
       },
+      "KontraktVergleichZeile": {
+        "description": "Eine Zeile des Kontraktvergleichs je Artikel.",
+        "properties": {
+          "article_desc": {
+            "title": "Article Desc",
+            "type": "string"
+          },
+          "article_id": {
+            "title": "Article Id",
+            "type": "string"
+          },
+          "buy_avg_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buy Avg Price"
+          },
+          "buy_contract_count": {
+            "title": "Buy Contract Count",
+            "type": "integer"
+          },
+          "buy_contract_qty": {
+            "title": "Buy Contract Qty",
+            "type": "number"
+          },
+          "buy_moved_qty": {
+            "title": "Buy Moved Qty",
+            "type": "number"
+          },
+          "buy_rest_qty": {
+            "title": "Buy Rest Qty",
+            "type": "number"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "net_position": {
+            "title": "Net Position",
+            "type": "number"
+          },
+          "sell_avg_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sell Avg Price"
+          },
+          "sell_contract_count": {
+            "title": "Sell Contract Count",
+            "type": "integer"
+          },
+          "sell_contract_qty": {
+            "title": "Sell Contract Qty",
+            "type": "number"
+          },
+          "sell_moved_qty": {
+            "title": "Sell Moved Qty",
+            "type": "number"
+          },
+          "sell_rest_qty": {
+            "title": "Sell Rest Qty",
+            "type": "number"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "spread": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spread"
+          }
+        },
+        "required": [
+          "id",
+          "article_id",
+          "article_desc",
+          "buy_contract_qty",
+          "buy_moved_qty",
+          "buy_rest_qty",
+          "buy_contract_count",
+          "sell_contract_qty",
+          "sell_moved_qty",
+          "sell_rest_qty",
+          "sell_contract_count",
+          "net_position",
+          "signal"
+        ],
+        "title": "KontraktVergleichZeile",
+        "type": "object"
+      },
       "KontraktVorgangKopf": {
         "additionalProperties": false,
         "description": "Ein Kopf fuer alle Vorgangsvarianten: Erfuellung, Fixierung, Abrechnung.",
@@ -352032,7 +352150,7 @@
     },
     "/api/v1/kontrakte/positionen": {
       "get": {
-        "description": "Rohwaren-Positionsmonitor: Long/Short pro Artikel.",
+        "description": "Rohwaren-Positionsmonitor: Long/Short pro Artikel mit Kennzahlen.",
         "operationId": "get_positionen_api_v1_kontrakte_positionen_get",
         "parameters": [
           {
@@ -352069,7 +352187,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KontraktOut"
+                  "$ref": "#/components/schemas/TypedObjectOut"
                 }
               }
             },
@@ -352100,7 +352218,7 @@
     },
     "/api/v1/kontrakte/positionen/artikel": {
       "get": {
-        "description": "KS-02 (25.12.2026): die Zeilen des Positionsmonitors fuer die Studio-Liste ``kontrakte/positionen``.",
+        "description": "Die Zeilen des Positionsmonitors fuer die Studio-Liste ``kontrakte/positionen``.",
         "operationId": "get_positionen_je_artikel_api_v1_kontrakte_positionen_artikel_get",
         "parameters": [
           {
@@ -352120,8 +352238,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/KontraktVergleichZeile"
                   },
                   "title": "Response Get Positionen Je Artikel Api V1 Kontrakte Positionen Artikel Get",
                   "type": "array"

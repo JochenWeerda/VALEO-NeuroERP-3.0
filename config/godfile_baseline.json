@@ -6,7 +6,7 @@
     "app/api/v1/endpoints/business_partners.py": 2630,
     "app/api/v1/endpoints/compat.py": 2501,
     "app/api/v1/endpoints/flow_spines.py": 1498,
-    "app/api/v1/endpoints/kontrakte.py": 1088,
+    "app/api/v1/endpoints/kontrakte.py": 1075,
     "app/api/v1/endpoints/mask_frontend_bridges.py": 1272,
     "app/api/v1/endpoints/personal.py": 3081,
     "app/api/v1/endpoints/portal_feldbuch.py": 1945,
