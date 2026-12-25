@@ -182279,6 +182279,7 @@
           "kennzeichen": {
             "anyOf": [
               {
+                "minLength": 2,
                 "type": "string"
               },
               {
@@ -182290,6 +182291,7 @@
           "menge": {
             "anyOf": [
               {
+                "exclusiveMinimum": 0.0,
                 "type": "number"
               },
               {
@@ -182312,6 +182314,12 @@
           "status": {
             "anyOf": [
               {
+                "enum": [
+                  "geplant",
+                  "in-verladung",
+                  "verladen",
+                  "storniert"
+                ],
                 "type": "string"
               },
               {

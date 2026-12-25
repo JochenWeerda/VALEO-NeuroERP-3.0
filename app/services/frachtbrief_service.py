@@ -56,6 +56,15 @@ def _datum(value: Any) -> date:
     return business_today()
 
 
+def frachtbrief_zur_verladung(db: Session, verladung: Any, tenant_id: str) -> str | None:
+    """Kennung des Frachtbriefs, der aus dieser Verladung entstanden ist; ``None``, wenn keiner besteht."""
+    row = db.execute(
+        text("SELECT id FROM domain_logistics.frachtbriefe WHERE tenant_id = :tenant_id AND nummer = :nummer"),
+        {"tenant_id": tenant_id, "nummer": _belegnummer(str(verladung.id))},
+    ).first()
+    return str(row[0]) if row else None
+
+
 def generate_from_verladung(db: Session, verladung: Any, tenant_id: str) -> str | None:
     """Erzeugt höchstens einen Frachtbrief je Verladung. Nicht bereit → None."""
     sendung = sendung_aus_verladung(verladung)

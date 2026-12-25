@@ -11,6 +11,18 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO07-VERLADUNG-TEST-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-07: Datenbanktest fuer die Verladung-Endpunkte (`tests/test_verladung_pruefstand.py`: CRUD, Mandantengrenze, Rolle,
+Frachtbrief genau einmal) und Loeschsperre bei bestehendem Frachtbrief (409). Maske `verladung/liste`: Anlegen, Aendern,
+Verladung beginnen, Verladen melden; Status nur im Wertebereich.
+
+## M4-PM05-FERTIGWARENZUGANG-20261225 — zur CI-Abnahme, Claude (M4)
+
+PM-05 (P1): Fertigmeldung bucht den Zugang des Mischfutters mit Charge ins Lager der Komponenten
+(`FeedInventoryLinkService.book_finished_goods`, idempotent ueber Buchungsschluessel); Artikel aus Mischfutter/Rezept,
+bei Bedarf angelegt. Nachweis: `TestFertigwarenzugang` in `tests/test_feed_production_chain.py` (Pruefstand gruen).
+
 ## M4-LO03-TOUR-AENDERN-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-03 (P1): Tour nach dem Anlegen aenderbar - `PATCH /api/v1/logistik/tours/{tour_id}` (eigener Router

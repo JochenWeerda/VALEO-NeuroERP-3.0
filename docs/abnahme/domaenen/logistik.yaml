@@ -249,6 +249,7 @@ prozesse:
     rolle: SCHREIBEN LAGER (app/api/v1/endpoints/verladung.py); Mandant aus dem Token
     nachweise:
       - tests/test_frachtbrief_service.py::test_gewicht_gehoert_der_waage_handel_dem_lieferschein
+      - tests/test_verladung_pruefstand.py
     status: teilweise
     befund: >-
       app/api/v1/endpoints/verladung.py ist mandantengefiltert mit Schreibrecht LAGER, erzeugt bei Anlegen und Aendern den
@@ -259,14 +260,10 @@ prozesse:
       Export; die Daten von /api/v1/verladung haben andere Felder). verladung/lkw-beladung liest /api/v1/silo/kapazitaeten (Silo-
       Kapazitaeten, keine Beladung). Die echte Maske logistik/verladung (Neue Beladung) ist ohne Route im Inventar; die Aktion
       Neue Beladung ist ohne Serverwirkung.
+      Stand 25.12.2026: tests/test_verladung_pruefstand.py belegt die Verladung-Endpunkte gegen PostgreSQL - Anlegen, Liste, Detail, Aendern im eigenen Mandanten, ein fremder Mandant sieht und aendert nichts (404), Schreiben verlangt die Lagerrolle (403), ungueltige Menge/Kennzeichen 422; verladen erzeugt genau einen Frachtbrief (auch nach weiterem PATCH), und eine Verladung mit Frachtbrief ist nicht mehr loeschbar (409, frachtbrief_zur_verladung).
+      Die Liste verladung/liste (Routen logistik/verladungen und verladung) legt Verladungen an (Datum, Kennzeichen, Fahrer, Artikel, Menge, Einheit, Ladeort/Rampe, Kunde, Zielort, Lieferschein, Zeitslot), aendert Kennzeichen, Fahrer, Menge und Zeitslot, beginnt die Verladung und meldet verladen (mit Bestaetigung; erzeugt den Frachtbrief); der Status nimmt nur den Wertebereich von VerladungStatus an (422), der tote Zeilenweg /verladung/{id} ist entfernt.
     luecken:
-      - text: "Verladung nur ueber die Platzhalterliste verladung/liste erreichbar (id/name/status/datum, nur Export); Anlegen, Rampe, Fahrzeug und Menge im Browser nicht bedienbar"
-        prio: P1
-      - text: "Kein Datenbanktest fuer die Verladung-Endpunkte (CRUD, Mandantengrenze, Frachtbrief-Erzeugung)"
-        prio: P1
       - text: "verladung/lkw-beladung liest Silokapazitaeten statt Beladungen (falsche Datenquelle fuer die Maske)"
-        prio: P2
-      - text: "Verladung wird hart geloescht, obwohl daraus ein Frachtbrief entstanden sein kann (kein Storno, keine Sperre)"
         prio: P2
 
   - id: LO-08

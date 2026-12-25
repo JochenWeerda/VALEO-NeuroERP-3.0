@@ -295,3 +295,65 @@ class TestFeedProductionChainIntegration:
         self._patch_status(auftrag["id"], "in_produktion")
         body = self._patch_status(auftrag["id"], "fertig", expected=409)
         assert "fremde" in body["detail"]
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestFertigwarenzugang:
+    """PM-05: die Fertigmeldung bucht den Zugang des Erzeugnisses mit Charge ins Lager der Komponenten."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def _lager(self) -> str:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            vorhanden = db.execute(
+                text("SELECT id FROM domain_inventory.warehouses WHERE tenant_id = :t "
+                     "AND COALESCE(is_active, true) ORDER BY created_at NULLS LAST LIMIT 1"),
+                {"t": TENANT_ID},
+            ).scalar()
+            if vorhanden:
+                return str(vorhanden)
+            lager_id = str(uuid.uuid4())
+            db.execute(
+                text("INSERT INTO domain_inventory.warehouses (id, tenant_id, warehouse_code, name, created_at) "
+                     "VALUES (:id, :t, :code, 'IT Mischanlage', now())"),
+                {"id": lager_id, "t": TENANT_ID, "code": f"IT-{lager_id[:6]}"},
+            )
+            db.commit()
+            return lager_id
+        finally:
+            db.close()
+
+    def _zugang(self, auftrag_id: str) -> list:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            return db.execute(
+                text("SELECT m.article_id, m.warehouse_id, m.movement_type, m.quantity, m.charge, a.article_number "
+                     "FROM domain_inventory.inventory_stock_movements m "
+                     "JOIN domain_inventory.articles a ON a.id = m.article_id AND a.tenant_id = m.tenant_id "
+                     "WHERE m.tenant_id = :t AND m.source_document_type = 'feed_production' "
+                     "AND m.source_document_id = :doc"),
+                {"t": TENANT_ID, "doc": f"{auftrag_id}:erzeugnis"},
+            ).all()
+        finally:
+            db.close()
+
+    def test_fertig_bucht_den_zugang_des_erzeugnisses(self, feed_seed):
+        lager = self._lager()
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._patch_status(auftrag["id"], "freigegeben")
+        self._patch_status(auftrag["id"], "in_produktion")
+        fertig = self._patch_status(auftrag["id"], "fertig")
+        zugang = self._zugang(auftrag["id"])
+        assert len(zugang) == 1, zugang
+        artikel_id, lager_id, art, menge, charge, nummer = zugang[0]
+        assert (lager_id, art, float(menge), charge) == (lager, "in", 10.0, auftrag["chargen_id"])
+        assert nummer.startswith("REZ-"), "ohne Mischfutter am Rezept traegt der Erzeugnisartikel den Rezeptcode"
+        charge_body = self.client.get(f"/api/v1/chargen/{fertig['charge_id']}", headers=HEADERS).json()
+        prozess = charge_body.get("produktionsprozess") or {}
+        assert (prozess.get("lagerzugang") or {}).get("article_id") == str(artikel_id)

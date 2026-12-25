@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import Response, APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -12,7 +12,7 @@ from app.core.akteur import gepruefter_akteur_aus_request
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.domains.operations.models import Verladung, VerladungStatus
-from app.services.frachtbrief_service import generate_from_verladung
+from app.services.frachtbrief_service import frachtbrief_zur_verladung, generate_from_verladung
 
 from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.verladung_schemas import VerladungOut
@@ -57,10 +57,11 @@ class VerladungPayload(BaseModel):
 
 
 class VerladungPatch(BaseModel):
-    kennzeichen: Optional[str] = None
+    kennzeichen: Optional[str] = Field(default=None, min_length=2)
     fahrer: Optional[str] = None
-    menge: Optional[float] = None
-    status: Optional[str] = None
+    menge: Optional[float] = Field(default=None, gt=0)
+    # LO-07: nur der Wertebereich von VerladungStatus (vorher freier Text)
+    status: Optional[Literal["geplant", "in-verladung", "verladen", "storniert"]] = None
     geplanter_zeitslot: Optional[datetime] = None
     beginn_verladung: Optional[datetime] = None
     ende_verladung: Optional[datetime] = None
@@ -139,5 +140,9 @@ def delete_verladung(verladung_id: str, tenant_id: str = Depends(get_tenant_id),
     obj = db.query(Verladung).filter(Verladung.tenant_id == tenant_id).filter(Verladung.id == verladung_id).first()
     if not obj:
         raise HTTPException(404, "Verladung nicht gefunden")
+    # LO-07 (25.12.2026): Aus einer verladenen Verladung ist ein Frachtbrief entstanden - der Beleg verliert sonst
+    # seine Quelle. Loeschen nur, solange kein Frachtbrief existiert.
+    if frachtbrief_zur_verladung(db, obj, tenant_id):
+        raise HTTPException(409, "Zur Verladung besteht ein Frachtbrief; sie kann nicht geloescht werden")
     db.delete(obj)
     db.commit()
