@@ -52,6 +52,9 @@ BEARBEITEN_WEGE: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "futtermittel/mischfuttermittel/stamm/new": (
         "PUT", "/api/v1/futter/mischfuttermittel/{entity_id}",
         ("produkt_code", "name", "tierart", "leistungsstufe", "protein", "energie", "beschreibung")),
+    "transporte/fahrer-detail": ("PATCH", "/api/v1/transporte/fahrer/{entity_id}",
+                                 ("name", "vorname", "telefon", "email", "fuehrerschein",
+                                  "fuehrerschein_gueltig_bis", "status")),
     "lager/article-stock": ("PUT", "/api/v1/articles/{entity_id}", ("name",)),
     # PUT ersetzt den Datensatz (Position bestimmt die Rolle): alle fuenf Felder, vorbelegt aus der Antwort.
     "personal/mitarbeiter": ("PUT", "/api/v1/personal/mitarbeiter/{entity_id}",

@@ -324,6 +324,9 @@ prozesse:
       - tests/test_m4_pm_chargen_mandant.py::test_charge_delete_blockiert_freigegebene
       - tests/test_m4_pm_chargen_mandant.py::test_charge_delete_blockiert_produktionsbezug
       - tests/test_m4_pm_chargen_mandant.py::test_charge_delete_erlaubt_ohne_bindung
+      - tests/test_feed_chain_003.py
+      - tests/test_chargen_freigabe_pruefstand.py::test_letzter_qualitaetsentscheider_je_charge_im_eigenen_mandanten
+      - tests/test_chargen_freigabe_pruefstand.py::test_charge_mit_laborauftrag_bleibt_ohne_ihn_loeschbar_mit_spur
     status: teilweise
     befund: >-
       Die Maske produktion/chargen-bearbeiten (Seite chargen-bearbeiten.tsx, nicht in route-aliases.json) liest /api/v1/chargen und
@@ -332,13 +335,11 @@ prozesse:
       freigegeben, sonst 409). create_release_decision aktualisiert ops_chargen nur noch mit tenant_id (M4-PM-P0);
       ChargeRepository.delete sperrt freigegebene Chargen und Chargen mit Produktionsauftrag (409). Beleg:
       test_m4_pm_chargen_mandant.py (Unit/Mock). Offen: PATCH/PUT kann qualitaetsstatus weiter ohne Prueflauf setzen;
-      Loeschen ohne Audit/Lagerbewegungspruefung; kein PostgreSQL-Vertragstest; decided_by aus dem Body; ops_chargen ohne RLS.
+      Loeschen ohne Audit/Lagerbewegungspruefung; kein PostgreSQL-Vertragstest; ops_chargen ohne RLS.
       Die Route futtermittel/charge-verfolgung ist eine Exportliste mit Spaltenschluesseln, die nicht zur Quelle passen.
+      Stand 25.12.2026 (PM-11): PATCH/PUT setzen weder qualitaetsstatus noch freigabe_datum noch Status freigegeben (409), eine neue Charge beginnt in Pruefung (422). Den Qualitaetsstatus setzt nur die Freigabeentscheidung (SCHREIBEN AGRAR) mit Pruefprotokoll, Pflichtgrund und Entscheider aus dem Token (decided_by aus dem Body wird ueberschrieben); sie schreibt je Charge quality_decision in ops_chargen_audit. Die Massenfreigabe lehnt ab, wenn dieselbe Person entschieden hat (Vier-Augen, 409).
+      Loeschen verlangt einen Grund (Query grund), schreibt delete mit Akteur in ops_chargen_audit und sperrt Chargen mit Lagerbewegung, Belegposition, Wareneingang oder Laborauftrag im eigenen Mandanten (409).
     luecken:
-      - text: Freigabe ohne Prueflauf — PATCH setzt qualitaetsstatus und status freigegeben ohne Grund, Audit und Qualitaetsrolle; Massenfreigabe prueft nur das so gesetzte Feld; Vier-Augen-Prinzip und Laborbezug fehlen
-        prio: P1
-      - text: Charge loeschen ohne Audit und ohne Pruefung auf Lagerbewegung/Lieferung (Produktionsbezug und Freigabe sind gesperrt)
-        prio: P1
       - text: Kein Test gegen PostgreSQL fuer /chargen (Anlegen, Aendern, Freigabe, Massenfreigabe, Loeschen, Mandant); test_charges_api.py akzeptiert (200, 201, 422)
         prio: P2
       - text: Masken produktion/chargen-bearbeiten und produktion/produktionsleitstand ohne Eintrag in route-aliases.json — im Masken-Inventar nicht als Route gefuehrt

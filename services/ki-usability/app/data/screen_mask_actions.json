@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1105,
-    "screens_with_actions": 501,
+    "actions": 1107,
+    "screens_with_actions": 502,
     "domains": 52
   },
   "actions": [
@@ -24216,6 +24216,52 @@
       }
     },
     {
+      "id": "mask:transporte/fahrer-detail:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (transporte/fahrer-detail)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "transporte/fahrer-detail",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "transporte/fahrer-detail",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/transporte/fahrer/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "logistics:write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:transporte/fahrer-detail:liste",
+      "label": "Zur Fahrerliste",
+      "description": "Zur Fahrerliste (transporte/fahrer-detail)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "transporte/fahrer-detail",
+      "intent_phrases": [
+        "Zur Fahrerliste"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "transporte/fahrer-detail",
+        "actionKey": "liste",
+        "commandEndpoint": null,
+        "navigationRoute": "/transporte/fahrer",
+        "command": null,
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:transporte/fahrer-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (transporte/fahrer-liste)",
@@ -24293,9 +24339,10 @@
         "screenId": "transporte/fahrer",
         "actionKey": "neu",
         "commandEndpoint": null,
-        "navigationRoute": null,
+        "navigationRoute": "/transporte/fahrer/neu",
         "command": "driver.create",
         "method": null,
+        "permission": "logistics:write",
         "dangerLevel": "safe"
       }
     },

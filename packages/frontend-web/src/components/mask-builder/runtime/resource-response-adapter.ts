@@ -41,6 +41,7 @@ const RESOURCE_ROUTES: Record<string, string[]> = {
   'personal/mitarbeiter': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
   'personal/mitarbeiter/neu': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
   'service/anfrage': ['PUT /api/v1/service/anfragen/{entity_id}'],
+  'transporte/fahrer-detail': ['PATCH /api/v1/transporte/fahrer/{entity_id}'],
 
 }
 

@@ -17,6 +17,8 @@ from app.core.quality_lot_binding import QualityReleaseDecision
 from app.domains.operations.models import ChargeStatus
 from app.domains.operations.repository import ChargeRepository
 
+_REQ = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "qa-user"}))
+
 
 TENANT = "haus-a"
 
@@ -98,7 +100,7 @@ def test_delete_charge_endpoint_409_bei_loeschschutz():
             "Freigegebene Charge darf nicht gelöscht werden."
         )
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(delete_charge("CH-1", db=db, tenant_id=TENANT))
+            asyncio.run(delete_charge("CH-1", request=_REQ, grund="Fehlerfassung", db=db, tenant_id=TENANT))
     assert exc.value.status_code == 409
     assert "Freigegebene" in str(exc.value.detail)
 
@@ -108,7 +110,7 @@ def test_delete_charge_endpoint_404_wenn_fehlt():
     with patch("app.api.v1.endpoints.charges.ChargeRepository") as repo_cls:
         repo_cls.return_value.delete.return_value = False
         with pytest.raises(HTTPException) as exc:
-            asyncio.run(delete_charge("CH-missing", db=db, tenant_id=TENANT))
+            asyncio.run(delete_charge("CH-missing", request=_REQ, grund="Fehlerfassung", db=db, tenant_id=TENANT))
     assert exc.value.status_code == 404
 
 
@@ -116,7 +118,7 @@ def test_delete_charge_endpoint_ok():
     db = MagicMock()
     with patch("app.api.v1.endpoints.charges.ChargeRepository") as repo_cls:
         repo_cls.return_value.delete.return_value = True
-        result = asyncio.run(delete_charge("CH-ok", db=db, tenant_id=TENANT))
+        result = asyncio.run(delete_charge("CH-ok", request=_REQ, grund="Fehlerfassung", db=db, tenant_id=TENANT))
     assert result is None
 
 
@@ -155,11 +157,11 @@ def test_release_decision_aktualisiert_ops_chargen_nur_im_mandanten():
         protocol_id="PROTO-M4",
         decision="approve",
         decided_by="qa",
+        reason="Laborwerte im Rahmen",
         decided_at="2026-06-13T10:00:00",
     )
     asyncio.run(
-        qlb.create_release_decision(
-            lot_id="LOT-M4", decision=decision, tenant_id=TENANT, db=db
+        qlb.create_release_decision(request=_REQ, lot_id="LOT-M4", decision=decision, tenant_id=TENANT, db=db
         )
     )
     chargen_updates = [

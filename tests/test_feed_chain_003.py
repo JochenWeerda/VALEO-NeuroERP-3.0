@@ -17,6 +17,9 @@ import pytest
 from fastapi import HTTPException
 
 from app.core.quality_lot_binding import LotQualityProfile, QualityReleaseDecision
+from types import SimpleNamespace
+
+_REQ = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "qa-user"}))
 
 
 TENANT = "00000000-0000-0000-0000-000000000001"
@@ -109,10 +112,9 @@ class TestReleaseDecision:
         decision = QualityReleaseDecision(
             lot_id="MF-CHARGE-001", protocol_id="PROTO-1",
             decision="approve", decided_by="qa-user",
-            decided_at="2026-06-13T10:00:00",
+            decided_at="2026-06-13T10:00:00", reason="Laborwerte im Rahmen",
         )
-        await create_release_decision(
-            lot_id="MF-CHARGE-001", decision=decision, tenant_id=TENANT, db=db
+        await create_release_decision(request=_REQ, lot_id="MF-CHARGE-001", decision=decision, tenant_id=TENANT, db=db
         )
         update_calls = [str(c.args[0]) for c in db.execute.call_args_list]
         assert any(
@@ -130,8 +132,7 @@ class TestReleaseDecision:
             decided_at="2026-06-13T10:00:00",
             reason="Mykotoxin-Grenzwert überschritten",
         )
-        await create_release_decision(
-            lot_id="MF-CHARGE-002", decision=decision, tenant_id=TENANT, db=db
+        await create_release_decision(request=_REQ, lot_id="MF-CHARGE-002", decision=decision, tenant_id=TENANT, db=db
         )
         all_args = [str(c.args) for c in db.execute.call_args_list]
         assert any("gesperrt" in s for s in all_args), "Charge-Update auf gesperrt fehlt"
@@ -141,8 +142,8 @@ class TestReleaseDecision:
         db = _mock_db(lot_row=None)
         decision = QualityReleaseDecision(
             lot_id="MISSING", protocol_id="P1",
-            decision="approve", decided_by="u", decided_at="2026-06-13T10:00:00",
+            decision="approve", decided_by="u", decided_at="2026-06-13T10:00:00", reason="Laborwerte im Rahmen",
         )
         with pytest.raises(HTTPException) as exc_info:
-            await create_release_decision(lot_id="MISSING", decision=decision, tenant_id=TENANT, db=db)
+            await create_release_decision(request=_REQ, lot_id="MISSING", decision=decision, tenant_id=TENANT, db=db)
         assert exc_info.value.status_code == 404

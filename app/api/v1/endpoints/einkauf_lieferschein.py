@@ -15,6 +15,7 @@ from app.core.uuid7 import uuid7
 from fastapi import Response, APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -225,36 +226,42 @@ async def get_lieferschein(ls_id: str, tenant_id: str = Depends(get_tenant_id), 
 
 @router.get("/frachtauftraege", response_model=list[Frachtauftrag], summary="Frachtauftraege auflisten")
 async def list_frachtauftraege(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
-    try:
-        rows = db.execute(
-            text("SELECT * FROM einkauf_frachtauftraege WHERE tenant_id = :tenant_id ORDER BY created_at DESC LIMIT 500"),
-            {"tenant_id": tenant_id},
-        ).mappings().all()
-    except Exception:
-        # Fallback for environments where table is not migrated yet.
-        return []
+    # Kein stiller Rueckfall mehr auf eine leere Liste: die Tabelle legt die Migrationskette an (LO-05).
+    rows = db.execute(
+        text("SELECT * FROM einkauf_frachtauftraege WHERE tenant_id = :tenant_id ORDER BY created_at DESC LIMIT 500"),
+        {"tenant_id": tenant_id},
+    ).mappings().all()
     return [Frachtauftrag(**dict(r)) for r in rows]
 
 
 @router.post("/frachtauftraege", response_model=Frachtauftrag, status_code=201, summary="Frachtauftrag anlegen", dependencies=SCHREIBEN["EINKAUF"])
 async def create_frachtauftrag(payload: FrachtauftragCreate, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     fa_id = uuid7()
-    db.execute(
-        text(
-            """
-            INSERT INTO einkauf_frachtauftraege (
-              id, tenant_id, frachtauftrag_nr, frachtauftrag_erzeugt, niederlassung, liefertermin, spediteur_nr, spediteur_name,
-              email, telefon, belegnummer, lade_datum, kunde_id, kunde_name, debitoren_filter, created_at, updated_at
-            ) VALUES (
-              :id, :tenant_id, :frachtauftrag_nr, :frachtauftrag_erzeugt, :niederlassung, :liefertermin, :spediteur_nr, :spediteur_name,
-              :email, :telefon, :belegnummer, :lade_datum, :kunde_id, :kunde_name, :debitoren_filter, NOW(), NOW()
-            )
-            """
-        ),
-        {"id": fa_id, "tenant_id": tenant_id, **payload.model_dump()},
-    )
-    db.commit()
-    row = db.execute(text("SELECT * FROM einkauf_frachtauftraege WHERE id = :id"), {"id": fa_id}).mappings().first()
+    try:
+        db.execute(
+            text(
+                """
+                INSERT INTO einkauf_frachtauftraege (
+                  id, tenant_id, frachtauftrag_nr, frachtauftrag_erzeugt, niederlassung, liefertermin, spediteur_nr, spediteur_name,
+                  email, telefon, belegnummer, lade_datum, kunde_id, kunde_name, debitoren_filter, created_at, updated_at
+                ) VALUES (
+                  :id, :tenant_id, :frachtauftrag_nr, :frachtauftrag_erzeugt, :niederlassung, :liefertermin, :spediteur_nr, :spediteur_name,
+                  :email, :telefon, :belegnummer, :lade_datum, :kunde_id, :kunde_name, :debitoren_filter, NOW(), NOW()
+                )
+                """
+            ),
+            {"id": fa_id, "tenant_id": tenant_id, **payload.model_dump()},
+        )
+        db.commit()
+    except IntegrityError as fehler:
+        db.rollback()
+        raise HTTPException(
+            status_code=409, detail=f"Frachtauftrag {payload.frachtauftrag_nr} gibt es in diesem Mandanten schon"
+        ) from fehler
+    row = db.execute(
+        text("SELECT * FROM einkauf_frachtauftraege WHERE id = :id AND tenant_id = :tenant_id"),
+        {"id": fa_id, "tenant_id": tenant_id},
+    ).mappings().first()
     return Frachtauftrag(**dict(row))
 
 

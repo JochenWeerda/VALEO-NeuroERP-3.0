@@ -782,11 +782,13 @@ class ChargeRepository:
             self.db.refresh(charge)
         return charge
 
-    def delete(self, charge_id: str) -> bool:
-        """Hartes Löschen nur ohne Freigabe und ohne Produktionsbezug (M4-PM-P0).
+    def delete(self, charge_id: str, *, akteur: str | None = None, grund: str | None = None) -> bool:
+        """Hartes Löschen nur ohne Freigabe, Produktionsbezug, Lagerbewegung, Beleg oder Laborauftrag (PM-11).
 
-        Wirft ``ValueError`` mit Fachgrund, wenn die Charge nicht gelöscht werden darf.
+        Wirft ``ValueError`` mit Fachgrund, wenn die Charge nicht gelöscht werden darf. Mit ``akteur`` und
+        ``grund`` bleibt eine Spur in ``ops_chargen_audit`` (dieselbe Transaktion wie das Löschen).
         """
+        from app.core import chargen_freigabe
         from sqlalchemy import text
 
         charge = self.get_by_id(charge_id)
@@ -811,6 +813,14 @@ class ChargeRepository:
         ).first()
         if gebunden:
             raise ValueError("Charge ist an einen Produktionsauftrag gebunden.")
+        benutzt = chargen_freigabe.bezuege(self.db, tenant_id=self.tenant_id, chargen_id=charge.chargen_id)
+        if benutzt:
+            raise ValueError(f"Charge ist benutzt ({', '.join(benutzt)}) und darf nicht gelöscht werden.")
+        if akteur and grund:
+            chargen_freigabe.schreibe_audit(
+                self.db, tenant_id=self.tenant_id, charge_id=charge.id, aktion="delete",
+                alt=charge.chargen_id, neu=None, akteur=akteur, grund=grund,
+            )
         self.db.delete(charge)
         self.db.commit()
         return True

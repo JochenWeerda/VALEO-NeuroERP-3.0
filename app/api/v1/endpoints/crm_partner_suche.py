@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.api.v1.schemas.base import TypedObjectOut
+from app.core.public_kunden_mandant import KUNDE_GEHOERT_MANDANT
 
 router = APIRouter(prefix="/crm/partner-suche", tags=["crm", "partner"])
 
@@ -47,27 +48,28 @@ def partner_suche(
     # ── Kunden (kunden_lookup) ────────────────────────────────────────────
     kunden = _safe(
         db,
-        "SELECT kunden_nr, name, plz, ort, business_partner_id FROM kunden_lookup "
-        + ("WHERE name ILIKE :like OR matchcode ILIKE :like OR kunden_nr ILIKE :like " if has_q else "")  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
-        + "ORDER BY name LIMIT :lim",
-        {"like": like, "lim": limit * 2},
+        # kunden_lookup hat keinen Mandanten: Eigentum ueber Geschaeftspartner bzw. Kundennummer (M4-CR-P0).
+        f"SELECT k.kunden_nr, k.name, k.plz, k.ort, k.business_partner_id FROM kunden_lookup k WHERE {KUNDE_GEHOERT_MANDANT} "
+        + ("AND (k.name ILIKE :like OR k.matchcode ILIKE :like OR k.kunden_nr ILIKE :like) " if has_q else "")  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
+        + "ORDER BY k.name LIMIT :lim",
+        {"like": like, "lim": limit * 2, "tid": tenant_id},
     )
     # ── Lieferanten (domain_einkauf.lieferanten) ──────────────────────────
     lieferanten = _safe(
         db,
         "SELECT partner_id, firmenname AS name, plz, ort FROM domain_einkauf.lieferanten "
-        "WHERE aktiv IS NOT FALSE "
+        "WHERE tenant_id = :tid AND aktiv IS NOT FALSE "
         + ("AND (firmenname ILIKE :like) " if has_q else "")  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
         + "ORDER BY firmenname LIMIT :lim",
-        {"like": like, "lim": limit * 2},
+        {"like": like, "lim": limit * 2, "tid": tenant_id},
     )
     # ── Leads (public.crm_leads) ──────────────────────────────────────────
     leads = _safe(
         db,
-        "SELECT id, company AS name, NULL AS plz, NULL AS ort, status FROM public.crm_leads "
-        + ("WHERE company ILIKE :like OR contact_person ILIKE :like " if has_q else "")  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
+        "SELECT id, company AS name, NULL AS plz, NULL AS ort, status FROM public.crm_leads WHERE tenant_id = :tid "
+        + ("AND (company ILIKE :like OR contact_person ILIKE :like) " if has_q else "")  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
         + "ORDER BY company LIMIT :lim",
-        {"like": like, "lim": limit * 2},
+        {"like": like, "lim": limit * 2, "tid": tenant_id},
     )
 
     # ── Merge über normalisierten Namen (Multi-Rolle) ─────────────────────
@@ -90,11 +92,11 @@ def partner_suche(
         s["ort"] = s["ort"] or k.get("ort")
         if "kunde" not in s["rollen"]:
             s["rollen"].append("kunde")
-    for l in lieferanten:
-        s = slot(l["name"])
-        s["lieferanten_id"] = str(l["partner_id"]) if l.get("partner_id") is not None else None
-        s["plz"] = s["plz"] or l.get("plz")
-        s["ort"] = s["ort"] or l.get("ort")
+    for lief in lieferanten:
+        s = slot(lief["name"])
+        s["lieferanten_id"] = str(lief["partner_id"]) if lief.get("partner_id") is not None else None
+        s["plz"] = s["plz"] or lief.get("plz")
+        s["ort"] = s["ort"] or lief.get("ort")
         if "lieferant" not in s["rollen"]:
             s["rollen"].append("lieferant")
     for ld in leads:

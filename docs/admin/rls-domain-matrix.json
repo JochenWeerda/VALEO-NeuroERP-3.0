@@ -2801,6 +2801,7 @@
     "app/api/v1/schemas/inventory.py",
     "app/api/v1/schemas/inventory_lot_bundle_schemas.py",
     "app/core/agrar_units.py",
+    "app/core/chargen_freigabe.py",
     "app/core/database.py",
     "app/core/flow_spine_registry.py",
     "app/core/kontroll_worklist_legacy_payloads.py",

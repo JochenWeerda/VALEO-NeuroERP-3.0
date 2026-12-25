@@ -4826,7 +4826,9 @@
      "key": "neu",
      "kind": "primary",
      "label": "Neuer Fahrer",
-     "stubReason": "Oeffnet das bestehende Fahrerformular.",
+     "localEffect": "navigation",
+     "navigationRoute": "/transporte/fahrer/neu",
+     "permission": "logistics:write",
      "zone": "header"
     },
     {

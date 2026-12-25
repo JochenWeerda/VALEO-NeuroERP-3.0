@@ -23624,10 +23624,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "logistics:write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Oeffnet das bestehende Fahrerformular."
+          "stubReason": null
         },
         {
           "key": "touren",
@@ -23684,7 +23684,30 @@
       "screen_definition_url": "/api/v1/masks/transporte/fahrer-detail/screen-definition",
       "readiness_url": "/api/v1/masks/transporte/fahrer-detail/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "edit",
+          "label": "Bearbeiten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistics:write",
+          "commandEndpoint": "/api/v1/transporte/fahrer/{entity_id}",
+          "method": "PATCH",
+          "stubReason": null
+        },
+        {
+          "key": "liste",
+          "label": "Zur Fahrerliste",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",

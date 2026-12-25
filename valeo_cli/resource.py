@@ -34,6 +34,7 @@ ROUTES.update({
     'personal/mitarbeiter': {'PUT /api/v1/personal/mitarbeiter/{entity_id}'},
     'personal/mitarbeiter/neu': {'PUT /api/v1/personal/mitarbeiter/{entity_id}'},
     'service/anfrage': {'PUT /api/v1/service/anfragen/{entity_id}'},
+    'transporte/fahrer-detail': {'PATCH /api/v1/transporte/fahrer/{entity_id}'},
 })
 DELETE_ROUTES = {'DELETE /api/v1/crm/campaigns/{entity_id}', 'DELETE /api/v1/crm/campaigns/templates/{entity_id}'}
 VERSIONED_ROUTES = {
