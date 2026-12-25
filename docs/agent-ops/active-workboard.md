@@ -31,6 +31,10 @@ Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse
 
 LO-03 (P1): Zielkoordinate der Tourstopps aus `public.kunden_geo` nur ueber eine `public.kunden`-Zeile des eigenen Mandanten (`KUNDE_GEHOERT_MANDANT_STRENG` in `app/core/public_kunden_mandant.py`; mit Partner entscheidet dessen Mandant). Test `tests/test_strecke_zielort_mandant.py`.
 
+## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — erledigt, Claude (M4, PR #521 gemergt 25.12.2026)
+
+EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung (`get_tenant_id`) statt aus Body und Pfad; abweichender `tenant_id` -> 403, Detail/Start/Abschluss/Loeschen filtern nach Mandant (fremd -> 404). Test `test_api_ernte_kampagne_trennt_mandanten` in `tests/test_process_kernel_wave9_domain.py` mit zwei Mandanten; Abnahmeblatt ernte-waage EW-12 ohne P1.
+
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
 Stand 25.12.2026 (Claude): Die Abnahmekriterien sind im Code erfuellt und durch Tests belegt; offen ist nur die Abnahme im Browser. Import KML/GeoJSON (`lib/maps/poi-import.ts`) mit Ebenen je Ordner bzw. `layer`, leere und gleichnamige Ebenen bleiben erhalten; Vorschau (`specialized/poi-preview.tsx`) mit einzeln und gemeinsam schaltbaren Ebenen, Zaehlung "gueltig / verworfen / sichtbar", verworfene Eintraege mit Position und Grund (Koordinaten, Geometrie, Eintrag); Karte (`specialized/poi-map.tsx`) auf der OSM-Basiskarte erst nach Zustimmung, Punktdaten bleiben lokal (keine Uebertragung an OSM, keine Netzverweise, keine Geokodierung). Nachweise: `__tests__/lib/poi-import.test.ts` (10), `specialized/poi-preview.test.tsx` (9), `specialized/poi-map.test.tsx` (1).
