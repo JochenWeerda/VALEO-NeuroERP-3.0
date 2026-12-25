@@ -23938,6 +23938,17 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Verladung anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistik.verladung.create",
+          "commandEndpoint": "/api/v1/verladung",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",

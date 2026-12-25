@@ -3671,6 +3671,22 @@
           "admin"
         ]
       ]
+    },
+    "verladung/liste": {
+      "logistik.verladung.create": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "logistik.verladung.update": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
     }
   },
   "generatedEntities": {

@@ -14,7 +14,8 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ## M4-LO07-VERLADUNG-TEST-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-07: Datenbanktest fuer die Verladung-Endpunkte (`tests/test_verladung_pruefstand.py`: CRUD, Mandantengrenze, Rolle,
-Frachtbrief genau einmal) und Loeschsperre bei bestehendem Frachtbrief (409). Offen P1: Verladungsmaske statt Platzhalter.
+Frachtbrief genau einmal) und Loeschsperre bei bestehendem Frachtbrief (409). Maske `verladung/liste`: Anlegen, Aendern,
+Verladung beginnen, Verladen melden; Status nur im Wertebereich.
 
 ## M4-PM05-FERTIGWARENZUGANG-20261225 — zur CI-Abnahme, Claude (M4)
 

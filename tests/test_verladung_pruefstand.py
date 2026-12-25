@@ -109,3 +109,24 @@ def test_schreiben_verlangt_die_lagerrolle_und_gueltige_eingaben(db: Session):
     client = _client(db, mandant)
     assert client.post("/api/v1/verladung", json={**_EINGABE, "menge": 0}).status_code == 422
     assert client.post("/api/v1/verladung", json={**_EINGABE, "kennzeichen": "X"}).status_code == 422
+
+
+def test_status_nur_im_wertebereich(db: Session):
+    client = _client(db, _mandant())
+    vid = client.post("/api/v1/verladung", json=_EINGABE).json()["id"]
+    assert client.patch(f"/api/v1/verladung/{vid}", json={"status": "irgendwas"}).status_code == 422
+    assert client.patch(f"/api/v1/verladung/{vid}", json={"status": "in-verladung"}).json()["status"] == "in-verladung"
+
+
+def test_maske_bedient_anlegen_aendern_und_verladen():
+    from app.core.screen_definitions import get_screen_definition
+
+    d = get_screen_definition("verladung/liste")
+    anlegen = next(a for a in d["actions"] if a["key"] == "anlegen")
+    assert (anlegen["commandEndpoint"], anlegen["method"]) == ("/api/v1/verladung", "POST")
+    pflicht = {f["key"] for f in anlegen["inputFields"] if f.get("required")}
+    assert pflicht == {"datum", "kennzeichen", "artikel", "menge"}
+    zeile = {a["key"]: a for a in d["tables"][0]["rowActions"]}
+    assert zeile["verladen"]["inputFields"][0]["defaultValue"] == "verladen"
+    assert zeile["verladen"]["requiresConfirmation"] is True
+    assert not d["tables"][0].get("rowRouteTemplate"), "keine Detailseite - kein toter Zeilenweg"

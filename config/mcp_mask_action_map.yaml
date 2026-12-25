@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1108
+    actions: 1112
     screens_with_actions: 502
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 586
-  mask_mutations_considered: 521
+  mask_actions_considered: 590
+  mask_mutations_considered: 525
   by_coverage:
     blocked_human_only: 216
-    blocked_unreleased: 260
+    blocked_unreleased: 264
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -6046,6 +6046,46 @@ mappings:
   coverage: open_high
   notes: Menschliche Freigabe (Vier Augen) eines Agentenvorschlags; bewusst ohne MCP-Werkzeug; forbiddenForAgents.
   mcp_tool_id: null
+- mask_action_id: mask:verladung/liste:aendern
+  mask: verladung/liste
+  domain: logistik
+  action_key: aendern
+  label: Ändern
+  command_endpoint: /api/v1/verladung/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:verladung/liste:anlegen
+  mask: verladung/liste
+  domain: logistik
+  action_key: anlegen
+  label: Verladung anlegen
+  command_endpoint: /api/v1/verladung
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:verladung/liste:beginnen
+  mask: verladung/liste
+  domain: logistik
+  action_key: beginnen
+  label: Verladung beginnen
+  command_endpoint: /api/v1/verladung/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:verladung/liste:verladen
+  mask: verladung/liste
+  domain: logistik
+  action_key: verladen
+  label: Verladen melden
+  command_endpoint: /api/v1/verladung/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:waage/liste:dismissImport
   mask: waage/liste
   domain: agrar

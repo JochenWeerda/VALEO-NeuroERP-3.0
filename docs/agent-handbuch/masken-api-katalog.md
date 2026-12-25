@@ -23493,7 +23493,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `verladung/liste` — Verladungen
 
-**Zweck:** Verladungen: Eintraege finden und Details oeffnen.
+**Zweck:** Verladungen anlegen, Fahrzeug, Menge und Zeitslot pflegen und verladen melden (erzeugt den Frachtbrief).
 
 | | |
 |---|---|
@@ -23516,6 +23516,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Verladung anlegen | safe | nein | `/api/v1/verladung` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

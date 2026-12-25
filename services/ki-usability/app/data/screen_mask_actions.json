@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1108,
+    "actions": 1112,
     "screens_with_actions": 502,
     "domains": 52
   },
@@ -24623,6 +24623,76 @@
       }
     },
     {
+      "id": "mask:verladung/liste:aendern",
+      "label": "Ändern",
+      "description": "Ändern (verladung/liste)",
+      "category": "mask-action",
+      "domain": "logistik",
+      "mask": "verladung/liste",
+      "intent_phrases": [
+        "Ändern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "verladung/liste",
+        "actionKey": "aendern",
+        "commandEndpoint": "/api/v1/verladung/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "logistik.verladung.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verladung/liste:anlegen",
+      "label": "Verladung anlegen",
+      "description": "Verladung anlegen (verladung/liste)",
+      "category": "mask-action",
+      "domain": "logistik",
+      "mask": "verladung/liste",
+      "intent_phrases": [
+        "Verladung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "verladung/liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/verladung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.verladung.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verladung/liste:beginnen",
+      "label": "Verladung beginnen",
+      "description": "Verladung beginnen (verladung/liste)",
+      "category": "mask-action",
+      "domain": "logistik",
+      "mask": "verladung/liste",
+      "intent_phrases": [
+        "Verladung beginnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "verladung/liste",
+        "actionKey": "beginnen",
+        "commandEndpoint": "/api/v1/verladung/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "logistik.verladung.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:verladung/liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (verladung/liste)",
@@ -24641,6 +24711,31 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verladung/liste:verladen",
+      "label": "Verladen melden",
+      "description": "Verladen melden (verladung/liste)",
+      "category": "mask-action",
+      "domain": "logistik",
+      "mask": "verladung/liste",
+      "intent_phrases": [
+        "Verladen melden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "verladung/liste",
+        "actionKey": "verladen",
+        "commandEndpoint": "/api/v1/verladung/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "logistik.verladung.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

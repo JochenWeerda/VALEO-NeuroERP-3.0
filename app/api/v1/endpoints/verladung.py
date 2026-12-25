@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import Response, APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -57,10 +57,11 @@ class VerladungPayload(BaseModel):
 
 
 class VerladungPatch(BaseModel):
-    kennzeichen: Optional[str] = None
+    kennzeichen: Optional[str] = Field(default=None, min_length=2)
     fahrer: Optional[str] = None
-    menge: Optional[float] = None
-    status: Optional[str] = None
+    menge: Optional[float] = Field(default=None, gt=0)
+    # LO-07: nur der Wertebereich von VerladungStatus (vorher freier Text)
+    status: Optional[Literal["geplant", "in-verladung", "verladen", "storniert"]] = None
     geplanter_zeitslot: Optional[datetime] = None
     beginn_verladung: Optional[datetime] = None
     ende_verladung: Optional[datetime] = None

@@ -58,7 +58,6 @@ ALTBESTAND = {
     "stammdaten/hausbanken detailRoute=/stammdaten/hausbanken/{entity_id}",
     "stammdaten/individuelle-artikelnummern detailRoute=/stammdaten/individuelle-artikelnummern/{entity_id}",
     "stammdaten/mengeneinheiten detailRoute=/stammdaten/mengeneinheiten/{entity_id}",
-    "verladung/liste rowRouteTemplate=/verladung/{id}",
 }
 
 
