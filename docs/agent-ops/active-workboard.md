@@ -24,6 +24,10 @@ Dazu LO-05 (P1 Test): Frachtauftrag-Endpunkte gegen den Pruefstand belegt (`test
 CRUD, fremder Mandant 404, Nummer je Mandant eindeutig - doppelt jetzt 409 statt 500 -, Pflichtfeld 422); die Liste
 verschluckt Datenbankfehler nicht mehr als leere Liste.
 
+Befund nebenbei (Mandantenleck, behoben): `/crm/partner-suche` filterte Kunden, Lieferanten und Leads nicht nach dem
+Token-Mandanten; jetzt `KUNDE_GEHOERT_MANDANT` fuer `kunden_lookup` und `tenant_id` fuer Lieferanten und Leads
+(`tests/test_crm_partner_suche_mandant.py`).
+
 LO-02 (P1): Fahrer im Browser anlegen und aendern. Der Fahrerstamm `transporte/fahrer-detail` legt ueber
 `POST /api/v1/transporte/fahrer` an (Pflicht: Name, Fuehrerschein) und aendert ueber `PATCH /api/v1/transporte/fahrer/{id}`;
 `/transporte/fahrer/neu` oeffnet die Anlage, `/transporte/fahrer/:id` den Stamm, „Neuer Fahrer" navigiert dorthin statt
