@@ -293,6 +293,7 @@
   "mask:bestellvorschlag/lager:speichern",
   "mask:bestellvorschlag/rohware:speichern",
   "mask:bestellvorschlag/verkauf:speichern",
+  "mask:charge/chargen-verfolgung:kette",
   "mask:crm/aktivitaet:delete",
   "mask:crm/aktivitaet:update",
   "mask:crm/bestell-inbox:bestaetigen",
@@ -587,6 +588,7 @@
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
   "mask:logistik/frachttabellen:position",
+  "mask:logistik/spediteur-rechnungen:anlegen",
   "mask:logistik/tour-fracht-arbeitsraum:storno",
   "mask:logistik/tourenplanung:aendern",
   "mask:logistik/tourenplanung:anlegen",
@@ -629,6 +631,8 @@
   "mask:produktion/produktionsleitstand:sync",
   "mask:qualitaet/reklamation:abschliessen",
   "mask:qualitaet/reklamation:bearbeiten",
+  "mask:rezepte/editor:anlegen",
+  "mask:rezepte/editor:deaktivieren",
   "mask:schnittstelle/legacy-adapter-monitor:approve",
   "mask:schnittstelle/legacy-adapter-monitor:reconcile",
   "mask:schnittstelle/legacy-adapter-monitor:stage",
@@ -671,7 +675,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 777,
+  "kein_endpunkt": 779,
   "pfadparameter": 16
  }
 }

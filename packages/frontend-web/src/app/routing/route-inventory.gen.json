@@ -4436,6 +4436,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/logistik/spediteur-rechnungen",
+      "path": "logistik/spediteur-rechnungen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/logistik/tour-fracht-arbeitsraum",
       "path": "logistik/tour-fracht-arbeitsraum",
       "source": "auto"

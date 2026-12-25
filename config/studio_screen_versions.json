@@ -2895,7 +2895,7 @@
       "version": "1.0.0"
     },
     "charge/chargen-verfolgung": {
-      "definition_hash": "93c3c3b67a9fdb9530448c7bce69e651257b9508b6e1124fcdf9ade107f12be2",
+      "definition_hash": "6caad7393c8b1f44916995a612a2fb9787d20eb03e4ef089d0e94cc8aa03afe1",
       "gates_passed": [
         "A",
         "B",
@@ -6556,7 +6556,7 @@
       "version": "1.0.0"
     },
     "kontrakte/positionen": {
-      "definition_hash": "050f7f2e97518752f0f28a84ab15fe09a6dfbd8b13e008bdb49a412fe9d0f574",
+      "definition_hash": "43a3a9d70e9c560d22cb9618cd9e45e93702e3e3b23e97b05e5277f8fe647d34",
       "gates_passed": [
         "A",
         "B",
@@ -6928,7 +6928,7 @@
       "version": "1.0.0"
     },
     "logistik/frachtbriefe": {
-      "definition_hash": "bc6643d17d37932898f9fd607f96c59e5a7917cf9a6c52609110e46149d6052a",
+      "definition_hash": "909e49d0ce46dbd1710e3bc5f9a1caa6b3f17a2136a707b4c666f00b1d28d7a5",
       "gates_passed": [
         "A",
         "B",
@@ -6940,6 +6940,17 @@
     },
     "logistik/frachttabellen": {
       "definition_hash": "d84c8d514e41ef4a8258391dc37bd54cb644c57fc9025433d431affc79757cbf",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "logistik/spediteur-rechnungen": {
+      "definition_hash": "ccb07433b122642614776e9f7d4f008d32564df1e3bccbe6d0448d8f94ae6665",
       "gates_passed": [
         "A",
         "B",
@@ -7817,7 +7828,7 @@
       "version": "1.0.0"
     },
     "rezepte/editor": {
-      "definition_hash": "f7bbd5136d25da60bc014cf09f6b65a97dfe546136d446f7a216ed451e8c43af",
+      "definition_hash": "617bd4d81d0a6f43616f8d7af0d9c616976e2078425dc321c8aa051f411b7cd9",
       "gates_passed": [
         "A",
         "B",
@@ -8530,7 +8541,7 @@
       "version": "1.0.0"
     },
     "versand/versand-avis": {
-      "definition_hash": "23baa6767255e53ada3b37ea9a506fa7786277c50e828ff0372445f4a51d75c2",
+      "definition_hash": "9b06308312de6794534d4ed5d2753d325436833c9fdf85e8edfaeca676413406",
       "gates_passed": [
         "A",
         "B",

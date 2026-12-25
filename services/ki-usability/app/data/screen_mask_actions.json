@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1125,
-    "screens_with_actions": 503,
-    "domains": 52
+    "actions": 1130,
+    "screens_with_actions": 505,
+    "domains": 53
   },
   "actions": [
     {
@@ -7475,6 +7475,72 @@
         "method": "POST",
         "permission": "einkauf.bestellvorschlag.create",
         "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:charge/chargen-verfolgung:kette",
+      "label": "Kette anzeigen",
+      "description": "Kette anzeigen (charge/chargen-verfolgung)",
+      "category": "mask-action",
+      "domain": "charge",
+      "mask": "charge/chargen-verfolgung",
+      "intent_phrases": [
+        "Kette anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "charge/chargen-verfolgung",
+        "actionKey": "kette",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/chargen/{entity_id}/kette",
+          "columns": [
+            {
+              "key": "richtung",
+              "label": "Richtung"
+            },
+            {
+              "key": "stufe",
+              "label": "Stufe"
+            },
+            {
+              "key": "datum",
+              "label": "Datum",
+              "renderKind": "date"
+            },
+            {
+              "key": "beleg",
+              "label": "Beleg"
+            },
+            {
+              "key": "partner",
+              "label": "Lieferant / Kunde"
+            },
+            {
+              "key": "lager",
+              "label": "Lager"
+            },
+            {
+              "key": "menge",
+              "label": "Menge",
+              "renderKind": "number"
+            },
+            {
+              "key": "einheit",
+              "label": "Einheit"
+            },
+            {
+              "key": "charge",
+              "label": "Charge"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },
@@ -21305,6 +21371,49 @@
       }
     },
     {
+      "id": "mask:logistik/spediteur-rechnungen:anlegen",
+      "label": "Spediteur-Rechnung erfassen",
+      "description": "Spediteur-Rechnung erfassen (logistik/spediteur-rechnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/spediteur-rechnungen",
+      "intent_phrases": [
+        "Spediteur-Rechnung erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/spediteur-rechnungen",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/logistik/freight-cost/carrier-invoice",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.frachtrechnung.create",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:logistik/spediteur-rechnungen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (logistik/spediteur-rechnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/spediteur-rechnungen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/spediteur-rechnungen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:logistik/tour-fracht-arbeitsraum:fracht",
       "label": "Zu Frachtbriefen",
       "description": "Zu Frachtbriefen (logistik/tour-fracht-arbeitsraum)",
@@ -23765,6 +23874,53 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:rezepte/editor:anlegen",
+      "label": "Rezeptur anlegen",
+      "description": "Rezeptur anlegen (rezepte/editor)",
+      "category": "mask-action",
+      "domain": "rezepte",
+      "mask": "rezepte/editor",
+      "intent_phrases": [
+        "Rezeptur anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "rezepte/editor",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/futter/rezepte",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rezept.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:rezepte/editor:deaktivieren",
+      "label": "Deaktivieren",
+      "description": "Deaktivieren (rezepte/editor)",
+      "category": "mask-action",
+      "domain": "rezepte",
+      "mask": "rezepte/editor",
+      "intent_phrases": [
+        "Deaktivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "rezepte/editor",
+        "actionKey": "deaktivieren",
+        "commandEndpoint": "/api/v1/futter/rezepte/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
+        "permission": "futtermittel.rezept.delete",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

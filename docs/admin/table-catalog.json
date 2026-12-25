@@ -16561,6 +16561,7 @@
             "app/api/v1/endpoints/purchase_invoice_verification.py",
             "app/api/v1/endpoints/sales_reports.py",
             "app/api/v1/endpoints/sustainability.py",
+            "app/core/chargen_kette.py",
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
             "app/core/lieferavis_abgleich.py",
@@ -16887,6 +16888,7 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/api/v1/endpoints/zusammenfassende_meldung.py",
             "app/core/chargen_freigabe.py",
+            "app/core/chargen_kette.py",
             "app/core/dms_ocr_contracts.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/rohertrag_vorgang.py",
@@ -34286,6 +34288,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/chargen_kette.py",
             "app/domains/inventory/api/charge_lineage.py"
           ],
           "written_by": [
@@ -36401,6 +36404,7 @@
             "app/api/v1/endpoints/mask_actions.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/core/chargen_freigabe.py",
+            "app/core/chargen_kette.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/l3c_models.py",
@@ -40092,6 +40096,7 @@
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/api/v1/schemas/docflow_schemas.py",
+            "app/core/chargen_kette.py",
             "app/core/fremdware_empfangsschein.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
@@ -43617,6 +43622,7 @@
           "read_by": [
             "app/api/v1/endpoints/export_service.py",
             "app/api/v1/endpoints/quality_lot_binding.py",
+            "app/core/chargen_kette.py",
             "app/domains/operations/models.py",
             "app/infrastructure/models/futtermittel_models.py",
             "app/services/feed_production_chain_service.py"
@@ -58151,6 +58157,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/screen_definitions_domain_batch15.py",
             "app/infrastructure/models/futtermittel_models.py"
           ]
         },

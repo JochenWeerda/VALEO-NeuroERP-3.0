@@ -36281,6 +36281,107 @@
         "title": "ChargeUpdate",
         "type": "object"
       },
+      "ChargenKettenZeile": {
+        "properties": {
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lager": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lager"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner"
+          },
+          "richtung": {
+            "description": "rueckwaerts, lager oder vorwaerts",
+            "title": "Richtung",
+            "type": "string"
+          },
+          "stufe": {
+            "title": "Stufe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "richtung",
+          "stufe"
+        ],
+        "title": "ChargenKettenZeile",
+        "type": "object"
+      },
       "ChargenbindungIn": {
         "description": "Bindet eine Charge mit einer Menge an eine Sorgfaltserklaerung.\n\nIm Landhandel wird verschnitten: Eine Charge kann von mehreren Erklaerungen\ngedeckt sein. Deshalb wird je Bindung die Menge angegeben, fuer die die\nErklaerung gilt.",
         "properties": {
@@ -79779,6 +79880,25 @@
           "datum"
         ],
         "title": "FrachtbriefCreate",
+        "type": "object"
+      },
+      "FrachtbriefDruckOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateiname",
+          "pdf"
+        ],
+        "title": "FrachtbriefDruckOut",
         "type": "object"
       },
       "FrachtbriefOut": {
@@ -261133,6 +261253,58 @@
         ]
       }
     },
+    "/api/v1/chargen/{charge_id}/kette": {
+      "get": {
+        "description": "LG-10: Herkunft, Lagerbewegungen und Abnehmer einer Charge als Zeilen; fremde Charge 404.",
+        "operationId": "get_chargen_kette_api_v1_chargen__charge_id__kette_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "title": "Charge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChargenKettenZeile"
+                  },
+                  "title": "Response Get Chargen Kette Api V1 Chargen  Charge Id  Kette Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kette der Charge rueckwaerts und vorwaerts (Lieferant, Lager, Lieferschein, Kunde)",
+        "tags": [
+          "Charges"
+        ]
+      }
+    },
     "/api/v1/chargen/{charge_id}/qs-readiness": {
       "get": {
         "operationId": "get_qs_readiness_api_v1_chargen__charge_id__qs_readiness_get",
@@ -351724,6 +351896,61 @@
         ]
       }
     },
+    "/api/v1/kontrakte/positionen/artikel": {
+      "get": {
+        "description": "KS-02 (25.12.2026): die Zeilen des Positionsmonitors fuer die Studio-Liste ``kontrakte/positionen``.",
+        "operationId": "get_positionen_je_artikel_api_v1_kontrakte_positionen_artikel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_done",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Done",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Get Positionen Je Artikel Api V1 Kontrakte Positionen Artikel Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontraktvergleich EK/VK je Artikel (Long/Short, gewichteter Preis, Spread)",
+        "tags": [
+          "kontrakte",
+          "kontrakte"
+        ]
+      }
+    },
     "/api/v1/kontrakte/zuabschlagsgruppen": {
       "get": {
         "operationId": "list_zuabschlagsgruppen_api_v1_kontrakte_zuabschlagsgruppen_get",
@@ -361573,6 +361800,57 @@
           }
         ],
         "summary": "Frachtbrief-Status aktualisieren",
+        "tags": [
+          "logistik",
+          "frachtbriefe",
+          "logistik",
+          "frachtbriefe"
+        ]
+      }
+    },
+    "/api/v1/logistik/frachtbriefe/{frachtbrief_id}/druck": {
+      "get": {
+        "description": "Frachtbrief nach Kennung oder Nummer im Mandanten als PDF; fremd oder unbekannt 404.",
+        "operationId": "drucke_frachtbrief_api_v1_logistik_frachtbriefe__frachtbrief_id__druck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "frachtbrief_id",
+            "required": true,
+            "schema": {
+              "title": "Frachtbrief Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrachtbriefDruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtbrief als PDF (LO-06)",
         "tags": [
           "logistik",
           "frachtbriefe",

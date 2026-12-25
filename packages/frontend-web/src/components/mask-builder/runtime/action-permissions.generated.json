@@ -3054,6 +3054,19 @@
         ]
       ]
     },
+    "logistik/spediteur-rechnungen": {
+      "logistik.frachtrechnung.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "logistik/tour-fracht-arbeitsraum": {
       "logistics.fracht.storno": [
         [
@@ -3455,6 +3468,26 @@
           "LAGER_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "rezepte/editor": {
+      "futtermittel.rezept.create": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "futtermittel.rezept.delete": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
           "admin"
         ]
       ]

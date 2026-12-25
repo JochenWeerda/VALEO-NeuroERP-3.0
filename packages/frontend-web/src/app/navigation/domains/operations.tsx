@@ -1157,6 +1157,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
       },
       {
+        id: 'spediteur-rechnungen',
+        label: 'Spediteur-Rechnungen',
+        icon: Target,
+        module: '@/pages/logistik/spediteur-rechnungen',
+        preferredPath: 'logistik/spediteur-rechnungen',
+        mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
+      },
+      {
         id: 'fuhrpark',
         label: 'Fuhrpark',
         icon: Truck,

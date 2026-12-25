@@ -140,3 +140,19 @@ class TestFrachtbriefeEndpoint:
             headers=_auth_headers(),
         )
         assert resp.status_code == 404, resp.text
+
+    def test_druck_liefert_den_frachtbrief_als_pdf(self, client: TestClient, frachtbrief_nummer: str):
+        """LO-06: Druck nach Kennung oder Nummer, PDF base64; unbekannt 404."""
+        import base64
+
+        created = client.post("/api/v1/logistik/frachtbriefe", json=_payload(frachtbrief_nummer),
+                              headers=_auth_headers())
+        assert created.status_code == 201, created.text
+        for ref in (created.json()["id"], frachtbrief_nummer):
+            resp = client.get(f"/api/v1/logistik/frachtbriefe/{ref}/druck", headers=_auth_headers())
+            assert resp.status_code == 200, resp.text
+            assert resp.json()["dateiname"] == f"Frachtbrief_{frachtbrief_nummer}.pdf"
+            assert base64.b64decode(resp.json()["pdf"]).startswith(b"%PDF-")
+        assert client.get(f"/api/v1/logistik/frachtbriefe/{uuid.uuid4()}/druck",
+                          headers=_auth_headers()).status_code == 404
+

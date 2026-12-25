@@ -244,6 +244,8 @@ class RezeptKomponente(Base):
     )
 
     id = Column(String, primary_key=True, default=uuid7)
+    # Pflichtspalte seit der RLS-Migration; fehlte im Modell, jede Anlage ueber /futter/rezepte scheiterte (PM-01).
+    tenant_id = Column(String, nullable=False)
     rezept_id = Column(String, ForeignKey("domain_shared.futtermittel_rezepte.id", ondelete="CASCADE"), nullable=False)
     einzelfutter_id = Column(String, ForeignKey("domain_shared.futtermittel_einzelfutter.id"), nullable=True)
     komponente_name = Column(String(255), nullable=False, comment="Anzeigename, auch wenn kein FK")

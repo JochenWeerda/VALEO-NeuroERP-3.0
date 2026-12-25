@@ -252,6 +252,24 @@ def test_frachttarife_und_spediteur_rechnung(fach, monkeypatch):
     assert info.value.status_code == 409
 
 
+def test_spediteur_rechnung_in_der_maskenliste(fach):
+    """LO-10: Die Maske logistik/spediteur-rechnungen liest die erfasste Rechnung mit Betraegen, nur im eigenen Mandanten."""
+    from app.core.screen_definitions import get_screen_definition
+
+    db, rows = fach
+    nummer = f"SR-{uuid4().hex[:6]}"
+    fracht.create_carrier_invoice(fracht.CarrierInvoiceIn(
+        tour_id=rows[TOURS, A], carrier_id="SPED-2", invoice_number=nummer, invoice_date="2026-12-25",
+        net_amount_eur=200.0, tax_amount_eur=38.0), tenant_id=A, db=db)
+    eigene = fracht.list_carrier_invoices(tour_id=None, carrier_id=None, limit=50, tenant_id=A, db=db)["items"]
+    zeile = next(z for z in eigene if z["invoice_number"] == nummer)
+    assert (float(zeile["net_amount_eur"]), float(zeile["gross_amount_eur"])) == (200.0, 238.0)
+    spalten = {c["key"] for c in get_screen_definition("logistik/spediteur-rechnungen")["tables"][0]["columns"]}
+    assert spalten <= set(zeile)
+    fremde = fracht.list_carrier_invoices(tour_id=None, carrier_id=None, limit=50, tenant_id=B, db=db)["items"]
+    assert nummer not in {z["invoice_number"] for z in fremde}
+
+
 def test_jeder_weg_nimmt_den_mandanten_aus_dem_token():
     funde = []
     for modul in (touren, fracht):

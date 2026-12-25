@@ -51,6 +51,7 @@ prozesse:
       - tests/test_rls_domain_shared.py::test_mandantengrenze_je_tabelle
       - tests/test_rls_domain_shared.py::test_kein_verweis_auf_fremden_eltern
       - tests/test_rezeptur_pruefung.py
+      - tests/test_rezeptur_maske_pruefstand.py
     status: teilweise
     befund: >-
       Die Rezeptur, aus der die Produktion bucht, ist domain_shared.futtermittel_rezepte mit futtermittel_rezept_komponenten
@@ -68,9 +69,12 @@ prozesse:
       mit 100-%-Pruefung bei activate) und feed_rezepturen (feed_rezeptur_service.py, 100-%-Pruefung bei FREIGEGEBEN, nur
       mit MagicMock getestet). Keines davon speist die Produktion.
       Seit 25.12.2026 weist das Speichern (RezeptIn) eine Anteilsumme ungleich 100 % (Toleranz 0,1 Prozentpunkte) und Anteile ausserhalb Min/Max ab und nennt die Differenz (app/core/rezeptur_pruefung.py, tests/test_futter_stamm.py, tests/test_rezeptur_pruefung.py); ein Freigabestatus fehlt weiter.
+      Stand 25.12.2026: rezepte/editor ist die Rezepturliste des Mandanten (GET /futter/rezepte, dieselbe Rezeptur wie der Mischfutterauftrag; vorher zeigte die Maske auf /futtermittel/rezepte, ein zweites Modell ohne Liste) mit Anlage samt Komponententabelle (Einzelfuttermittel per Artikel-Nr., Kennung oder eindeutigem Namen, Anteil in Prozent; der Server loest im Mandanten auf, unbekannt/fremd/mehrdeutig 422, Summe ungleich 100 % 422) und Deaktivieren je Zeile. Jede gespeicherte Komponente traegt damit die Einzelfuttermittel-Verknuepfung, die die Freigabe des Auftrags verlangt. Behoben: die Komponenten wurden ohne Mandant geschrieben (Pflichtspalte seit der RLS-Migration), jede Anlage scheiterte.
     luecken:
-      - text: Rezeptur ist ueber keine Maske erfassbar oder sichtbar — rezepte/editor ist Platzhalter mit falscher Quelle (Kreditoren), der Rezeptur-Reiter des Mischfuttermittels ist ein leerer Stub
-        prio: P1
+      - text: "Zweites Rezeptmodell domain_futtermittel.feed_recipes (/futtermittel/rezepte, Naehrstoffanalyse, Deklaration, Etikett) wird vom Mischfutterauftrag nicht gelesen; zusammenfuehren oder abgrenzen"
+        prio: P2
+      - text: "Rezeptur aendern (neue Version mit Komponenten) in der Maske fehlt - PUT /futtermittel/rezepte/{id} nur per API; der Rezeptur-Reiter des Mischfuttermittels bleibt ein Stub"
+        prio: P2
       - text: Drei konkurrierende Rezeptmodelle (futtermittel_rezepte, feed_recipes, feed_rezepturen) mit eigenen Endpunkten — nur das erste speist Produktion und Lagerbuchung; die anderen haben weder Anbindung noch Datenbanktest
         prio: P2
       - text: Rezeptaenderung ersetzt die Komponenten ohne Versionshistorie (nur Zaehler version); der Rezeptstand zur Produktion ist nur ueber den Verbrauchs-Snapshot des Auftrags nachvollziehbar

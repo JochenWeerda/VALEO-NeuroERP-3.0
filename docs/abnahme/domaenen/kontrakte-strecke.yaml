@@ -51,6 +51,7 @@ prozesse:
       - tests/test_position_service.py::test_net_calculation_per_period
       - tests/test_position_service.py::test_view_mode_physisch_disponiert_only_open
       - tests/test_position_service.py::test_check_impact_allowed_above_tolerance
+      - tests/test_kontrakt_positionsmonitor_pruefstand.py
     status: teilweise
     befund: >-
       Die Positionsmatrix (Netto je Artikel und Periode, nur offene Kontrakte, Schwellen und Override-Antrag) ist gegen
@@ -58,9 +59,8 @@ prozesse:
       (kontrakte/positionen, in den Routen kontrakte/positionen, kontrakte/kontrakt-positionsmonitor und
       disposition/position-matrix): sie zeigt nur Kennung, Name, Status und Datum, nicht Long/Short, Rest oder
       Durchschnittspreis. Der Spread EK/VK aus kontrakt_position_service ist nirgends sichtbar und ungetestet.
+      Stand 25.12.2026: kontrakte/positionen ist der Kontraktvergleich EK/VK je Artikel (GET /kontrakte/positionen/artikel): Position Long/Short, Netto-Rest, EK- und VK-Rest, Preis je Seite mit der Kontraktmenge gewichtet (vorher ungewichtetes Zeilenmittel), Spread VK minus EK, Deckung in Prozent. Stornierte Umsatzbewegungen mindern den Rest nicht mehr. GET /kontrakte/positionen und /amendment-templates standen hinter /{contract_id} und antworteten 'Contract not found'; sie stehen jetzt davor.
     luecken:
-      - text: Kontraktvergleich EK/VK und Kontrakt-Ertrag (Long/Short je Artikel, gewichteter Preis je Seite, Spread) in der Oberflaeche nicht vorhanden; Positionsmonitor ist Platzhaltermaske
-        prio: P1
       - text: Spread-Berechnung (kontrakt_position_service) ohne Integrationstest gegen PostgreSQL
         prio: P2
   - id: KS-03

@@ -1657,6 +1657,10 @@
       "path": "logistik/frachtbriefe"
     },
     {
+      "module": "@/pages/logistik/spediteur-rechnungen",
+      "path": "logistik/spediteur-rechnungen"
+    },
+    {
       "module": "@/pages/logistik/tourenplanung",
       "path": "logistik/tourenplanung"
     },

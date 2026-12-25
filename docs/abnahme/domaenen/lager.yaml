@@ -268,6 +268,8 @@ prozesse:
     routen: [lager/rueckverfolgbarkeit, charge/chargen-verfolgung, charge/rueckverfolgung, charge/rueckruf, inventory/epcis]
     rolle: LAGER und QS lesen
     nachweise: []
+    nachweise:
+      - tests/test_chargen_kette_pruefstand.py
     status: teilweise
     befund: >-
       Masken vorhanden, aber ohne belastbaren Nachweis. lager/rueckverfolgbarkeit ist laut Studio-Umbau nur noch
@@ -277,9 +279,8 @@ prozesse:
       inventory/epcis ist Platzhalter. Der Test test_wiegung_kanonisch_vertrag belegt nur die Wiegung als
       Schein in der Tabelle, nicht die Kette Charge > Bewegungen > Kunde. Die Semantic-Chain-Spezifikation
       wms-silo-semantic-chain akzeptiert 404/422/503 als gueltig und zaehlt nicht.
+      Stand 25.12.2026: charge/chargen-verfolgung listet die Chargen des Mandanten (GET /chargen statt der Statistik) und zeigt je Zeile die Kette (GET /chargen/{id}/kette, Kennung oder Chargen-Nr.): rueckwaerts Vorgaengercharge und Wareneingang mit Lieferant, jede Lagerbewegung mit Lager und Menge, vorwaerts Lieferschein, Rechnung oder Kassenbeleg mit Kunde und Folgecharge; stornierte Belege zaehlen nicht, fremde Charge 404. /chargen/stats/summary stand hinter /{charge_id} und antwortete 404; sie steht jetzt davor.
     luecken:
-      - text: Kettenansicht Charge vorwaerts/rueckwaerts (Lieferant, Lager, Lieferschein, Kunde) fehlt in der Maske — nur Wiegescheinliste
-        prio: P1
       - text: Rueckverfolgung und Rueckruf nicht gegen PostgreSQL oder per HTTP-Vertrag belegt
         prio: P2
       - text: NVE-Nummer der Versandeinheit (Palettenlabel) und Gefahrgutpunkte in der Rueckverfolgung fehlen

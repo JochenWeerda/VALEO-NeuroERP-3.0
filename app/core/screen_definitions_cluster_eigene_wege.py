@@ -13,8 +13,8 @@ from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_expor
 _EXPORT = stamm_list_export_action()
 
 
-def _liste(**kwargs: Any) -> dict[str, Any]:
-    return build_stamm_list_screen(actions=[_EXPORT], row_actions=[], row_route=None, **kwargs)
+def _liste(row_actions: list[dict[str, Any]] | None = None, **kwargs: Any) -> dict[str, Any]:
+    return build_stamm_list_screen(actions=[_EXPORT], row_actions=row_actions or [], row_route=None, **kwargs)
 
 
 def build_etiketten_druckauftraege() -> dict[str, Any]:
@@ -74,6 +74,51 @@ def build_logistik_frachtbriefe() -> dict[str, Any]:
         purpose="Frachtbriefe finden und pruefen, welche zu einer Tour gehoeren.",
         prompts=["Welche Frachtbriefe sind heute offen?", "Zu welcher Tour gehoert Frachtbrief FB-1001?"],
         no_workflow="Belegliste; Erstellung in der Verladung.",
+        # LO-06 (25.12.2026): Frachtbrief als PDF fuer Fahrer, Spediteur und Empfaenger.
+        row_actions=[{"key": "drucken", "label": "Frachtbrief drucken", "dangerLevel": "safe",
+                      "permission": "logistik.frachtbrief.read", "localEffect": "download",
+                      "download": {"endpoint": "/api/v1/logistik/frachtbriefe/{entity_id}/druck", "contentField": "pdf",
+                                   "filenameField": "dateiname", "mediaType": "application/pdf",
+                                   "contentEncoding": "base64"}}],
+    )
+
+
+def build_logistik_spediteur_rechnungen() -> dict[str, Any]:
+    """LO-10 (25.12.2026): Spediteur-Eingangsrechnungen je Tour im Browser erfassen und finden.
+
+    Die Erfassung legt die Rechnung an und einen FiBu-Entwurf Frachtkosten an Verbindlichkeiten mit Vorsteuer;
+    gebucht wird in der FiBu nach den Freigaberegeln der Eingangsrechnung.
+    """
+    anlegen = {
+        "key": "anlegen", "label": "Spediteur-Rechnung erfassen", "kind": "primary", "dangerLevel": "moderate",
+        "zone": "header", "permission": "logistik.frachtrechnung.create",
+        "commandEndpoint": "/api/v1/logistik/freight-cost/carrier-invoice", "method": "POST",
+        "inputFields": [
+            {"key": "tour_id", "label": "Tour", "type": "select", "required": True,
+             "optionsSource": {"endpoint": "/api/v1/logistik/tours", "valueKey": "id", "labelKey": "date"}},
+            {"key": "carrier_id", "label": "Spediteur (Lieferanten-Nr.)", "type": "text", "required": True},
+            {"key": "invoice_number", "label": "Rechnungs-Nr. des Spediteurs", "type": "text", "required": True},
+            {"key": "invoice_date", "label": "Rechnungsdatum", "type": "date", "required": True},
+            {"key": "net_amount_eur", "label": "Netto EUR", "type": "number", "required": True},
+            {"key": "tax_amount_eur", "label": "Vorsteuer EUR", "type": "number"},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+        ],
+    }
+    return build_stamm_list_screen(
+        screen_id="logistik/spediteur-rechnungen", domain="logistics", bundle="logistik",
+        title="Spediteur-Rechnungen", subtitle="Eingangsrechnungen der Spediteure je Tour mit FiBu-Entwurf",
+        endpoint="/api/v1/logistik/freight-cost/carrier-invoices", table_profile="inventory",
+        columns=[text("invoice_number", "Rechnungs-Nr.", "primary"), datum("invoice_date", "Datum", "primary"),
+                 text("carrier_id", "Spediteur", "primary"), text("tour_id", "Tour", "tertiary"),
+                 betrag("net_amount_eur", "Netto EUR", prioritaet="secondary"),
+                 betrag("tax_amount_eur", "Vorsteuer EUR", prioritaet="tertiary"),
+                 betrag("gross_amount_eur", "Brutto EUR", prioritaet="secondary"), status(),
+                 text("fibu_journal_ref", "FiBu-Entwurf", "tertiary")],
+        actions=[anlegen, _EXPORT], row_actions=[], row_route=None,
+        purpose="Spediteur-Rechnungen zur Tour erfassen und sehen, welche einen Buchungsentwurf haben.",
+        prompts=["Erfasse die Rechnung der Spedition Meyer zur Tour von heute.",
+                 "Welche Spediteur-Rechnungen haben keinen FiBu-Entwurf?"],
+        no_workflow="Belegliste; Buchung und Freigabe in der FiBu.",
     )
 
 
@@ -110,6 +155,7 @@ CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "genossenschaft/mitglieder": build_genossenschaft_mitglieder,
     "kontrakte/kontraktklassen": build_kontrakte_kontraktklassen,
     "logistik/frachtbriefe": build_logistik_frachtbriefe,
+    "logistik/spediteur-rechnungen": build_logistik_spediteur_rechnungen,
     "schaeden/meldung": build_schaeden_meldungen,
     "workflows/supervisor": build_workflows_supervisor,
 }

@@ -8738,7 +8738,7 @@
     },
     {
       "mask_id": "charge/chargen-verfolgung",
-      "title": "Chargen verfolgung",
+      "title": "Chargenverfolgung",
       "domain": "charge",
       "process_keys": [],
       "rollout_route": "/mask-rollout/charge__chargen-verfolgung/:entityId",
@@ -20894,7 +20894,7 @@
     },
     {
       "mask_id": "kontrakte/positionen",
-      "title": "KontraktPositionsmonitor",
+      "title": "Kontraktvergleich EK/VK",
       "domain": "kontrakte",
       "process_keys": [],
       "rollout_route": "/mask-rollout/kontrakte__positionen/:entityId",
@@ -23336,6 +23336,51 @@
           "commandEndpoint": null,
           "method": null,
           "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
+      "mask_id": "logistik/spediteur-rechnungen",
+      "title": "Spediteur-Rechnungen",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/logistik__spediteur-rechnungen/:entityId",
+      "agent_contract_url": "/api/v1/masks/logistik/spediteur-rechnungen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/logistik/spediteur-rechnungen/screen-definition",
+      "readiness_url": "/api/v1/masks/logistik/spediteur-rechnungen/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Spediteur-Rechnung erfassen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistik.frachtrechnung.create",
+          "commandEndpoint": "/api/v1/logistik/freight-cost/carrier-invoice",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
         }
       ],
       "sensitive_fields": [],
@@ -27020,7 +27065,7 @@
     },
     {
       "mask_id": "rezepte/editor",
-      "title": "Grunddaten",
+      "title": "Rezepturen",
       "domain": "rezepte",
       "process_keys": [],
       "rollout_route": "/mask-rollout/rezepte__editor/:entityId",
@@ -27029,6 +27074,17 @@
       "readiness_url": "/api/v1/masks/rezepte/editor/readiness",
       "risk_summary": "low",
       "actions": [
+        {
+          "key": "anlegen",
+          "label": "Rezeptur anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "futtermittel.rezept.create",
+          "commandEndpoint": "/api/v1/futter/rezepte",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",

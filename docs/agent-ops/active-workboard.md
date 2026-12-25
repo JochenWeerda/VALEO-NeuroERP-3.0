@@ -11,6 +11,15 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
+
+KS-02 (P1): `kontrakte/positionen` als Kontraktvergleich EK/VK je Artikel (`/kontrakte/positionen/artikel`), Preis
+mengengewichtet, stornierte Bewegungen ausgenommen, statische GET-Routen vor `/{contract_id}`. PM-01 (P1):
+`rezepte/editor` mit Anlage (Komponenten in Prozent, Einzelfuttermittel im Mandanten aufgeloest) und Deaktivieren. LG-10 (P1):
+`charge/chargen-verfolgung` mit Kette je Charge (`/chargen/{id}/kette`, `app/core/chargen_kette.py`). LO-06 (P1): Frachtbrief-PDF
+(`/logistik/frachtbriefe/{id}/druck`). LO-10 (P1, Teil): Maske `logistik/spediteur-rechnungen`; Gutschrift und
+Sammelabrechnung bleiben offen.
+
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach

@@ -218,6 +218,7 @@ prozesse:
       - tests/test_log_frachtbrief.py::test_status_transition_is_applied
       - tests/test_log_frachtbrief.py::test_status_patch_rejects_invalid_enum
       - tests/test_frachtbrief_service.py::test_vollstaendige_verladung_ist_bereit
+      - tests/test_log_frachtbrief.py::TestFrachtbriefeEndpoint::test_druck_liefert_den_frachtbrief_als_pdf
     status: teilweise
     befund: >-
       Der Frachtbrief-Vertrag ist gegen PostgreSQL geprueft: Anlegen und Liste, doppelte Nummer liefert 409, Statusuebergang
@@ -229,9 +230,10 @@ prozesse:
       rendert ebenfalls nur die Liste. update_frachtbrief_status prueft nur den Wertebereich, keine Uebergaenge. Im Code gibt es
       keinen Beleg-Renderer (PDF, Druck) fuer den Frachtbrief und keinen Versand an den Spediteur (kein Treffer ausserhalb von
       Service, Endpunkt und Masken).
+      Stand 25.12.2026: logistik/frachtbriefe druckt je Zeile den Frachtbrief als PDF (GET /logistik/frachtbriefe/{id oder Nummer}/druck, app/core/frachtbrief_druck.py): Absender, Empfaenger, Transportgut, Menge, Kennzeichen, Lieferschein- und Tourbezug, Unterschriftsfelder Absender, Frachtfuehrer, Empfaenger nach CMR-Gliederung; unbekannt oder fremd 404.
     luecken:
-      - text: "Kein Druck, PDF oder Versand des Frachtbriefs (Speditionsauftrag) an den Spediteur im Code gefunden; Maske ist reine Liste mit Export"
-        prio: P1
+      - text: "Versand des Frachtbriefs an den Spediteur (Mail ueber sende_mail) fehlt; der Frachtbrief fuehrt weder Spediteur noch dessen Adresse"
+        prio: P2
       - text: "Frachtbrief ist im Browser nicht anlegbar oder aenderbar (logistik/frachtbrief/neu rendert die Liste, Statuswechsel nur ueber die API)"
         prio: P2
       - text: "Statuswechsel ohne Uebergangspruefung (update_frachtbrief_status prueft nur den Wertebereich)"
@@ -345,6 +347,7 @@ prozesse:
     rolle: SCHREIBEN LOGISTIK (POST /logistik/freight-cost/carrier-invoice); Mandant aus dem Token
     nachweise:
       - tests/test_rls_domain_logistics.py::test_frachttarife_und_spediteur_rechnung
+      - tests/test_rls_domain_logistics.py::test_spediteur_rechnung_in_der_maskenliste
     status: teilweise
     befund: >-
       logistics_freight.py create_carrier_invoice erfasst eine Spediteur-Eingangsrechnung zur Tour (404 fuer fremde Tour, 409 bei
@@ -357,8 +360,9 @@ prozesse:
       oder Frachtabrechnung ueber mehrere Touren (Suche nach Frachtabrechnung und Frachtgutschrift in app/ ohne Treffer). Einen
       HTTP-Happy-Path-Test fuer die Rechnung (Betraege, Buchung) gibt es nicht, nur den Mandantentest. Der Test mit
       Mock-Datenbank (test_logistics_tour_freight.py) zaehlt nicht.
+      Stand 25.12.2026: logistik/spediteur-rechnungen (Navigation Logistik) listet die Spediteur-Rechnungen des Mandanten mit Netto, Vorsteuer, Brutto, Status und FiBu-Entwurf und erfasst eine Rechnung zur Tour (Tourauswahl, Spediteur, Nummer, Datum, Betraege) ueber POST /logistik/freight-cost/carrier-invoice.
     luecken:
-      - text: "Spediteur-Rechnung und Frachtabrechnung sind im Browser nicht bedienbar (kein Frontend-Aufruf, keine Maske); Gutschrift an den Spediteur und Sammelabrechnung ueber mehrere Touren fehlen"
+      - text: "Gutschrift an den Spediteur und Sammelabrechnung ueber mehrere Touren fehlen (eine Spediteur-Rechnung bezieht sich auf genau eine Tour)"
         prio: P1
       - text: "Kein Soll-Ist-Vergleich der Spediteur-Rechnung mit der berechneten Fracht (calculate_freight/simulate_freight), keine Freigabe bei Abweichung"
         prio: P2

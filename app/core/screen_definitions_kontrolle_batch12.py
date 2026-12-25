@@ -18,8 +18,30 @@ _COLS = [
 ]
 
 _ROW_ACTIONS: dict[str, list[dict[str, Any]]] = {
+    # LG-10 (25.12.2026): Kette je Charge rueckwaerts und vorwaerts als Leseansicht.
+    "charge/chargen-verfolgung": [{
+        "key": "kette", "label": "Kette anzeigen", "dangerLevel": "safe", "localEffect": "view",
+        "readView": {"endpoint": "/api/v1/chargen/{entity_id}/kette", "columns": [
+            {"key": "richtung", "label": "Richtung"}, {"key": "stufe", "label": "Stufe"},
+            {"key": "datum", "label": "Datum", "renderKind": "date"}, {"key": "beleg", "label": "Beleg"},
+            {"key": "partner", "label": "Lieferant / Kunde"}, {"key": "lager", "label": "Lager"},
+            {"key": "menge", "label": "Menge", "renderKind": "number"}, {"key": "einheit", "label": "Einheit"},
+            {"key": "charge", "label": "Charge"}]}}],
     "admin/integrationen-quarantaene": [{'key': 'retry', 'label': 'Erneut versuchen', 'permission': 'admin.mobile.connector.retry', 'commandEndpoint': '/api/v1/admin/mobile/connector-events/{entity_id}/retry', 'method': 'POST', 'dangerLevel': 'moderate'}, {'key': 'resolve', 'label': 'Erledigen', 'permission': 'admin.mobile.connector.resolve', 'commandEndpoint': '/api/v1/admin/mobile/connector-events/{entity_id}/resolve', 'method': 'POST', 'dangerLevel': 'moderate'}],
 }
+
+# LG-10: Spalten der Chargenliste aus _to_dict in charges.py (die Liste antwortet untypisiert mit items/total).
+_CHARGEN_SPALTEN = [
+    {"key": "chargenId", "label": "Charge", "sortable": True, "filterable": True, "width": 140},
+    {"key": "artikel", "label": "Artikel-Nr.", "sortable": True, "filterable": True, "width": 120},
+    {"key": "produktbezeichnung", "label": "Artikel", "sortable": True, "filterable": True, "width": 200},
+    {"key": "menge", "label": "Menge", "type": "number", "sortable": True, "width": 100},
+    {"key": "lagerort", "label": "Lager", "sortable": True, "filterable": True, "width": 130},
+    {"key": "eingang", "label": "Eingang", "type": "datetime", "sortable": True, "width": 140},
+    {"key": "mhd", "label": "MHD", "type": "date", "sortable": True, "width": 110},
+    {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 120},
+    {"key": "qualitaetsstatus", "label": "Qualitaet", "renderKind": "status", "sortable": True, "width": 120},
+]
 
 BATCH12_SPECS: dict[str, dict[str, Any]] = {
     "admin/control-center/ai-approvals": {"endpoint": "/api/v1/finance/ap/invoices/", "domain": "admin", "title": "Ai approvals", "table_profile": "audit"},
@@ -70,7 +92,7 @@ BATCH12_SPECS: dict[str, dict[str, Any]] = {
     "agrar/trocknungsregeln": {"endpoint": "/api/v1/agrar/settlements/drying-rules", "domain": "agrar", "title": "Trocknungsregeln", "table_profile": "standard"},
     "agrar/umwelt/nitrat": {"endpoint": "/api/v1/agrar/feldbuch/duengebilanz", "domain": "agrar", "title": "Nitrat", "table_profile": "standard"},
     "agrar/wetter": {"endpoint": "/api/v1/agrar/wetter/boden", "domain": "agrar", "title": "Wetter", "table_profile": "standard"},
-    "charge/chargen-verfolgung": {"endpoint": "/api/v1/chargen/stats/summary", "domain": "charge", "title": "Chargen verfolgung", "table_profile": "inventory"},
+    "charge/chargen-verfolgung": {"endpoint": "/api/v1/chargen", "domain": "charge", "title": "Chargenverfolgung", "table_profile": "inventory", "columns": _CHARGEN_SPALTEN},
     "charge/qualitaets-freigabe": {"endpoint": "/api/v1/chargen", "domain": "charge", "title": "Qualitaets freigabe", "table_profile": "inventory"},
     "charge/rueckruf": {"endpoint": "/api/v1/chargen", "domain": "charge", "title": "Rueckruf", "table_profile": "inventory"},
     "charge/stamm": {"endpoint": "/api/v1/chargen", "domain": "charge", "title": "Stamm", "table_profile": "inventory"},
@@ -130,7 +152,7 @@ def build_batch12_kontroll_screen(screen_id: str) -> dict[str, Any]:
             kontroll_queue_table(
                 table_key=queue_key,
                 label=title,
-                columns=spalten_aus_antwort(screen_id, _COLS),
+                columns=spec.get('columns') or spalten_aus_antwort(screen_id, _COLS),
                 row_actions=row_actions,
             ),
         ],
