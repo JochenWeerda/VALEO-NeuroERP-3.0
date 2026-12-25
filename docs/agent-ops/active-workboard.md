@@ -637,6 +637,8 @@ Fortsetzung des ausdruecklichen Nutzerauftrags aus PR90. Isolierter Checkout auf
 
 ## STUDIO-UMBAU-RUNTIME46 — offen (Nutzerentscheidung 02.11.2026: Weg 2)
 
+Stand 25.12.2026 (Claude, M2): Feldvertrag Stamm-Batch 13 und acht Stamm-Koepfe repariert - Altlast `abweichungen_masken` 51 -> 3, Identitaets-Altlast 110 -> 68. 40 Masken zeigen Felder ihrer deklarierten Antwort statt Platzhalter `bezeichnung`/`status` (Artikel-Teilmasken je Aspekt, z. B. Gefahrgut: Klasse/UN-Nummer/Verpackungsgruppe; Genossenschaft: Mitglied/Anteile/Guthaben; Saatgut, Saatzucht, Wiegung, Stueckliste, Warengruppe, Mengeneinheiten, Berichte). Die Bearbeiten-Aktion der Artikel-Teilmasken schickte `bezeichnung`, das der Artikel-Aenderungsweg nicht kennt; jetzt nur Kopffelder aus `ARTIKEL_BEARBEITEN_FELDER`. `crm/lieferant` liest den Partner-Umschlag ueber eine Projektion. Bewusst in der Altlast: `admin/backup-restore` (liest Benutzer), `admin/system-einstellungen` und `agrar/probenehmer-stamm` (lesen Artikel) - die Quelle ist fachlich falsch, ein passender Endpunkt fehlt; kein Schein-Kopf.
+
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Der Codex-Stand ca50c46f7 ("runtime46") brachte Seiten an der Studio-Regel vorbei. Sie stehen seit
 CI-DAUERROT-20261102 als dokumentierte Altlast in config/mask_studio_ratchet.json und werden in einem
