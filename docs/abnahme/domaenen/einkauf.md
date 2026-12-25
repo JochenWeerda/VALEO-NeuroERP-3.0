@@ -68,9 +68,8 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`einkauf.yaml`](einkauf.ya
 
 Bereiche im Inventar: einkauf. Routen: 81 — screen_definition 3, studio_versioniert 78.
 
-Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 1:
+Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 0.
 
-- `einkauf/frachtauftraege-liste` — Frachtauftraege
 
 Aktionen der Domaenenmasken: 211, davon serverwirksam 114; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 

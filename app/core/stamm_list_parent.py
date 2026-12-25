@@ -80,6 +80,9 @@ def build_stamm_list_screen(
             table_profile = "inventory"
         elif domain in {"compliance", "qualitaet"}:
             table_profile = "audit"
+    from app.core.listen_spalten_aus_antwort import spalten_aus_antwort
+
+    columns = spalten_aus_antwort(screen_id, columns)
     if not columns:
         raise ValueError(f"{screen_id}: StammListenParent erwartet mindestens eine Spalte")
     if not no_workflow.strip():
