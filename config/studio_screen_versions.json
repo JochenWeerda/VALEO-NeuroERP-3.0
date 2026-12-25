@@ -8607,7 +8607,7 @@
       "version": "1.0.0"
     },
     "waage/hofliste": {
-      "definition_hash": "648d3990684de106e55c4b7d06d97571bcf1e206109e74f61be4ab201841c2e5",
+      "definition_hash": "07055254982ad6dd4b1f7a1d2ba9410dbe434fda2b4cc1f977cb364ac5560f3d",
       "gates_passed": [
         "A",
         "B",

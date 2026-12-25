@@ -137,6 +137,7 @@ prozesse:
       - tests/test_eingangsrechnung_mandant.py
       - tests/test_freigabe.py::test_eine_moegliche_dublette_sperrt_bis_zur_unabhaengigen_freigabe
       - tests/test_ap_workflow_security_contract.py
+      - tests/test_ek05_sammelrechnung_pruefstand.py
     status: teilweise
     befund: >-
       Buchung gegen PostgreSQL ueber Finance: Aufwand und Vorsteuer im Soll, Kreditor brutto im Haben, auf den Cent
@@ -147,9 +148,8 @@ prozesse:
       unabhaengigen Freigabe; verifizierter Bearbeiter in der Freigabekette. Nicht belegt: die Rechnung aus mehreren
       Wareneingaengen (L3 "Lieferschein-Auswahl" nimmt einen oder mehrere Lieferscheine; die Umwandlung hier genau
       einen), Skonto/Zahlungsbedingung aus der Bestellung, Originalrechnung (Scan) am Beleg aus der Maske.
+      Stand 25.12.2026: Eine Eingangsrechnung sammelt weitere Wareneingaenge desselben Lieferanten (Maskenaktion Wareneingang uebernehmen, DocflowService.quelle_uebernehmen; Belegnummer genuegt): zwei Teillieferungen 4 und 6 dt ergeben eine Rechnung ueber 300 EUR mit beiden Kopfverknuepfungen, der Drei-Wege-Abgleich ist abgeglichen. Doppelt, ohne Restmenge oder fremder Lieferant wird abgewiesen. Behoben: der Abgleich fuehrte die Sammelrechnung je Wareneingang einmal und zaehlte ihren Wert doppelt (jede Sammelrechnung war eine Wertabweichung).
     luecken:
-      - text: Eingangsrechnung aus mehreren Wareneingaengen zusammenfassen (L3 Lieferschein-Auswahl) fehlt; Umwandlung goods_receipt > purchase_invoice nur aus einer Quelle, sonst freie Erfassung ohne Bezug
-        prio: P1
       - text: Zahlungsbedingung und Skonto aus Bestellung/Lieferant in der Eingangsrechnung nicht belegt
         prio: P2
       - text: Originalrechnung (Scan, E-Rechnung-Eingang) am Eingangsbeleg aus der Maske nicht als Kette belegt

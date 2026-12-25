@@ -26,6 +26,11 @@ _SORT_COLUMNS = {
 }
 
 
+#: PM-07: Leitstandstatus -> Status des Mischfutterauftrags (Pause und Nacharbeit gibt es nur im Leitstand).
+_AUFTRAG_ZIEL = {"released": "freigegeben", "running": "in_produktion", "completed": "fertig", "cancelled": "storniert"}
+_AUFTRAG_RANG = {"erstellt": 0, "freigegeben": 1, "in_produktion": 2, "fertig": 3, "storniert": 4}
+
+
 def valid_status_transition(current: str, target: str) -> bool:
     return target in STATUS_TRANSITIONS.get(current, set())
 
@@ -81,6 +86,10 @@ class ProductionControlService:
             ON CONFLICT (tenant_id, source_type, source_ref) DO UPDATE SET
               source_number=EXCLUDED.source_number, article_name=EXCLUDED.article_name,
               batch_ref=EXCLUDED.batch_ref, quantity=EXCLUDED.quantity, notes=EXCLUDED.notes,
+              -- PM-07 (25.12.2026): der Auftrag fuehrt den Status; Pause und Nacharbeit kennt nur der Leitstand
+              status=CASE WHEN EXCLUDED.status IN ('completed', 'cancelled') THEN EXCLUDED.status
+                          WHEN production_operations.status IN ('paused', 'rework') THEN production_operations.status
+                          ELSE EXCLUDED.status END,
               updated_at=NOW()
         """), {"tid": self.tenant_id})
         self.db.execute(text("""
@@ -132,7 +141,7 @@ class ProductionControlService:
 
     def transition(self, operation_id: str, *, target: str, actor: str, reason: str) -> dict[str, str]:
         row = self.db.execute(text("""
-            SELECT id,status FROM domain_ops.production_operations
+            SELECT id,status,source_type,source_ref FROM domain_ops.production_operations
              WHERE id=:id AND tenant_id=:tid FOR UPDATE
         """), {"id": operation_id, "tid": self.tenant_id}).mappings().first()
         if row is None:
@@ -140,6 +149,8 @@ class ProductionControlService:
         current = row["status"]
         if not valid_status_transition(current, target):
             raise ProductionControlError(f"Uebergang {current} -> {target} nicht erlaubt")
+        if row["source_type"] == "mischfutterauftrag" and row["source_ref"]:
+            self._auftrag_nachziehen(str(row["source_ref"]), target, actor)
         self.db.execute(text("""
             UPDATE domain_ops.production_operations SET status=:status,updated_at=NOW()
              WHERE id=:id AND tenant_id=:tid
@@ -147,6 +158,30 @@ class ProductionControlService:
         self._audit(operation_id, "status_changed", current, target, actor, reason)
         self.db.commit()
         return {"id": operation_id, "status": target}
+
+    def _auftrag_nachziehen(self, auftrag_id: str, target: str, actor: str) -> None:
+        """PM-07: Leitstandwechsel am Mischfutterauftrag laeuft ueber den bestandsfuehrenden Auftragsweg.
+
+        Freigeben bucht die Komponenten ab, Fertig meldet Charge und Fertigwarenzugang, Storno storniert - mit denselben
+        Regeln wie PATCH /produktion/mischfutter/auftrag/{id}/status; ein Fehler dort (409/422) haelt auch den
+        Leitstand an. Steht der Auftrag schon weiter (Rueckschritt nach Nacharbeit), bleibt er unberuehrt.
+        """
+        ziel = _AUFTRAG_ZIEL.get(target)
+        if ziel is None:
+            return
+        stand = self.db.execute(text(
+            "SELECT status FROM domain_shared.futtermittel_produktionsauftraege WHERE id=:id AND tenant_id=:tid"),
+            {"id": auftrag_id, "tid": self.tenant_id}).scalar()
+        if stand is None:
+            raise LookupError("Mischfutterauftrag zum Produktionsvorgang nicht gefunden")
+        if ziel != "storniert" and _AUFTRAG_RANG.get(stand, 0) >= _AUFTRAG_RANG[ziel]:
+            return
+        if stand == ziel:
+            return
+        from app.api.v1.endpoints.produktion_mischfutter import ProduktionsauftragStatusIn, wechsle_auftragsstatus
+
+        wechsle_auftragsstatus(auftrag_id, ProduktionsauftragStatusIn(status=ziel, freigegeben_von=actor),
+                               self.tenant_id, self.db)
 
     def audit(self, operation_id: str) -> list[dict[str, Any]]:
         rows = self.db.execute(text("""

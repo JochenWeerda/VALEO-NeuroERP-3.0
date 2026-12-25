@@ -1101,48 +1101,6 @@
     "Status",
     "status"
    ]
-  ],
-  "waage/hofliste": [
-   [
-    "ankunft_zeit",
-    "Ankunft",
-    "datetime"
-   ],
-   [
-    "kfz_kennzeichen",
-    "Kennzeichen",
-    "text"
-   ],
-   [
-    "lieferant_name",
-    "Lieferant",
-    "text"
-   ],
-   [
-    "fahrer_name",
-    "Fahrer",
-    "text"
-   ],
-   [
-    "artikel_name",
-    "Artikel",
-    "text"
-   ],
-   [
-    "kontrakt_nr",
-    "Kontrakt",
-    "text"
-   ],
-   [
-    "geplante_menge_t",
-    "Menge t",
-    "number"
-   ],
-   [
-    "status",
-    "Status",
-    "status"
-   ]
   ]
  }
 }

@@ -3833,6 +3833,15 @@
           "admin"
         ]
       ]
+    },
+    "waage/hofliste": {
+      "waage.zweitwiegung.create": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
     }
   },
   "generatedEntities": {

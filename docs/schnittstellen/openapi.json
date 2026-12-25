@@ -125981,6 +125981,147 @@
         "title": "OeffnenIn",
         "type": "object"
       },
+      "OffeneWiegungOut": {
+        "description": "EW-01: Zeile der Arbeitsliste - Wiegeschein mit Erstwiegung, ohne Zweitwiegung.",
+        "properties": {
+          "artikelgruppe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelgruppe"
+          },
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "erstgewicht_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstgewicht Kg"
+          },
+          "erstwiegung_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstwiegung Am"
+          },
+          "fahrer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrer Name"
+          },
+          "hofliste_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hofliste Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kennzeichen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kennzeichen"
+          },
+          "kontrakt_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontrakt Nr"
+          },
+          "lieferant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferant Name"
+          },
+          "richtung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Richtung"
+          },
+          "wiegeschein_nr": {
+            "title": "Wiegeschein Nr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "wiegeschein_nr"
+        ],
+        "title": "OffeneWiegungOut",
+        "type": "object"
+      },
       "OffenerBonOut": {
         "properties": {
           "art": {
@@ -195553,6 +195694,67 @@
           "erfolgreich"
         ],
         "title": "ZustellversuchOut",
+        "type": "object"
+      },
+      "ZweitwiegungIn": {
+        "properties": {
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Gewicht der Zweitwiegung in kg",
+            "title": "Gewicht Kg"
+          }
+        },
+        "required": [
+          "gewicht_kg"
+        ],
+        "title": "ZweitwiegungIn",
+        "type": "object"
+      },
+      "ZweitwiegungOut": {
+        "properties": {
+          "brutto_kg": {
+            "title": "Brutto Kg",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "netto_kg": {
+            "title": "Netto Kg",
+            "type": "number"
+          },
+          "tara_kg": {
+            "title": "Tara Kg",
+            "type": "number"
+          },
+          "wiegeschein_nr": {
+            "title": "Wiegeschein Nr",
+            "type": "string"
+          },
+          "zweitwiegung_am": {
+            "format": "date-time",
+            "title": "Zweitwiegung Am",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "wiegeschein_nr",
+          "brutto_kg",
+          "tara_kg",
+          "netto_kg",
+          "zweitwiegung_am"
+        ],
+        "title": "ZweitwiegungOut",
         "type": "object"
       },
       "_AndiImportBody": {
@@ -438473,6 +438675,125 @@
           }
         ],
         "summary": "Anmelden",
+        "tags": [
+          "Waage - Hofliste"
+        ]
+      }
+    },
+    "/api/v1/waage/hofliste/offene-wiegungen": {
+      "get": {
+        "description": "EW-01: Fahrzeuge mit Erstwiegung und ohne Zweitwiegung, aelteste zuerst.",
+        "operationId": "offene_wiegungen_liste_api_v1_waage_hofliste_offene_wiegungen_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OffeneWiegungOut"
+                  },
+                  "title": "Response Offene Wiegungen Liste Api V1 Waage Hofliste Offene Wiegungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Wiegungen (Arbeitsliste)",
+        "tags": [
+          "Waage - Hofliste"
+        ]
+      }
+    },
+    "/api/v1/waage/hofliste/offene-wiegungen/{ticket_id}/zweitwiegung": {
+      "post": {
+        "description": "EW-01: fehlendes Gewicht setzen, Netto berechnen, Wiegeschein schliessen, Hoflisteneintrag auf gewogen.",
+        "operationId": "zweitwiegung_buchen_api_v1_waage_hofliste_offene_wiegungen__ticket_id__zweitwiegung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZweitwiegungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZweitwiegungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zweitwiegung buchen",
         "tags": [
           "Waage - Hofliste"
         ]

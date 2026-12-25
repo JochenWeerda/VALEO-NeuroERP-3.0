@@ -20,6 +20,14 @@ mengengewichtet, stornierte Bewegungen ausgenommen, statische GET-Routen vor `/{
 (`/logistik/frachtbriefe/{id}/druck`). LO-10 (P1, Teil): Maske `logistik/spediteur-rechnungen`; Gutschrift und
 Sammelabrechnung bleiben offen.
 
+## M4-EW01-HOFLISTE-20261225 — zur CI-Abnahme, Claude (M4)
+
+EW-01 (P1): `waage/hofliste` als Arbeitsliste der offenen Wiegungen (`/waage/hofliste/offene-wiegungen`) mit
+Zweitwiegung je Zeile (`app/core/hofliste_offene_wiegungen.py`: Tara/Brutto, Netto, Wiegeschein schliessen, Hofliste
+gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstandwechsel am Mischfutterauftrag ueber
+`wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`). EK-05 (P1):
+Sammelrechnung aus mehreren Wareneingaengen belegt; Drei-Wege-Abgleich zaehlte sie doppelt (behoben).
+
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach

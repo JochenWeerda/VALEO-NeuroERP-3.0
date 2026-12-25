@@ -8079,7 +8079,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `waage/hofliste` — Hofliste Waage
 
-**Zweck:** Hofliste Waage: Eintraege finden und Details oeffnen.
+**Zweck:** Hofliste der Waage: offene Wiegungen sehen und die Zweitwiegung buchen.
 
 | | |
 |---|---|
@@ -8091,7 +8091,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/waage/hofliste`
+- `list` → `/api/v1/waage/hofliste/offene-wiegungen`
 
 **MCP-Tools (Domäne):**
 
@@ -8105,8 +8105,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche offenen Hofliste Waage?
-- Zeige aktuelle Hofliste Waage.
+- Welche Fahrzeuge warten auf die Zweitwiegung?
+- Seit wann steht das Fahrzeug auf dem Hof?
 
 **Actions:**
 

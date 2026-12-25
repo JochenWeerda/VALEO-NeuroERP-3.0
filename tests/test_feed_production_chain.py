@@ -399,3 +399,85 @@ class TestFreigabeFailClosed:
         assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0)
         assert _bestand(feed_seed["ef2"]) == pytest.approx(100.0)
 
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestLeitstandFuehrtDenAuftrag:
+    """PM-07: Leitstand und Mischfutterauftrag laufen nicht mehr auseinander."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def _sync(self) -> None:
+        r = self.client.post("/api/v1/production-control/sync", json={"reason": "Test PM-07 Abgleich"},
+                             headers=HEADERS)
+        assert r.status_code == 200, r.text
+
+    def _vorgang(self, auftrag_id: str) -> tuple[str, str]:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            zeile = db.execute(text("SELECT id, status FROM domain_ops.production_operations WHERE tenant_id = :t "
+                                    "AND source_type = 'mischfutterauftrag' AND source_ref = :r"),
+                               {"t": TENANT_ID, "r": auftrag_id}).one()
+            return str(zeile[0]), str(zeile[1])
+        finally:
+            db.close()
+
+    def _auftragsstatus(self, auftrag_id: str) -> str:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            return str(db.execute(text("SELECT status FROM domain_shared.futtermittel_produktionsauftraege "
+                                       "WHERE id = :i"), {"i": auftrag_id}).scalar_one())
+        finally:
+            db.close()
+
+    def _schalten(self, vorgang: str, ziel: str, expected: int = 200):
+        r = self.client.post(f"/api/v1/production-control/operations/{vorgang}/transition",
+                             json={"target": ziel, "reason": "Test PM-07 Leitstand"}, headers=HEADERS)
+        assert r.status_code == expected, r.text
+        return r
+
+    def test_leitstand_freigeben_bucht_und_fertig_meldet_den_auftrag(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._sync()
+        vorgang, stand = self._vorgang(auftrag["id"])
+        assert stand == "queued"
+        self._schalten(vorgang, "released")
+        assert self._auftragsstatus(auftrag["id"]) == "freigegeben"
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(94.0), "Freigabe im Leitstand bucht die Komponenten ab"
+        self._schalten(vorgang, "running")
+        self._schalten(vorgang, "rework")
+        self._schalten(vorgang, "released")  # Rueckschritt nach Nacharbeit: der Auftrag bleibt in Produktion
+        assert self._auftragsstatus(auftrag["id"]) == "in_produktion"
+        self._schalten(vorgang, "running")
+        self._schalten(vorgang, "completed")
+        assert self._auftragsstatus(auftrag["id"]) == "fertig"
+
+    def test_abgelehnter_auftragsweg_haelt_den_leitstand_an(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._sync()
+        vorgang, _ = self._vorgang(auftrag["id"])
+        from feed_identity_fixture import scoped_session as SessionLocal
+        db = SessionLocal()
+        try:
+            db.execute(text("UPDATE domain_shared.futtermittel_einzelfutter SET verfuegbar_t = 1 WHERE id = :i"),
+                       {"i": feed_seed["ef1"]})
+            db.commit()
+        finally:
+            db.close()
+        self._schalten(vorgang, "released", expected=409)
+        assert self._vorgang(auftrag["id"])[1] == "queued"
+        assert self._auftragsstatus(auftrag["id"]) == "erstellt"
+
+    def test_sync_uebernimmt_den_status_des_auftrags(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._sync()
+        self._patch_status(auftrag["id"], "freigegeben")
+        self._patch_status(auftrag["id"], "in_produktion")
+        self._patch_status(auftrag["id"], "fertig")
+        self._sync()
+        assert self._vorgang(auftrag["id"])[1] == "completed"
+
