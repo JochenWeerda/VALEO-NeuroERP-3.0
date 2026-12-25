@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 771 Tabellen, 10049 Spalten.**
+**31 Schemas, 771 Tabellen, 10052 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 189 | 2314 |
+| `domain_shared` | `platform` | 189 | 2317 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -1655,7 +1655,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `kontrakt_zuabschlagsgruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, typ, aktiv, created_at |
 | `kunden_bankverbindungen` | `platform` | native | `id` | id, tenant_id, kunden_nr, bezeichnung, iban, bic, bank_name, kontoinhaber, sepa_mandat_ref, sepa_mandat_datum, standard, aktiv, created_at |
 | `leergutarten` | `platform` | native | `id` | id, tenant_id, art_nr, bezeichnung, leergut_typ, pfandwert, konto_leergut, aktiv, created_at |
-| `lieferavise` | `platform` | native | `id` | id, tenant_id, avis_nr, lieferant_nr, kunden_nr, lieferschein_nr, avis_datum, lieferdatum_erwartet, status, artikel_nr, menge, mengeneinheit, notiz, created_at |
+| `lieferavise` | `platform` | native | `id` | id, tenant_id, avis_nr, lieferant_nr, kunden_nr, lieferschein_nr, avis_datum, lieferdatum_erwartet, status, artikel_nr, menge, mengeneinheit, notiz, created_at, lieferschein_id, tour_id, zugestellt_am |
 | `loeschauftraege` | `platform` | native | `id` | id, tenant_id, kategorie, satz_ids, anzahl, status, beantragt_von, beantragt_am, entschieden_von, entschieden_am, grund, ausgefuehrt_von, ausgefuehrt_am, nachweis |
 | `logistik_frachttabellen` | `platform` | native | `id` | id, tenant_id, tabelle_nr, bezeichnung, einheit, waehrung, aktiv, created_at |
 | `logistik_frachttabellen_positionen` | `platform` | native | `id` | id, tenant_id, tabelle_nr, ab_menge, frachtsatz_eur, mindestfracht_eur, created_at |

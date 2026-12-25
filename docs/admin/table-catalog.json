@@ -62346,6 +62346,21 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp without time zone"
+            },
+            {
+              "name": "lieferschein_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "tour_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "zugestellt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
             }
           ],
           "foreign_keys": [],

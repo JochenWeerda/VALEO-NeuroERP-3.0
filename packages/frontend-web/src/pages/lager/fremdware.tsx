@@ -52,7 +52,8 @@ export default function FremdwarePage(): JSX.Element {
         permissions={['inventory.foreign-goods.write']}
         onAction={(key, row) => { void handleAction(key, row) }}
       />
-      <EmpfangsscheinDialog open={erfassen} screenId={SCREEN_ID} onClose={() => setErfassen(false)} />
+      {/* Nur offen einhaengen: die Lagerabfrage des Dialogs laeuft erst, wenn erfasst wird. */}
+      {erfassen && <EmpfangsscheinDialog open screenId={SCREEN_ID} onClose={() => setErfassen(false)} />}
     </>
   )
 }
