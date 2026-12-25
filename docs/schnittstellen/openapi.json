@@ -78955,6 +78955,18 @@
             ],
             "title": "Email"
           },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
           "frachtauftrag_erzeugt": {
             "anyOf": [
               {
@@ -78970,6 +78982,18 @@
           "frachtauftrag_nr": {
             "title": "Frachtauftrag Nr",
             "type": "string"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
           },
           "id": {
             "title": "Id",
@@ -79008,6 +79032,17 @@
               }
             ],
             "title": "Lade Datum"
+          },
+          "lieferschein_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferschein Id"
           },
           "liefertermin": {
             "anyOf": [
@@ -79085,6 +79120,180 @@
         "title": "Frachtauftrag",
         "type": "object"
       },
+      "FrachtauftragAusBeleg": {
+        "description": "Maskenweg der Ableitung: der Lieferschein ueber seine Nummer, dazu Spediteur und Preis.",
+        "properties": {
+          "belegnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegnummer"
+          },
+          "debitoren_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debitoren Filter"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
+          "frachtauftrag_erzeugt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frachtauftrag Erzeugt"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
+          },
+          "kunde_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Id"
+          },
+          "kunde_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Name"
+          },
+          "lade_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lade Datum"
+          },
+          "lieferschein_nr": {
+            "minLength": 1,
+            "title": "Lieferschein Nr",
+            "type": "string"
+          },
+          "liefertermin": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liefertermin"
+          },
+          "niederlassung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niederlassung"
+          },
+          "spediteur_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spediteur Name"
+          },
+          "spediteur_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spediteur Nr"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
+          }
+        },
+        "required": [
+          "lieferschein_nr"
+        ],
+        "title": "FrachtauftragAusBeleg",
+        "type": "object"
+      },
       "FrachtauftragCreate": {
         "properties": {
           "belegnummer": {
@@ -79120,6 +79329,18 @@
             ],
             "title": "Email"
           },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
           "frachtauftrag_erzeugt": {
             "anyOf": [
               {
@@ -79135,6 +79356,18 @@
           "frachtauftrag_nr": {
             "title": "Frachtauftrag Nr",
             "type": "string"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
           },
           "kunde_id": {
             "anyOf": [
@@ -79169,6 +79402,17 @@
               }
             ],
             "title": "Lade Datum"
+          },
+          "lieferschein_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferschein Id"
           },
           "liefertermin": {
             "anyOf": [
@@ -79268,6 +79512,18 @@
             ],
             "title": "Email"
           },
+          "fracht_preis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Preis"
+          },
           "frachtauftrag_erzeugt": {
             "anyOf": [
               {
@@ -79279,6 +79535,18 @@
               }
             ],
             "title": "Frachtauftrag Erzeugt"
+          },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
           },
           "kunde_id": {
             "anyOf": [
@@ -301715,6 +301983,122 @@
           }
         ],
         "summary": "Frachtauftrag anlegen",
+        "tags": [
+          "einkauf",
+          "lieferschein",
+          "frachtauftrag"
+        ]
+      }
+    },
+    "/api/v1/einkauf/frachtauftraege/aus-lieferschein": {
+      "post": {
+        "description": "Wie ``aus-lieferschein/{id}``, der Lieferschein ueber seine Nummer im eigenen Mandanten.",
+        "operationId": "frachtauftrag_aus_lieferschein_nr_api_v1_einkauf_frachtauftraege_aus_lieferschein_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrachtauftragAusBeleg"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frachtauftrag"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtauftrag aus Einkaufslieferschein (Nummer)",
+        "tags": [
+          "einkauf",
+          "lieferschein",
+          "frachtauftrag"
+        ]
+      }
+    },
+    "/api/v1/einkauf/frachtauftraege/aus-lieferschein/{lieferschein_id}": {
+      "post": {
+        "description": "LO-05 (L3-Schaltflaeche Frachtauftrag): Beleg, Niederlassung, Termine, Lieferant und Gewicht aus dem Lieferschein.\n\nJe Lieferschein hoechstens ein Frachtauftrag (409); Spediteur, Preis und Termine aus dem Rumpf ueberschreiben die\nVorbelegung.",
+        "operationId": "frachtauftrag_aus_lieferschein_api_v1_einkauf_frachtauftraege_aus_lieferschein__lieferschein_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lieferschein_id",
+            "required": true,
+            "schema": {
+              "title": "Lieferschein Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/FrachtauftragUpdate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frachtauftrag"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtauftrag aus Einkaufslieferschein",
         "tags": [
           "einkauf",
           "lieferschein",

@@ -4753,7 +4753,7 @@
       "version": "1.0.0"
     },
     "einkauf/frachtauftraege-liste": {
-      "definition_hash": "dcadcd96c803f766dcee265b72ad1921920b74daace22abfebe9f2a64764241d",
+      "definition_hash": "45a5e264d14f8fcf0ce61c3ecf0eb03b3be3cd2db437fd5aac2cfc290bfa1dbb",
       "gates_passed": [
         "A",
         "B",

@@ -71,7 +71,7 @@ Bereiche im Inventar: einkauf. Routen: 81 — screen_definition 3, studio_versio
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 0.
 
 
-Aktionen der Domaenenmasken: 211, davon serverwirksam 114; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 214, davon serverwirksam 117; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

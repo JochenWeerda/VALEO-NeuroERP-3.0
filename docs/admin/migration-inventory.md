@@ -307,6 +307,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `flow_spine_lifecycle_20260417` | Extend flow spine instances with lifecycle state and timeline events |
 | `folgeartikel_fremdschluessel_20261124` | Folgeartikel referenziell: Artikel und Folgeartikel muessen im selben Mandanten existieren (24.11.2026). |
 | `foreign_goods_worklist_20260821` | Audit trail for the foreign-goods operator worklist. |
+| `frachtauftrag_belegbezug_20261225` | Frachtauftrag mit Belegbezug, Gewicht und Frachtpreis (M4 LO-05, 25.12.2026). |
 | `fristen_kalender_20261207` | Fristenkalender: fachlich freigegebene regionale Feiertagsregel je Frist, historisiert; Frist an der Berichtigung. |
 | `fuhrpark_drucker_20261203` | Druckerzuordnung in der Fahrzeugakte. |
 | `fuhrpark_tables_speditionen_20260225` | Add Fuhrpark sub-tables and Speditionen Frachttarife |

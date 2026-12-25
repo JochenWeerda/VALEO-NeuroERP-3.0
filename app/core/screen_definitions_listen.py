@@ -4068,6 +4068,8 @@ def build_transporte_fahrer_liste() -> dict[str, Any]:
 def build_einkauf_frachtauftraege_liste() -> dict[str, Any]:
     return _liste(
         screen_id="einkauf/frachtauftraege-liste", domain="einkauf", title="Frachtauftraege", subtitle="Fracht zu Einkaufslieferscheinen",
+        # LO-05 (25.12.2026): vorher nur Export - Anlegen und Aendern waren im Browser nicht moeglich. Spalten kommen
+        # aus der Antwortzeile (config/listen_spalten_aus_antwort.json).
         endpoint="/api/v1/einkauf/frachtauftraege", row_route=None, bundle="einkauf",
         columns=[
             {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
@@ -4075,9 +4077,47 @@ def build_einkauf_frachtauftraege_liste() -> dict[str, Any]:
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
             {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
         ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Frachtauftraege: Eintraege finden und Details oeffnen.",
+        actions=[
+            {"key": "anlegen", "label": "Frachtauftrag anlegen", "kind": "primary", "dangerLevel": "safe",
+             "zone": "header", "permission": "einkauf.frachtauftrag.create",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege", "method": "POST",
+             "inputFields": [{"key": "frachtauftrag_nr", "label": "Frachtauftrag-Nr.", "type": "text", "required": True},
+                             *[
+                 {"key": "belegnummer", "label": "Lieferschein / Beleg", "type": "text"},
+                 {"key": "niederlassung", "label": "Niederlassung", "type": "text"},
+                 {"key": "spediteur_nr", "label": "Spediteur-Nr.", "type": "text"},
+                 {"key": "spediteur_name", "label": "Spediteur", "type": "text"},
+                 {"key": "email", "label": "E-Mail Spediteur", "type": "email"},
+                 {"key": "telefon", "label": "Telefon Spediteur", "type": "text"},
+                 {"key": "kunde_name", "label": "Kunde / Empfaenger", "type": "text"},
+                 {"key": "lade_datum", "label": "Ladedatum", "type": "date"},
+                 {"key": "liefertermin", "label": "Liefertermin", "type": "date"}]]},
+            {"key": "aus_lieferschein", "label": "Aus Lieferschein", "kind": "secondary", "dangerLevel": "safe",
+             "zone": "header", "permission": "einkauf.frachtauftrag.create",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege/aus-lieferschein", "method": "POST",
+             "inputFields": [
+                 {"key": "lieferschein_nr", "label": "Einkaufslieferschein", "type": "text", "required": True},
+                 {"key": "spediteur_nr", "label": "Spediteur-Nr.", "type": "text"},
+                 {"key": "spediteur_name", "label": "Spediteur", "type": "text"},
+                 {"key": "email", "label": "E-Mail Spediteur", "type": "email"},
+                 {"key": "fracht_preis", "label": "Frachtpreis EUR", "type": "number", "min": 0}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "aendern", "label": "Ändern", "dangerLevel": "safe", "permission": "einkauf.frachtauftrag.update",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}", "method": "PATCH",
+             "inputFields": [
+                 {"key": "belegnummer", "label": "Lieferschein / Beleg", "type": "text"},
+                 {"key": "niederlassung", "label": "Niederlassung", "type": "text"},
+                 {"key": "spediteur_nr", "label": "Spediteur-Nr.", "type": "text"},
+                 {"key": "spediteur_name", "label": "Spediteur", "type": "text"},
+                 {"key": "email", "label": "E-Mail Spediteur", "type": "email"},
+                 {"key": "telefon", "label": "Telefon Spediteur", "type": "text"},
+                 {"key": "kunde_name", "label": "Kunde / Empfaenger", "type": "text"},
+                 {"key": "lade_datum", "label": "Ladedatum", "type": "date"},
+                 {"key": "liefertermin", "label": "Liefertermin", "type": "date"}]},
+        ],
+        purpose="Frachtauftraege an Spediteure anlegen und pflegen (Beleg, Spediteur, Lade- und Liefertermin).",
         prompts=["Welche offenen Frachtauftraege?", "Zeige aktuelle Frachtauftraege."],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )

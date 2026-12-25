@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1112,
+    "actions": 1115,
     "screens_with_actions": 502,
     "domains": 52
   },
@@ -12327,6 +12327,74 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:aendern",
+      "label": "Ändern",
+      "description": "Ändern (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Ändern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "aendern",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "einkauf.frachtauftrag.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:anlegen",
+      "label": "Frachtauftrag anlegen",
+      "description": "Frachtauftrag anlegen (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Frachtauftrag anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.frachtauftrag.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:aus_lieferschein",
+      "label": "Aus Lieferschein",
+      "description": "Aus Lieferschein (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Aus Lieferschein"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "aus_lieferschein",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege/aus-lieferschein",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.frachtauftrag.create",
         "dangerLevel": "safe"
       }
     },

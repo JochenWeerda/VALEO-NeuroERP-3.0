@@ -14865,6 +14865,28 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Frachtauftrag anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "einkauf.frachtauftrag.create",
+          "commandEndpoint": "/api/v1/einkauf/frachtauftraege",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "aus_lieferschein",
+          "label": "Aus Lieferschein",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "einkauf.frachtauftrag.create",
+          "commandEndpoint": "/api/v1/einkauf/frachtauftraege/aus-lieferschein",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",

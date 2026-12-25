@@ -200,11 +200,10 @@ prozesse:
       migrierte Umgebungen) und verbirgt damit Fehler vor dem Nutzer. Es gibt keinen Test fuer Frachtauftraege (kein Treffer in
       tests/). Der Beleg-Pfad Frachtauftrag aus der Bestellung ist auch im Blatt einkauf als Luecke gefuehrt.
       Stand 25.12.2026: Endpunkte gegen den Pruefstand belegt (Anlegen/Lesen/Aendern/Loeschen, fremder Mandant 404, Nummer je Mandant eindeutig - doppelt 409 statt 500 -, Pflichtfeld 422); die Liste gibt Datenbankfehler nicht mehr still als leere Liste zurueck.
+      Stand 25.12.2026: POST /einkauf/frachtauftraege/aus-lieferschein/{id} (Maskenweg: aus-lieferschein mit Lieferscheinnummer, Kopfaktion Aus Lieferschein) leitet den Frachtauftrag aus dem Einkaufslieferschein ab - Belegbezug lieferschein_id (je Lieferschein hoechstens einer, 409), Belegnummer, Niederlassung, Lade- und Liefertermin, Lieferant, Gewicht aus summe_gewicht; Frachtpreis und Gewicht nicht negativ (Pruefbedingungen, Migration frachtauftrag_belegbezug_20261225). Die Liste einkauf/frachtauftraege-liste legt an und aendert (Spediteur, Kontakt, Termine, Preis).
     luecken:
-      - text: "Frachtauftrag entsteht nicht aus Bestellung oder Lieferschein (L3-Schaltflaeche): keine Belegverknuepfung, keine Positionen, kein Gewicht, kein Preis, keine Verbindung zu Tour und Frachtbrief"
-        prio: P1
-      - text: "Beide Routen zeigen die Platzhaltermaske einkauf/frachtauftraege-liste; Anlegen und Aendern ist im Browser nicht moeglich"
-        prio: P1
+      - text: "Positionen des Lieferscheins und Verbindung zu Tour und Frachtbrief am Frachtauftrag fehlen (nur Kopf, Gewicht und Preis)"
+        prio: P2
       - text: "Uebergabe des Frachtauftrags an den Spediteur (Druck, E-Mail) fehlt; die Nummer ist je Mandant eindeutig (uq_einkauf_frachtauftrag_nr_tenant, doppelt = 409)"
         prio: P2
 

@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO05-FRACHTAUFTRAG-BELEG-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-05 (2x P1): Frachtauftrag aus dem Einkaufslieferschein (`POST /einkauf/frachtauftraege/aus-lieferschein[/{id}]`,
+Migration `frachtauftrag_belegbezug_20261225`: lieferschein_id je Lieferschein eindeutig, gewicht_kg, fracht_preis >= 0);
+Maske `einkauf/frachtauftraege-liste` mit Anlegen, Aus Lieferschein und Aendern. Rundreise der Migration gruen.
+Offen P2: Positionen, Tour und Frachtbrief am Frachtauftrag.
+
 ## M4-LO07-VERLADUNG-TEST-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-07: Datenbanktest fuer die Verladung-Endpunkte (`tests/test_verladung_pruefstand.py`: CRUD, Mandantengrenze, Rolle,

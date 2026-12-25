@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1112
+    actions: 1115
     screens_with_actions: 502
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 590
-  mask_mutations_considered: 525
+  mask_actions_considered: 593
+  mask_mutations_considered: 528
   by_coverage:
     blocked_human_only: 216
-    blocked_unreleased: 264
+    blocked_unreleased: 267
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -3446,6 +3446,36 @@ mappings:
   action_key: pruefen
   label: Pruefen
   command_endpoint: /api/v1/einkauf/auftragsbestaetigungen/{entity_id}/actions/pruefen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:aendern
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: aendern
+  label: Ändern
+  command_endpoint: /api/v1/einkauf/frachtauftraege/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:anlegen
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: anlegen
+  label: Frachtauftrag anlegen
+  command_endpoint: /api/v1/einkauf/frachtauftraege
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:aus_lieferschein
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: aus_lieferschein
+  label: Aus Lieferschein
+  command_endpoint: /api/v1/einkauf/frachtauftraege/aus-lieferschein
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

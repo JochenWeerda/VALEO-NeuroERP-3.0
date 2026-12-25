@@ -94,3 +94,61 @@ def test_pflichtfeld_und_unbekannte_id(client: TestClient):
     mandant = f"fa-{uuid.uuid4().hex[:8]}"
     assert client.post(PFAD, json={"spediteur_nr": "SP-7"}, headers=_kopf(mandant)).status_code == 422
     assert client.patch(f"{PFAD}/gibt-es-nicht", json={}, headers=_kopf(mandant)).status_code == 404
+
+
+def _lieferschein(client: TestClient, mandant: str, gewicht: float | None = 24500.0) -> str:
+    from sqlalchemy import text
+
+    session = client.app.dependency_overrides[get_db]()
+    ls_id = str(uuid.uuid4())
+    session.execute(text(
+        "INSERT INTO einkauf_lieferscheine (id, tenant_id, lieferschein_nr, lieferschein_datum, niederlassung, "
+        "lieferant_id, lieferant_name, liefer_termin, summe_gewicht) VALUES (:id, :t, :nr, '2026-12-27', 'NL Leer', "
+        "'L-42', 'Agrarhandel Ems', '2026-12-29', :g)"),
+        {"id": ls_id, "t": mandant, "nr": f"ELS-{ls_id[:6]}", "g": gewicht})
+    return ls_id
+
+
+def test_frachtauftrag_aus_lieferschein_uebernimmt_beleg_termine_und_gewicht(client: TestClient):
+    mandant = f"lo05-{uuid.uuid4().hex[:8]}"
+    ls_id = _lieferschein(client, mandant)
+    r = client.post(f"{PFAD}/aus-lieferschein/{ls_id}", json={"spediteur_name": "Spedition Janssen",
+                                                              "fracht_preis": 380.0}, headers=_kopf(mandant))
+    assert r.status_code == 201, r.text
+    fa = r.json()
+    assert fa["lieferschein_id"] == ls_id and fa["belegnummer"].startswith("ELS-")
+    assert fa["frachtauftrag_nr"] == f"FA-{fa['belegnummer']}"
+    assert (fa["niederlassung"], fa["lade_datum"], fa["liefertermin"]) == ("NL Leer", "2026-12-27", "2026-12-29")
+    assert (fa["kunde_name"], fa["gewicht_kg"], fa["fracht_preis"]) == ("Agrarhandel Ems", 24500.0, 380.0)
+    assert fa["spediteur_name"] == "Spedition Janssen"
+    # je Lieferschein ein Frachtauftrag
+    assert client.post(f"{PFAD}/aus-lieferschein/{ls_id}", headers=_kopf(mandant)).status_code == 409
+
+
+def test_lieferschein_eines_anderen_mandanten_ist_nicht_gefunden(client: TestClient):
+    ls_id = _lieferschein(client, f"lo05-{uuid.uuid4().hex[:8]}")
+    fremd = f"lo05-{uuid.uuid4().hex[:8]}"
+    assert client.post(f"{PFAD}/aus-lieferschein/{ls_id}", headers=_kopf(fremd)).status_code == 404
+
+
+def test_gewicht_und_preis_nicht_negativ(client: TestClient):
+    mandant = f"lo05-{uuid.uuid4().hex[:8]}"
+    r = client.post(PFAD, json={"frachtauftrag_nr": "FA-NEG", "gewicht_kg": -1}, headers=_kopf(mandant))
+    assert r.status_code == 422
+    fa = _neu(client, mandant, "FA-PREIS", gewicht_kg=1200, fracht_preis=95.5)
+    r = client.patch(f"{PFAD}/{fa['id']}", json={"fracht_preis": -3}, headers=_kopf(mandant))
+    assert r.status_code == 422
+
+
+def test_maskenweg_ueber_die_lieferscheinnummer(client: TestClient):
+    mandant = f"lo05-{uuid.uuid4().hex[:8]}"
+    ls_id = _lieferschein(client, mandant, gewicht=None)
+    nr = client.app.dependency_overrides[get_db]().execute(
+        __import__("sqlalchemy").text("SELECT lieferschein_nr FROM einkauf_lieferscheine WHERE id = :id"),
+        {"id": ls_id}).scalar()
+    r = client.post(f"{PFAD}/aus-lieferschein", json={"lieferschein_nr": nr, "spediteur_nr": "SP-9"},
+                    headers=_kopf(mandant))
+    assert r.status_code == 201, r.text
+    assert (r.json()["lieferschein_id"], r.json()["spediteur_nr"], r.json()["gewicht_kg"]) == (ls_id, "SP-9", None)
+    assert client.post(f"{PFAD}/aus-lieferschein", json={"lieferschein_nr": "GIBT-ES-NICHT"},
+                       headers=_kopf(mandant)).status_code == 404

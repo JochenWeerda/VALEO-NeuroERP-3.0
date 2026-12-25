@@ -14181,7 +14181,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `einkauf/frachtauftraege-liste` — Frachtauftraege
 
-**Zweck:** Frachtauftraege: Eintraege finden und Details oeffnen.
+**Zweck:** Frachtauftraege an Spediteure anlegen und pflegen (Beleg, Spediteur, Lade- und Liefertermin).
 
 | | |
 |---|---|
@@ -14211,6 +14211,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Frachtauftrag anlegen | safe | nein | `/api/v1/einkauf/frachtauftraege` |
+| `aus_lieferschein` | Aus Lieferschein | safe | nein | `/api/v1/einkauf/frachtauftraege/aus-lieferschein` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

@@ -1906,6 +1906,22 @@
         ]
       ]
     },
+    "einkauf/frachtauftraege-liste": {
+      "einkauf.frachtauftrag.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.frachtauftrag.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/funktionale-gruppen": {
       "stammdaten.funktionale_gruppe.create": [
         [

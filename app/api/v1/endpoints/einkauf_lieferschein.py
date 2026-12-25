@@ -127,6 +127,10 @@ class FrachtauftragBase(BaseModel):
     kunde_id: Optional[str] = None
     kunde_name: Optional[str] = None
     debitoren_filter: Optional[str] = None
+    # LO-05 (25.12.2026): Belegbezug, Gewicht und Frachtpreis
+    lieferschein_id: Optional[str] = None
+    gewicht_kg: Optional[float] = Field(default=None, ge=0)
+    fracht_preis: Optional[float] = Field(default=None, ge=0)
 
 
 class FrachtauftragCreate(FrachtauftragBase):
@@ -135,6 +139,8 @@ class FrachtauftragCreate(FrachtauftragBase):
 
 class FrachtauftragUpdate(BaseModel):
     frachtauftrag_erzeugt: Optional[datetime] = None
+    gewicht_kg: Optional[float] = Field(default=None, ge=0)
+    fracht_preis: Optional[float] = Field(default=None, ge=0)
     niederlassung: Optional[str] = None
     liefertermin: Optional[date] = None
     spediteur_nr: Optional[str] = None
@@ -243,10 +249,12 @@ async def create_frachtauftrag(payload: FrachtauftragCreate, tenant_id: str = De
                 """
                 INSERT INTO einkauf_frachtauftraege (
                   id, tenant_id, frachtauftrag_nr, frachtauftrag_erzeugt, niederlassung, liefertermin, spediteur_nr, spediteur_name,
-                  email, telefon, belegnummer, lade_datum, kunde_id, kunde_name, debitoren_filter, created_at, updated_at
+                  email, telefon, belegnummer, lade_datum, kunde_id, kunde_name, debitoren_filter,
+                  lieferschein_id, gewicht_kg, fracht_preis, created_at, updated_at
                 ) VALUES (
                   :id, :tenant_id, :frachtauftrag_nr, :frachtauftrag_erzeugt, :niederlassung, :liefertermin, :spediteur_nr, :spediteur_name,
-                  :email, :telefon, :belegnummer, :lade_datum, :kunde_id, :kunde_name, :debitoren_filter, NOW(), NOW()
+                  :email, :telefon, :belegnummer, :lade_datum, :kunde_id, :kunde_name, :debitoren_filter,
+                  :lieferschein_id, :gewicht_kg, :fracht_preis, NOW(), NOW()
                 )
                 """
             ),
@@ -285,6 +293,74 @@ async def patch_frachtauftrag(
         db.commit()
     updated = db.execute(text("SELECT * FROM einkauf_frachtauftraege WHERE id = :id"), {"id": fa_id}).mappings().first()
     return Frachtauftrag(**dict(updated))
+
+
+@router.post("/frachtauftraege/aus-lieferschein/{lieferschein_id}", response_model=Frachtauftrag, status_code=201,
+             summary="Frachtauftrag aus Einkaufslieferschein", dependencies=SCHREIBEN["EINKAUF"])
+async def frachtauftrag_aus_lieferschein(
+    lieferschein_id: str,
+    payload: Optional[FrachtauftragUpdate] = None,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    """LO-05 (L3-Schaltflaeche Frachtauftrag): Beleg, Niederlassung, Termine, Lieferant und Gewicht aus dem Lieferschein.
+
+    Je Lieferschein hoechstens ein Frachtauftrag (409); Spediteur, Preis und Termine aus dem Rumpf ueberschreiben die
+    Vorbelegung.
+    """
+    ls = db.execute(
+        text("SELECT id, lieferschein_nr, lieferschein_datum, niederlassung, lieferant_id, lieferant_name, "
+             "liefer_termin, summe_gewicht FROM einkauf_lieferscheine WHERE id = :id AND tenant_id = :tenant_id"),
+        {"id": lieferschein_id, "tenant_id": tenant_id},
+    ).mappings().first()
+    if not ls:
+        raise HTTPException(status_code=404, detail="Einkaufslieferschein nicht gefunden")
+    vorbelegt = FrachtauftragCreate(
+        frachtauftrag_nr=f"FA-{ls['lieferschein_nr']}"[:50],
+        frachtauftrag_erzeugt=datetime.now(),
+        niederlassung=ls["niederlassung"],
+        belegnummer=ls["lieferschein_nr"],
+        lade_datum=ls["lieferschein_datum"],
+        liefertermin=ls["liefer_termin"],
+        kunde_id=ls["lieferant_id"],
+        kunde_name=ls["lieferant_name"],
+        lieferschein_id=ls["id"],
+        gewicht_kg=float(ls["summe_gewicht"]) if ls["summe_gewicht"] is not None else None,
+    )
+    if payload is not None:
+        vorbelegt = vorbelegt.model_copy(update=payload.model_dump(exclude_unset=True))
+    vorhanden = db.execute(
+        text("SELECT frachtauftrag_nr FROM einkauf_frachtauftraege WHERE tenant_id = :tenant_id "
+             "AND lieferschein_id = :ls"), {"tenant_id": tenant_id, "ls": ls["id"]},
+    ).first()
+    if vorhanden:
+        raise HTTPException(status_code=409, detail=f"Zum Lieferschein besteht schon Frachtauftrag {vorhanden[0]}")
+    return await create_frachtauftrag(vorbelegt, tenant_id=tenant_id, db=db)
+
+
+class FrachtauftragAusBeleg(FrachtauftragUpdate):
+    """Maskenweg der Ableitung: der Lieferschein ueber seine Nummer, dazu Spediteur und Preis."""
+
+    lieferschein_nr: str = Field(..., min_length=1)
+
+
+@router.post("/frachtauftraege/aus-lieferschein", response_model=Frachtauftrag, status_code=201,
+             summary="Frachtauftrag aus Einkaufslieferschein (Nummer)", dependencies=SCHREIBEN["EINKAUF"])
+async def frachtauftrag_aus_lieferschein_nr(
+    payload: FrachtauftragAusBeleg,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    """Wie ``aus-lieferschein/{id}``, der Lieferschein ueber seine Nummer im eigenen Mandanten."""
+    ls = db.execute(
+        text("SELECT id FROM einkauf_lieferscheine WHERE tenant_id = :tenant_id AND lieferschein_nr = :nr "
+             "ORDER BY created_at DESC LIMIT 1"),
+        {"tenant_id": tenant_id, "nr": payload.lieferschein_nr.strip()},
+    ).first()
+    if not ls:
+        raise HTTPException(status_code=404, detail=f"Einkaufslieferschein {payload.lieferschein_nr} nicht gefunden")
+    rest = FrachtauftragUpdate(**payload.model_dump(exclude={"lieferschein_nr"}, exclude_unset=True))
+    return await frachtauftrag_aus_lieferschein(str(ls[0]), rest, tenant_id=tenant_id, db=db)
 
 
 @router.delete("/frachtauftraege/{fa_id}", status_code=204, response_class=Response, response_model=None, summary="Frachtauftrag löschen", dependencies=SCHREIBEN["EINKAUF"])
