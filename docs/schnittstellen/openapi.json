@@ -80624,6 +80624,7 @@
             "title": "Charge"
           },
           "eigentuemer_id": {
+            "minLength": 1,
             "title": "Eigentuemer Id",
             "type": "string"
           },
@@ -80650,13 +80651,27 @@
             "title": "Einheit"
           },
           "einlagerungs_nr": {
-            "title": "Einlagerungs Nr",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einlagerungs Nr"
           },
           "einlagerungsdatum": {
-            "format": "date",
-            "title": "Einlagerungsdatum",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einlagerungsdatum"
           },
           "einlagerungstyp": {
             "default": "fremdware",
@@ -80703,6 +80718,7 @@
             "title": "Lagerort"
           },
           "menge_eingelagert": {
+            "exclusiveMinimum": 0.0,
             "title": "Menge Eingelagert",
             "type": "number"
           },
@@ -80741,10 +80757,8 @@
           }
         },
         "required": [
-          "einlagerungs_nr",
           "eigentuemer_id",
-          "menge_eingelagert",
-          "einlagerungsdatum"
+          "menge_eingelagert"
         ],
         "title": "FremdwarenCreate",
         "type": "object"

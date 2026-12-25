@@ -14256,6 +14256,7 @@
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/api/v1/schemas/crm.py",
             "app/auth/portal_kunde.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/core/public_kunden_mandant.py",
             "app/core/screen_definitions_finance_capture.py",
             "app/domains/logistik/strecke.py",
@@ -19479,6 +19480,7 @@
           "read_by": [
             "app/api/v1/endpoints/foreign_goods_worklist.py",
             "app/api/v1/schemas/ops_worklist_bundle_schemas.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/services/docflow_source_proposals.py",
             "app/services/foreign_goods_worklist_service.py"
@@ -33212,6 +33214,7 @@
             "app/api/v1/endpoints/stmd_duplikat.py",
             "app/api/v1/endpoints/supplier_portal.py",
             "app/api/v1/endpoints/warengruppen.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/core/kontrakt_anlage.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/steuerfindung/beleg.py",
@@ -40088,6 +40091,7 @@
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/api/v1/schemas/docflow_schemas.py",
+            "app/core/fremdware_empfangsschein.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",

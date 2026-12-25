@@ -155,6 +155,8 @@ prozesse:
     nachweise:
       - tests/test_lager_mask_commands.py::test_fremdware_umlagern_und_abschliessen
       - tests/test_lager_mask_commands.py::test_fremdware_ohne_lagerrolle_und_fremder_mandant
+      - tests/test_fremdware_empfangsschein_pruefstand.py
+      - packages/frontend-web/src/__tests__/pages/lager/empfangsschein-dialog.test.tsx
     status: teilweise
     befund: >-
       Maskenaktionen Umlagern (Ziellager Pflicht) und Abschliessen (Restmenge) sind gegen PostgreSQL geprueft:
@@ -165,10 +167,9 @@ prozesse:
       test_foreign_goods_worklist zaehlen nicht. Das Anlegen des Empfangsscheins (POST /einkauf/fremdwaren-einlagerung)
       hat keinen Test und keine Erfassungsaktion in der Maske; auch die Bestandsfuehrung des Fremdbestands
       (gehoert dem Kunden, nicht dem Haus) ist nicht belegt.
+      Stand 25.12.2026: Die Maske lager/fremdware erfasst den Empfangsschein (Schaltflaeche Empfangsschein erfassen): Eigentuemer ueber die Kundennummer (ohne Kundenstamm mit Namen), Lagerhalle aus der Lagerauswahl, Artikelnummer, Charge, Menge, Lagerort, Einlagerungs- und geplantes Auslagerungsdatum. Der Server loest Lager, Eigentuemer und Artikel im eigenen Mandanten auf (unbekannt oder fremd = 422), vergibt ohne Nummer ES-<Datum>-<laufend>, weist eine doppelte Nummer mit 409 und eine Menge <= 0 mit 422 ab.
     luecken:
-      - text: Empfangsschein Fremdeinlagerung kann in der Maske nicht erfasst werden (kein Anlegen mit Kunde, Positionen, Lagerhalle; kein Empfangsscheindruck im L3-Layout)
-        prio: P1
-      - text: Anlegen und Aendern der Fremdeinlagerung (POST/PUT /einkauf/fremdwaren-einlagerung) nicht gegen PostgreSQL belegt
+      - text: "Empfangsschein mit mehreren Positionen und Empfangsscheindruck im L3-Layout fehlen (eine Position je Einlagerung, Druck ueber die Browseransicht); Aendern (PUT) nicht gegen PostgreSQL belegt"
         prio: P2
       - text: Fremdbestand getrennt vom Eigenbestand (Eigentuemer, Bestandsabfrage, Lagergeld) nicht belegt
         prio: P2

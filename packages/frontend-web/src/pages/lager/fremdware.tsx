@@ -1,4 +1,8 @@
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
+import { EmpfangsscheinDialog } from '@/pages/lager/empfangsschein-dialog'
 import { seg, useMaskRowCommands } from '@/components/mask-builder/runtime/useMaskRowCommands'
 
 const SCREEN_ID = 'lager/fremdware'
@@ -22,6 +26,7 @@ function eingaben(actionKey: string, row: Record<string, unknown>): Record<strin
 }
 
 export default function FremdwarePage(): JSX.Element {
+  const [erfassen, setErfassen] = useState(false)
   const handleAction = useMaskRowCommands({
     screenId: SCREEN_ID,
     commands: {
@@ -35,11 +40,19 @@ export default function FremdwarePage(): JSX.Element {
     successTitle: 'Fremdware aktualisiert',
   })
   return (
-    <UniversalNativeCockpitPage
-      screenId={SCREEN_ID}
-      testId="fremdware"
-      permissions={['inventory.foreign-goods.write']}
-      onAction={(key, row) => { void handleAction(key, row) }}
-    />
+    <>
+      <div className="flex justify-end px-4 pt-3 md:px-8">
+        <Button type="button" onClick={() => setErfassen(true)} data-testid="empfangsschein-erfassen">
+          <Plus className="mr-1 h-4 w-4" aria-hidden="true" />Empfangsschein erfassen
+        </Button>
+      </div>
+      <UniversalNativeCockpitPage
+        screenId={SCREEN_ID}
+        testId="fremdware"
+        permissions={['inventory.foreign-goods.write']}
+        onAction={(key, row) => { void handleAction(key, row) }}
+      />
+      <EmpfangsscheinDialog open={erfassen} screenId={SCREEN_ID} onClose={() => setErfassen(false)} />
+    </>
   )
 }

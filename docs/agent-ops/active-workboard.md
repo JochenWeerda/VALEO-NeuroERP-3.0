@@ -11,6 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
+
+LG-06 (P1): Empfangsschein der Fremdeinlagerung in `lager/fremdware` erfassen (`EmpfangsscheinDialog`); Server prueft
+Lager, Eigentuemer (Kundennummer) und Artikel im Mandanten (422), Nummer fortlaufend `ES-<Datum>-<n>`, doppelt 409
+(`app/core/fremdware_empfangsschein.py`). Offen P2: mehrere Positionen, L3-Druck.
+
 ## M4-LG04-BESTANDSKORREKTUR-MASKE-20261225 — zur CI-Abnahme, Claude (M4)
 
 LG-04 (2x P1): `lager/bestandskorrektur` (auch Route `inventory/adjust`) liest `/lager/korrekturen` beschriftet und bucht
