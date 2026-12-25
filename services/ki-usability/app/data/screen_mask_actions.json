@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1125,
+    "actions": 1126,
     "screens_with_actions": 503,
     "domains": 52
   },
@@ -25191,6 +25191,31 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:waage/hofliste:zweitwiegung",
+      "label": "Zweitwiegung",
+      "description": "Zweitwiegung (waage/hofliste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "waage/hofliste",
+      "intent_phrases": [
+        "Zweitwiegung"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "waage/hofliste",
+        "actionKey": "zweitwiegung",
+        "commandEndpoint": "/api/v1/waage/hofliste/offene-wiegungen/{entity_id}/zweitwiegung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "waage.zweitwiegung.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

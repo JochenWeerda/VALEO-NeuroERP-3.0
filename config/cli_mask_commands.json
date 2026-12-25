@@ -653,6 +653,7 @@
   "mask:verladung/liste:verladen",
   "mask:versand/versand-avis:abgleichen",
   "mask:versand/versand-avis:anlegen",
+  "mask:waage/hofliste:zweitwiegung",
   "mask:waage/liste:calibrate",
   "mask:waage/liste:dismissImport",
   "mask:waage/liste:import",

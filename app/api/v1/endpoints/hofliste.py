@@ -22,7 +22,6 @@ from app.core.database import get_db
 from app.core.dependencies import get_tenant_id
 from app.core.uuid7 import uuid7
 
-from app.api.v1.schemas.base import BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 
@@ -95,6 +94,55 @@ def get_hofliste(
     sql += " ORDER BY created_at"
     rows = db.execute(text(sql), params).fetchall()
     return [HoflisteOut(**dict(r._mapping)) for r in rows]
+
+
+class OffeneWiegungOut(BaseModel):
+    """EW-01: Zeile der Arbeitsliste - Wiegeschein mit Erstwiegung, ohne Zweitwiegung."""
+
+    id: str
+    wiegeschein_nr: str
+    kennzeichen: Optional[str] = None
+    erstwiegung_am: Optional[datetime] = None
+    richtung: Optional[str] = None
+    erstgewicht_kg: Optional[float] = None
+    artikelgruppe: Optional[str] = None
+    beleg: Optional[str] = None
+    fahrer_name: Optional[str] = None
+    lieferant_name: Optional[str] = None
+    kontrakt_nr: Optional[str] = None
+    bemerkung: Optional[str] = None
+    hofliste_id: Optional[str] = None
+
+
+class ZweitwiegungIn(BaseModel):
+    gewicht_kg: Decimal = Field(..., gt=0, description="Gewicht der Zweitwiegung in kg")
+
+
+class ZweitwiegungOut(BaseModel):
+    id: str
+    wiegeschein_nr: str
+    brutto_kg: float
+    tara_kg: float
+    netto_kg: float
+    zweitwiegung_am: datetime
+
+
+@router.get("/offene-wiegungen", response_model=list[OffeneWiegungOut], summary="Offene Wiegungen (Arbeitsliste)")
+def offene_wiegungen_liste(db=Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    """EW-01: Fahrzeuge mit Erstwiegung und ohne Zweitwiegung, aelteste zuerst."""
+    from app.core.hofliste_offene_wiegungen import offene_wiegungen
+
+    return [OffeneWiegungOut(**zeile) for zeile in offene_wiegungen(db, tenant_id)]
+
+
+@router.post("/offene-wiegungen/{ticket_id}/zweitwiegung", response_model=ZweitwiegungOut,
+             summary="Zweitwiegung buchen", dependencies=SCHREIBEN["LAGER"])
+def zweitwiegung_buchen(ticket_id: str, payload: ZweitwiegungIn, db=Depends(get_db),
+                        tenant_id: str = Depends(get_tenant_id)):
+    """EW-01: fehlendes Gewicht setzen, Netto berechnen, Wiegeschein schliessen, Hoflisteneintrag auf gewogen."""
+    from app.core.hofliste_offene_wiegungen import zweitwiegung
+
+    return ZweitwiegungOut(**zweitwiegung(db, tenant_id, ticket_id, payload.gewicht_kg))
 
 
 @router.post("", response_model=HoflisteOut, status_code=201, summary="Anmelden", dependencies=SCHREIBEN["LAGER"])

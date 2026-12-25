@@ -21,6 +21,7 @@ prozesse:
     rolle: ERNTE (Warteschlange schreiben), LAGER (Hofliste schreiben)
     nachweise:
       - tests/test_intake_weighing_screen_contracts.py::test_registration_preserves_upload_and_real_article_identity
+      - tests/test_hofliste_offene_wiegungen_pruefstand.py
     status: teilweise
     befund: >-
       Voranmeldung und Warteschlange haben Endpunkte (annahme.py, hofliste.py mit Statusfolge vorgemeldet bis
@@ -28,11 +29,10 @@ prozesse:
       Registrierung ist nur mit Fake-DB getestet (test_compat_lkw_registrierung.py), die Hofliste nur als Schema
       (test_fachliche_vertiefung_wave1.py). Die Maske waage/hofliste ist eine generische Platzhaltermaske (nur
       Kennung, Name, Status, Datum, nur Export) und zeigt weder Uhrzeit, Wiegeschein-Nr., Erstgewicht noch Spediteur.
+      Stand 25.12.2026: waage/hofliste ist die Arbeitsliste der offenen Wiegungen (GET /waage/hofliste/offene-wiegungen: Wiegeschein mit Erstwiegung und ohne Zweitwiegung, aelteste zuerst) mit Uhrzeit, Wiegeschein-Nr., Kennzeichen, Erstgewicht (Anlieferung Brutto, Auslieferung Tara), Name, Fahrer, Richtung, Artikelgruppe, Kontrakt aus dem Hoflisteneintrag. Die Zeilenaktion Zweitwiegung setzt das fehlende Gewicht, berechnet das Netto (Tara unter Brutto, sonst 422), schliesst den Wiegeschein und setzt den Hoflisteneintrag auf gewogen; doppelt oder ohne Erstwiegung 409, fremder Mandant 404.
     luecken:
-      - text: >-
-          Hofliste als Arbeitsliste der Waage (offene Fahrzeuge mit Uhrzeit, Wiegeschein-Nr., Kennzeichen, Erstgewicht,
-          Name, Spediteur; von dort Zweitwiegung starten) fehlt: waage/hofliste ist eine Platzhaltermaske
-        prio: P1
+      - text: "Spediteur fehlt in der Hofliste (weder Wiegeschein noch Hoflisteneintrag fuehren ihn); Zweitwiegung uebernimmt das Gewicht von Hand, nicht direkt vom Waagenterminal"
+        prio: P2
       - text: Kette Anmeldung > Warteschlange > Hofliste > Wiegung gegen PostgreSQL nicht belegt (nur Fake-DB und Schematests)
         prio: P2
   - id: EW-02

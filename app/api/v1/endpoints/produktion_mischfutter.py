@@ -282,6 +282,15 @@ async def update_auftrag_status(
     db: Session = Depends(get_db),
 ):
     """Produktionsauftrag-Status ändern. Bei 'freigegeben' wird Bestand abgezogen."""
+    return wechsle_auftragsstatus(auftrag_id, payload, tenant_id, db)
+
+
+def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn, tenant_id: str, db: Session):
+    """Statuswechsel des Mischfutterauftrags mit Komponentenabzug, Charge und Fertigwarenzugang.
+
+    Ein Weg fuer den Endpunkt und den Produktionsleitstand (PM-07, 25.12.2026): vorher schaltete der Leitstand nur
+    seine Projektion weiter, ohne dass Auftrag, Bestand oder Charge sich aenderten.
+    """
     auftrag = db.query(ProduktionsAuftrag).filter(
         and_(ProduktionsAuftrag.id == auftrag_id, ProduktionsAuftrag.tenant_id == tenant_id)
     ).first()

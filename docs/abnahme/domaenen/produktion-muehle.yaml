@@ -230,6 +230,7 @@ prozesse:
       - tests/test_production_control_mask_commands.py::test_ohne_bearbeitungsrolle_kein_schreiben
       - tests/test_production_control_mask_commands.py::test_unerlaubter_uebergang_trockenlauf_fremder_mandant
       - tests/test_production_control.py::test_status_transition_contract_covers_rework
+      - tests/test_feed_production_chain.py::TestLeitstandFuehrtDenAuftrag
     status: teilweise
     befund: >-
       /production-control (production_control.py, production_control_service.py): Vorgaenge registrieren, Seite, Kennzahlen,
@@ -247,11 +248,8 @@ prozesse:
       produktion/produktionsleitstand hat die Zeilenaktionen freigeben, starten, fertig, Nachbearbeitung, Ursprung, Drucken
       (Seite produktionsleitstand.tsx), fragt den Grund per window.prompt und bricht bei weniger als fuenf Zeichen ohne Meldung
       ab; sie steht nicht in route-aliases.json. Browserkette fehlt.
+      Stand 25.12.2026: Ein Statuswechsel im Leitstand an einem synchronisierten Mischfutterauftrag laeuft ueber den bestandsfuehrenden Auftragsweg (wechsle_auftragsstatus, derselbe wie PATCH .../auftrag/{id}/status): Freigeben bucht die Komponenten ab, Fertig meldet Charge und Fertigwarenzugang, Storno storniert; lehnt der Auftragsweg ab (z. B. Unterdeckung, 409), bleibt auch der Leitstand stehen. Ein Rueckschritt nach Nacharbeit laesst den weiter stehenden Auftrag unberuehrt. Der Sync uebernimmt den Auftragsstatus auch fuer bestehende Vorgaenge (Pause und Nacharbeit kennt nur der Leitstand und bleiben erhalten).
     luecken:
-      - text: Leitstand-Status und Mischfutterauftrag laufen auseinander — Statuswechsel im Leitstand buchen nichts und schreiben nicht zurueck, der Sync uebernimmt den Status nur beim Einfuegen
-        prio: P1
-      - text: Sync Mischfutterauftraege -> Leitstand ohne Datenbanktest (nur MagicMock)
-        prio: P2
       - text: Vorgangsarten stock_transfer, batch_posting, rework und mill_run haben keinen Buchungsweg und keine Erfassungsmaske (Registrieren nur per API)
         prio: P2
       - text: Maske produktion/produktionsleitstand steht nicht in route-aliases.json und damit nicht im Masken-Inventar

@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-EW01-HOFLISTE-20261225 — zur CI-Abnahme, Claude (M4)
+
+EW-01 (P1): `waage/hofliste` als Arbeitsliste der offenen Wiegungen (`/waage/hofliste/offene-wiegungen`) mit
+Zweitwiegung je Zeile (`app/core/hofliste_offene_wiegungen.py`: Tara/Brutto, Netto, Wiegeschein schliessen, Hofliste
+gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstandwechsel am Mischfutterauftrag ueber
+`wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`).
+
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach

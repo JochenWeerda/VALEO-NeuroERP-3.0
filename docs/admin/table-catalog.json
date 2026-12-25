@@ -40439,6 +40439,7 @@
             "app/api/v1/endpoints/supplier_portal.py",
             "app/api/v1/endpoints/waage.py",
             "app/core/database.py",
+            "app/core/hofliste_offene_wiegungen.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
@@ -40447,6 +40448,9 @@
             "app/services/mcp_execution_service.py",
             "app/services/supply_chain_trace_service.py",
             "app/services/wiegung_service.py"
+          ],
+          "written_by": [
+            "app/core/hofliste_offene_wiegungen.py"
           ]
         }
       }
@@ -66906,10 +66910,12 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/hofliste.py"
+            "app/api/v1/endpoints/hofliste.py",
+            "app/core/hofliste_offene_wiegungen.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/hofliste.py"
+            "app/api/v1/endpoints/hofliste.py",
+            "app/core/hofliste_offene_wiegungen.py"
           ]
         },
         "waage_wiegungsgruppen": {

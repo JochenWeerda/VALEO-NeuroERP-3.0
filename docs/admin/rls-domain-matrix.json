@@ -2287,6 +2287,7 @@
    "schreiber": [
     "app/api/v1/endpoints/nawaro_raps.py",
     "app/api/v1/endpoints/weighing_tickets.py",
+    "app/core/hofliste_offene_wiegungen.py",
     "app/domains/operations/repository.py",
     "app/services/agrar_contract_service.py",
     "app/services/harvest_acceptance_service.py",
@@ -2878,6 +2879,7 @@
     "app/services/inventory_compat_service.py",
     "app/services/l3_report_catalog_service.py",
     "app/services/pos_verkauf.py",
+    "app/services/production_control_service.py",
     "app/services/warehouse_service.py",
     "modules/agrar/services/partie_service.py",
     "services/ki-usability/app/services/intent_resolver.py"
