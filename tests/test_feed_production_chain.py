@@ -222,6 +222,8 @@ class TestFeedProductionChainIntegration:
 
     def test_auftrag_abgewiesen_wenn_anteile_nicht_100_prozent(self, feed_seed):
         """PM-04: Anteilsumme 130 % wuerde mehr Rohstoff abbuchen als Mischfutter entsteht - kein Auftrag."""
+        from feed_identity_fixture import scoped_session as SessionLocal
+
         db = SessionLocal()
         try:
             db.execute(
