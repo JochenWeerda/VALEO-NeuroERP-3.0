@@ -5862,8 +5862,8 @@ const appRoute0823 = createRoute({
 const appRoute0824 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "inventory/adjust",
-  component: () => renderPage("@/pages/inventory"),
-  staticData: {"breadcrumb":"Adjust","module":"@/pages/inventory","legacyPath":"/inventory/adjust"},
+  component: () => renderPage("@/pages/lager/bestandskorrektur"),
+  staticData: {"breadcrumb":"Adjust","module":"@/pages/lager/bestandskorrektur","legacyPath":"/inventory/adjust"},
 })
 
 const appRoute0825 = createRoute({
@@ -13666,7 +13666,7 @@ export const generatedRouteInventory = [
     "source": "auto"
   },
   {
-    "module": "@/pages/inventory",
+    "module": "@/pages/lager/bestandskorrektur",
     "path": "inventory/adjust",
     "source": "alias"
   },

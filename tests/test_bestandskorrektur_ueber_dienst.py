@@ -74,3 +74,46 @@ def test_entnahme_ueber_den_bestand_wird_abgewiesen(haus):
 
     assert fehler.value.status_code == 422
     assert len(_journal(haus)) == 1
+
+
+# --- LG-04 (25.12.2026): Erfassung ueber die Maske - Artikel und Lager ueber Nummer, Liste beschriftet --------------
+
+
+def _korrektur_nr(h, artikel: str, lager: str, menge: float, mandant: str | None = None):
+    from app.api.v1.endpoints.inventory_operations import BestandskorrekturIn, create_bestandskorrektur
+
+    with SessionLocal() as db:
+        return asyncio.run(create_bestandskorrektur(
+            BestandskorrekturIn(article_id=artikel, warehouse_id=lager, menge=menge, grund="schwund", charge="CH-7"),
+            tenant_id=mandant or h["t"], db=db))
+
+
+def test_artikelnummer_und_lagerkennung_werden_im_mandanten_aufgeloest(haus):
+    out = _korrektur_nr(haus, "WEIZEN", "L1", 5)
+
+    assert (out.article_id, out.warehouse_id, out.charge) == (haus["artikel"], haus["lager"], "CH-7")
+    assert _journal(haus) == [(D("5"), D("0"), D("5"))]
+
+
+def test_unbekannter_oder_fremder_stamm_bucht_nichts(haus):
+    for artikel, lager, mandant in (("GIBT-ES-NICHT", "L1", None), ("WEIZEN", "L9", None),
+                                    ("WEIZEN", "L1", f"kd-fremd-{uuid.uuid4().hex[:4]}")):
+        with pytest.raises(HTTPException) as fehler:
+            _korrektur_nr(haus, artikel, lager, 5, mandant)
+        assert fehler.value.status_code == 422
+    with pytest.raises(HTTPException) as null:
+        _korrektur_nr(haus, "WEIZEN", "L1", 0)
+    assert null.value.status_code == 422
+    assert _journal(haus) == []
+
+
+def test_korrekturliste_nennt_artikel_und_lager(haus):
+    from app.api.v1.endpoints.inventory_operations import list_korrekturen
+
+    _korrektur_nr(haus, "WEIZEN", "L1", 2)
+    with SessionLocal() as db:
+        liste = asyncio.run(list_korrekturen(tenant_id=haus["t"], article_id=None, grund=None, skip=0, limit=50,
+                                             db=db))
+    zeile = liste["items"][0]
+    assert (zeile["article_number"], zeile["article_name"], zeile["warehouse_name"]) == ("WEIZEN", "Weizen", "Lager 1")
+    assert zeile["charge"] == "CH-7" and zeile["menge"] == 2.0

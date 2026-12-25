@@ -1188,21 +1188,55 @@ def build_lager_auslagerung_screen_definition() -> dict[str, Any]:
 
 
 def build_lager_bestandskorrektur_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    """LG-04 (25.12.2026): Korrekturbuchungen statt der Bestandsliste, mit Erfassung und Storno."""
+    from app.api.v1.endpoints.inventory_operations import REASON_CODES
+
+    columns = [
+        {"key": "buchungsdatum", "label": "Buchungsdatum", "type": "date", "sortable": True, "width": 120},
+        {"key": "reference_number", "label": "Beleg", "sortable": True, "filterable": True, "width": 140},
+        {"key": "article_number", "label": "Artikel-Nr.", "sortable": True, "filterable": True, "width": 130},
+        {"key": "article_name", "label": "Artikel", "sortable": True, "filterable": True, "width": 200},
+        {"key": "warehouse_name", "label": "Lager", "sortable": True, "filterable": True, "width": 140},
+        {"key": "menge", "label": "Menge (t)", "type": "number", "sortable": True, "width": 110},
+        {"key": "charge", "label": "Charge", "sortable": True, "filterable": True, "width": 120},
+        {"key": "bemerkung", "label": "Grund / Bemerkung", "filterable": True, "width": 260},
+    ]
+    anlegen = {
+        "key": "anlegen", "label": "Korrektur buchen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+        "permission": "lager.bestandskorrektur.create", "requiresConfirmation": True,
+        "commandEndpoint": "/api/v1/lager/bestandskorrektur", "method": "POST",
+        "inputFields": [
+            {"key": "warehouse_id", "label": "Lagerhalle", "type": "select", "required": True,
+             "optionsSource": {"endpoint": "/api/v1/inventory/warehouses/", "valueKey": "id", "labelKey": "name"}},
+            {"key": "article_id", "label": "Artikelnummer", "type": "text", "required": True},
+            {"key": "menge", "label": "Differenzmenge t (+ Zugang, - Abgang)", "type": "number", "required": True},
+            {"key": "grund", "label": "Grund", "type": "select", "required": True,
+             "options": [{"value": code, "label": text} for code, text in REASON_CODES.items()]},
+            {"key": "charge", "label": "Charge", "type": "text"},
+            {"key": "buchungsdatum", "label": "Buchungsdatum", "type": "date"},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+        ],
+    }
+    storno = {
+        "key": "stornieren", "label": "Stornieren", "dangerLevel": "moderate", "requiresConfirmation": True,
+        "permission": "lager.bestandskorrektur.storno",
+        "commandEndpoint": "/api/v1/lager/korrekturen/{entity_id}/storno", "method": "POST",
+        "inputFields": [{"key": "bemerkung", "label": "Grund des Stornos", "type": "text", "required": True}],
+    }
     return build_stamm_list_screen(
         screen_id="lager/bestandskorrektur",
         domain="lager",
         title="Bestandskorrektur",
-        subtitle="lager",
-        endpoint="/api/v1/lager/bestaende",
+        subtitle="Korrekturbuchungen mit Grund, Charge und Storno",
+        endpoint="/api/v1/lager/korrekturen",
         row_route=None,
         columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Bestandskorrektur im lager-Bereich finden und auswerten.",
-        prompts=["Zeige Bestandskorrektur.", _FILTER_LIST_PROMPT],
+        actions=[anlegen, stamm_list_export_action()],
+        row_actions=[storno],
+        purpose="Bestandsdifferenzen mit Grund buchen und Korrekturen nachvollziehen oder stornieren.",
+        prompts=["Welche Korrekturen wurden diese Woche gebucht?", _FILTER_LIST_PROMPT],
         bundle="lager",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Jede Korrektur ist eine gebuchte Lagerbewegung; Rueckgaengig nur ueber Storno (Gegenbuchung).",
     )
 
 

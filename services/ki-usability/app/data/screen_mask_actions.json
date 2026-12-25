@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1120,
+    "actions": 1122,
     "screens_with_actions": 502,
     "domains": 52
   },
@@ -20208,6 +20208,29 @@
       }
     },
     {
+      "id": "mask:lager/bestandskorrektur:anlegen",
+      "label": "Korrektur buchen",
+      "description": "Korrektur buchen (lager/bestandskorrektur)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/bestandskorrektur",
+      "intent_phrases": [
+        "Korrektur buchen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/bestandskorrektur",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/lager/bestandskorrektur",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.bestandskorrektur.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:lager/bestandskorrektur:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/bestandskorrektur)",
@@ -20226,6 +20249,31 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/bestandskorrektur:stornieren",
+      "label": "Stornieren",
+      "description": "Stornieren (lager/bestandskorrektur)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/bestandskorrektur",
+      "intent_phrases": [
+        "Stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/bestandskorrektur",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/lager/korrekturen/{entity_id}/storno",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.bestandskorrektur.storno",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

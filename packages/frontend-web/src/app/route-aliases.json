@@ -437,7 +437,7 @@
       "path": "fibu/abschluss-checklist-detail/:id"
     },
     {
-      "module": "@/pages/inventory",
+      "module": "@/pages/lager/bestandskorrektur",
       "path": "inventory/adjust"
     },
     {

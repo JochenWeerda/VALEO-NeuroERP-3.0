@@ -24326,7 +24326,8 @@
       "BestandskorrekturIn": {
         "properties": {
           "article_id": {
-            "description": "Artikel-ID",
+            "description": "Artikel-ID oder Artikelnummer",
+            "minLength": 1,
             "title": "Article Id",
             "type": "string"
           },
@@ -24378,7 +24379,8 @@
             "type": "number"
           },
           "warehouse_id": {
-            "description": "Lagerort-ID",
+            "description": "Lagerort-ID oder Lagerkennung",
+            "minLength": 1,
             "title": "Warehouse Id",
             "type": "string"
           }

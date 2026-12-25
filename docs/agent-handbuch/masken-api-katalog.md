@@ -21370,7 +21370,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `lager/bestandskorrektur` — Bestandskorrektur
 
-**Zweck:** Bestandskorrektur im lager-Bereich finden und auswerten.
+**Zweck:** Bestandsdifferenzen mit Grund buchen und Korrekturen nachvollziehen oder stornieren.
 
 | | |
 |---|---|
@@ -21382,7 +21382,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/lager/bestaende`
+- `list` → `/api/v1/lager/korrekturen`
 
 **MCP-Tools (Domäne):**
 
@@ -21393,13 +21393,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige Bestandskorrektur.
+- Welche Korrekturen wurden diese Woche gebucht?
 - Filtere die Liste.
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Korrektur buchen | safe | nein | `/api/v1/lager/bestandskorrektur` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

@@ -21851,6 +21851,17 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Korrektur buchen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "lager.bestandskorrektur.create",
+          "commandEndpoint": "/api/v1/lager/bestandskorrektur",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",

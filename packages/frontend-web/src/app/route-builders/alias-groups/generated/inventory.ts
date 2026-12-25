@@ -2,7 +2,7 @@ import type { AliasGroupRouteEntry } from '@/app/route-builders/types'
 
 export const entries: AliasGroupRouteEntry[] = [
   {
-    "module": "@/pages/inventory",
+    "module": "@/pages/lager/bestandskorrektur",
     "path": "adjust"
   },
   {

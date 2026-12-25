@@ -558,6 +558,8 @@
   "mask:lager/artikelvorlagen:merkmal_zuordnen",
   "mask:lager/artikelvorlagen:variante_anlegen",
   "mask:lager/artikelvorlagen:vorbelegung_setzen",
+  "mask:lager/bestandskorrektur:anlegen",
+  "mask:lager/bestandskorrektur:stornieren",
   "mask:lager/foreign-goods-queue:complete",
   "mask:lager/foreign-goods-queue:transfer",
   "mask:lager/fremdware:complete",

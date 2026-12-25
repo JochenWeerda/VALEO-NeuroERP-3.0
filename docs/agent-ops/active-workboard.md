@@ -11,6 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LG04-BESTANDSKORREKTUR-MASKE-20261225 — zur CI-Abnahme, Claude (M4)
+
+LG-04 (2x P1): `lager/bestandskorrektur` (auch Route `inventory/adjust`) liest `/lager/korrekturen` beschriftet und bucht
+Korrekturen (Lager, Artikelnummer, Menge, Grund, Charge), Storno je Zeile; Artikel/Lager im Mandanten aufgeloest (422).
+Bewertete Korrektur und Inventur bestehen seit M3 (Entwurf zum gleitenden Durchschnitt) - Blaetter LG-04/LG-07 nachgezogen.
+
 ## M4-LO05-FRACHTAUFTRAG-BELEG-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-05 (2x P1): Frachtauftrag aus dem Einkaufslieferschein (`POST /einkauf/frachtauftraege/aus-lieferschein[/{id}]`,

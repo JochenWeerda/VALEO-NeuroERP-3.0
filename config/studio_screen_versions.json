@@ -6633,7 +6633,7 @@
       "version": "1.0.0"
     },
     "lager/bestandskorrektur": {
-      "definition_hash": "cd090f93227eadb283184b024ea09b15849cf1d3df89e0205a0ad70c6effc49d",
+      "definition_hash": "456a597e7e530592900e124890e791db24491a484bffc2f353c5bdf00bc67442",
       "gates_passed": [
         "A",
         "B",

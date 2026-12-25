@@ -101,6 +101,9 @@ prozesse:
       - tests/test_buchung_nicht_still.py::test_bestandskorrektur_bucht_keine_menge_als_betrag
       - tests/test_kontosperre_meldung.py::test_bestandskorrektur_speichert_den_bestand_ohne_buchung
       - tests/test_lagerbewegung_storno.py::test_der_storno_hebt_die_bewegung_genau_auf
+      - tests/test_bestandskorrektur_ueber_dienst.py
+      - tests/test_bestandskorrektur_maske.py
+      - tests/test_bestandsbewertung_buchung.py
     status: teilweise
     befund: >-
       Der Schreibweg POST /lager/bestandskorrektur bucht die Mengenaenderung gegen PostgreSQL (genau eine Bewegung,
@@ -111,11 +114,9 @@ prozesse:
       422-Faelle sind nur ohne Datenbank oder als Schema geprueft (test_inventory_operations) und zaehlen nicht.
       Ein eigener Korrekturbeleg mit Soll/Ist/Differenz je Zeile (L3) existiert nur als Tabelle stock_corrections
       unter /warehouses/transfers/corrections, ohne Buchen und ohne Maske.
+      Stand 25.12.2026: Die Maske lager/bestandskorrektur (auch Route inventory/adjust) liest die Korrekturbuchungen (/lager/korrekturen, mit Artikel-Nr., Artikel, Lager, Menge, Charge, Grund) und bucht eine Korrektur: Lagerhalle aus der Lagerauswahl, Artikel ueber die Artikelnummer, Differenzmenge mit Vorzeichen, Grund aus den sieben Codes, Charge, Datum; Artikel und Lager werden im eigenen Mandanten aufgeloest (unbekannt oder fremd = 422, Menge 0 = 422). Zeilenaktion Stornieren mit Grund (Gegenbuchung).
+      Die Bewertung besteht seit M3 (24.11.2026): die Korrektur entwirft eine Hauptbuchbuchung zum gleitenden Durchschnitt (Bestandskonto an Gegenkonto Zugang bzw. Gegenkonto Abgang an Bestandskonto aus der Lagerkontenzuordnung, Status draft, gebucht ueber den Freigabeweg des Hauptbuchs); ohne Bewertung oder Kontenzuordnung bleibt die Menge gebucht und die Luecke wird gemeldet.
     luecken:
-      - text: Erfassungsmaske fuer die Bestandskorrektur fehlt (Platzhalter) — Beleg mit Lagerhalle, Artikel, Soll-/Ist-/Differenzmenge, Charge, Grund und Buchen ist ueber die Oberflaeche nicht moeglich
-        prio: P1
-      - text: Bewertete Korrektur fehlt — Differenzwert und Gegenkonto Aufwand/Ertrag (L3) werden nicht ins Hauptbuch gebucht, nur die Menge
-        prio: P1
       - text: L3-Felder Lagerfach, NVE, Nachh. Biomasse und Bediener/Beleg-Nr. im Korrekturbeleg fehlen; Korrekturbeleg stock_corrections hat keinen Buchen-Weg
         prio: P2
       - text: Korrekturgruende und Rollenpruefung der Korrekturbuchung nicht gegen PostgreSQL belegt
@@ -183,6 +184,7 @@ prozesse:
       - tests/test_buchung_nicht_still.py::test_fremde_inventur_gibt_es_nicht
       - tests/test_inventory_mobile_count_booking.py::test_abweichung_wird_als_differenz_gebucht
       - tests/test_inventory_mobile_count_booking.py::test_zaehlung_ohne_abweichung_bucht_nicht
+      - tests/test_bestandsbewertung_buchung.py
     status: teilweise
     befund: >-
       Verbuchen einer Inventur ist gegen PostgreSQL belegt: Differenz wird als Bestandsbewegung gebucht, der Beleg
@@ -194,10 +196,11 @@ prozesse:
       datum, nur Export), lager/permanente-inventur ist eine Detailmaske mit Kopfzahlen (Lager, Status, Positionen,
       Differenzen) und der einen Aktion "Bearbeiten" — keine Zaehlzeilen. test_inventory_counts prueft Schemata
       und teils nur bedingt (Anlegen nur bei 201) und zaehlt nicht.
+      Stand 25.12.2026: Das Verbuchen der Inventurdifferenz (inventory_counts) entwirft dieselbe bewertete Hauptbuchbuchung zum gleitenden Durchschnitt wie die Korrektur (test_bestandsbewertung_buchung::test_mehrmenge_bucht_bestand_an_gegenkonto_zugang).
     luecken:
+      - text: "Bewertung je Zaehlzeile wie L3 (Einh.-Preis, Bewertungspreis, Abschlag % und Betrag) fehlt; die Differenz wird zum gleitenden Durchschnitt bewertet"
+        prio: P2
       - text: Zaehlbeleg-Erfassung in der Maske fehlt — Zeilen mit Artikel, Charge, Lagerfach, Zaehlmenge, Differenz und Verbuchen sind ueber die Oberflaeche nicht moeglich (lager/inventur Platzhalter, permanente-inventur nur Kopf)
-        prio: P1
-      - text: Bewertete Inventur fehlt — Einh.-Preis, Bewertungspreis, Abschlag % und Betrag (L3) sowie die Hauptbuchbuchung der Bestandsdifferenz werden nicht erzeugt
         prio: P1
       - text: Anlegen, Zeilen und Periodenabschluss (POST /inventory/counts, /period-close) ohne belastbaren Datenbanktest
         prio: P2

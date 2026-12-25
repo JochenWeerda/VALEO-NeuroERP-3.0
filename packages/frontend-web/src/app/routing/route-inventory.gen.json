@@ -4131,7 +4131,7 @@
       "source": "auto"
     },
     {
-      "module": "@/pages/inventory",
+      "module": "@/pages/lager/bestandskorrektur",
       "path": "inventory/adjust",
       "source": "alias"
     },

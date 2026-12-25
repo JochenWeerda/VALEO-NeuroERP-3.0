@@ -2943,6 +2943,22 @@
         ]
       ]
     },
+    "lager/bestandskorrektur": {
+      "lager.bestandskorrektur.create": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "lager.bestandskorrektur.storno": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "lager/massebilanz": {
       "lager.massebilanz.create": [
         [
