@@ -23773,7 +23773,19 @@
       "screen_definition_url": "/api/v1/masks/versand/versand-avis/screen-definition",
       "readiness_url": "/api/v1/masks/versand/versand-avis/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Avis anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistik.avis.create",
+          "commandEndpoint": "/api/v1/logistik/versand/avise",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",

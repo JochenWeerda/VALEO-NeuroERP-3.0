@@ -23338,6 +23338,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welche Avise stehen zum Drucken an?
 
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Avis anlegen | safe | nein | `/api/v1/logistik/versand/avise` |
+
 ---
 
 ## Domäne: logistik

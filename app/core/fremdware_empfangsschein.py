@@ -18,6 +18,8 @@ from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.business_time import business_today
+
 
 def _eine(db: Session, sql: str, werte: dict[str, Any]) -> Any:
     return db.execute(text(sql), werte).mappings().first()
@@ -34,7 +36,7 @@ def naechste_nummer(db: Session, tenant_id: str, datum: date) -> str:
 def pruefe_empfangsschein(db: Session, tenant_id: str, daten: dict[str, Any]) -> dict[str, Any]:
     """Geprueft und aufgeloest: Lager-, Eigentuemer- und Artikel-ID, Namen und Nummer. Wirft 409/422."""
     ergebnis = dict(daten)
-    ergebnis["einlagerungsdatum"] = daten.get("einlagerungsdatum") or date.today()
+    ergebnis["einlagerungsdatum"] = daten.get("einlagerungsdatum") or business_today()
 
     lager_ref = str(daten.get("warehouse_id") or "").strip()
     if not lager_ref:
