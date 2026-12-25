@@ -872,9 +872,11 @@
       "version": "1.0.0"
     },
     "agrar/ernte-annahme-abrechnung": {
-      "definition_hash": "98a304612f61b2a2a65c10a7ec24d97566e06d9601e0eb5225293f3fc0aa8b0e",
+      "definition_hash": "1e6b8f61393a07f21383037033fcfacf81ecfc5f06f29b8dbe1d7681784d7737",
       "gates_passed": [
         "A",
+        "B",
+        "C",
         "E"
       ],
       "studio_draft_clean": true,

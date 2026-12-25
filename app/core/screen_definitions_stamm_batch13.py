@@ -373,7 +373,7 @@ def build_agrar_ernte_annahme_abrechnung() -> dict[str, Any]:
     # EW-07 (25.12.2026): Vertragsregel, Messnachweis und Freigabe der Berechnung - bis dahin nur im Masken-Studio.
     maske["actions"] = [*maske.get("actions", []), {
         "key": "abrechnungssteuerung", "label": "Vertragsregeln und Freigaben", "kind": "secondary",
-        "dangerLevel": "safe", "zone": "header",
+        "dangerLevel": "safe", "zone": "header", "permission": "agrar.ernte-annahme-abrechnung.read",
         "navigationRoute": "/agrar/abrechnungssteuerung?acceptance_id={entity_id}"}]
     return maske
 

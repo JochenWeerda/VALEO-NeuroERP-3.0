@@ -2648,7 +2648,7 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "agrar.ernte-annahme-abrechnung.read",
           "commandEndpoint": null,
           "method": null,
           "stubReason": null

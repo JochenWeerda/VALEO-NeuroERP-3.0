@@ -2362,6 +2362,7 @@
         "navigationRoute": "/agrar/abrechnungssteuerung?acceptance_id={entity_id}",
         "command": null,
         "method": null,
+        "permission": "agrar.ernte-annahme-abrechnung.read",
         "dangerLevel": "safe"
       }
     },
