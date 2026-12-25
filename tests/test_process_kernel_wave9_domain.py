@@ -18,7 +18,7 @@ from app.core.frontend_process_binding import (
     TriggerEvent,
     build_default_bindings,
 )
-from testgrenze import ALLE_FACHROLLEN, ersetze_nutzer
+from testgrenze import ALLE_FACHROLLEN, ersetze_mandant, ersetze_nutzer
 
 
 def make_ziel(
@@ -189,6 +189,7 @@ def test_api_ernte_kampagne_create_and_list():
     app = FastAPI()
     app.include_router(ernte_router, prefix="/api/v1")
     ersetze_nutzer(app, *ALLE_FACHROLLEN)  # Schreibwege pruefen die Bereichsrolle (19.10.2026)
+    ersetze_mandant(app, "tenant-a")  # Mandant aus der Anmeldung, nicht aus Body oder Pfad (EW-12)
     client = TestClient(app, raise_server_exceptions=True)
 
     create_resp = client.post(
@@ -217,6 +218,7 @@ def test_api_ernte_kampagne_start_and_finish():
     app = FastAPI()
     app.include_router(ernte_router, prefix="/api/v1")
     ersetze_nutzer(app, *ALLE_FACHROLLEN)  # Schreibwege pruefen die Bereichsrolle (19.10.2026)
+    ersetze_mandant(app, "tenant-a")  # Mandant aus der Anmeldung, nicht aus Body oder Pfad (EW-12)
     client = TestClient(app, raise_server_exceptions=True)
 
     create_resp = client.post(
@@ -240,3 +242,49 @@ def test_api_ernte_kampagne_start_and_finish():
     finish_resp = client.post(f"/api/v1/ernte-kampagnen/{kampagne_id}/abschliessen")
     assert finish_resp.status_code == 200
     assert finish_resp.json()["status"] == "abgeschlossen"
+
+
+def test_api_ernte_kampagne_trennt_mandanten():
+    """EW-12: Mandant aus der Anmeldung; eine fremde Kampagne ist fuer den anderen Mandanten nicht vorhanden."""
+    from app.api.v1.endpoints.ernte_kampagne_api import router as ernte_router
+
+    app = FastAPI()
+    app.include_router(ernte_router, prefix="/api/v1")
+    ersetze_nutzer(app, *ALLE_FACHROLLEN)
+    ersetze_mandant(app)  # Mandant aus dem Kopf der Testanfrage: zwei Mandanten gegeneinander
+    client = TestClient(app, raise_server_exceptions=True)
+    eigener = f"mandant-a-{uuid.uuid4().hex[:8]}"
+    fremder = f"mandant-b-{uuid.uuid4().hex[:8]}"
+    kopf_a = {"X-Tenant-ID": eigener}
+    kopf_b = {"X-Tenant-ID": fremder}
+
+    angelegt = client.post(
+        "/api/v1/ernte-kampagnen",
+        headers=kopf_a,
+        json={"wirtschaftsjahr": 2026, "ernte_art": "getreide", "bezeichnung": "Ernte A"},
+    )
+    assert angelegt.status_code == 201
+    assert angelegt.json()["tenant_id"] == eigener
+    kampagne_id = angelegt.json()["kampagne_id"]
+
+    # Body waehlt keinen anderen Mandanten.
+    untergeschoben = client.post(
+        "/api/v1/ernte-kampagnen",
+        headers=kopf_a,
+        json={"tenant_id": fremder, "wirtschaftsjahr": 2026, "ernte_art": "getreide", "bezeichnung": "X"},
+    )
+    assert untergeschoben.status_code == 403
+    # Pfad liest keinen fremden Mandanten.
+    assert client.get(f"/api/v1/ernte-kampagnen/tenant/{eigener}", headers=kopf_b).status_code == 403
+    assert all(
+        k["kampagne_id"] != kampagne_id
+        for k in client.get(f"/api/v1/ernte-kampagnen/tenant/{fremder}", headers=kopf_b).json()
+    )
+    # Detail und Statuswechsel einer fremden Kampagne: nicht vorhanden.
+    assert client.get(f"/api/v1/ernte-kampagnen/{kampagne_id}", headers=kopf_b).status_code == 404
+    assert client.post(f"/api/v1/ernte-kampagnen/{kampagne_id}/start", headers=kopf_b).status_code == 404
+    assert client.post(f"/api/v1/ernte-kampagnen/{kampagne_id}/abschliessen", headers=kopf_b).status_code == 404
+    assert client.delete(f"/api/v1/ernte-kampagnen/{kampagne_id}", headers=kopf_b).status_code == 404
+    # Der eigene Mandant sieht und loescht sie.
+    assert client.get(f"/api/v1/ernte-kampagnen/{kampagne_id}", headers=kopf_a).status_code == 200
+    assert client.delete(f"/api/v1/ernte-kampagnen/{kampagne_id}", headers=kopf_a).status_code == 204

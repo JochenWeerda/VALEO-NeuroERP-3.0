@@ -31,6 +31,10 @@ Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse
 
 Sechs P1 der Abnahmeblaetter: LO-01 Loeschsperre fuer Fahrzeug und Fahrer mit Touren (ORM-Kaskade nahm die Tourhistorie mit; 409, `tests/test_fuhrpark_loeschsperre.py`), LO-11 ePOD-Abrechnung akzeptiert ABGELIEFERT aus Zustellnachweis/Mobil-Sync, PM-01 Rezept speichern verlangt Anteilsumme 100 % und Min/Max, PM-04 Produktionsauftrag nur aus aktivem, gueltigem, vollstaendigem Rezept (`app/core/rezeptur_pruefung.py`). LO-04 Stoppstatus mit Wertebereich und Uebergaengen, Tour zieht UNTERWEGS/ABGESCHLOSSEN aus den Stopps nach (`app/core/tour_status.py`).
 
+## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — erledigt, Claude (M4, PR #521 gemergt 25.12.2026)
+
+EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung (`get_tenant_id`) statt aus Body und Pfad; abweichender `tenant_id` -> 403, Detail/Start/Abschluss/Loeschen filtern nach Mandant (fremd -> 404). Test `test_api_ernte_kampagne_trennt_mandanten` in `tests/test_process_kernel_wave9_domain.py` mit zwei Mandanten; Abnahmeblatt ernte-waage EW-12 ohne P1.
+
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
 Stand 25.12.2026 (Claude): Die Abnahmekriterien sind im Code erfuellt und durch Tests belegt; offen ist nur die Abnahme im Browser. Import KML/GeoJSON (`lib/maps/poi-import.ts`) mit Ebenen je Ordner bzw. `layer`, leere und gleichnamige Ebenen bleiben erhalten; Vorschau (`specialized/poi-preview.tsx`) mit einzeln und gemeinsam schaltbaren Ebenen, Zaehlung "gueltig / verworfen / sichtbar", verworfene Eintraege mit Position und Grund (Koordinaten, Geometrie, Eintrag); Karte (`specialized/poi-map.tsx`) auf der OSM-Basiskarte erst nach Zustimmung, Punktdaten bleiben lokal (keine Uebertragung an OSM, keine Netzverweise, keine Geokodierung). Nachweise: `__tests__/lib/poi-import.test.ts` (10), `specialized/poi-preview.test.tsx` (9), `specialized/poi-map.test.tsx` (1).
@@ -1041,7 +1045,9 @@ Ziel: Architekturindex nach aktuellen Routen abgleichen und den beschaedigten Vo
 Stand 25.12.2026 (Claude): Alle Schnellaktionen des frueheren Cockpits sind in der nativen Akte `crm/customer-360` scharf (Drucken, Waehlen mit Kontaktprotokoll #509, Ansprechpartner-Detail, KI-Zusammenfassung #507, Angebot/Auftrag mit Kundenkontext, Beleg aus dem Register, offene Posten, Leads/Karte #510, Unterlagenablage #514). Offen nur die Abnahme im Browser und der Codex-Teil M4-CRM-KUNDENLISTE-AKTENROUTE.
 
 
-### M4-CRM-KUNDENLISTE-AKTENROUTE — in Arbeit, Codex
+### M4-CRM-KUNDENLISTE-AKTENROUTE — zur Abnahme, Claude (Codex-Claim verfallen; Nachpruefung 25.12.2026)
+
+Stand 25.12.2026 (Claude): Kundenliste liest `/api/v1/crm/customers/` (mit `id`), Zeilenroute `/crm/kunden/{id}` fuehrt in `customer-360-native`; belegt durch `tests/test_m4_crm_p1_vertraege.py`. Im selben Zug CR-09 behoben: Die Lead-Liste verwies auf `/crm/leads/{id}` und `/crm/leads/neu` (beide ohne Route) und zeigte die Spalten `name`/`datum`, die die Lead-Antwort nicht kennt; jetzt `/crm/lead/{id}`, Anlage `/crm/leads/new`, Spalten aus der Antwort. CR-03, CR-04 und CR-05 als erledigt belegt (Ansprechpartner-Detail, Kennzahl Kunden-Nr., Aktivitaetsumschlag). Offen im CRM nur P1 CR-01 "public.kunden ohne eigene Mandantenspalte" (Grenze heute ueber `app/core/public_kunden_mandant.py`) und die Browserabnahme.
 
 Teilabnahme CR-01. Dateibesitz: ScreenDefinition der CRM-Kundenliste, ihre generierten Projektionen und der Browserfall Liste → Kundenakte. Abnahme: Eine Zeile verwendet die ID aus dem mandantengebundenen Aktenvertrag und öffnet dieselbe Akte wie der Detail-Endpunkt.
 
