@@ -507,8 +507,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_logistics.freight_tariffs` | `app/api/v1/endpoints/logistics_freight.py` | `app/api/v1/endpoints/logistics_freight.py` | — |
 | `domain_logistics.tour_disposition_checks` | — | `app/services/logistics_disposition_service.py` | — |
 | `domain_logistics.tour_events` | `app/api/v1/endpoints/logistics_tours.py` | `app/api/v1/endpoints/logistics_tours.py` | — |
-| `domain_logistics.tour_stops` | `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_status.py`, `app/services/logistics_disposition_service.py`, `app/services/logistics_epod_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/services/logistics_epod_service.py`, `app/services/mobile_sync_service.py` | — |
-| `domain_logistics.tours` | `app/api/v1/endpoints/logistics_freight.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_status.py`, `app/services/logistics_disposition_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_status.py` | — |
+| `domain_logistics.tour_stops` | `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py`, `app/services/logistics_disposition_service.py`, `app/services/logistics_epod_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/services/logistics_epod_service.py`, `app/services/mobile_sync_service.py` | — |
+| `domain_logistics.tours` | `app/api/v1/endpoints/logistics_freight.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py`, `app/services/logistics_disposition_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py` | — |
 | `domain_meldewesen.meldung_log` | — | `app/services/meldewesen_lifecycle_service.py` | — |
 | `domain_meldewesen.meldungen` | `app/services/meldewesen_lifecycle_service.py` | `app/services/meldewesen_lifecycle_service.py` | — |
 | `domain_nachweisraum.gobd_exporte` | `app/api/v1/schemas/docflow_bundle_schemas.py`, `app/services/doc_nachweisraum_lifecycle_service.py`, `app/services/mcp_execution_service.py` | `app/services/doc_nachweisraum_lifecycle_service.py` | — |
@@ -537,12 +537,12 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_ops.ops_dokument_versionen` | `app/core/database.py`, `app/domains/operations/models.py` | — | — |
 | `domain_ops.ops_dokumente` | `app/core/database.py`, `app/domains/operations/models.py`, `app/services/katalog/rechte.py` | — | — |
 | `domain_ops.ops_enni_meldungen` | `app/domains/operations/models.py` | — | — |
-| `domain_ops.ops_fahrer` | `app/domains/operations/models.py`, `app/domains/verladung/models.py` | — | — |
+| `domain_ops.ops_fahrer` | `app/core/tour_aendern.py`, `app/domains/operations/models.py`, `app/domains/verladung/models.py` | — | — |
 | `domain_ops.ops_fahrzeug_bussgeld` | `app/api/v1/endpoints/fuhrpark.py` | `app/api/v1/endpoints/fuhrpark.py` | — |
 | `domain_ops.ops_fahrzeug_schaeden` | `app/api/v1/endpoints/fuhrpark.py` | `app/api/v1/endpoints/fuhrpark.py` | — |
 | `domain_ops.ops_fahrzeug_status_historie` | `app/api/v1/endpoints/fuhrpark.py` | `app/api/v1/endpoints/fuhrpark.py` | — |
 | `domain_ops.ops_fahrzeug_touren` | `app/domains/operations/models.py` | — | — |
-| `domain_ops.ops_fahrzeuge` | `app/domains/operations/models.py`, `app/domains/verladung/models.py` | — | — |
+| `domain_ops.ops_fahrzeuge` | `app/core/tour_aendern.py`, `app/domains/operations/models.py`, `app/domains/verladung/models.py` | — | — |
 | `domain_ops.ops_flow_spine_instance_documents` | `app/domains/operations/models.py` | — | — |
 | `domain_ops.ops_flow_spine_instance_events` | `app/domains/operations/models.py` | — | — |
 | `domain_ops.ops_flow_spine_instances` | `app/domains/operations/models.py` | — | — |

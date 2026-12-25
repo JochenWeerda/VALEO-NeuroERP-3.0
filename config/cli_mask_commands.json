@@ -582,6 +582,7 @@
   "mask:logistik/frachttabellen:loeschen",
   "mask:logistik/frachttabellen:position",
   "mask:logistik/tour-fracht-arbeitsraum:storno",
+  "mask:logistik/tourenplanung:aendern",
   "mask:logistik/tourenplanung:anlegen",
   "mask:logistik/tourenplanung:storno",
   "mask:logistik/versandprofile:avis",

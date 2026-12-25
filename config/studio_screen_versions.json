@@ -6961,7 +6961,7 @@
       "version": "1.0.0"
     },
     "logistik/tourenplanung": {
-      "definition_hash": "78b55a570c40de50851933f75c43602736f5c66ab5d72a1fc0c366f2e54ceac2",
+      "definition_hash": "a9e1d6650ecf41f5e8ae310465e41e73c1ecbe538c086d7040ebf2a8e4c4eded",
       "gates_passed": [
         "A",
         "B",

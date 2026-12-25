@@ -312,6 +312,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `liquidity` | Liquidity Planning API -- Liquiditaetsplanung |
 | `liquidity_planning` | Liquiditätsplanung — 13-Wochen-Rolling-Forecast, thin-router pattern |
 | `logistics_freight` | Logistik – Frachtkostenberechnung (Feature 2) |
+| `logistics_tour_aendern` | Tour aendern - PATCH /logistik/tours/{tour_id} (Abnahme LO-03). |
 | `logistics_tours` | Logistik – Tourenplanung-Engine (Feature 1 + Track & Trace / ePOD Feature 3) |
 | `logistik_frachtbriefe` | LOG-FRACHTBRIEF-001 — GET/POST /api/v1/logistik/frachtbriefe. |
 | `logistik_frachttabellen` | Frachttabellen — Frachtkosten-Stammdaten und Zuordnungen. |

@@ -2657,12 +2657,14 @@
    "leser": [
     "app/api/v1/command_handlers/logistics.py",
     "app/api/v1/endpoints/logistics_freight.py",
+    "app/api/v1/endpoints/logistics_tour_aendern.py",
     "app/api/v1/endpoints/logistics_tours.py",
     "app/api/v1/endpoints/logistik_frachtbriefe.py",
     "app/api/v1/endpoints/pick_lists.py",
     "app/core/flow_spine_registry.py",
     "app/core/screen_definitions_capture.py",
     "app/core/screen_definitions_cluster_eigene_wege.py",
+    "app/core/tour_aendern.py",
     "app/core/tour_status.py",
     "app/domains/logistik/sendung.py",
     "app/domains/logistik/strecke.py",
@@ -2683,7 +2685,7 @@
    "identitaet": {
     "dienst": 1,
     "nutzlast": 1,
-    "token": 5
+    "token": 6
    },
    "standardmandant_stellen": [],
    "null_stellen": [
@@ -2921,6 +2923,7 @@
     "app/domains/operations/models.py"
    ],
    "leser": [
+    "app/api/v1/endpoints/logistics_tour_aendern.py",
     "app/api/v1/schemas/verladung_schemas.py",
     "app/core/belegvertrag.py",
     "app/core/database.py",
@@ -2928,6 +2931,7 @@
     "app/core/screen_definitions_cluster_eigene_wege.py",
     "app/core/screen_definitions_cockpit.py",
     "app/core/screen_definitions_fleet_workbench.py",
+    "app/core/tour_aendern.py",
     "app/domains/logistik/sendung.py",
     "app/domains/operations/models.py",
     "app/domains/verladung/models.py",
@@ -2953,7 +2957,7 @@
    "identitaet": {
     "kopfzeile": 1,
     "nutzlast": 2,
-    "token": 3
+    "token": 4
    },
    "standardmandant_stellen": [],
    "null_stellen": [

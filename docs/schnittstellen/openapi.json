@@ -177657,6 +177657,77 @@
         "title": "TourEventIn",
         "type": "object"
       },
+      "TourPatch": {
+        "additionalProperties": false,
+        "description": "Aenderbare Felder einer offenen Tour; nicht genannte Felder bleiben unveraendert.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "driver_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "stopp_reihenfolge": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kennungen der offenen Stopps in der neuen Reihenfolge",
+            "title": "Stopp Reihenfolge"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          }
+        },
+        "title": "TourPatch",
+        "type": "object"
+      },
       "TourResponse": {
         "properties": {
           "actual_departure_at": {
@@ -362373,6 +362444,65 @@
           }
         ],
         "summary": "Tour abrufen",
+        "tags": [
+          "logistik",
+          "tourenplanung",
+          "logistik",
+          "tourenplanung"
+        ]
+      },
+      "patch": {
+        "description": "Fahrzeug, Fahrer, Datum, Notiz und Stoppreihenfolge einer offenen Tour aendern.",
+        "operationId": "patch_tour_api_v1_logistik_tours__tour_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tour_id",
+            "required": true,
+            "schema": {
+              "title": "Tour Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TourPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogisticsTourOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tour aendern",
         "tags": [
           "logistik",
           "tourenplanung",

@@ -11,6 +11,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO03-TOUR-AENDERN-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-03 (P1): Tour nach dem Anlegen aenderbar - `PATCH /api/v1/logistik/tours/{tour_id}` (eigener Router
+`logistics_tour_aendern.py`, Regeln in `app/core/tour_aendern.py`): Fahrzeug, Fahrer, Datum, Notiz, Reihenfolge der offenen
+Stopps; 409 fuer stornierte/abgeschlossene Touren, 422 fuer Fuhrpark eines anderen Mandanten oder unvollstaendige Folge.
+Tourenplanung: Zeilenaktion Aendern mit Dialog (`pages/logistik/tour-aendern-dialog.tsx`). Baut auf PR #523 (LO-04) auf.
+Nachweise: `tests/test_tour_aendern_pruefstand.py`, `src/__tests__/pages/logistik/tour-aendern-dialog.test.tsx`.
+
 ## ABN-01-GELDTRANSIT-KONTEN-20261223 — gemergt #501; Kontenplan von der Steuerberatung bestaetigt (23.12.2026), Claude (M3)
 
 Stand 23.12.2026: #501 nach gruener CI gemergt. Der Nutzer meldet, dass die Steuerberatung mit dem Kontenplan zufrieden ist; damit sind FIBU-01 und die Kontenbedingung von ABN-01 erfuellt. Offen fuer die Produktivfreigabe der Kasse bleiben die echte TSE (TSE-01 bis TSE-04, fiskaly-Secrets) und GOBD-02 (Angaben des Mandanten, Abnahme der Verfahrensdokumentation). 25.12.2026 (Claude): GOBD-02 technisch vorbereitet - Verfahrensdokumentation 1.1.0 mit DSFinV-K 2.4 aus eigenen Kassendaten, fiskaly TEST 4/4, Betrieb (Sicherung, Restore-Test, Verantwortung, Aenderungsprotokoll), Aufbewahrung je Dokumentart nach Paragraf 147 AO und gegliederter Mandantendokumentation (Abschnitt 7, synthetische Referenzwerte). Freigabe erst nach tatsaechlichen Mandantenangaben und Abnahme.

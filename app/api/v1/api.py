@@ -1744,8 +1744,12 @@ api_router.include_router(
 )
 
 # Logistik – Tourenplanung-Engine + Track&Trace + ePOD + Statistik
-from app.api.v1.endpoints import logistics_tours, logistics_freight  # noqa: E402
+from app.api.v1.endpoints import logistics_tour_aendern, logistics_tours, logistics_freight  # noqa: E402
 
+api_router.include_router(
+    logistics_tour_aendern.router,
+    tags=["logistik", "tourenplanung"],
+)
 api_router.include_router(
     logistics_tours.router,
     tags=["logistik", "tourenplanung"],

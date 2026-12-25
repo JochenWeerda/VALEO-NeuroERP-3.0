@@ -3041,6 +3041,17 @@
           "admin"
         ]
       ],
+      "logistics.tour.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "logistics.tour.cancel": [
         [
           "EINKAUF_ADMIN",
