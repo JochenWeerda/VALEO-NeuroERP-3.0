@@ -6004,8 +6004,8 @@ const appRoute0842 = createRoute({
 const appRoute0843 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "kontrakte/neu",
-  component: () => renderPage("@/pages/kontrakte/FrmKontraktDetail"),
-  staticData: {"breadcrumb":"Neu","module":"@/pages/kontrakte/FrmKontraktDetail","legacyPath":"/kontrakte/neu"},
+  component: () => renderPage("@/pages/kontrakte/kontrakt-anlage"),
+  staticData: {"breadcrumb":"Neu","module":"@/pages/kontrakte/kontrakt-anlage","legacyPath":"/kontrakte/neu"},
 })
 
 const appRoute0844 = createRoute({
@@ -13761,7 +13761,7 @@ export const generatedRouteInventory = [
     "source": "auto"
   },
   {
-    "module": "@/pages/kontrakte/FrmKontraktDetail",
+    "module": "@/pages/kontrakte/kontrakt-anlage",
     "path": "kontrakte/neu",
     "source": "alias"
   },

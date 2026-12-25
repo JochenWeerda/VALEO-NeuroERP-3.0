@@ -1147,7 +1147,7 @@
       "version": "1.0.0"
     },
     "agrar/kontrakte": {
-      "definition_hash": "0db53d8893529d51f67c37433961d0414118242b44167848a6b1ed8974a82a53",
+      "definition_hash": "8b064f3714c9ef01bd96d590a5ad6cb2c02e3e0dde5b88bfe90a51bbea18dfef",
       "gates_passed": [
         "A",
         "B",

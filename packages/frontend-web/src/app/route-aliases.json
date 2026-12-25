@@ -217,7 +217,7 @@
       "path": "kontrakte"
     },
     {
-      "module": "@/pages/kontrakte/FrmKontraktDetail",
+      "module": "@/pages/kontrakte/kontrakt-anlage",
       "path": "kontrakte/neu"
     },
     {

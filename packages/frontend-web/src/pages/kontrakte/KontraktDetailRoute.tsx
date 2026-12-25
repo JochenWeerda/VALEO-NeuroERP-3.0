@@ -4,10 +4,10 @@ import { ENABLE_UNIVERSAL_MASK_AGRAR_KONTRAKT } from '@/features/agrar-masks/kon
 import { UniversalNativeDetailPage } from '@/components/mask-builder/UniversalNativeDetailPage'
 
 const FrmKontraktDetail = lazy(() => import('./FrmKontraktDetail'))
+const KontraktAnlage = lazy(() => import('./kontrakt-anlage'))
 
 /**
- * Bestehende Kontrakte → native Maske agrar/kontrakte (Standard).
- * Neuanlage bleibt Legacy, bis Create-Paritaet geschlossen ist.
+ * Bestehende Kontrakte → native Maske agrar/kontrakte (Standard); neu → deren Anlage (KS-01).
  */
 export default function KontraktDetailRoute(): JSX.Element {
   const { id } = useParams<{ id?: string }>()
@@ -15,6 +15,13 @@ export default function KontraktDetailRoute(): JSX.Element {
 
   if (isExistingContract && ENABLE_UNIVERSAL_MASK_AGRAR_KONTRAKT) {
     return <UniversalNativeDetailPage screenId="agrar/kontrakte" entityId={id} testId="agrar-kontrakt" />
+  }
+  if (!isExistingContract && ENABLE_UNIVERSAL_MASK_AGRAR_KONTRAKT) {
+    return (
+      <Suspense fallback={null}>
+        <KontraktAnlage />
+      </Suspense>
+    )
   }
 
   return (

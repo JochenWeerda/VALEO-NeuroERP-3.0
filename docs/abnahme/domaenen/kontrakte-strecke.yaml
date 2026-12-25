@@ -27,6 +27,9 @@ prozesse:
     rolle: KONTRAKT_BEARBEITEN; manuelle Kontraktnummer nur KONTRAKT_ADMIN
     nachweise:
       - tests/test_kontrakt_ordnung_vertrag.py::test_der_warenkontrakt_traegt_seine_preisbildung
+      - tests/test_kontrakt_anlage_vertrag.py
+      - tests/test_kontrakt_anlage_pruefstand.py
+      - packages/frontend-web/src/__tests__/pages/kontrakte/kontrakt-anlage-route.test.tsx
     status: teilweise
     befund: >-
       Der Endpunkt POST /api/v1/kontrakte besteht (Nummernkreis je Typ, Dublette 409, Rollenpruefung, Auditspur), und das
@@ -35,9 +38,8 @@ prozesse:
       Anlagemaske: kontrakte/neu rendert die Listenmaske vertrag/neu (Preisabsicherungen aus /price-hedge/hedges),
       einkauf/kontrakt-anlage ist ein schreibgeschuetztes Cockpit mit der Aktion Aktualisieren, und createKontrakt in
       lib/api/kontrakte.ts wird von keiner Seite aufgerufen.
+      Stand 25.12.2026: kontrakte/neu (und kontrakte/:id mit neu) oeffnet die Anlage der nativen Kontraktmaske agrar/kontrakte: Kopf (Art, Partner aus mandantengebundener Auswahl, Datum, Gueltigkeit), Menge (Mengenart, Gesamtmenge, Einheit dt), Positionen (Artikel aus Auswahl, Menge, Preis, Preiseinheit) und Preisbildung (Modell, Mindestpreis, Praemie, Basis, Fixierungsfenster); sie legt ueber POST /kontrakte an und springt in den Kontrakt. Die Rolle steht jetzt als Abhaengigkeit am Anlageweg (Rechteprojektion kontrakt.create).
     luecken:
-      - text: Kontrakt-Anlagemaske fehlt (Kopf, Partner, Positionen, Preisbildung); kontrakte/neu und einkauf/kontrakt-anlage legen nichts an, obwohl der Endpunkt besteht
-        prio: P1
       - text: Anlageweg POST /kontrakte (Nummernkreis, 409 bei Dublette, Rolle, Mandant) als Integrationstest gegen PostgreSQL fehlt
         prio: P2
   - id: KS-02
