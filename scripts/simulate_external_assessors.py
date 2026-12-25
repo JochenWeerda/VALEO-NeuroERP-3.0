@@ -268,14 +268,18 @@ def markdown_report(result: dict) -> str:
         lines.extend((f"## {profile['assessor']}", "", f"Standard: {profile['standard']}", ""))
         for check in profile["checks"]:
             lines.append(f"- `{check['id']}` {check['status'].upper()}: {check['title']}")
+            for path in check["missing_evidence"]:
+                lines.append(f"  - Fehlender Nachweis: `{path}`")
+            for assertion in check["failed_assertions"]:
+                lines.append(f"  - Inhaltsprüfung fehlgeschlagen: {assertion}")
             if check["external_gate"]:
-                lines.append(f"  Externes Gate: {check['external_gate']}")
+                lines.append(f"  - Externes Gate: {check['external_gate']}")
         lines.append("")
     lines.extend(
         (
             "## Gesamturteil",
             "",
-            "Repo-seitige Evidenz ist nur dann bestanden, wenn alle referenzierten Artefakte vorhanden sind.",
+            "Repo-seitige Evidenz ist nur dann bestanden, wenn alle referenzierten Artefakte vorhanden sind und die Inhaltsprüfungen bestehen.",
             "Der Go-live bleibt blockiert, solange mindestens ein externes Gate nicht durch reale Evidenz geschlossen ist.",
             "",
         )
