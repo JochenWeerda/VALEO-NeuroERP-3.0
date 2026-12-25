@@ -23257,7 +23257,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `neu` | Neuer Fahrer | safe | nein | `Oeffnet das bestehende Fahrerformular.` |
+| `neu` | Neuer Fahrer | safe | nein | `—` |
 | `touren` | Tourenplanung | safe | nein | `—` |
 | `dokumente` | Dokumente | safe | nein | `—` |
 | `export` | Export | safe | nein | `—` |
@@ -23266,7 +23266,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `transporte/fahrer-detail` — Fahrer
 
-**Zweck:** Detailansicht des ausgewählten Fahrers.
+**Zweck:** Fahrerstamm: Kontakt, Führerschein, ADR und Verfügbarkeit des Fahrers.
 
 | | |
 |---|---|
@@ -23293,6 +23293,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welchen Status hat der Fahrer?
+- Bis wann ist der Führerschein von Fahrer {entity_id} gültig?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `edit` | Bearbeiten | safe | nein | `/api/v1/transporte/fahrer/{entity_id}` |
+| `liste` | Zur Fahrerliste | safe | nein | `—` |
 
 ---
 

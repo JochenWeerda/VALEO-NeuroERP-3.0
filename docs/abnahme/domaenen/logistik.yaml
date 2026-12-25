@@ -91,6 +91,8 @@ prozesse:
       - tests/test_m4_lo_p0_fahrer_mandant.py::test_get_fremder_fahrer_404
       - tests/test_m4_lo_p0_fahrer_mandant.py::test_patch_fremder_fahrer_404
       - tests/test_m4_lo_p0_fahrer_mandant.py::test_delete_fremder_fahrer_404
+      - tests/test_fahrer_stamm_vertrag.py
+      - packages/frontend-web/src/__tests__/pages/transporte/fahrer-route.test.tsx
     status: teilweise
     befund: >-
       Mandantengrenze geschlossen: ops_fahrer traegt tenant_id (Migration ops_fahrer_tenant_20261124), FahrerRepository
@@ -100,9 +102,8 @@ prozesse:
       transporte/fahrer/:id rendern nach route-tree.gen.tsx nur pages/transporte/fahrer-liste; die Aktion Neuer Fahrer
       ist ohne Serverwirkung (nur lokale Navigation), Verfuegbaren Fahrer oeffnen und Export sind als nicht verfuegbar
       gekennzeichnet. Ein Fahrer ist im Browser weder anlegbar noch aenderbar.
+      Stand 25.12.2026: Der Fahrerstamm transporte/fahrer-detail legt ueber POST /transporte/fahrer an (creation, Pflichtfelder Name und Fuehrerschein) und aendert ueber PATCH /transporte/fahrer/{id}; /transporte/fahrer/neu oeffnet die Anlage, /transporte/fahrer/:id den Stamm, Neuer Fahrer navigiert dorthin. Felder gegen FahrerPayload/FahrerPatch geprueft.
     luecken:
-      - text: "Fahrer ist im Browser nicht anlegbar oder aenderbar: transporte/fahrer/neu und transporte/fahrer/:id rendern nur die Liste, Aktion Neuer Fahrer ohne Serverwirkung"
-        prio: P1
       - text: "Platzhalterliste transporte/fahrer-liste (id/name/status/datum) ist in der Registry noch vorhanden, wird von keiner Route genutzt"
         prio: P3
 
@@ -186,6 +187,8 @@ prozesse:
     routen: [einkauf/frachtauftraege-eingang, einkauf/lieferschein-frachtauftrag]
     rolle: SCHREIBEN EINKAUF (Endpunkte /einkauf/frachtauftraege); Mandant aus dem Token
     nachweise: []
+    nachweise:
+      - tests/test_einkauf_frachtauftraege.py
     status: teilweise
     befund: >-
       app/api/v1/endpoints/einkauf_lieferschein.py bietet Liste, Anlegen, Aendern und Loeschen von Frachtauftraegen
@@ -196,16 +199,13 @@ prozesse:
       Die Liste faengt jeden Fehler ab und gibt eine leere Liste zurueck (list_frachtauftraege, Kommentar Fallback fuer nicht
       migrierte Umgebungen) und verbirgt damit Fehler vor dem Nutzer. Es gibt keinen Test fuer Frachtauftraege (kein Treffer in
       tests/). Der Beleg-Pfad Frachtauftrag aus der Bestellung ist auch im Blatt einkauf als Luecke gefuehrt.
+      Stand 25.12.2026: Endpunkte gegen den Pruefstand belegt (Anlegen/Lesen/Aendern/Loeschen, fremder Mandant 404, Nummer je Mandant eindeutig - doppelt 409 statt 500 -, Pflichtfeld 422); die Liste gibt Datenbankfehler nicht mehr still als leere Liste zurueck.
     luecken:
       - text: "Frachtauftrag entsteht nicht aus Bestellung oder Lieferschein (L3-Schaltflaeche): keine Belegverknuepfung, keine Positionen, kein Gewicht, kein Preis, keine Verbindung zu Tour und Frachtbrief"
         prio: P1
       - text: "Beide Routen zeigen die Platzhaltermaske einkauf/frachtauftraege-liste; Anlegen und Aendern ist im Browser nicht moeglich"
         prio: P1
-      - text: "Kein Test fuer die Frachtauftrag-Endpunkte (Vertrag, Mandantengrenze, Fehlerpfade)"
-        prio: P1
-      - text: "list_frachtauftraege gibt bei jedem Datenbankfehler still eine leere Liste zurueck (breiter except ohne Rueckmeldung)"
-        prio: P2
-      - text: "Frachtauftragsnummer ist nicht je Mandant eindeutig gesichert, Uebergabe an den Spediteur (Druck, E-Mail) fehlt"
+      - text: "Uebergabe des Frachtauftrags an den Spediteur (Druck, E-Mail) fehlt; die Nummer ist je Mandant eindeutig (uq_einkauf_frachtauftrag_nr_tenant, doppelt = 409)"
         prio: P2
 
   - id: LO-06

@@ -888,10 +888,12 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
                 "key": "neu",
                 "label": "Neuer Fahrer",
                 "command": "driver.create",
+                "navigationRoute": "/transporte/fahrer/neu",
+                "localEffect": "navigation",
+                "permission": "logistics:write",
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "header",
-                "stubReason": "Oeffnet das bestehende Fahrerformular.",
             },
             {
                 "key": "touren",
