@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1115
+    actions: 1120
     screens_with_actions: 502
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 593
-  mask_mutations_considered: 528
+  mask_actions_considered: 598
+  mask_mutations_considered: 533
   by_coverage:
     blocked_human_only: 216
-    blocked_unreleased: 267
+    blocked_unreleased: 272
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -5756,6 +5756,56 @@ mappings:
   action_key: edit_metadata
   label: Kennzeichen pflegen
   command_endpoint: /api/v1/chargen/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:anlegen
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: anlegen
+  label: Produktionsauftrag anlegen
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:fertig
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: fertig
+  label: Fertig melden (Charge, Lagerzugang)
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:freigeben
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: freigeben
+  label: Freigeben (Komponenten abbuchen)
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:starten
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: starten
+  label: Produktion starten
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/mischfutter-produktion:stornieren
+  mask: produktion/mischfutter-produktion
+  domain: futtermittel
+  action_key: stornieren
+  label: Stornieren
+  command_endpoint: /api/v1/produktion/mischfutter/auftrag/{entity_id}/status
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

@@ -134,6 +134,7 @@ prozesse:
       - tests/test_feed_chain_004.py::TestFeedChain004::test_storno_idempotent_inventory_movements
       - tests/test_rls_domain_shared.py::test_mandantengrenze_je_tabelle
       - tests/test_feed_production_chain.py::TestFreigabeFailClosed
+      - tests/test_mischfutter_produktion_maske.py
     status: teilweise
     befund: >-
       Der Weg POST /produktion/mischfutter/auftrag, PATCH .../auftrag/{id}/status (erstellt -> freigegeben -> in_produktion ->
@@ -159,12 +160,11 @@ prozesse:
       AUSGELAGERT) ohne jede Bestandsbuchung, ohne Maske und nur mit MagicMock getestet.
       Seit 25.12.2026 legt POST /produktion/mischfutter/auftrag nur aus einem aktiven, am Tag gueltigen Rezept mit Anteilsumme 100 % an, sonst 422 mit Gruenden (hinderungsgruende; test_auftrag_abgewiesen_wenn_anteile_nicht_100_prozent in tests/test_feed_production_chain.py).
       Stand 25.12.2026: Die Freigabe ist fail-closed - eine Komponente ohne Einzelfuttermittel, kein aktives Lager oder eine uebersprungene Komponentenbuchung weisen sie mit 409 zurueck, bevor der Einzelfutter-Bestand sinkt (Rollback); Bestandsfuehrung und Bewegungsbuch laufen nicht mehr auseinander.
+      Die Liste produktion/mischfutter-produktion (Route produktion/mischfutter) legt Produktionsauftraege an (Rezept aus der Rezeptauswahl, Menge, Chargen-Nr.) und fuehrt sie je Zeile durch den Status: Freigeben (Komponentenabzug, mit Bestaetigung), Produktion starten, Fertig melden (Charge und Fertigwarenzugang, mit Bestaetigung), Stornieren; sie zeigt die Chargen-Nr. statt der internen Charge-ID.
     luecken:
-      - text: Produktionsauftrag ist ueber die Oberflaeche weder anlegbar noch freigebbar oder stornierbar — Maske produktion/mischfutter ist eine nur lesende Liste, die Hooks in lib/api/produktion.ts haben keinen Aufrufer, das Leitstand-Freigeben bucht nichts
-        prio: P1
-      - text: Urheber der Freigabe und der Lagerbuchung kommen aus dem Body (freigegeben_von) statt aus dem Token, erstellt_von bleibt leer, kein Grund beim Storno; kein Test auf Rolle (403) und fremden Mandanten der Produktionsendpunkte
+      - text: "Zeilenaktion zum Oeffnen von Charge oder Trace fehlt in der Produktionsauftragsliste"
         prio: P2
-      - text: Maske zeigt die interne Charge-ID statt der Chargen-Nr. (Spalte charge_id, nicht chargen_id) und keine Zeilenaktion zum Oeffnen von Charge oder Trace
+      - text: Urheber der Freigabe und der Lagerbuchung kommen aus dem Body (freigegeben_von) statt aus dem Token, erstellt_von bleibt leer, kein Grund beim Storno; kein Test auf Rolle (403) und fremden Mandanten der Produktionsendpunkte
         prio: P2
       - text: get_verfuegbarkeit und get_rezepte schlucken jede Ausnahme und liefern eine leere Liste (kein Fehler fuer den Nutzer)
         prio: P2

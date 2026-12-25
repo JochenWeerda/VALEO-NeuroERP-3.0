@@ -19885,6 +19885,17 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Produktionsauftrag anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "produktion.auftrag.create",
+          "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",

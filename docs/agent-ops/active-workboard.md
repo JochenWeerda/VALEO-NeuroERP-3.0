@@ -29,7 +29,8 @@ Verladung beginnen, Verladen melden; Status nur im Wertebereich.
 PM-05 (P1): Fertigmeldung bucht den Zugang des Mischfutters mit Charge ins Lager der Komponenten
 (`FeedInventoryLinkService.book_finished_goods`, idempotent ueber Buchungsschluessel); Artikel aus Mischfutter/Rezept,
 bei Bedarf angelegt. PM-04: Freigabe fail-closed (Komponente ohne Einzelfutter, kein Lager, uebersprungene
-Buchung = 409 ohne Bestandsabzug; `TestFreigabeFailClosed`). Nachweis: `TestFertigwarenzugang` in `tests/test_feed_production_chain.py` (Pruefstand gruen).
+Buchung = 409 ohne Bestandsabzug; `TestFreigabeFailClosed`). PM-04 Maske: Produktionsauftraege anlegen, freigeben,
+starten, fertig melden, stornieren (`produktion/mischfutter-produktion`). Nachweis: `TestFertigwarenzugang` in `tests/test_feed_production_chain.py` (Pruefstand gruen).
 
 ## M4-LO03-TOUR-AENDERN-20261225 — zur CI-Abnahme, Claude (M4)
 

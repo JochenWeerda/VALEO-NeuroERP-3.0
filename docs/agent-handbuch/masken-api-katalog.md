@@ -19365,7 +19365,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `produktion/mischfutter-produktion` — Mischfutter-Produktion
 
-**Zweck:** Produktionsauftraege verfolgen: Was ist produziert, abgebucht und gebucht?
+**Zweck:** Produktionsauftraege anlegen, freigeben, fertig melden und verfolgen: Was ist produziert, abgebucht und gebucht?
 
 | | |
 |---|---|
@@ -19388,6 +19388,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Produktionsauftrag anlegen | safe | nein | `/api/v1/produktion/mischfutter/auftrag` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

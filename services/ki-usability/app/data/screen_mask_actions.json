@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1115,
+    "actions": 1120,
     "screens_with_actions": 502,
     "domains": 52
   },
@@ -23176,6 +23176,28 @@
       }
     },
     {
+      "id": "mask:produktion/mischfutter-produktion:anlegen",
+      "label": "Produktionsauftrag anlegen",
+      "description": "Produktionsauftrag anlegen (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Produktionsauftrag anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "produktion.auftrag.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:produktion/mischfutter-produktion:export",
       "label": "CSV-Export",
       "description": "CSV-Export (produktion/mischfutter-produktion)",
@@ -23194,6 +23216,106 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:fertig",
+      "label": "Fertig melden (Charge, Lagerzugang)",
+      "description": "Fertig melden (Charge, Lagerzugang) (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Fertig melden (Charge, Lagerzugang)"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "fertig",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.fertig",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:freigeben",
+      "label": "Freigeben (Komponenten abbuchen)",
+      "description": "Freigeben (Komponenten abbuchen) (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Freigeben (Komponenten abbuchen)"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "freigeben",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.freigeben",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:starten",
+      "label": "Produktion starten",
+      "description": "Produktion starten (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Produktion starten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "starten",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.starten",
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/mischfutter-produktion:stornieren",
+      "label": "Stornieren",
+      "description": "Stornieren (produktion/mischfutter-produktion)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "produktion/mischfutter-produktion",
+      "intent_phrases": [
+        "Stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mischfutter-produktion",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/produktion/mischfutter/auftrag/{entity_id}/status",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "produktion.auftrag.stornieren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

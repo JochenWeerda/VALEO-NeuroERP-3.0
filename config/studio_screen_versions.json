@@ -7631,7 +7631,7 @@
       "version": "1.0.0"
     },
     "produktion/mischfutter-produktion": {
-      "definition_hash": "07822bc0fca6106e7f4c301872a2c1c664c5b44cf05040024bf539b347c396f3",
+      "definition_hash": "cb8b8abc2d550e156b46d7fd8e49b05545a769086f1037a9dba6a2f6b07d8676",
       "gates_passed": [
         "A",
         "B",
