@@ -2959,6 +2959,29 @@
         ]
       ]
     },
+    "lager/inventur-liste": {
+      "lager.inventur.anlegen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "lager.inventur.zaehlen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "lager.inventur.verbuchen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "lager/massebilanz": {
       "lager.massebilanz.create": [
         [
@@ -3043,6 +3066,43 @@
         ]
       ],
       "logistics.frachttabelle.delete": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "logistik/frachttabellen-zuordnungen": {
+      "logistics:write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "logistics.frachttabelle.delete": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "logistik/frachttarife": {
+      "logistics:write": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",

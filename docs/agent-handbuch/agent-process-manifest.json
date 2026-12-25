@@ -2641,7 +2641,19 @@
       "screen_definition_url": "/api/v1/masks/agrar/ernte-annahme-abrechnung/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/ernte-annahme-abrechnung/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "abrechnungssteuerung",
+          "label": "Vertragsregeln und Freigaben",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "agrar.ernte-annahme-abrechnung.read",
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -22036,6 +22048,17 @@
       "risk_summary": "low",
       "actions": [
         {
+          "key": "anlegen",
+          "label": "Inventur anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "lager.inventur.anlegen",
+          "commandEndpoint": "/api/v1/inventory/counts/",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "export",
           "label": "CSV-Export",
           "dangerLevel": "safe",
@@ -23336,6 +23359,96 @@
           "commandEndpoint": null,
           "method": null,
           "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
+      "mask_id": "logistik/frachttabellen-zuordnungen",
+      "title": "Frachttabellen-Zuordnung",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/logistik__frachttabellen-zuordnungen/:entityId",
+      "agent_contract_url": "/api/v1/masks/logistik/frachttabellen-zuordnungen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/logistik/frachttabellen-zuordnungen/screen-definition",
+      "readiness_url": "/api/v1/masks/logistik/frachttabellen-zuordnungen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Zuordnung anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistics:write",
+          "commandEndpoint": "/api/v1/logistik/frachttabellen/zuordnungen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
+      "mask_id": "logistik/frachttarife",
+      "title": "Frachttarife",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/logistik__frachttarife/:entityId",
+      "agent_contract_url": "/api/v1/masks/logistik/frachttarife/agent-contract",
+      "screen_definition_url": "/api/v1/masks/logistik/frachttarife/screen-definition",
+      "readiness_url": "/api/v1/masks/logistik/frachttarife/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Tarif anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "logistics:write",
+          "commandEndpoint": "/api/v1/logistik/freight-tariffs",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
         }
       ],
       "sensitive_fields": [],

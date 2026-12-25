@@ -19,14 +19,14 @@ type Context = { context_hash: string; state: { acceptance: { id: string }; [key
   calculation_result?: { total_net_amount_eur: number; total_vat_amount_eur: number; total_gross_amount_eur: number;
     warnings: string[]; positions: Record<string, unknown>[] } }
 
-function ControlMask(): JSX.Element {
+function ControlMask({ acceptanceId: vorbelegt }: { acceptanceId?: string }): JSX.Element {
   const schema = useScreenDefinition('agrar/harvest-controls')
   const [selected, setSelected] = useState<Rule>()
   const [context, setContext] = useState<Context>()
   const [feedback, setFeedback] = useState('Vertragsfassung auswählen oder neue Regel erstellen. Für Annahmen anschließend die Nachweise laden.')
   const [busy, setBusy] = useState(false)
   const [pending, setPending] = useState<{ action: ScreenActionDefinition; payload: Record<string, unknown> }>()
-  const form = useUniversalFormState({ screen: schema.data, initialValues: {} })
+  const form = useUniversalFormState({ screen: schema.data, initialValues: vorbelegt ? { acceptance_id: vorbelegt } : {} })
   const acceptanceId = String(form.values.acceptance_id ?? '')
   const permissions = useQuery({ queryKey: ['harvest-control-permissions'],
     queryFn: async () => (await apiClient.get<{ allowed_actions: string[] }>(`${harvestControlBase}/permissions`)).data })
@@ -132,16 +132,17 @@ function ControlMask(): JSX.Element {
   </section>
 }
 
-function SessionControls(): JSX.Element {
+function SessionControls({ acceptanceId }: { acceptanceId?: string }): JSX.Element {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
-  return <QueryClientProvider client={client}><ControlMask /></QueryClientProvider>
+  return <QueryClientProvider client={client}><ControlMask acceptanceId={acceptanceId} /></QueryClientProvider>
 }
 
-export function HarvestControls(): JSX.Element {
+/** Vertragsregeln, Messnachweise und Freigaben der Ernte-Abrechnung; ``acceptanceId`` belegt die Annahme vor (EW-07). */
+export function HarvestControls({ acceptanceId }: { acceptanceId?: string } = {}): JSX.Element {
   const { user } = useAuth()
   const token = auth.getAccessToken()
   let issuer = ''
   try { issuer = token ? jwtDecode<{ iss?: string }>(token).iss ?? '' : '' } catch { /* No token grants no data. */ }
   const identity = JSON.stringify([issuer, user?.sub, tenantFromToken(token), user?.roles])
-  return <SessionControls key={identity} />
+  return <SessionControls key={identity} acceptanceId={acceptanceId} />
 }

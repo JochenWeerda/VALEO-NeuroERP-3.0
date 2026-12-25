@@ -299,6 +299,7 @@ domains:
       - bestandsbuchung_
       - gebinde_
       - bestandsbewertung
+      - produktionsbewertung
       - lagergeld_
       - articles_
       - article_

@@ -402,6 +402,7 @@ prozesse:
     nachweise:
       - tests/test_feed_production_chain.py::TestFeedProductionChainIntegration::test_freigabe_snapshot_fertig_charge_und_trace
       - tests/test_feed_production_chain.py::TestVerbrauchLogik::test_compute_verbrauch_mengen_und_reihenfolge
+      - tests/test_produktionsbewertung_pruefstand.py
     status: teilweise
     befund: >-
       Der Soll-Verbrauch je Komponente wird bei Freigabe als Snapshot gespeichert (verbrauch, Mischprotokoll) und ist per HTTP
@@ -412,13 +413,10 @@ prozesse:
       fibu_journal_ref bleibt leer, weil eine verifizierte Bestandsbewertung fehlt); Einheitspreis, Preis je kg und Betrag
       der Rohstoffe gibt es nicht. Die Spalte "FiBu-Buchung" der Maske bleibt immer leer: _to_out uebernimmt fibu_journal_ref
       nicht aus dem Auftrag.
+      Stand 25.12.2026 (PM-14): Die Freigabe bewertet jede abgebuchte Komponente zum gleitenden Durchschnitt (wert_eur im Verbrauchs-Snapshot). Die Fertigmeldung bucht das Erzeugnis mit dem Einstandspreis Herstellwert je t zu - sein Durchschnitt fuehrt damit den Herstellwert - und entwirft die Umbuchung Bestand Erzeugnis an Bestand Rohstoff je Komponente (app/services/produktionsbewertung.py, Entwurf ueber die Freigabe des Hauptbuchs, fibu_journal_ref am Auftrag und in der Maske). Fehlt fuer eine Komponente der Durchschnitt oder fuer einen Artikel das Bestandskonto, entsteht weder Einstandspreis noch Entwurf (kein Nullwert, keine Teilbuchung), und der Abschluss meldet die fehlende Bewertung wie bisher.
     luecken:
-      - text: Bewertete Produktion fehlt — Rohstoffbewertung, Preis je kg, Betrag und Hauptbuchbuchung beim Abschluss (fibu_journal_ref bleibt leer, nur Metrik und Log)
-        prio: P1
       - text: Ist-Verbrauch und Ausbeute (Soll/Ist-Differenz, Verlust) im bestandsfuehrenden Auftrag fehlen; ist_menge_kg nur im zweiten Auftragsweg ohne Bestandsbuchung
         prio: P2
-      - text: Spalte FiBu-Buchung der Maske zeigt nie einen Wert (ProduktionsauftragOut ohne fibu_journal_ref im Mapping)
-        prio: P3
   - id: PM-15
     name: Produktionsdokumente drucken (Produktionsbeleg, Mischprotokoll, Etiketten)
     l3: Produktion > Drucken/Vorschau (Formular W61002), Etiketten

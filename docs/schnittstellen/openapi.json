@@ -80649,27 +80649,33 @@
         "type": "object"
       },
       "FreightTariffIn": {
+        "description": "Tarifzeile: Zone, Gewichtsstaffel, Preis je 100 kg und Mindestfracht (LO-09: Spanne und Preis geprueft).",
         "properties": {
           "carrier_id": {
+            "minLength": 1,
             "title": "Carrier Id",
             "type": "string"
           },
           "min_charge": {
             "default": 0.0,
+            "minimum": 0.0,
             "title": "Min Charge",
             "type": "number"
           },
           "price_per_100kg": {
+            "exclusiveMinimum": 0.0,
             "title": "Price Per 100Kg",
             "type": "number"
           },
           "weight_from_kg": {
             "default": 0.0,
+            "minimum": 0.0,
             "title": "Weight From Kg",
             "type": "number"
           },
           "weight_to_kg": {
             "default": 999999.0,
+            "exclusiveMinimum": 0.0,
             "title": "Weight To Kg",
             "type": "number"
           },
@@ -192689,6 +192695,54 @@
           "created_at"
         ],
         "title": "ZaStaffelOut",
+        "type": "object"
+      },
+      "ZaehlungIn": {
+        "description": "Eine Zaehlung: Artikel (Kennung oder Artikel-Nr.), gezaehlte Menge, Charge und Lagerfach.",
+        "properties": {
+          "article_id": {
+            "title": "Article Id",
+            "type": "string"
+          },
+          "batch_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Number"
+          },
+          "bin_location_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin Location Id"
+          },
+          "counted_qty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Counted Qty"
+          }
+        },
+        "required": [
+          "article_id",
+          "counted_qty"
+        ],
+        "title": "ZaehlungIn",
         "type": "object"
       },
       "ZahlungIn": {
@@ -346155,7 +346209,7 @@
         ]
       },
       "post": {
-        "description": "Inventur-Kopf anlegen.",
+        "description": "Inventur-Kopf anlegen; Zaehler ist der angemeldete Nutzer (LG-07: bis 25.12.2026 fehlte ``counted_by``).",
         "operationId": "create_inventory_count_api_v1_inventory_counts__post",
         "requestBody": {
           "content": {
@@ -346600,6 +346654,65 @@
           "inventory",
           "counts",
           "inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/counts/{count_id}/zaehlen": {
+      "post": {
+        "description": "Zaehlzeile anlegen oder nachzaehlen; Sollbestand und Differenz rechnet der Server (LG-07).",
+        "operationId": "zaehlung_erfassen_api_v1_inventory_counts__count_id__zaehlen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "count_id",
+            "required": true,
+            "schema": {
+              "title": "Count Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZaehlungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryCountLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zaehlung erfassen (Soll vom Buchbestand)",
+        "tags": [
+          "inventory",
+          "counts"
         ]
       }
     },

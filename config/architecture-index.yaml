@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-25
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-25T19:07:09Z'
+generated_at: '2026-12-25T19:45:16Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -67,6 +67,7 @@ domains:
     - domain_shared
     frontend_routes:
     - /agrar
+    - /agrar/abrechnungssteuerung
     - /agrar/annahmen-qualitaet-nachtrag
     - /agrar/aussaat
     - /agrar/aussaat/:id
@@ -1796,6 +1797,7 @@ domains:
     - position_service
     - position_snapshot_service
     - preisbezug_position
+    - produktionsbewertung
     - psm_fristen
     - report_print_service
     - saatgut_position
@@ -1916,6 +1918,8 @@ domains:
     - /logistik/frachtbrief/neu
     - /logistik/frachtbriefe
     - /logistik/frachttabellen
+    - /logistik/frachttabellen-zuordnungen
+    - /logistik/frachttarife
     - /logistik/spediteur-rechnungen
     - /logistik/tour-fracht-arbeitsraum
     - /logistik/tourenplanung
@@ -2548,10 +2552,10 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1176
-  frontend_routes_mapped: 1176
-  backend_services_total: 411
-  backend_services_mapped: 411
+  frontend_routes_total: 1179
+  frontend_routes_mapped: 1179
+  backend_services_total: 412
+  backend_services_mapped: 412
   backend_endpoints_total: 515
   backend_endpoints_mapped: 515
 unmapped:

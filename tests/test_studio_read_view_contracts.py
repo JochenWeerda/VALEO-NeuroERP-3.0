@@ -52,7 +52,9 @@ def test_inventory_count_details_show_lagereinheit_without_write_action():
     from app.core.screen_definitions_listen import build_lager_inventur_liste
 
     table = build_lager_inventur_liste()["tables"][0]
-    assert {col["key"] for col in table["columns"]} == {"id", "lager", "status", "differenz"}
+    # LG-07 (25.12.2026): die Liste liest die Zaehlbelege selbst (/inventory/counts), nicht mehr den Kompatweg.
+    assert {col["key"] for col in table["columns"]} == {
+        "id", "warehouse_id", "status", "total_items", "discrepancies_found", "notes"}
     action = next(item for item in table["rowActions"] if item["key"] == "positionen")
     assert validate_read_view(action) == []
     view = action["readView"]

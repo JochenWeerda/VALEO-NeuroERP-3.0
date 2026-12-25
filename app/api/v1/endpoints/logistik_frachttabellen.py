@@ -15,19 +15,19 @@ Fachlicher Hintergrund (Referenz-ERP Wissensbasis, Domain 10 Logistik/Transport)
   kalkulatorische Frachten mit Skontierung (SPA 315) werden über SPA-Flags gesteuert.
 """
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from app.core.business_time import business_today
 from app.core.database import get_db
 from app.core.dependencies import get_tenant_id
 from app.core.uuid7 import uuid7
 from app.services.mask_action_runtime_service import MaskActionResult, parse_action_body
 
-from app.api.v1.schemas.base import BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 
@@ -94,6 +94,23 @@ class FrachttabelleZuordnungOut(BaseModel):
 
 
 # ── Frachttabellen ────────────────────────────────────────────────────────────
+
+
+def _tabelle_nr(db, tenant_id: str, ref: str) -> str:
+    """Aktive Tabelle des Mandanten ueber Nummer oder Zeilen-ID (LO-09, 25.12.2026).
+
+    Die Zeilenaktionen der Maske schicken die Zeilen-ID; bis dahin verglich ``DELETE /{tabelle_nr}`` sie mit der
+    Nummer und meldete 204, ohne etwas zu loeschen.
+    """
+    row = db.execute(text("""
+        SELECT tabelle_nr FROM domain_shared.logistik_frachttabellen
+        WHERE tenant_id = :tid AND aktiv = true AND (tabelle_nr = :r OR id = :r)
+        ORDER BY (tabelle_nr = :r) DESC LIMIT 1
+    """), {"tid": tenant_id, "r": ref}).fetchone()
+    if not row:
+        raise HTTPException(404, "Frachttabelle nicht gefunden.")
+    return str(row[0])
+
 
 @router.get("", response_model=list[FrachttabelleOut], summary="Frachttabellen auflisten")
 def list_frachttabellen(
@@ -281,7 +298,7 @@ def action_anlegen(
         return MaskActionResult(
             actionKey="anlegen", mode=mode, success=False, error=detail,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception:  # noqa: BLE001
         db.rollback()
         return MaskActionResult(
             actionKey="anlegen",
@@ -309,10 +326,11 @@ def delete_frachttabelle(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
+    nummer = _tabelle_nr(db, tenant_id, tabelle_nr)
     db.execute(text("""
         UPDATE domain_shared.logistik_frachttabellen SET aktiv = false
         WHERE tenant_id = :tid AND tabelle_nr = :nr
-    """), {"tid": tenant_id, "nr": tabelle_nr})
+    """), {"tid": tenant_id, "nr": nummer})
     db.commit()
     return Response(status_code=204)
 
@@ -326,11 +344,12 @@ def list_positionen(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
+    nummer = _tabelle_nr(db, tenant_id, tabelle_nr)
     rows = db.execute(text("""
         SELECT * FROM domain_shared.logistik_frachttabellen_positionen
         WHERE tenant_id = :tid AND tabelle_nr = :nr
         ORDER BY ab_menge
-    """), {"tid": tenant_id, "nr": tabelle_nr}).fetchall()
+    """), {"tid": tenant_id, "nr": nummer}).fetchall()
     return [FrachttabellePositionOut(**dict(r._mapping)) for r in rows]
 
 
@@ -342,13 +361,7 @@ def create_position(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    tabelle = db.execute(text("""
-        SELECT id FROM domain_shared.logistik_frachttabellen
-        WHERE tenant_id = :tid AND tabelle_nr = :nr AND aktiv = true
-    """), {"tid": tenant_id, "nr": tabelle_nr}).fetchone()
-    if not tabelle:
-        raise HTTPException(404, "Frachttabelle nicht gefunden.")
-
+    tabelle_nr = _tabelle_nr(db, tenant_id, tabelle_nr)
     new_id = uuid7()
     db.execute(text("""
         INSERT INTO domain_shared.logistik_frachttabellen_positionen
@@ -377,7 +390,7 @@ def delete_position(
     db.execute(text("""
         DELETE FROM domain_shared.logistik_frachttabellen_positionen
         WHERE id = :id AND tenant_id = :tid AND tabelle_nr = :nr
-    """), {"id": pos_id, "tid": tenant_id, "nr": tabelle_nr})
+    """), {"id": pos_id, "tid": tenant_id, "nr": _tabelle_nr(db, tenant_id, tabelle_nr)})
     db.commit()
     return Response(status_code=204)
 
@@ -418,6 +431,10 @@ def create_zuordnung(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
+    # LO-09: nur auf eine aktive Tabelle des Mandanten (bis 25.12.2026 ungeprueft); Gueltigkeit vorwaerts.
+    tabelle_nr = _tabelle_nr(db, tenant_id, payload.tabelle_nr)
+    if payload.gueltig_ab and payload.gueltig_bis and payload.gueltig_bis < payload.gueltig_ab:
+        raise HTTPException(422, "Gueltig bis liegt vor gueltig ab.")
     new_id = uuid7()
     db.execute(text("""
         INSERT INTO domain_shared.logistik_frachttabellen_zuordnung
@@ -427,7 +444,7 @@ def create_zuordnung(
     """), {
         "id": new_id, "tid": tenant_id, "fkl": payload.frachtklasse,
         "fgrp": payload.frachtgruppe, "vart": payload.versandart,
-        "tnr": payload.tabelle_nr, "sperre": payload.sperre,
+        "tnr": tabelle_nr, "sperre": payload.sperre,
         "von": payload.gueltig_ab, "bis": payload.gueltig_bis,
     })
     db.commit()
@@ -465,10 +482,12 @@ def lookup_frachttabelle(
     tenant_id: str = Depends(get_tenant_id),
 ):
     """Frachtsatz für gegebene Frachtklasse x Frachtgruppe x Versandart ermitteln."""
-    check_date = stichtag or date.today()
+    check_date = stichtag or business_today()
     sql = """
         SELECT z.tabelle_nr
         FROM domain_shared.logistik_frachttabellen_zuordnung z
+        JOIN domain_shared.logistik_frachttabellen t
+          ON t.tenant_id = z.tenant_id AND t.tabelle_nr = z.tabelle_nr AND t.aktiv = true
         WHERE z.tenant_id = :tid AND z.frachtklasse = :fkl AND z.frachtgruppe = :fgrp
           AND z.sperre = false
           AND (z.gueltig_ab IS NULL OR z.gueltig_ab <= :s)
@@ -502,17 +521,17 @@ def lookup_frachttabelle(
                 "hinweis": "Keine Staffelposition für diese Menge."}
 
     p = dict(pos._mapping)
-    frachtsatz = float(p["frachtsatz_eur"])
-    if menge is not None:
-        frachtkost = frachtsatz * float(menge)
+    satz = Decimal(str(p["frachtsatz_eur"]))
+    frachtkost = None
+    if menge is not None:  # Dezimal und auf Cent; die Mindestfracht greift nach unten
+        betrag = satz * menge
         if p.get("mindestfracht_eur"):
-            frachtkost = max(frachtkost, float(p["mindestfracht_eur"]))
-    else:
-        frachtkost = None
+            betrag = max(betrag, Decimal(str(p["mindestfracht_eur"])))
+        frachtkost = float(betrag.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     return {
         "tabelle_nr": tabelle_nr,
-        "frachtsatz_eur": frachtsatz,
+        "frachtsatz_eur": float(satz),
         "frachtkosten_gesamt_eur": frachtkost,
         "ab_menge": float(p["ab_menge"]),
         "gefunden": True,

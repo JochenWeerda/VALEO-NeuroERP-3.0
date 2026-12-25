@@ -178,6 +178,8 @@ prozesse:
       - tests/test_harvest_rule_store_sql.py::test_real_rule_measurement_calculation_approval_and_repeat
       - tests/test_harvest_rule_store_sql.py::test_author_cannot_self_approve_and_quality_exception_is_bound
       - tests/test_harvest_control_api.py::test_http_calculation_uses_the_same_persistent_domain_proof
+      - tests/test_ernte_abrechnungssteuerung_route.py
+      - packages/frontend-web/src/__tests__/pages/agrar/abrechnungssteuerung.test.tsx
     status: teilweise
     befund: >-
       Gegen PostgreSQL und ueber HTTP geprueft: Regel anlegen, Vier-Augen-Freigabe, Messnachweis bestaetigen, Berechnung
@@ -187,12 +189,8 @@ prozesse:
       Die Rollenabweisung vor Datenbankzugriff im HTTP-Test nutzt Mock-DB (zaehlt nicht). Die Maske
       agrar/harvest-settlement/:id ist nativ; annahme/abrechnung ist handgebaut. Die Regelpflege und Freigabe der
       Abrechnungssteuerung (HarvestControls) ist nur in die Screen-Studio-Seite eingebettet und hat keine Fachroute.
+      Stand 25.12.2026 (EW-07): Die Abrechnungssteuerung (Maske agrar/harvest-controls) hat die Fachroute /agrar/abrechnungssteuerung mit Navigationseintrag; die Ernte-Abrechnung (agrar/ernte-annahme-abrechnung) fuehrt mit der Kopfaktion Vertragsregeln und Freigaben dorthin und belegt die Annahme vor. Regel anlegen und freigeben, Messnachweis bestaetigen, Berechnung freigeben laufen dort ueber dieselben Kommandos wie im Masken-Studio.
     luecken:
-      - text: >-
-          Abrechnungsregel anlegen, Messung bestaetigen und Berechnung freigeben (HarvestControls) ist nur im
-          Screen-Studio erreichbar, nicht als Fachmaske der Ernte-Abrechnung; ohne genehmigte Vertragsregel ist die
-          endgueltige Abrechnung gesperrt, der Sachbearbeiter hat in der Fachmaske keinen regulaeren Weg dorthin
-        prio: P1
       - text: Vorlaeufige Freigabe (provisional) und anschliessende endgueltige Abrechnung nicht als Test belegt, nur der Weg draft > final
         prio: P2
       - text: Browserkette Annahme > Berechnen > Freigeben durch die Abrechnungsmaske mit echtem Backend fehlt

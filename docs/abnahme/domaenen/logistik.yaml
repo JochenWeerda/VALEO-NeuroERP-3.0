@@ -309,6 +309,7 @@ prozesse:
       - tests/test_rls_domain_logistics.py::test_frachttarife_und_spediteur_rechnung
       - tests/test_rls_domain_ops_teil2.py::test_frachttarife_und_rahmenvertraege_im_eigenen_mandanten
       - tests/test_einkauf_frachtauftraege.py
+      - tests/test_frachttabellen_pruefstand.py
     status: teilweise
     befund: >-
       Es gibt drei getrennte Frachtpreis-Speicher: domain_logistics.freight_tariffs (Spediteur, Gewichtsstaffel, Berechnung und
@@ -326,19 +327,14 @@ prozesse:
       kein Datenbankspec (page.route-Spec nicht gezaehlt). Die Strecke-Frachttarif-Maske strecke/speditionen-fracht-preise ist
       im Blatt kontrakte-strecke als Platzhalter gefuehrt.
       Stand 25.12.2026: Der Frachtauftrag ermittelt seine Fracht (POST /einkauf/frachtauftraege/{id}/fracht-ermitteln, Zeilenaktion Fracht ermitteln mit PLZ Belade- und Entladestelle): aktiver Tarif des Spediteurs aus freight_tariffs (Zone, Gewichtsstaffel, Preis je 100 kg, Mindestfracht) auf das Gewicht des Auftrags, Ergebnis als fracht_preis; ohne Spediteur oder Gewicht 422, ohne Tarif 404, fremder Mandant 404. Gewicht und Frachtpreis stehen als Spalten in der Liste.
+      Stand 25.12.2026 (LO-09): Frachttarife (freight_tariffs, die der Frachtauftrag liest) sind in der Studio-Liste logistik/frachttarife anleg- und stornierbar; die Eingabe prueft Gewichtsspanne vorwaerts, Preis ueber 0 und Mindestfracht nicht negativ. Die Zuordnung Frachtklasse x Frachtgruppe x Versandart steht in logistik/frachttabellen-zuordnungen (anlegen, loeschen). Staffel, Loeschen und Zuordnung nehmen Nummer oder Zeilen-ID - bis dahin meldete Loeschen aus der Maske 204 ohne Wirkung, weil die Zeilen-ID mit der Nummer verglichen wurde. Position anlegen in logistik/frachttabellen ist nach Auswahl einer Tabelle frei (das Band nennt den Schritt).
     luecken:
       - text: "Lieferschein, Tour und Faktura rufen die Frachtermittlung nicht selbst auf (nur der Frachtauftrag)"
         prio: P2
-      - text: "Frachttabelle ohne Staffelzeilen im Browser unbrauchbar: Aktion Position anlegen ist nicht verfuegbar, Zuordnung und Tarif-Anlage nur per API"
-        prio: P1
       - text: "Drei konkurrierende Frachtpreis-Speicher (freight_tariffs, logistik_frachttabellen, strecke_speditionen) ohne Beziehung zueinander"
         prio: P2
-      - text: "lookup_frachttabelle ignoriert aktiv = false einer geloeschten Frachttabelle; create_zuordnung prueft die Tabellennummer nicht"
+      - text: "Browserkette Frachttabelle, Staffel, Zuordnung und Tarif fehlt (Datenbanktest seit 25.12.2026: test_frachttabellen_pruefstand)"
         prio: P2
-      - text: "Kein Datenbanktest fuer die Frachttabellen-Endpunkte (Anlegen, Positionen, Zuordnung, lookup, Mandantengrenze) und keine Browserkette"
-        prio: P2
-      - text: "Frachtsatz mal Menge ohne Mindestfracht-Rundung und Waehrungspruefung (Fliesskomma statt Dezimal im lookup)"
-        prio: P3
 
   - id: LO-10
     name: Frachtabrechnung — Spediteur-Rechnung und Gutschrift

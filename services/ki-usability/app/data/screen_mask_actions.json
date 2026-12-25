@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1131,
-    "screens_with_actions": 505,
+    "actions": 1141,
+    "screens_with_actions": 508,
     "domains": 53
   },
   "actions": [
@@ -2339,6 +2339,30 @@
         "method": "PATCH",
         "permission": "agrar.duenger.update",
         "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/ernte-annahme-abrechnung:abrechnungssteuerung",
+      "label": "Vertragsregeln und Freigaben",
+      "description": "Vertragsregeln und Freigaben (agrar/ernte-annahme-abrechnung)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/ernte-annahme-abrechnung",
+      "intent_phrases": [
+        "Vertragsregeln und Freigaben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/ernte-annahme-abrechnung",
+        "actionKey": "abrechnungssteuerung",
+        "commandEndpoint": null,
+        "navigationRoute": "/agrar/abrechnungssteuerung?acceptance_id={entity_id}",
+        "command": null,
+        "method": null,
+        "permission": "agrar.ernte-annahme-abrechnung.read",
         "dangerLevel": "safe"
       }
     },
@@ -20526,6 +20550,29 @@
       }
     },
     {
+      "id": "mask:lager/inventur-liste:anlegen",
+      "label": "Inventur anlegen",
+      "description": "Inventur anlegen (lager/inventur-liste)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/inventur-liste",
+      "intent_phrases": [
+        "Inventur anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/inventur-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/inventory/counts/",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.inventur.anlegen",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:lager/inventur-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/inventur-liste)",
@@ -20598,6 +20645,57 @@
             }
           ]
         },
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-liste:verbuchen",
+      "label": "Differenzen verbuchen",
+      "description": "Differenzen verbuchen (lager/inventur-liste)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/inventur-liste",
+      "intent_phrases": [
+        "Differenzen verbuchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-liste",
+        "actionKey": "verbuchen",
+        "commandEndpoint": "/api/v1/inventory/counts/{entity_id}/post",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.inventur.verbuchen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-liste:zaehlen",
+      "label": "Zaehlung erfassen",
+      "description": "Zaehlung erfassen (lager/inventur-liste)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/inventur-liste",
+      "intent_phrases": [
+        "Zaehlung erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-liste",
+        "actionKey": "zaehlen",
+        "commandEndpoint": "/api/v1/inventory/counts/{entity_id}/zaehlen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.inventur.zaehlen",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -21297,6 +21395,76 @@
       }
     },
     {
+      "id": "mask:logistik/frachttabellen-zuordnungen:anlegen",
+      "label": "Zuordnung anlegen",
+      "description": "Zuordnung anlegen (logistik/frachttabellen-zuordnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/frachttabellen-zuordnungen",
+      "intent_phrases": [
+        "Zuordnung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/frachttabellen-zuordnungen",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/logistik/frachttabellen/zuordnungen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics:write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/frachttabellen-zuordnungen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (logistik/frachttabellen-zuordnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/frachttabellen-zuordnungen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/frachttabellen-zuordnungen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/frachttabellen-zuordnungen:loeschen",
+      "label": "Zuordnung loeschen",
+      "description": "Zuordnung loeschen (logistik/frachttabellen-zuordnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/frachttabellen-zuordnungen",
+      "intent_phrases": [
+        "Zuordnung loeschen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "logistik/frachttabellen-zuordnungen",
+        "actionKey": "loeschen",
+        "commandEndpoint": "/api/v1/logistik/frachttabellen/zuordnungen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
+        "permission": "logistics.frachttabelle.delete",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "critical"
+      }
+    },
+    {
       "id": "mask:logistik/frachttabellen:anlegen",
       "label": "Tabelle speichern",
       "description": "Tabelle speichern (logistik/frachttabellen)",
@@ -21368,6 +21536,76 @@
         "permission": "logistics:write",
         "forbiddenForAgents": true,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/frachttarife:anlegen",
+      "label": "Tarif anlegen",
+      "description": "Tarif anlegen (logistik/frachttarife)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/frachttarife",
+      "intent_phrases": [
+        "Tarif anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/frachttarife",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/logistik/freight-tariffs",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics:write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/frachttarife:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (logistik/frachttarife)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/frachttarife",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/frachttarife",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/frachttarife:stornieren",
+      "label": "Tarif stornieren",
+      "description": "Tarif stornieren (logistik/frachttarife)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/frachttarife",
+      "intent_phrases": [
+        "Tarif stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "logistik/frachttarife",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics:write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "critical"
       }
     },
     {

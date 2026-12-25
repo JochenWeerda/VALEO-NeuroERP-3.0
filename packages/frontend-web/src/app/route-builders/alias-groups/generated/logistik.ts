@@ -10,6 +10,14 @@ export const entries: AliasGroupRouteEntry[] = [
     "path": "spediteur-rechnungen"
   },
   {
+    "module": "@/pages/logistik/frachttabellen-zuordnungen",
+    "path": "frachttabellen-zuordnungen"
+  },
+  {
+    "module": "@/pages/logistik/frachttarife",
+    "path": "frachttarife"
+  },
+  {
     "module": "@/pages/logistik/frachttabellen",
     "path": "frachttabellen"
   },

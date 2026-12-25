@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Optional, List, Any, Dict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -112,13 +112,21 @@ def _calculate(
 # ---------------------------------------------------------------------------
 
 class FreightTariffIn(BaseModel):
-    carrier_id: str
+    """Tarifzeile: Zone, Gewichtsstaffel, Preis je 100 kg und Mindestfracht (LO-09: Spanne und Preis geprueft)."""
+
+    carrier_id: str = Field(..., min_length=1)
     zone_from: Optional[str] = None
     zone_to: Optional[str] = None
-    weight_from_kg: float = 0.0
-    weight_to_kg: float = 999999.0
-    price_per_100kg: float
-    min_charge: float = 0.0
+    weight_from_kg: float = Field(0.0, ge=0)
+    weight_to_kg: float = Field(999999.0, gt=0)
+    price_per_100kg: float = Field(..., gt=0)
+    min_charge: float = Field(0.0, ge=0)
+
+    @model_validator(mode="after")
+    def _staffel_vorwaerts(self) -> "FreightTariffIn":
+        if self.weight_to_kg <= self.weight_from_kg:
+            raise ValueError("Gewicht bis muss ueber Gewicht ab liegen")
+        return self
 
 
 class FreightCalcIn(BaseModel):
