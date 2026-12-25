@@ -3970,19 +3970,44 @@ def build_lager_lagerbewegungen_liste() -> dict[str, Any]:
     )
 
 def build_lager_inventur_liste() -> dict[str, Any]:
+    """LG-07: Inventur anlegen, zaehlen (Soll vom Buchbestand), Positionen pruefen und Differenzen verbuchen."""
+    endpoint = "/api/v1/inventory/counts/"
+    offen = {"field": "status", "values": ["open", "draft", "in_progress"]}
     return _liste(
-        screen_id="lager/inventur-liste", domain="lager", title="Inventur", subtitle="Inventurpositionen und Differenzen",
-        endpoint="/api/v1/inventory/inventur", row_route=None, bundle="lager",
+        screen_id="lager/inventur-liste", domain="lager", title="Inventur", subtitle="Zaehlbelege und Differenzen",
+        endpoint=endpoint, row_route=None, bundle="lager",
         columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "lager", "label": "Lager-ID", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "id", "label": "Inventur", "filterable": True, "priority": "secondary"},
+            {"key": "warehouse_id", "label": "Lager", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "differenz", "label": "Abweichungen", "renderKind": "number", "sortable": True, "priority": "secondary"},
+            {"key": "total_items", "label": "Positionen", "renderKind": "number", "sortable": True, "priority": "secondary"},
+            {"key": "discrepancies_found", "label": "Verbuchte Differenzen", "renderKind": "number", "priority": "secondary"},
+            {"key": "notes", "label": "Notiz", "priority": "tertiary"},
         ],
-        actions=[_EXPORT],
+        actions=[{
+            "key": "anlegen", "label": "Inventur anlegen", "kind": "primary", "dangerLevel": "safe",
+            "permission": "lager.inventur.anlegen", "commandEndpoint": endpoint, "method": "POST",
+            "forbiddenForAgents": True,
+            "inputFields": [
+                {"key": "warehouse_id", "label": "Lager", "type": "select", "required": True,
+                 "optionsSource": {"endpoint": "/api/v1/inventory/warehouses/", "valueKey": "id", "labelKey": "name"}},
+                {"key": "notes", "label": "Notiz", "type": "textarea"},
+            ],
+        }, _EXPORT],
         row_actions=[{
+            "key": "zaehlen", "label": "Zaehlung erfassen", "dangerLevel": "safe",
+            "permission": "lager.inventur.zaehlen", "commandEndpoint": endpoint + "{entity_id}/zaehlen",
+            "method": "POST", "forbiddenForAgents": True, "visibleWhen": offen,
+            "inputFields": [
+                {"key": "article_id", "label": "Artikel", "type": "lookup", "required": True,
+                 "lookupEndpoint": "/api/v1/articles/lookup"},
+                {"key": "counted_qty", "label": "Gezaehlte Menge in Lagereinheit", "type": "number", "required": True},
+                {"key": "batch_number", "label": "Charge", "type": "text"},
+                {"key": "bin_location_id", "label": "Lagerfach", "type": "text"},
+            ],
+        }, {
             "key": "positionen", "label": "Positionen anzeigen", "dangerLevel": "safe", "localEffect": "view",
-            "readView": {"endpoint": "/api/v1/inventory/counts/{entity_id}/lines", "columns": [
+            "readView": {"endpoint": endpoint + "{entity_id}/lines", "columns": [
                 {"key": "article_id", "label": "Artikel-ID"},
                 {"key": "batch_number", "label": "Charge"},
                 {"key": "expected_qty", "label": "Soll", "renderKind": "quantity"},
@@ -3990,8 +4015,13 @@ def build_lager_inventur_liste() -> dict[str, Any]:
                 {"key": "difference", "label": "Differenz", "renderKind": "quantity"},
                 {"key": "unit", "label": "Lagereinheit"},
             ]},
+        }, {
+            "key": "verbuchen", "label": "Differenzen verbuchen", "dangerLevel": "moderate",
+            "permission": "lager.inventur.verbuchen", "commandEndpoint": endpoint + "{entity_id}/post",
+            "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True, "visibleWhen": offen,
         }],
-        purpose="Inventur: Eintraege finden und Details oeffnen.",
+        purpose="Inventur: Zaehlbeleg je Lager anlegen, Artikel mit Charge und Lagerfach zaehlen (Soll und Differenz "
+                "rechnet der Server aus dem Buchbestand), Positionen pruefen und die Differenzen bewertet verbuchen.",
         prompts=["Welche offenen Inventur?", "Zeige aktuelle Inventur."],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )

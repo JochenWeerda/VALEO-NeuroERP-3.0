@@ -7,7 +7,7 @@ from typing import Optional
 from datetime import date
 from decimal import Decimal
 
-from fastapi import Response, APIRouter, Depends, HTTPException, Query
+from fastapi import Response, APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -99,26 +99,42 @@ async def list_inventory_counts(
 @router.post("/", response_model=InventoryCountOut, status_code=201, summary="Inventory count anlegen", dependencies=SCHREIBEN["LAGER"])
 async def create_inventory_count(
     payload: InventoryCountCreate,
+    request: Request,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Inventur-Kopf anlegen."""
-    from app.core.uuid7 import uuid7
-    tid = tenant_id
-    obj = InventoryCount(
-        id=uuid7(),
-        warehouse_id=payload.warehouse_id,
-        status="open",
-        total_items=0,
-        discrepancies_found=0,
-        tenant_id=tid,
-    )
-    if hasattr(obj, 'notes') and payload.notes:
-        obj.notes = payload.notes
-    db.add(obj)
+    """Inventur-Kopf anlegen; Zaehler ist der angemeldete Nutzer (LG-07: bis 25.12.2026 fehlte ``counted_by``)."""
+    from app.core.akteur import gepruefter_akteur_aus_request
+    from app.core.inventur_zaehlzeile import lege_inventur_an
+    obj = lege_inventur_an(db, tenant_id, payload.warehouse_id, gepruefter_akteur_aus_request(request))
     db.commit()
     db.refresh(obj)
     return InventoryCountOut.model_validate(obj)
+
+
+class ZaehlungIn(BaseModel):
+    """Eine Zaehlung: Artikel (Kennung oder Artikel-Nr.), gezaehlte Menge, Charge und Lagerfach."""
+
+    article_id: str
+    counted_qty: Decimal
+    batch_number: Optional[str] = None
+    bin_location_id: Optional[str] = None
+
+
+@router.post("/{count_id}/zaehlen", response_model=InventoryCountLineOut, summary="Zaehlung erfassen (Soll vom Buchbestand)",
+             dependencies=SCHREIBEN["LAGER"])
+async def zaehlung_erfassen(
+    count_id: str, payload: ZaehlungIn,
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+):
+    """Zaehlzeile anlegen oder nachzaehlen; Sollbestand und Differenz rechnet der Server (LG-07)."""
+    from app.core.inventur_zaehlzeile import erfasse_zaehlzeile
+    line = erfasse_zaehlzeile(db, tenant_id, count_id, payload.article_id, payload.counted_qty,
+                              payload.batch_number, payload.bin_location_id)
+    units = count_units(db, tenant_id, [str(line.article_id)])
+    db.commit()
+    db.refresh(line)
+    return _line_response(line, units)
 
 
 @router.get("/{count_id}", response_model=InventoryCountOut, summary="Inventory count abrufen")

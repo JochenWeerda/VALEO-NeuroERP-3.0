@@ -367,9 +367,15 @@ def build_admin_zeitachsen_editor() -> dict[str, Any]:
         edit_permission="admin.zeitachsen-editor.update", bearbeiten_endpoint=None)
 
 def build_agrar_ernte_annahme_abrechnung() -> dict[str, Any]:
-    return _batch13_stamm("agrar/ernte-annahme-abrechnung", domain="agrar", title="Ernte annahme abrechnung",
+    maske = _batch13_stamm("agrar/ernte-annahme-abrechnung", domain="agrar", title="Ernte annahme abrechnung",
         entity_endpoint="/api/v1/agrar/harvest-acceptance/{entity_id}", identity_field="acceptance_number",
         edit_permission="agrar.ernte-annahme-abrechnung.update", bearbeiten_endpoint=None)
+    # EW-07 (25.12.2026): Vertragsregel, Messnachweis und Freigabe der Berechnung - bis dahin nur im Masken-Studio.
+    maske["actions"] = [*maske.get("actions", []), {
+        "key": "abrechnungssteuerung", "label": "Vertragsregeln und Freigaben", "kind": "secondary",
+        "dangerLevel": "safe", "zone": "header",
+        "navigationRoute": "/agrar/abrechnungssteuerung?acceptance_id={entity_id}"}]
+    return maske
 
 def build_agrar_kontrakte_formular() -> dict[str, Any]:
     return _batch13_stamm("agrar/kontrakte/formular", domain="agrar", title="Formular",

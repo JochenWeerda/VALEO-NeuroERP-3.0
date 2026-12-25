@@ -107,6 +107,7 @@ def _to_out(auftrag: ProduktionsAuftrag) -> ProduktionsauftragOut:
         bestands_abzug_erfolgt=auftrag.bestands_abzug_erfolgt,
         charge_id=auftrag.charge_id,
         verbrauch=auftrag.verbrauch,
+        fibu_journal_ref=auftrag.fibu_journal_ref,  # PM-14: die Spalte FiBu-Buchung blieb immer leer
         created_at=auftrag.created_at.isoformat() if auftrag.created_at else None,
     )
 
@@ -254,7 +255,8 @@ async def create_produktionsauftrag(
     return _to_out(auftrag)
 
 
-def _fertigwarenzugang(db: Session, tenant_id: str, auftrag: ProduktionsAuftrag, akteur: Optional[str]) -> dict:
+def _fertigwarenzugang(db: Session, tenant_id: str, auftrag: ProduktionsAuftrag, akteur: Optional[str],
+                       einstandspreis=None) -> dict:
     """Erzeugnis der Fertigmeldung ins Lager buchen (PM-05): Artikel aus dem Mischfutter des Rezepts, sonst dem Rezept."""
     nummer, name = None, auftrag.rezept_name
     rezept = db.query(FuttermittelRezept).filter(
@@ -271,6 +273,7 @@ def _fertigwarenzugang(db: Session, tenant_id: str, auftrag: ProduktionsAuftrag,
     return FeedInventoryLinkService(db, tenant_id).book_finished_goods(
         production_order_id=auftrag.id, artikel_nummer=(nummer or f"MF-{auftrag.id}")[:50], name=name,
         menge_t=auftrag.menge_t, chargen_id=auftrag.chargen_id, booked_by=akteur or "produktion",
+        unit_cost=einstandspreis,
     )
 
 
@@ -352,7 +355,12 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
                 raise HTTPException(status_code=409, detail={
                     "message": "Komponentenbuchung unvollstaendig - Freigabe zurueckgewiesen",
                     "uebersprungen": buchung.get("skipped") or [buchung.get("reason")]})
-            auftrag.verbrauch = snapshot
+            # PM-14: Verbrauch zum gleitenden Durchschnitt bewerten (ein Abgang aendert ihn nicht).
+            from app.core.business_time import business_today
+            from app.services.produktionsbewertung import bewerte_verbrauch
+            artikel = {str(r["einzelfutter_id"]): inv_link.ensure_article_link(str(r["einzelfutter_id"]))["article_id"]
+                       for r in snapshot}
+            auftrag.verbrauch = bewerte_verbrauch(db, tenant_id, snapshot, artikel, business_today())
             auftrag.bestands_abzug_erfolgt = True
         auftrag.freigegeben_von = payload.freigegeben_von
         auftrag.freigegeben_am = datetime.now()
@@ -369,17 +377,21 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
         )
         auftrag.bestands_abzug_erfolgt = False
 
-    # 'fertig' erzeugt die Fertigwaren-Charge; die verifizierte FiBu-Bewertung fehlt noch.
+    # 'fertig' erzeugt die Fertigwaren-Charge, bucht das Erzeugnis zum Herstellwert zu und entwirft die Umbuchung (PM-14).
     if payload.status == "fertig":
+        from app.services.produktionsbewertung import einstandspreis_je_t
         try:
             charge = chain.complete_to_charge(auftrag)
-            zugang = _fertigwarenzugang(db, tenant_id, auftrag, payload.freigegeben_von or auftrag.freigegeben_von)
+            zugang = _fertigwarenzugang(db, tenant_id, auftrag, payload.freigegeben_von or auftrag.freigegeben_von,
+                                        einstandspreis_je_t(auftrag.verbrauch, auftrag.menge_t))
         except (FeedChainError, FeedInventoryLinkError) as exc:
             db.rollback()
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         charge.produktionsprozess = {**(charge.produktionsprozess or {}), "lagerzugang": zugang}
         auftrag.fertig_am = datetime.now()
 
+        if not auftrag.fibu_journal_ref and zugang.get("article_id"):
+            auftrag.fibu_journal_ref = _produktionsbuchung(db, tenant_id, auftrag, str(zugang["article_id"]))
         # Fehlende Bewertung sichtbar melden; ohne Beleg keine FiBu-Referenz setzen.
         if not auftrag.fibu_journal_ref:
             _report_missing_production_valuation(auftrag)
@@ -388,6 +400,23 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
     db.commit()
     db.refresh(auftrag)
     return _to_out(auftrag)
+
+
+def _produktionsbuchung(db: Session, tenant_id: str, auftrag: ProduktionsAuftrag, erzeugnis_id: str) -> Optional[str]:
+    """Buchungsentwurf Bestand Erzeugnis an Bestand Rohstoffe (PM-14) - oder None, wenn Bewertung/Konto fehlt."""
+    from app.core.business_time import business_today
+    from app.services.bestandsbewertung import BuchungNichtMoeglich
+    from app.services.produktionsbewertung import entwerfe_produktionsbuchung
+
+    referenz = f"PROD-{auftrag.chargen_id}"[:50]
+    try:
+        with db.begin_nested():  # ein gescheiterter Entwurf nimmt den Abschluss nicht mit
+            return entwerfe_produktionsbuchung(
+                db, tenant_id, referenz, f"Produktion {auftrag.chargen_id} {auftrag.rezept_name}", business_today(),
+                erzeugnis_id, list(auftrag.verbrauch or []))
+    except BuchungNichtMoeglich as grund:
+        logger.warning("Produktionsabschluss %s ohne Buchungsentwurf: %s", auftrag.chargen_id, grund)
+        return None
 
 
 def _report_missing_production_valuation(auftrag: ProduktionsAuftrag) -> None:

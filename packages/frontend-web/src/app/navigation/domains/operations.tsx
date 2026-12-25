@@ -515,6 +515,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'agrar', scope: 'agrar:write' },
       },
       {
+        id: 'abrechnungssteuerung',
+        label: 'Ernte-Abrechnung: Regeln und Freigaben',
+        icon: Tractor,
+        module: '@/pages/agrar/abrechnungssteuerung',
+        preferredPath: 'agrar/abrechnungssteuerung',
+        keywords: ['vertragsregel', 'messnachweis', 'freigabe', 'abrechnung'],
+        mcp: { businessDomain: 'agrar', scope: 'agrar:write' },
+      },
+      {
         id: 'erntefenster-konfig',
         label: 'Erntefenster-Konfiguration',
         icon: Calendar,
@@ -1162,6 +1171,22 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         icon: Target,
         module: '@/pages/logistik/spediteur-rechnungen',
         preferredPath: 'logistik/spediteur-rechnungen',
+        mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
+      },
+      {
+        id: 'frachttabellen-zuordnungen',
+        label: 'Frachttabellen-Zuordnung',
+        icon: Target,
+        module: '@/pages/logistik/frachttabellen-zuordnungen',
+        preferredPath: 'logistik/frachttabellen-zuordnungen',
+        mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
+      },
+      {
+        id: 'frachttarife',
+        label: 'Frachttarife',
+        icon: Target,
+        module: '@/pages/logistik/frachttarife',
+        preferredPath: 'logistik/frachttarife',
         mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
       },
       {

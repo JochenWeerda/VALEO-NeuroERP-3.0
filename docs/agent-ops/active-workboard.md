@@ -11,6 +11,17 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
+
+LG-07 (P1): `lager/inventur` liest die Zaehlbelege (`/inventory/counts`), legt eine Inventur je Lager an (Zaehler aus
+dem Token; bis dahin scheiterte das Anlegen am Pflichtfeld `counted_by`) und erfasst Zaehlungen
+(`POST /inventory/counts/{id}/zaehlen`, Soll vom Buchbestand, `app/core/inventur_zaehlzeile.py`). LO-09 (P1): Studio-Listen
+`logistik/frachttarife` und `logistik/frachttabellen-zuordnungen`; Frachttabellen-Wege nehmen Nummer oder Zeilen-ID (Loeschen
+aus der Maske wirkte nicht), Lookup nur aktive Tabellen, Betrag dezimal auf Cent.
+PM-14 (P1): bewertete Produktion - Verbrauch zum gleitenden Durchschnitt bei der Freigabe, Erzeugnis zum Herstellwert je t,
+Buchungsentwurf Bestand Erzeugnis an Bestand Rohstoff (`app/services/produktionsbewertung.py`), fail-closed.
+EW-07 (P1): Abrechnungssteuerung als Fachroute `/agrar/abrechnungssteuerung`, aus der Ernte-Abrechnung mit Annahme erreichbar.
+
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 
 KS-02 (P1): `kontrakte/positionen` als Kontraktvergleich EK/VK je Artikel (`/kontrakte/positionen/artikel`), Preis

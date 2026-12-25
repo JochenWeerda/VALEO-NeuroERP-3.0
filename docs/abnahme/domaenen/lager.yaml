@@ -186,6 +186,7 @@ prozesse:
       - tests/test_inventory_mobile_count_booking.py::test_abweichung_wird_als_differenz_gebucht
       - tests/test_inventory_mobile_count_booking.py::test_zaehlung_ohne_abweichung_bucht_nicht
       - tests/test_bestandsbewertung_buchung.py
+      - tests/test_inventur_zaehlbeleg_pruefstand.py
     status: teilweise
     befund: >-
       Verbuchen einer Inventur ist gegen PostgreSQL belegt: Differenz wird als Bestandsbewegung gebucht, der Beleg
@@ -198,11 +199,10 @@ prozesse:
       Differenzen) und der einen Aktion "Bearbeiten" — keine Zaehlzeilen. test_inventory_counts prueft Schemata
       und teils nur bedingt (Anlegen nur bei 201) und zaehlt nicht.
       Stand 25.12.2026: Das Verbuchen der Inventurdifferenz (inventory_counts) entwirft dieselbe bewertete Hauptbuchbuchung zum gleitenden Durchschnitt wie die Korrektur (test_bestandsbewertung_buchung::test_mehrmenge_bucht_bestand_an_gegenkonto_zugang).
+      Stand 25.12.2026 (LG-07): Die Liste lager/inventur liest die Zaehlbelege selbst (/inventory/counts) und legt eine Inventur je Lager an - bis dahin schlug das Anlegen fehl, weil der Pflichtzaehler counted_by nie gesetzt wurde; jetzt kommt er aus dem Token (lokales Profil, sonst 403). Die Zeilenaktion Zaehlung erfassen nimmt Artikel (Kennung oder Artikel-Nr.), Zaehlmenge, Charge und Lagerfach; Soll und Differenz rechnet der Server aus dem Buchbestand im Lager der Inventur, Nachzaehlen ersetzt die Menge. Verbuchen bucht die Differenz, danach nimmt die Inventur keine Zaehlung mehr an (409). Fremde Inventur 404, fremder oder unbekannter Artikel 422.
     luecken:
       - text: "Bewertung je Zaehlzeile wie L3 (Einh.-Preis, Bewertungspreis, Abschlag % und Betrag) fehlt; die Differenz wird zum gleitenden Durchschnitt bewertet"
         prio: P2
-      - text: Zaehlbeleg-Erfassung in der Maske fehlt — Zeilen mit Artikel, Charge, Lagerfach, Zaehlmenge, Differenz und Verbuchen sind ueber die Oberflaeche nicht moeglich (lager/inventur Platzhalter, permanente-inventur nur Kopf)
-        prio: P1
       - text: Anlegen, Zeilen und Periodenabschluss (POST /inventory/counts, /period-close) ohne belastbaren Datenbanktest
         prio: P2
       - text: Funktionen Pruefen, Drucken und "Artikel-Konto anzeigen" der L3-Inventurmaske fehlen

@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (847 Masken).
+> Generiert aus `app/core/screen_definitions.py` (849 Masken).
 
 ## Übersicht
 
@@ -674,6 +674,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `logistik/frachtbrief` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbrief/agent-contract` |
 | `logistik/frachtbriefe` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbriefe/agent-contract` |
 | `logistik/frachttabellen` | Frachttabellen | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttabellen/agent-contract` |
+| `logistik/frachttabellen-zuordnungen` | Frachttabellen-Zuordnung | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttabellen-zuordnungen/agent-contract` |
+| `logistik/frachttarife` | Frachttarife | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttarife/agent-contract` |
 | `logistik/spediteur-rechnungen` | Spediteur-Rechnungen | logistics | mittel | — | `GET /api/v1/masks/logistik/spediteur-rechnungen/agent-contract` |
 | `logistik/tour-fracht-arbeitsraum` | Tour & Fracht | logistics | niedrig | — | `GET /api/v1/masks/logistik/tour-fracht-arbeitsraum/agent-contract` |
 | `logistik/tourenplanung` | Tourenplanung | logistics | niedrig | — | `GET /api/v1/masks/logistik/tourenplanung/agent-contract` |
@@ -2726,6 +2728,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Ernte annahme abrechnung {entity_id}.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `abrechnungssteuerung` | Vertragsregeln und Freigaben | safe | nein | `—` |
 
 ---
 
@@ -21582,7 +21590,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `lager/inventur-liste` — Inventur
 
-**Zweck:** Inventur: Eintraege finden und Details oeffnen.
+**Zweck:** Inventur: Zaehlbeleg je Lager anlegen, Artikel mit Charge und Lagerfach zaehlen (Soll und Differenz rechnet der Server aus dem Buchbestand), Positionen pruefen und die Differenzen bewertet verbuchen.
 
 | | |
 |---|---|
@@ -21594,7 +21602,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/inventory/inventur`
+- `list` → `/api/v1/inventory/counts/`
 
 **MCP-Tools (Domäne):**
 
@@ -21612,6 +21620,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Inventur anlegen | safe | nein | `/api/v1/inventory/counts/` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
@@ -22936,6 +22945,86 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `anlegen` | Tabelle speichern | safe | nein | `/api/v1/logistik/frachttabellen/actions/anlegen` |
 | `position` | Position anlegen | safe | nein | `—` |
+
+---
+
+### `logistik/frachttabellen-zuordnungen` — Frachttabellen-Zuordnung
+
+**Zweck:** Festlegen, welche Frachttabelle (Staffel) fuer eine Frachtklasse und Frachtgruppe gilt.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/logistik/frachttabellen-zuordnungen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/logistik/frachttabellen-zuordnungen/agent-contract` |
+| Readiness | `GET /api/v1/masks/logistik/frachttabellen-zuordnungen/readiness` |
+| Rollout-Route | `/mask-rollout/logistik__frachttabellen-zuordnungen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/logistik/frachttabellen/zuordnungen`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Frachttabelle gilt fuer Frachtklasse A und Gruppe Getreide?
+- Welche Zuordnungen laufen dieses Jahr aus?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Zuordnung anlegen | safe | nein | `/api/v1/logistik/frachttabellen/zuordnungen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `logistik/frachttarife` — Frachttarife
+
+**Zweck:** Frachttarife der Spediteure pflegen, aus denen der Frachtauftrag die Fracht ermittelt.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/logistik/frachttarife/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/logistik/frachttarife/agent-contract` |
+| Readiness | `GET /api/v1/masks/logistik/frachttarife/readiness` |
+| Rollout-Route | `/mask-rollout/logistik__frachttarife/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/logistik/freight-tariffs`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Tarife hat die Spedition Meyer?
+- Lege einen Tarif fuer Zone 26 nach 49 an.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Tarif anlegen | safe | nein | `/api/v1/logistik/freight-tariffs` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 

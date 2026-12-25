@@ -381,6 +381,11 @@
       "source": "navigation"
     },
     {
+      "module": "@/pages/agrar/abrechnungssteuerung",
+      "path": "agrar/abrechnungssteuerung",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/agrar/annahmen-qualitaet-nachtrag",
       "path": "agrar/annahmen-qualitaet-nachtrag",
       "source": "alias"
@@ -4436,6 +4441,16 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/logistik/frachttabellen-zuordnungen",
+      "path": "logistik/frachttabellen-zuordnungen",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/logistik/frachttarife",
+      "path": "logistik/frachttarife",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/logistik/spediteur-rechnungen",
       "path": "logistik/spediteur-rechnungen",
       "source": "alias"
@@ -5882,6 +5897,7 @@
     }
   ],
   "searchKeys": [
+    "acceptance_id",
     "angebot",
     "articleId",
     "articleName",

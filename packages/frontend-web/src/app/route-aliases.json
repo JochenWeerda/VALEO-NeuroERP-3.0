@@ -1661,6 +1661,14 @@
       "path": "logistik/spediteur-rechnungen"
     },
     {
+      "module": "@/pages/logistik/frachttabellen-zuordnungen",
+      "path": "logistik/frachttabellen-zuordnungen"
+    },
+    {
+      "module": "@/pages/logistik/frachttarife",
+      "path": "logistik/frachttarife"
+    },
+    {
       "module": "@/pages/logistik/tourenplanung",
       "path": "logistik/tourenplanung"
     },
@@ -2923,6 +2931,10 @@
     {
       "module": "@/pages/agrar/ernte-annahme-abrechnung",
       "path": "agrar/ernte-annahme-abrechnung"
+    },
+    {
+      "module": "@/pages/agrar/abrechnungssteuerung",
+      "path": "agrar/abrechnungssteuerung"
     },
     {
       "module": "@/pages/agrar/ernte-annahme-energiemais",

@@ -335,6 +335,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `procurement_match_service` | Beschaffungs-Abgleich / 3-Wege-Match (DOM-PROC-004). |
 | `procurement_service` | Service layer for Einkauf/Procurement domain. |
 | `production_control_service` | Tenant-scoped production control projection over canonical ERP sources. |
+| `produktionsbewertung` | PM-14: Bewertete Produktion - Rohstoffe zum gleitenden Durchschnitt, Erzeugnis zum Rohstoffwert. |
 | `prompt_pack_registry` | Prompt Pack Registry -- NC-G5 |
 | `psm_fristen` | Pflanzenschutz-Fristen und ihre Wirkung im Verkaufsbeleg (ADR artikelvarianten-katalogquellen-20261215, 23; K2). |
 | `psm_sachkunde` | PSM-Abgabe mit Sachkundepruefung (Paragraf 23 Abs. 1 PflSchG; Schritt P1, Auftrag 17.12.2026). |

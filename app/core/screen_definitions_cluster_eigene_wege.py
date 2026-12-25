@@ -122,6 +122,89 @@ def build_logistik_spediteur_rechnungen() -> dict[str, Any]:
     )
 
 
+def build_logistik_frachttabellen_zuordnungen() -> dict[str, Any]:
+    """LO-09 (25.12.2026): welche Frachttabelle fuer Frachtklasse x Frachtgruppe x Versandart gilt.
+
+    Bis dahin nur per API anlegbar; der Server prueft die Tabelle (aktiv, eigener Mandant) und die Gueltigkeit.
+    """
+    endpoint = "/api/v1/logistik/frachttabellen/zuordnungen"
+    anlegen = {
+        "key": "anlegen", "label": "Zuordnung anlegen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+        "permission": "logistics:write", "commandEndpoint": endpoint, "method": "POST", "forbiddenForAgents": True,
+        "inputFields": [
+            {"key": "frachtklasse", "label": "Frachtklasse", "type": "text", "required": True},
+            {"key": "frachtgruppe", "label": "Frachtgruppe", "type": "text", "required": True},
+            {"key": "versandart", "label": "Versandart (leer = alle)", "type": "text"},
+            {"key": "tabelle_nr", "label": "Frachttabelle", "type": "select", "required": True,
+             "optionsSource": {"endpoint": "/api/v1/logistik/frachttabellen", "valueKey": "tabelle_nr",
+                               "labelKey": "bezeichnung"}},
+            {"key": "gueltig_ab", "label": "Gueltig ab", "type": "date"},
+            {"key": "gueltig_bis", "label": "Gueltig bis", "type": "date"},
+            {"key": "sperre", "label": "Gesperrt", "type": "boolean"},
+        ],
+    }
+    loeschen = {
+        "key": "loeschen", "label": "Zuordnung loeschen", "dangerLevel": "critical",
+        "permission": "logistics.frachttabelle.delete", "commandEndpoint": endpoint + "/{entity_id}",
+        "method": "DELETE", "requiresConfirmation": True, "forbiddenForAgents": True,
+    }
+    return build_stamm_list_screen(
+        screen_id="logistik/frachttabellen-zuordnungen", domain="logistics", bundle="logistik", table_profile="inventory",
+        title="Frachttabellen-Zuordnung", subtitle="Frachtklasse x Frachtgruppe x Versandart auf eine Frachttabelle",
+        endpoint=endpoint,
+        columns=[text("frachtklasse", "Frachtklasse", "primary"), text("frachtgruppe", "Frachtgruppe", "primary"),
+                 text("versandart", "Versandart", "secondary"), text("tabelle_nr", "Frachttabelle", "primary"),
+                 datum("gueltig_ab", "Gueltig ab", "secondary"), datum("gueltig_bis", "Gueltig bis", "secondary"),
+                 janein("sperre", "Gesperrt", "tertiary")],
+        actions=[anlegen, _EXPORT], row_actions=[loeschen], row_route=None,
+        purpose="Festlegen, welche Frachttabelle (Staffel) fuer eine Frachtklasse und Frachtgruppe gilt.",
+        prompts=["Welche Frachttabelle gilt fuer Frachtklasse A und Gruppe Getreide?",
+                 "Welche Zuordnungen laufen dieses Jahr aus?"],
+        no_workflow="Stammzuordnung ohne eigenen Ablauf; die Frachtermittlung liest sie.",
+    )
+
+
+def build_logistik_frachttarife() -> dict[str, Any]:
+    """LO-09 (25.12.2026): Frachttarife der Spediteure anlegen und stornieren - bis dahin nur per API.
+
+    Der Frachtauftrag liest diese Tarife (Fracht ermitteln: Zone, Gewichtsstaffel, Preis je 100 kg, Mindestfracht).
+    """
+    endpoint = "/api/v1/logistik/freight-tariffs"
+    anlegen = {
+        "key": "anlegen", "label": "Tarif anlegen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+        "permission": "logistics:write", "commandEndpoint": endpoint, "method": "POST", "forbiddenForAgents": True,
+        "inputFields": [
+            {"key": "carrier_id", "label": "Spediteur (Lieferanten-Nr.)", "type": "text", "required": True},
+            {"key": "zone_from", "label": "Zone von (PLZ-Bereich)", "type": "text"},
+            {"key": "zone_to", "label": "Zone nach (PLZ-Bereich)", "type": "text"},
+            {"key": "weight_from_kg", "label": "Gewicht ab kg", "type": "number", "required": True},
+            {"key": "weight_to_kg", "label": "Gewicht bis kg", "type": "number", "required": True},
+            {"key": "price_per_100kg", "label": "Preis je 100 kg EUR", "type": "number", "required": True},
+            {"key": "min_charge", "label": "Mindestfracht EUR", "type": "number"},
+        ],
+    }
+    stornieren = {
+        "key": "stornieren", "label": "Tarif stornieren", "dangerLevel": "critical",
+        "permission": "logistics:write", "commandEndpoint": endpoint + "/{entity_id}/cancel", "method": "POST",
+        "requiresConfirmation": True, "forbiddenForAgents": True,
+        "inputFields": [{"key": "grund", "label": "Grund", "type": "text", "required": True}],
+    }
+    return build_stamm_list_screen(
+        screen_id="logistik/frachttarife", domain="logistics", bundle="logistik", table_profile="inventory",
+        title="Frachttarife", subtitle="Tarife der Spediteure je Zone und Gewichtsstaffel",
+        endpoint=endpoint,
+        columns=[text("carrier_id", "Spediteur", "primary"), text("zone_from", "Zone von", "secondary"),
+                 text("zone_to", "Zone nach", "secondary"), menge("weight_from_kg", "Ab kg", prioritaet="secondary"),
+                 menge("weight_to_kg", "Bis kg", prioritaet="secondary"),
+                 betrag("price_per_100kg", "EUR je 100 kg", summe=False, prioritaet="primary"),
+                 betrag("min_charge", "Mindestfracht EUR", summe=False, prioritaet="tertiary"), status()],
+        actions=[anlegen, _EXPORT], row_actions=[stornieren], row_route=None,
+        purpose="Frachttarife der Spediteure pflegen, aus denen der Frachtauftrag die Fracht ermittelt.",
+        prompts=["Welche Tarife hat die Spedition Meyer?", "Lege einen Tarif fuer Zone 26 nach 49 an."],
+        no_workflow="Stammliste; ein stornierter Tarif bleibt sichtbar und wirkt nicht mehr.",
+    )
+
+
 def build_schaeden_meldungen() -> dict[str, Any]:
     return _liste(
         screen_id="schaeden/meldung", domain="qualitaet", bundle="schaeden", title="Schadensmeldungen",
@@ -156,6 +239,8 @@ CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "kontrakte/kontraktklassen": build_kontrakte_kontraktklassen,
     "logistik/frachtbriefe": build_logistik_frachtbriefe,
     "logistik/spediteur-rechnungen": build_logistik_spediteur_rechnungen,
+    "logistik/frachttabellen-zuordnungen": build_logistik_frachttabellen_zuordnungen,
+    "logistik/frachttarife": build_logistik_frachttarife,
     "schaeden/meldung": build_schaeden_meldungen,
     "workflows/supervisor": build_workflows_supervisor,
 }

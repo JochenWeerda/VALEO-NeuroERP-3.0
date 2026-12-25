@@ -316,6 +316,7 @@ class FeedInventoryLinkService:
         menge_t: Decimal,
         chargen_id: str,
         booked_by: str,
+        unit_cost: Decimal | None = None,
     ) -> dict[str, Any]:
         """Zugang des hergestellten Erzeugnisses mit Charge ins Lager der Komponentenbuchung (Abnahme PM-05).
 
@@ -339,6 +340,7 @@ class FeedInventoryLinkService:
                 reference_number=f"FP{production_order_id.replace('-', '')[:24]}E",
                 notes=f"Produktion {production_order_id}: Zugang {name} {float(qty):.3f}t",
                 charge=chargen_id, booking_user=booked_by, auto_created=True, tenant_id=self.tenant_id,
+                unit_cost=unit_cost,  # PM-14: Einstandspreis = Rohstoffwert je t; ohne Bewertung None
                 source_document_type="feed_production", source_document_id=f"{production_order_id}:erzeugnis",
                 buchungsschluessel=f"futter:{production_order_id}:erzeugnis:in", commit=False,
             )

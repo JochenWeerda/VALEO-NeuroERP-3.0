@@ -872,11 +872,9 @@
       "version": "1.0.0"
     },
     "agrar/ernte-annahme-abrechnung": {
-      "definition_hash": "30936b4349b234eca75b8ad2bc1eda88063a855f994ddb92c034f43145e7824e",
+      "definition_hash": "98a304612f61b2a2a65c10a7ec24d97566e06d9601e0eb5225293f3fc0aa8b0e",
       "gates_passed": [
         "A",
-        "B",
-        "C",
         "E"
       ],
       "studio_draft_clean": true,
@@ -6720,7 +6718,7 @@
       "version": "1.0.0"
     },
     "lager/inventur-liste": {
-      "definition_hash": "274934b84c0d5d603ffb969309b95b6b10bf9c35c317bb503a40703d5bfbfeaa",
+      "definition_hash": "422cfd4df4039573dd26bd3c3be7f055b4c759f604f7fb636387beb3f1e868e2",
       "gates_passed": [
         "A",
         "B",
@@ -6940,6 +6938,28 @@
     },
     "logistik/frachttabellen": {
       "definition_hash": "d84c8d514e41ef4a8258391dc37bd54cb644c57fc9025433d431affc79757cbf",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "logistik/frachttabellen-zuordnungen": {
+      "definition_hash": "ef43f4ff3905f08382fdba5076b5718c75a220996c47a3a7341cbbb015d60203",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "logistik/frachttarife": {
+      "definition_hash": "4e4c116fb7622db08b9540f5cfefaa8d4e2ed331aa390f4138c145c879d29986",
       "gates_passed": [
         "A",
         "B",

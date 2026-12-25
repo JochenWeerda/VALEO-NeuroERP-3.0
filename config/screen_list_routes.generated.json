@@ -365,6 +365,8 @@
     "lager/terminal": "/lager/terminal",
     "lager/umlagerung": "/lager/umlagerung",
     "logistik/frachtbriefe": "/logistik/frachtbriefe",
+    "logistik/frachttabellen-zuordnungen": "/logistik/frachttabellen-zuordnungen",
+    "logistik/frachttarife": "/logistik/frachttarife",
     "logistik/spediteur-rechnungen": "/logistik/spediteur-rechnungen",
     "mahnwesen/mahnlauf": "/finance/dunning",
     "management/executive-dashboard": "/management/executive-dashboard",

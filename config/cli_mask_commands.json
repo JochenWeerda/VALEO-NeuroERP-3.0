@@ -566,7 +566,10 @@
   "mask:lager/foreign-goods-queue:transfer",
   "mask:lager/fremdware:complete",
   "mask:lager/fremdware:transfer",
+  "mask:lager/inventur-liste:anlegen",
   "mask:lager/inventur-liste:positionen",
+  "mask:lager/inventur-liste:verbuchen",
+  "mask:lager/inventur-liste:zaehlen",
   "mask:lager/inventur-nebenlaeufe:apply",
   "mask:lager/inventur-nebenlaeufe:approve",
   "mask:lager/inventur-nebenlaeufe:create_control",
@@ -585,9 +588,13 @@
   "mask:lager/umlagerung:anlegen",
   "mask:lager/umlagerung:buchen",
   "mask:lager/umlagerung:positionen",
+  "mask:logistik/frachttabellen-zuordnungen:anlegen",
+  "mask:logistik/frachttabellen-zuordnungen:loeschen",
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
   "mask:logistik/frachttabellen:position",
+  "mask:logistik/frachttarife:anlegen",
+  "mask:logistik/frachttarife:stornieren",
   "mask:logistik/spediteur-rechnungen:anlegen",
   "mask:logistik/tour-fracht-arbeitsraum:storno",
   "mask:logistik/tourenplanung:aendern",
@@ -676,7 +683,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 779,
+  "kein_endpunkt": 782,
   "pfadparameter": 16
  }
 }
