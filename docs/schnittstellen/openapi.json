@@ -68035,8 +68035,15 @@
             "type": "array"
           },
           "tenant_id": {
-            "title": "Tenant Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
           },
           "wirtschaftsjahr": {
             "title": "Wirtschaftsjahr",
@@ -68044,7 +68051,6 @@
           }
         },
         "required": [
-          "tenant_id",
           "wirtschaftsjahr",
           "ernte_art",
           "bezeichnung"
