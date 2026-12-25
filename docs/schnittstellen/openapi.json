@@ -147768,6 +147768,7 @@
             "type": "string"
           },
           "decided_by": {
+            "default": "",
             "title": "Decided By",
             "type": "string"
           },
@@ -147814,7 +147815,6 @@
           "lot_id",
           "protocol_id",
           "decision",
-          "decided_by",
           "decided_at"
         ],
         "title": "QualityReleaseDecision",
@@ -232922,7 +232922,7 @@
     },
     "/api/v1/agrar/quality-lots/{lot_id}/release-decision": {
       "post": {
-        "description": "Freigabeentscheidung persistieren und ops_chargen.qualitaetsstatus synchronisieren.",
+        "description": "Freigabeentscheidung persistieren und ops_chargen.qualitaetsstatus synchronisieren.\n\nPM-11: Entscheider aus dem geprueften Token (nie aus dem Body), Grund Pflicht fuer Freigabe und Sperre,\nSpur je Charge in ``ops_chargen_audit`` - Grundlage der Vier-Augen-Pruefung der Massenfreigabe.",
         "operationId": "create_release_decision_api_v1_agrar_quality_lots__lot_id__release_decision_post",
         "parameters": [
           {
@@ -260425,6 +260425,19 @@
             "required": true,
             "schema": {
               "title": "Charge Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Loeschgrund (Audit)",
+            "in": "query",
+            "name": "grund",
+            "required": true,
+            "schema": {
+              "description": "Loeschgrund (Audit)",
+              "maxLength": 500,
+              "minLength": 5,
+              "title": "Grund",
               "type": "string"
             }
           }

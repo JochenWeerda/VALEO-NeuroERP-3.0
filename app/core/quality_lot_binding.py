@@ -39,7 +39,7 @@ class QualityReleaseDecision(BaseModel):
     lot_id: str
     protocol_id: str
     decision: Literal["approve", "reject", "hold"]
-    decided_by: str
+    decided_by: str = ""  # setzt der Server aus dem geprueften Token (PM-11)
     decided_at: str
     reason: str | None = None
     price_deduction_applied_pct: float = 0.0

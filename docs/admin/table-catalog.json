@@ -16883,6 +16883,7 @@
             "app/api/v1/endpoints/sales_reports.py",
             "app/api/v1/endpoints/sustainability.py",
             "app/api/v1/endpoints/zusammenfassende_meldung.py",
+            "app/core/chargen_freigabe.py",
             "app/core/dms_ocr_contracts.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/rohertrag_vorgang.py",
@@ -36393,6 +36394,7 @@
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/mask_actions.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
+            "app/core/chargen_freigabe.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/l3c_models.py",
@@ -43598,6 +43600,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/export_service.py",
+            "app/api/v1/endpoints/quality_lot_binding.py",
             "app/domains/operations/models.py",
             "app/infrastructure/models/futtermittel_models.py",
             "app/services/feed_production_chain_service.py"
@@ -43667,17 +43670,11 @@
           "primary_key": [
             "id"
           ],
-          "screens": [
-            "charge/mischung",
-            "charge/qualitaets-freigabe",
-            "charge/rueckruf",
-            "charge/stamm",
-            "charge/teilung",
-            "charge/zusammenfuehrung",
-            "lager/charge"
+          "read_by": [
+            "app/core/chargen_freigabe.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/charges.py"
+            "app/core/chargen_freigabe.py"
           ]
         },
         "ops_compliance_items": {
@@ -45611,6 +45608,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/chargen_freigabe.py",
             "app/domains/operations/models.py"
           ]
         },

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -19,8 +19,9 @@ from ....core.quality_lot_binding import (
     LotQualityProfile,
     QualityReleaseDecision,
 )
-from app.api.v1.schemas.base import BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.core import chargen_freigabe
+from app.core.akteur import gepruefter_akteur_aus_request
 
 router = APIRouter(prefix="/agrar/quality-lots", tags=["agrar", "quality"])
 
@@ -166,10 +167,19 @@ async def get_lot(
 async def create_release_decision(
     lot_id: str,
     decision: QualityReleaseDecision,
+    request: Request,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Freigabeentscheidung persistieren und ops_chargen.qualitaetsstatus synchronisieren."""
+    """Freigabeentscheidung persistieren und ops_chargen.qualitaetsstatus synchronisieren.
+
+    PM-11: Entscheider aus dem geprueften Token (nie aus dem Body), Grund Pflicht fuer Freigabe und Sperre,
+    Spur je Charge in ``ops_chargen_audit`` - Grundlage der Vier-Augen-Pruefung der Massenfreigabe.
+    """
+    akteur = gepruefter_akteur_aus_request(request)
+    grund = (decision.reason or "").strip()
+    if decision.decision in ("approve", "reject") and len(grund) < 5:
+        raise HTTPException(status_code=422, detail="Freigabe und Sperre brauchen einen Grund (mindestens 5 Zeichen)")
     _ensure_tables(db)
     lot_row = db.execute(
         text("SELECT * FROM domain_ops.quality_lot_profiles WHERE lot_id = :lid AND tenant_id = :tid"),
@@ -178,7 +188,7 @@ async def create_release_decision(
     if not lot_row:
         raise HTTPException(status_code=404, detail="Lot not found")
 
-    decision = decision.model_copy(update={"lot_id": lot_id})
+    decision = decision.model_copy(update={"lot_id": lot_id, "decided_by": akteur})
     rec_id = str(uuid.uuid4())
 
     db.execute(
@@ -224,6 +234,14 @@ async def create_release_decision(
     chargen_status_map = {"approve": "freigegeben", "reject": "gesperrt", "hold": "quarantaene"}
     chargen_status = chargen_status_map.get(decision.decision)
     if chargen_status:
+        vorher = db.execute(
+            text("""
+                SELECT id, qualitaetsstatus FROM domain_ops.ops_chargen
+                WHERE chargen_id = :cid AND tenant_id = :tid
+                FOR UPDATE
+            """),
+            {"cid": lot_id, "tid": tenant_id},
+        ).fetchall()
         db.execute(
             text("""
                 UPDATE domain_ops.ops_chargen
@@ -232,6 +250,12 @@ async def create_release_decision(
             """),
             {"qs": chargen_status, "cid": lot_id, "tid": tenant_id},
         )
+        for charge_id, alt in vorher:
+            chargen_freigabe.schreibe_audit(
+                db, tenant_id=tenant_id, charge_id=str(charge_id), aktion=chargen_freigabe.QUALITAETSENTSCHEID,
+                alt=alt, neu=chargen_status, akteur=akteur,
+                grund=f"{grund or decision.decision} (Pruefprotokoll {decision.protocol_id})",
+            )
 
     db.commit()
     return decision

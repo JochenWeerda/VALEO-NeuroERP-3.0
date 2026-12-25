@@ -13,6 +13,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 ## M4-LO02-FAHRERSTAMM-20261225 — zur CI-Abnahme, Claude (M4)
 
+Zweite Haelfte im selben Zweig — PM-11 (zwei P1): Chargenfreigabe nur mit Prueflauf. PATCH/PUT setzen weder
+Qualitaetsstatus noch Freigabedatum noch Status freigegeben (409); die Freigabeentscheidung nimmt den Entscheider aus
+dem Token, verlangt einen Grund und schreibt `quality_decision` in `ops_chargen_audit`; die Massenfreigabe lehnt
+dieselbe Person ab (Vier-Augen). Loeschen verlangt einen Grund, hinterlaesst eine Spur und sperrt Chargen mit
+Lagerbewegung, Beleg, Wareneingang oder Laborauftrag (`app/core/chargen_freigabe.py`,
+`tests/test_chargen_freigabe_pruefstand.py`).
+
 LO-02 (P1): Fahrer im Browser anlegen und aendern. Der Fahrerstamm `transporte/fahrer-detail` legt ueber
 `POST /api/v1/transporte/fahrer` an (Pflicht: Name, Fuehrerschein) und aendert ueber `PATCH /api/v1/transporte/fahrer/{id}`;
 `/transporte/fahrer/neu` oeffnet die Anlage, `/transporte/fahrer/:id` den Stamm, „Neuer Fahrer" navigiert dorthin statt

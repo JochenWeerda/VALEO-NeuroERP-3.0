@@ -16,12 +16,11 @@ from app.domains.operations.repository import ChargeRepository
 from app.domains.operations.models import ChargeStatus
 from app.middleware.odata_adapter import apply_odata
 from app.core.tenant import get_tenant_id
-from app.core.uuid7 import uuid7
-from sqlalchemy import text
 
 from app.api.v1.schemas.base import BaseSchema, TypedObjectOut
 from pydantic import ConfigDict as _ConfigDict
 from app.core.akteur import gepruefter_akteur_aus_request
+from app.core import chargen_freigabe
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 
@@ -267,6 +266,8 @@ async def create_charge(
             status_code=409, detail="Charge with this chargen_id already exists"
         )
 
+    if data.qualitaetsstatus == ChargeStatus.FREIGEGEBEN.value:
+        raise HTTPException(status_code=422, detail="Neue Charge beginnt in Pruefung; Freigabe nur ueber die Freigabeentscheidung")
     payload = data.model_dump()
     payload["eingang"] = _parse_iso_datetime(payload["eingang"])
     if payload.get("herstellungsdatum"):
@@ -287,8 +288,7 @@ async def update_charge(
 ) -> dict:
     repo = ChargeRepository(db, tenant_id)
     payload = data.model_dump(exclude_unset=True)
-    if "freigabe_datum" in payload and payload["freigabe_datum"]:
-        payload["freigabe_datum"] = _parse_iso_datetime(payload["freigabe_datum"])
+    chargen_freigabe.pruefe_aenderung(payload)
     if "herstellungsdatum" in payload and payload["herstellungsdatum"]:
         payload["herstellungsdatum"] = _parse_iso_datetime(payload["herstellungsdatum"])
     if "mhd" in payload and payload["mhd"]:
@@ -367,25 +367,22 @@ async def bulk_release_charges(
             detail={"message": "Qualitaetsfreigabe fehlt", "charge_ids": blocked},
         )
     actor = gepruefter_akteur_aus_request(request)
+    entscheider = chargen_freigabe.qualitaetsentscheider(db, tenant_id=tenant_id, charge_ids=[row.id for row in rows])
+    selbst = [row.id for row in rows if entscheider.get(row.id) == actor]
+    if selbst:
+        raise HTTPException(
+            status_code=409,
+            detail={"message": "Vier-Augen: Qualitaetsentscheid und Freigabe durch dieselbe Person", "charge_ids": selbst},
+        )
     released_at = datetime.utcnow()
     for row in rows:
         old_status = row.status
         row.status = ChargeStatus.FREIGEGEBEN.value
         row.freigabe_datum = released_at
         row.updated_by = actor
-        db.execute(
-            text("""INSERT INTO domain_ops.ops_chargen_audit
-                (id, tenant_id, charge_id, action, old_value, new_value, actor, reason)
-                VALUES (:id,:tid,:charge_id,'bulk_release',:old_value,:new_value,:actor,:reason)"""),
-            {
-                "id": str(uuid7()),
-                "tid": tenant_id,
-                "charge_id": row.id,
-                "old_value": old_status,
-                "new_value": ChargeStatus.FREIGEGEBEN.value,
-                "actor": actor,
-                "reason": body.reason,
-            },
+        chargen_freigabe.schreibe_audit(
+            db, tenant_id=tenant_id, charge_id=row.id, aktion="bulk_release", alt=old_status,
+            neu=ChargeStatus.FREIGEGEBEN.value, akteur=actor, grund=body.reason,
         )
     db.commit()
     return {
@@ -403,12 +400,15 @@ async def bulk_release_charges(
     summary="Charge löschen", dependencies=SCHREIBEN["LAGER"])
 async def delete_charge(
     charge_id: str,
+    request: Request,
+    grund: str = Query(..., min_length=5, max_length=500, description="Loeschgrund (Audit)"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
     repo = ChargeRepository(db, tenant_id)
+    akteur = gepruefter_akteur_aus_request(request)
     try:
-        if not repo.delete(charge_id):
+        if not repo.delete(charge_id, akteur=akteur, grund=grund):
             raise HTTPException(status_code=404, detail="Charge not found")
     except ValueError as fehler:
         raise HTTPException(status_code=409, detail=str(fehler)) from fehler
