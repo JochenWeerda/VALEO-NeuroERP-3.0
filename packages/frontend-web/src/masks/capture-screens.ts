@@ -168,8 +168,7 @@ export const versandAvisScreen = {
         {
           "key": "menge",
           "label": "Menge",
-          "type": "number",
-          "min": 0
+          "type": "number"
         },
         {
           "key": "mengeneinheit",

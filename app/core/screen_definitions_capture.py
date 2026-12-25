@@ -69,7 +69,7 @@ def build_versand_avis_screen_definition() -> dict[str, Any]:
                  {"key": "avis_datum", "label": "Avis-Datum", "type": "date", "required": True},
                  {"key": "lieferdatum_erwartet", "label": "Erwartetes Lieferdatum", "type": "date"},
                  {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text"},
-                 {"key": "menge", "label": "Menge", "type": "number", "min": 0},
+                 {"key": "menge", "label": "Menge", "type": "number"},
                  {"key": "mengeneinheit", "label": "Mengeneinheit", "type": "text"},
                  {"key": "notiz", "label": "Notiz", "type": "textarea"}]},
         ],

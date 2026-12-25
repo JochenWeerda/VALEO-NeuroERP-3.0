@@ -5179,7 +5179,6 @@
       {
        "key": "menge",
        "label": "Menge",
-       "min": 0,
        "type": "number"
       },
       {

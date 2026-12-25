@@ -39,15 +39,7 @@ _LOT_UNAVAILABLE = "Chargendienst vorübergehend nicht verfügbar"
 
 # ── Reason Codes ────────────────────────────────────────────────
 
-REASON_CODES = {
-    "schwund": "Lagerschwund",
-    "bruch": "Bruch / Beschädigung",
-    "mhd_verfall": "MHD-Verfall / Ablauf",
-    "diebstahl": "Diebstahl / Verlust",
-    "messdifferenz": "Messdifferenz / Zählfehler",
-    "qualitaetsmangel": "Qualitätsmangel",
-    "sonstige": "Sonstige Korrektur",
-}
+from app.core.bestandskorrektur_gruende import REASON_CODES  # noqa: E402 - eine Quelle mit der Maske (LG-04)
 
 # SKR03 default accounts
 DEFAULT_ACCOUNTS = {

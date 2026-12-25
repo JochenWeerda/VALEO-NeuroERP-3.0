@@ -1189,7 +1189,7 @@ def build_lager_auslagerung_screen_definition() -> dict[str, Any]:
 
 def build_lager_bestandskorrektur_screen_definition() -> dict[str, Any]:
     """LG-04 (25.12.2026): Korrekturbuchungen statt der Bestandsliste, mit Erfassung und Storno."""
-    from app.api.v1.endpoints.inventory_operations import REASON_CODES
+    from app.core.bestandskorrektur_gruende import REASON_CODES
 
     columns = [
         {"key": "buchungsdatum", "label": "Buchungsdatum", "type": "date", "sortable": True, "width": 120},
