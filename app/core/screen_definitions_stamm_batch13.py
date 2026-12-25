@@ -8,13 +8,23 @@ from app.core.screen_definitions_intake_weighing import (
     build_intake_registration,
     build_intake_rohware,
 )
-
+from app.core.screen_kopffelder_batch13 import KOPFFELDER
 from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_export_action
 from app.core.stamm_object_page_parent import (
     build_stamm_object_page,
     stamm_entity_source,
     stamm_kopf_tab,
 )
+
+
+def _bearbeitbare_felder(endpoint: str, kopf: list[dict[str, Any]], identity_field: str) -> list[dict[str, Any]]:
+    """Eingabefelder der Bearbeiten-Aktion: nur Kopffelder, die der Aenderungsweg annimmt."""
+    if endpoint.startswith("/api/v1/articles/"):
+        from app.core.screen_definitions_stamm import ARTIKEL_BEARBEITEN_FELDER
+
+        erlaubt = set(ARTIKEL_BEARBEITEN_FELDER) - {identity_field}
+        return [f for f in kopf if f["key"] in erlaubt]
+    return [f for f in kopf if f["key"] == "bezeichnung"]
 
 
 def _batch13_stamm(
@@ -27,19 +37,23 @@ def _batch13_stamm(
     edit_permission: str,
     bearbeiten_endpoint: str | None = None,
 ) -> dict[str, Any]:
-    kopf = [
-        {"key": identity_field, "label": "Kennung", "type": "text"},
-        {"key": "bezeichnung", "label": "Bezeichnung", "type": "text"},
-        {"key": "status", "label": "Status", "type": "text", "readOnly": True},
-    ]
+    felder = KOPFFELDER.get(screen_id)
+    if felder is None:
+        # Altlast (config/mask_field_contract_altlast.json): Quelle fachlich unpassend, Kopf bleibt Platzhalter.
+        kopf = [
+            {"key": identity_field, "label": "Kennung", "type": "text"},
+            {"key": "bezeichnung", "label": "Bezeichnung", "type": "text"},
+            {"key": "status", "label": "Status", "type": "text", "readOnly": True},
+        ]
+    else:
+        kopf = [{"key": key, "label": label, "type": "text"} for key, label in felder]
     overrides: dict[str, Any] | None = None
     if bearbeiten_endpoint:
+        eingaben = _bearbeitbare_felder(bearbeiten_endpoint, kopf, identity_field)
         overrides = {
             "commandEndpoint": bearbeiten_endpoint,
             "method": "POST",
-            "inputFields": [
-                {"key": "bezeichnung", "label": "Bezeichnung", "type": "text"},
-            ],
+            "inputFields": [{"key": f["key"], "label": f["label"], "type": "text"} for f in eingaben],
         }
     return build_stamm_object_page(
         screen_id=screen_id,
@@ -133,7 +147,7 @@ def build_admin_backup_restore() -> dict[str, Any]:
 
 def build_admin_berechtigungen_matrix() -> dict[str, Any]:
     return _batch13_stamm("admin/berechtigungen-matrix", domain="admin", title="Berechtigungen matrix",
-        entity_endpoint="/api/v1/admin/report-permissions/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/admin/report-permissions/{entity_id}", identity_field="report_key",
         edit_permission="admin.berechtigungen-matrix.update", bearbeiten_endpoint=None)
 
 def build_admin_branches() -> dict[str, Any]:
@@ -349,12 +363,12 @@ def build_admin_workflow_editor() -> dict[str, Any]:
 
 def build_admin_zeitachsen_editor() -> dict[str, Any]:
     return _batch13_stamm("admin/zeitachsen-editor", domain="admin", title="Zeitachsen editor",
-        entity_endpoint="/api/v1/workflow/cockpit/processes/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/workflow/cockpit/processes/{entity_id}", identity_field="process_key",
         edit_permission="admin.zeitachsen-editor.update", bearbeiten_endpoint=None)
 
 def build_agrar_ernte_annahme_abrechnung() -> dict[str, Any]:
     return _batch13_stamm("agrar/ernte-annahme-abrechnung", domain="agrar", title="Ernte annahme abrechnung",
-        entity_endpoint="/api/v1/agrar/harvest-acceptance/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/agrar/harvest-acceptance/{entity_id}", identity_field="acceptance_number",
         edit_permission="agrar.ernte-annahme-abrechnung.update", bearbeiten_endpoint=None)
 
 def build_agrar_kontrakte_formular() -> dict[str, Any]:
@@ -364,7 +378,7 @@ def build_agrar_kontrakte_formular() -> dict[str, Any]:
 
 def build_agrar_lieferschein_erstellen() -> dict[str, Any]:
     return _batch13_stamm("agrar/lieferschein-erstellen", domain="agrar", title="Lieferschein erstellen",
-        entity_endpoint="/api/v1/einkauf/lieferscheine/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/einkauf/lieferscheine/{entity_id}", identity_field="lieferschein_nr",
         edit_permission="agrar.lieferschein-erstellen.update", bearbeiten_endpoint=None)
 
 def build_agrar_maschinen_formular() -> dict[str, Any]:
@@ -389,17 +403,17 @@ def build_agrar_probenehmer_stamm() -> dict[str, Any]:
 
 def build_agrar_saatgut_abrechnung() -> dict[str, Any]:
     return _batch13_stamm("agrar/saatgut/abrechnung", domain="agrar", title="Abrechnung",
-        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="artikelnummer",
         edit_permission="agrar.saatgut.abrechnung.update", bearbeiten_endpoint=None)
 
 def build_agrar_saatgut_formular() -> dict[str, Any]:
     return _batch13_stamm("agrar/saatgut/formular", domain="agrar", title="Formular",
-        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="artikelnummer",
         edit_permission="agrar.saatgut.formular.update", bearbeiten_endpoint=None)
 
 def build_agrar_saatgut_royalties() -> dict[str, Any]:
     return _batch13_stamm("agrar/saatgut/royalties", domain="agrar", title="Royalties",
-        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="artikelnummer",
         edit_permission="agrar.saatgut.royalties.update", bearbeiten_endpoint=None)
 
 def build_agrar_schlaege_bodenprobe() -> dict[str, Any]:
@@ -429,12 +443,12 @@ def build_agrar_schlaege_pflanzenschutz() -> dict[str, Any]:
 
 def build_agrar_schlaege_saat() -> dict[str, Any]:
     return _batch13_stamm("agrar/schlaege/saat", domain="agrar", title="Saat",
-        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="artikelnummer",
         edit_permission="agrar.schlaege.saat.update", bearbeiten_endpoint=None)
 
 def build_agrar_sorten_vermehrung() -> dict[str, Any]:
     return _batch13_stamm("agrar/sorten-vermehrung", domain="agrar", title="Sorten vermehrung",
-        entity_endpoint="/api/v1/saatzucht/vermehrungsvertraege/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/saatzucht/vermehrungsvertraege/{entity_id}", identity_field="vertrag_nr",
         edit_permission="agrar.sorten-vermehrung.update", bearbeiten_endpoint=None)
 
 def build_agrar_vertraege_formular() -> dict[str, Any]:
@@ -444,37 +458,37 @@ def build_agrar_vertraege_formular() -> dict[str, Any]:
 
 def build_agrar_wiegeschein_detail() -> dict[str, Any]:
     return _batch13_stamm("agrar/wiegeschein-detail", domain="agrar", title="Wiegeschein detail",
-        entity_endpoint="/api/v1/waage/wiegungen/{entity_id}/extended", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/waage/wiegungen/{entity_id}/extended", identity_field="ticket_number",
         edit_permission="agrar.wiegeschein-detail.update", bearbeiten_endpoint=None)
 
 def build_aktien_dividenden() -> dict[str, Any]:
     return _batch13_stamm("aktien/dividenden", domain="genossenschaft", title="Dividenden",
-        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="mitglieds_nr",
         edit_permission="aktien.dividenden.update", bearbeiten_endpoint=None)
 
 def build_aktien_hauptversammlung() -> dict[str, Any]:
     return _batch13_stamm("aktien/hauptversammlung", domain="genossenschaft", title="Hauptversammlung",
-        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="mitglieds_nr",
         edit_permission="aktien.hauptversammlung.update", bearbeiten_endpoint=None)
 
 def build_aktien_mitglieder() -> dict[str, Any]:
     return _batch13_stamm("aktien/mitglieder", domain="genossenschaft", title="Mitglieder",
-        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="mitglieds_nr",
         edit_permission="aktien.mitglieder.update", bearbeiten_endpoint=None)
 
 def build_aktien_stimmrechte() -> dict[str, Any]:
     return _batch13_stamm("aktien/stimmrechte", domain="genossenschaft", title="Stimmrechte",
-        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="mitglieds_nr",
         edit_permission="aktien.stimmrechte.update", bearbeiten_endpoint=None)
 
 def build_aktien_zeichnungen() -> dict[str, Any]:
     return _batch13_stamm("aktien/zeichnungen", domain="genossenschaft", title="Zeichnungen",
-        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/genossenschaft/mitglieder/{entity_id}", identity_field="mitglieds_nr",
         edit_permission="aktien.zeichnungen.update", bearbeiten_endpoint=None)
 
 def build_analysis_what_if_simulator() -> dict[str, Any]:
     return _batch13_stamm("analysis/what-if-simulator", domain="reporting", title="What if simulator",
-        entity_endpoint="/api/v1/agrar/rations-optimization/feeding/reports/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/agrar/rations-optimization/feeding/reports/{entity_id}", identity_field="report_type",
         edit_permission="analysis.what-if-simulator.update", bearbeiten_endpoint=None)
 
 def build_annahme_erfassung() -> dict[str, Any]:
@@ -557,82 +571,82 @@ def build_annahme_wartezeit() -> dict[str, Any]:
 
 def build_annahme_wiegeschein() -> dict[str, Any]:
     return _batch13_stamm("annahme/wiegeschein", domain="agrar", title="Wiegeschein",
-        entity_endpoint="/api/v1/waage/wiegungen/{entity_id}/extended", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/waage/wiegungen/{entity_id}/extended", identity_field="ticket_number",
         edit_permission="annahme.wiegeschein.update", bearbeiten_endpoint=None)
 
 def build_artikel_bestandsuebersicht() -> dict[str, Any]:
     return _batch13_stamm("artikel/bestandsuebersicht", domain="lager", title="Bestandsuebersicht",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.bestandsuebersicht.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_ersatzteile() -> dict[str, Any]:
     return _batch13_stamm("artikel/ersatzteile", domain="lager", title="Ersatzteile",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.ersatzteile.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_gebinde() -> dict[str, Any]:
     return _batch13_stamm("artikel/gebinde", domain="lager", title="Gebinde",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.gebinde.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_chargen_pflicht() -> dict[str, Any]:
     return _batch13_stamm("artikel/chargen-pflicht", domain="lager", title="Chargen pflicht",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.chargen-pflicht.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_gefahrgut() -> dict[str, Any]:
     return _batch13_stamm("artikel/gefahrgut", domain="lager", title="Gefahrgut",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.gefahrgut.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_herkunft() -> dict[str, Any]:
     return _batch13_stamm("artikel/herkunft", domain="lager", title="Herkunft",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.herkunft.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_kategorien() -> dict[str, Any]:
     return _batch13_stamm("artikel/kategorien", domain="lager", title="Kategorien",
-        entity_endpoint="/api/v1/stammdaten/warengruppen/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/stammdaten/warengruppen/{entity_id}", identity_field="gruppe_nr",
         edit_permission="artikel.kategorien.update", bearbeiten_endpoint='/api/v1/stammdaten/warengruppen/{entity_id}/actions/bearbeiten')
 
 def build_artikel_konditionen() -> dict[str, Any]:
     return _batch13_stamm("artikel/konditionen", domain="lager", title="Konditionen",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.konditionen.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_lieferanten_artikel() -> dict[str, Any]:
     return _batch13_stamm("artikel/lieferanten-artikel", domain="lager", title="Lieferanten artikel",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.lieferanten-artikel.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_preisstaffeln() -> dict[str, Any]:
     return _batch13_stamm("artikel/preisstaffeln", domain="lager", title="Preisstaffeln",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.preisstaffeln.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_qualitaetsmerkmale() -> dict[str, Any]:
     return _batch13_stamm("artikel/qualitaetsmerkmale", domain="lager", title="Qualitaetsmerkmale",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.qualitaetsmerkmale.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_rabattgruppen() -> dict[str, Any]:
     return _batch13_stamm("artikel/rabattgruppen", domain="lager", title="Rabattgruppen",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.rabattgruppen.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_stuecklisten() -> dict[str, Any]:
     return _batch13_stamm("artikel/stuecklisten", domain="lager", title="Stuecklisten",
-        entity_endpoint="/api/v1/produktion/stuecklisten/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/produktion/stuecklisten/{entity_id}", identity_field="stueckliste_nr",
         edit_permission="artikel.stuecklisten.update", bearbeiten_endpoint=None)
 
 def build_artikel_texte_medien() -> dict[str, Any]:
     return _batch13_stamm("artikel/texte-medien", domain="lager", title="Texte medien",
-        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/articles/{entity_id}", identity_field="article_number",
         edit_permission="artikel.texte-medien.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
 
 def build_artikel_umrechnungen() -> dict[str, Any]:
     return _batch13_stamm("artikel/umrechnungen", domain="lager", title="Umrechnungen",
-        entity_endpoint="/api/v1/artikel/mengeneinheiten/gruppen/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/artikel/mengeneinheiten/gruppen/{entity_id}", identity_field="gruppe_nr",
         edit_permission="artikel.umrechnungen.update", bearbeiten_endpoint=None)
 
 def build_artikel_zoll_intrastat() -> dict[str, Any]:
@@ -669,12 +683,12 @@ def build_artikel_zoll_intrastat() -> dict[str, Any]:
 
 def build_auswertungen_abfrage_generator() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/abfrage-generator", domain="reporting", title="Abfrage generator",
-        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="title",
         edit_permission="auswertungen.abfrage-generator.update", bearbeiten_endpoint=None)
 
 def build_auswertungen_agrarmarkt_bericht() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/agrarmarkt-bericht", domain="reporting", title="Agrarmarkt bericht",
-        entity_endpoint="/api/v1/massebilanz/{entity_id}/bericht", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/massebilanz/{entity_id}/bericht", identity_field="periode",
         edit_permission="auswertungen.agrarmarkt-bericht.update", bearbeiten_endpoint=None)
 
 def build_auswertungen_deckungsbeitraege() -> dict[str, Any]:
@@ -684,27 +698,27 @@ def build_auswertungen_deckungsbeitraege() -> dict[str, Any]:
 
 def build_auswertungen_erntebilanz() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/erntebilanz", domain="reporting", title="Erntebilanz",
-        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="title",
         edit_permission="auswertungen.erntebilanz.update", bearbeiten_endpoint=None)
 
 def build_auswertungen_kundenumsatz() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/kundenumsatz", domain="reporting", title="Kundenumsatz",
-        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/drilldown", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/drilldown", identity_field="source_number",
         edit_permission="auswertungen.kundenumsatz.update", bearbeiten_endpoint=None)
 
 def build_auswertungen_lagerumschlag() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/lagerumschlag", domain="reporting", title="Lagerumschlag",
-        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="title",
         edit_permission="auswertungen.lagerumschlag.update", bearbeiten_endpoint=None)
 
 def build_auswertungen_lieferantenbewertung() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/lieferantenbewertung", domain="reporting", title="Lieferantenbewertung",
-        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="title",
         edit_permission="auswertungen.lieferantenbewertung.update", bearbeiten_endpoint=None)
 
 def build_auswertungen_rohertrag() -> dict[str, Any]:
     return _batch13_stamm("auswertungen/rohertrag", domain="reporting", title="Rohertrag",
-        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/l3-report-catalog/{entity_id}/run", identity_field="title",
         edit_permission="auswertungen.rohertrag.update", bearbeiten_endpoint=None)
 
 BATCH13_SCREEN_BUILDERS: dict[str, Any] = {
