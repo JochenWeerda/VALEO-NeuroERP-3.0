@@ -631,9 +631,19 @@
     "date"
    ],
    [
+    "gewicht_kg",
+    "Gewicht kg",
+    "number"
+   ],
+   [
+    "fracht_preis",
+    "Frachtpreis",
+    "currency"
+   ],
+   [
     "frachtauftrag_erzeugt",
     "Erzeugt",
-    "boolean"
+    "datetime"
    ]
   ],
   "fibu/kostenstellen-liste": [

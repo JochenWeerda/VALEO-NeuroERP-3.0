@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach
+Zustellung (`/avise/{avis}/abgleichen`, `app/core/lieferavis_abgleich.py`); Maske `versand/versand-avis` legt an und
+gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag ermittelt Fracht nach Spediteurtarif
+(`/frachtauftraege/{id}/fracht-ermitteln`). Offen LO-09: Staffelzeilen der Frachttabelle im Browser.
+
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 
 LG-06 (P1): Empfangsschein der Fremdeinlagerung in `lager/fremdware` erfassen (`EmpfangsscheinDialog`); Server prueft

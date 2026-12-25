@@ -95,11 +95,96 @@ export const versandAvisScreen = {
           "renderKind": "status",
           "filterable": true,
           "width": 120
+        },
+        {
+          "key": "zugestellt_am",
+          "label": "Zugestellt",
+          "renderKind": "date",
+          "sortable": true,
+          "width": 120
+        }
+      ],
+      "rowActions": [
+        {
+          "key": "abgleichen",
+          "label": "Mit Zustellung abgleichen",
+          "dangerLevel": "safe",
+          "permission": "logistik.avis.abgleichen",
+          "commandEndpoint": "/api/v1/logistik/versand/avise/{entity_id}/abgleichen",
+          "method": "POST",
+          "visibleWhen": {
+            "field": "status",
+            "values": [
+              "offen",
+              "bestaetigt"
+            ]
+          }
         }
       ]
     }
   ],
-  "noWorkflowReason": "Das Versand-Avis ist eine Druckliste, kein Beleg mit eigenem Status.",
+  "actions": [
+    {
+      "key": "anlegen",
+      "label": "Avis anlegen",
+      "kind": "primary",
+      "dangerLevel": "safe",
+      "zone": "header",
+      "permission": "logistik.avis.create",
+      "commandEndpoint": "/api/v1/logistik/versand/avise",
+      "method": "POST",
+      "inputFields": [
+        {
+          "key": "lieferschein_nr",
+          "label": "Lieferschein-Nr. (verknuepft Beleg und Tour)",
+          "type": "text"
+        },
+        {
+          "key": "kunden_nr",
+          "label": "Kunden-Nr.",
+          "type": "text"
+        },
+        {
+          "key": "lieferant_nr",
+          "label": "Lieferant-Nr.",
+          "type": "text"
+        },
+        {
+          "key": "avis_datum",
+          "label": "Avis-Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "lieferdatum_erwartet",
+          "label": "Erwartetes Lieferdatum",
+          "type": "date"
+        },
+        {
+          "key": "artikel_nr",
+          "label": "Artikel-Nr.",
+          "type": "text"
+        },
+        {
+          "key": "menge",
+          "label": "Menge",
+          "type": "number",
+          "min": 0
+        },
+        {
+          "key": "mengeneinheit",
+          "label": "Mengeneinheit",
+          "type": "text"
+        },
+        {
+          "key": "notiz",
+          "label": "Notiz",
+          "type": "textarea"
+        }
+      ]
+    }
+  ],
+  "noWorkflowReason": "Das Avis fuehrt seinen Status selbst (offen, bestaetigt, abgeschlossen, storniert); abgeschlossen wird es durch den Abgleich mit der Zustellung.",
   "layout": {
     "floorplan": "worklist",
     "density": "expertDense",

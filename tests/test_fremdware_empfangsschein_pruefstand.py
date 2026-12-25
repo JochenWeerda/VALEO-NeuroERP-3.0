@@ -36,6 +36,8 @@ def umgebung():
         try:
             with Session(bind=verbindung, join_transaction_mode="create_savepoint") as session:
                 lager, kunde, artikel = (str(uuid.uuid4()) for _ in range(3))
+                session.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:id, :id, true)"),
+                                {"id": mandant})
                 session.execute(text("INSERT INTO domain_inventory.warehouses (id, tenant_id, warehouse_code, name) "
                                      "VALUES (:id, :t, 'HALLE-3', 'Halle 3')"), {"id": lager, "t": mandant})
                 session.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, "

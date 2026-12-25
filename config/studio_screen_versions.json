@@ -4753,7 +4753,7 @@
       "version": "1.0.0"
     },
     "einkauf/frachtauftraege-liste": {
-      "definition_hash": "45a5e264d14f8fcf0ce61c3ecf0eb03b3be3cd2db437fd5aac2cfc290bfa1dbb",
+      "definition_hash": "580ebfe112394e0c9ede4cb2aa1215251e5aa197a873363c8572df7a90f847d4",
       "gates_passed": [
         "A",
         "B",
@@ -8530,7 +8530,7 @@
       "version": "1.0.0"
     },
     "versand/versand-avis": {
-      "definition_hash": "4142bf5872dbe1c2f18419a646e28594fe292369c19a60b52efe9509c06619d3",
+      "definition_hash": "23baa6767255e53ada3b37ea9a506fa7786277c50e828ff0372445f4a51d75c2",
       "gates_passed": [
         "A",
         "B",

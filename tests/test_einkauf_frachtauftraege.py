@@ -152,3 +152,37 @@ def test_maskenweg_ueber_die_lieferscheinnummer(client: TestClient):
     assert (r.json()["lieferschein_id"], r.json()["spediteur_nr"], r.json()["gewicht_kg"]) == (ls_id, "SP-9", None)
     assert client.post(f"{PFAD}/aus-lieferschein", json={"lieferschein_nr": "GIBT-ES-NICHT"},
                        headers=_kopf(mandant)).status_code == 404
+
+
+def test_fracht_ermitteln_wendet_den_spediteurtarif_an(client: TestClient):
+    from sqlalchemy import text
+
+    mandant = f"lo09-{uuid.uuid4().hex[:8]}"
+    session = client.app.dependency_overrides[get_db]()
+    session.execute(text(
+        "INSERT INTO domain_logistics.freight_tariffs (id, carrier_id, zone_from, zone_to, weight_from_kg, "
+        "weight_to_kg, price_per_100kg, min_charge, tenant_id, status) VALUES "
+        "(:id, 'SP-7', '26', '49', 0, 30000, 2.5, 120, :t, 'AKTIV')"), {"id": str(uuid.uuid4()), "t": mandant})
+    fa = _neu(client, mandant, "FA-TARIF", gewicht_kg=24000)
+    r = client.post(f"{PFAD}/{fa['id']}/fracht-ermitteln", json={"plz_von": "26789", "plz_nach": "49377"},
+                    headers=_kopf(mandant))
+    assert r.status_code == 200, r.text
+    assert r.json()["fracht_preis"] == 600.0  # 240 x 2,50 EUR je 100 kg
+    klein = _neu(client, mandant, "FA-KLEIN", gewicht_kg=1000)
+    r = client.post(f"{PFAD}/{klein['id']}/fracht-ermitteln", json={"plz_von": "26789", "plz_nach": "49377"},
+                    headers=_kopf(mandant))
+    assert r.json()["fracht_preis"] == 120.0  # Mindestfracht
+
+
+def test_fracht_ermitteln_ohne_tarif_gewicht_oder_spediteur(client: TestClient):
+    mandant = f"lo09-{uuid.uuid4().hex[:8]}"
+    plz = {"plz_von": "26789", "plz_nach": "80331"}
+    ohne_tarif = _neu(client, mandant, "FA-OT", gewicht_kg=1000)
+    assert client.post(f"{PFAD}/{ohne_tarif['id']}/fracht-ermitteln", json=plz,
+                       headers=_kopf(mandant)).status_code == 404
+    ohne_gewicht = _neu(client, mandant, "FA-OG")
+    assert client.post(f"{PFAD}/{ohne_gewicht['id']}/fracht-ermitteln", json=plz,
+                       headers=_kopf(mandant)).status_code == 422
+    fremd = f"lo09-{uuid.uuid4().hex[:8]}"
+    assert client.post(f"{PFAD}/{ohne_tarif['id']}/fracht-ermitteln", json=plz,
+                       headers=_kopf(fremd)).status_code == 404

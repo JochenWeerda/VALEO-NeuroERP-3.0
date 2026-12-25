@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1122
-    screens_with_actions: 502
+    actions: 1125
+    screens_with_actions: 503
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 600
-  mask_mutations_considered: 535
+  mask_actions_considered: 603
+  mask_mutations_considered: 538
   by_coverage:
     blocked_human_only: 216
-    blocked_unreleased: 274
+    blocked_unreleased: 277
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -3480,6 +3480,16 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/frachtauftraege-liste:fracht_ermitteln
+  mask: einkauf/frachtauftraege-liste
+  domain: einkauf
+  action_key: fracht_ermitteln
+  label: Fracht ermitteln
+  command_endpoint: /api/v1/einkauf/frachtauftraege/{entity_id}/fracht-ermitteln
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:einkauf/funktionale-gruppen:bearbeiten
   mask: einkauf/funktionale-gruppen
   domain: einkauf
@@ -6182,6 +6192,26 @@ mappings:
   action_key: verladen
   label: Verladen melden
   command_endpoint: /api/v1/verladung/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:versand/versand-avis:abgleichen
+  mask: versand/versand-avis
+  domain: logistics
+  action_key: abgleichen
+  label: Mit Zustellung abgleichen
+  command_endpoint: /api/v1/logistik/versand/avise/{entity_id}/abgleichen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:versand/versand-avis:anlegen
+  mask: versand/versand-avis
+  domain: logistics
+  action_key: anlegen
+  label: Avis anlegen
+  command_endpoint: /api/v1/logistik/versand/avise
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

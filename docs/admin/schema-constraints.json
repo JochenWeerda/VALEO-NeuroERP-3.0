@@ -23605,6 +23605,10 @@
    ],
    "indizes": [
     [
+     "ix_lieferavise_lieferschein",
+     "CREATE INDEX ix_lieferavise_lieferschein ON domain_shared.lieferavise USING btree (tenant_id, lieferschein_id) WHERE (lieferschein_id IS NOT NULL)"
+    ],
+    [
      "lieferavise_pkey",
      "CREATE UNIQUE INDEX lieferavise_pkey ON domain_shared.lieferavise USING btree (id)"
     ],

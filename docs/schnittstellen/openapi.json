@@ -78917,6 +78917,35 @@
         "title": "ForeignGoodsTransferOut",
         "type": "object"
       },
+      "FrachtErmittelnIn": {
+        "description": "LO-09: Frachtermittlung am Frachtauftrag - Spediteur und Gewicht aus dem Auftrag, Zonen aus den PLZ.",
+        "properties": {
+          "entfernung_km": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Entfernung Km",
+            "type": "number"
+          },
+          "plz_nach": {
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Plz Nach",
+            "type": "string"
+          },
+          "plz_von": {
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Plz Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plz_von",
+          "plz_nach"
+        ],
+        "title": "FrachtErmittelnIn",
+        "type": "object"
+      },
       "Frachtauftrag": {
         "properties": {
           "belegnummer": {
@@ -110464,6 +110493,17 @@
             ],
             "title": "Lieferdatum Erwartet"
           },
+          "lieferschein_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferschein Id"
+          },
           "lieferschein_nr": {
             "anyOf": [
               {
@@ -110511,6 +110551,29 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "tour_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tour Id"
+          },
+          "zugestellt_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zugestellt Am"
           }
         },
         "required": [
@@ -302221,6 +302284,66 @@
         ]
       }
     },
+    "/api/v1/einkauf/frachtauftraege/{fa_id}/fracht-ermitteln": {
+      "post": {
+        "description": "LO-09 (25.12.2026): wendet den aktiven Tarif des Spediteurs (freight_tariffs: Zone, Gewichtsstaffel, Preis je\n100 kg, Mindestfracht) auf den Frachtauftrag an und schreibt den Frachtpreis. Vorher entstanden Frachtkosten nur\ndurch manuelle Eingabe. Ohne Spediteur oder Gewicht 422, ohne passenden Tarif 404.",
+        "operationId": "fracht_ermitteln_api_v1_einkauf_frachtauftraege__fa_id__fracht_ermitteln_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fa_id",
+            "required": true,
+            "schema": {
+              "title": "Fa Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrachtErmittelnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Frachtauftrag"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fracht nach Spediteurtarif ermitteln",
+        "tags": [
+          "einkauf",
+          "lieferschein",
+          "frachtauftrag"
+        ]
+      }
+    },
     "/api/v1/einkauf/fremdwaren-einlagerung": {
       "get": {
         "operationId": "list_fremdwaren_api_v1_einkauf_fremdwaren_einlagerung_get",
@@ -363996,6 +364119,63 @@
           }
         ],
         "summary": "Avis anlegen",
+        "tags": [
+          "Logistik - Versandprofile & Avise"
+        ]
+      }
+    },
+    "/api/v1/logistik/versand/avise/{avis_nr}/abgleichen": {
+      "post": {
+        "description": "LO-08: Avis abschliessen, sobald der Tourstopp seines Lieferscheins zugestellt ist (sonst 409 mit Stand).",
+        "operationId": "avis_abgleichen_api_v1_logistik_versand_avise__avis_nr__abgleichen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "avis_nr",
+            "required": true,
+            "schema": {
+              "title": "Avis Nr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LieferavisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Avis mit der Zustellung abgleichen",
         "tags": [
           "Logistik - Versandprofile & Avise"
         ]

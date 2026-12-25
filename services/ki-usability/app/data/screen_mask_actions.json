@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1122,
-    "screens_with_actions": 502,
+    "actions": 1125,
+    "screens_with_actions": 503,
     "domains": 52
   },
   "actions": [
@@ -12416,6 +12416,30 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/frachtauftraege-liste:fracht_ermitteln",
+      "label": "Fracht ermitteln",
+      "description": "Fracht ermitteln (einkauf/frachtauftraege-liste)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/frachtauftraege-liste",
+      "intent_phrases": [
+        "Fracht ermitteln"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/frachtauftraege-liste",
+        "actionKey": "fracht_ermitteln",
+        "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}/fracht-ermitteln",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.frachtauftrag.update",
         "dangerLevel": "safe"
       }
     },
@@ -24994,6 +25018,52 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:versand/versand-avis:abgleichen",
+      "label": "Mit Zustellung abgleichen",
+      "description": "Mit Zustellung abgleichen (versand/versand-avis)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "versand/versand-avis",
+      "intent_phrases": [
+        "Mit Zustellung abgleichen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "versand/versand-avis",
+        "actionKey": "abgleichen",
+        "commandEndpoint": "/api/v1/logistik/versand/avise/{entity_id}/abgleichen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.avis.abgleichen",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:versand/versand-avis:anlegen",
+      "label": "Avis anlegen",
+      "description": "Avis anlegen (versand/versand-avis)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "versand/versand-avis",
+      "intent_phrases": [
+        "Avis anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "versand/versand-avis",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/logistik/versand/avise",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.avis.create",
         "dangerLevel": "safe"
       }
     },

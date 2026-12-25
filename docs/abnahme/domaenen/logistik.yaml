@@ -271,6 +271,9 @@ prozesse:
     routen: [versand/versand-avis]
     rolle: SCHREIBEN LOGISTIK (/logistik/versand/*); Mandant aus dem Token
     nachweise: []
+    nachweise:
+      - tests/test_lieferavis_abgleich_pruefstand.py
+      - tests/test_versand_avis_maske.py
     status: teilweise
     befund: >-
       app/api/v1/endpoints/versandprofile.py verwaltet Versandprofile (Anlegen, Deaktivieren ueber den versionierten Weg mit
@@ -283,14 +286,11 @@ prozesse:
       Versandprofil-Versand selbst (E-Mail, Fax, EDI) ist im Code nicht an ein Senden angeschlossen. Es gibt keinen Datenbanktest
       fuer Avise; test_versandprofil_commands.py ist Mock-gestuetzt (nicht gezaehlt), die Browser-Specs fachliche-vertiefung-*
       fangen das Backend ab (nicht gezaehlt).
+      Stand 25.12.2026: Ein Avis wird beim Anlegen an den Verkaufslieferschein (DocFlow sales_delivery, Nummer oder ID, im eigenen Mandanten; unbekannt oder fremd = 422) und die Tour gebunden, deren Stopp ihn ausliefert (Migration lieferavis_beleg_tour_20261225: lieferschein_id, tour_id, zugestellt_am). POST /logistik/versand/avise/{avis}/abgleichen schliesst das Avis ab, sobald der Stopp zugestellt ist (ABGELIEFERT/GELIEFERT, Zustellzeit aus dem Stopp), sucht eine spaeter geplante Tour nach und meldet sonst 409 mit dem Stand. Die Maske versand/versand-avis legt Avise an und gleicht je Zeile ab. Nebenbei behoben: die vergebene Avis-Nr. nahm den Zeitanteil der UUIDv7 und kollidierte bei zwei Avisen kurz hintereinander (409).
     luecken:
-      - text: "Lieferavis ist nicht mit Lieferschein oder Tour verknuepft (nur Textspalte lieferschein_nr); kein Abgleich nach Wareneingang oder Zustellung"
-        prio: P1
-      - text: "Kein Datenbanktest fuer Avise und Versandprofile (Anlegen, Statuswechsel, Mandantengrenze)"
+      - text: "Versandprofile (SMTP, Fax, EDI) werden nicht zum Senden des Avis verwendet; Anlegen eines Versandprofils im Browser fehlt"
         prio: P2
       - text: "Versand-Avis kann nicht gedruckt oder versendet werden; Versandprofile (SMTP, Fax, EDI) werden nirgends zum Senden verwendet"
-        prio: P2
-      - text: "Avis und Versandprofil sind im Browser nicht anlegbar (Aktionen nicht verfuegbar); Statuswechsel nur ueber die API"
         prio: P2
       - text: "avis_status prueft keine Uebergaenge (bestaetigt zurueck auf offen moeglich), nur abgeschlossene Avise sind gesperrt"
         prio: P3
@@ -306,6 +306,7 @@ prozesse:
       - tests/test_logistics_integration.py::test_freight_tariff_cancel_soft_and_excludes_from_simulate
       - tests/test_rls_domain_logistics.py::test_frachttarife_und_spediteur_rechnung
       - tests/test_rls_domain_ops_teil2.py::test_frachttarife_und_rahmenvertraege_im_eigenen_mandanten
+      - tests/test_einkauf_frachtauftraege.py
     status: teilweise
     befund: >-
       Es gibt drei getrennte Frachtpreis-Speicher: domain_logistics.freight_tariffs (Spediteur, Gewichtsstaffel, Berechnung und
@@ -322,9 +323,10 @@ prozesse:
       und Outbox, ist aber nur mit Mock-Datenbank getestet (test_mcp_mask_ce_sanctions_fracht.py, nicht gezaehlt); die Maske hat
       kein Datenbankspec (page.route-Spec nicht gezaehlt). Die Strecke-Frachttarif-Maske strecke/speditionen-fracht-preise ist
       im Blatt kontrakte-strecke als Platzhalter gefuehrt.
+      Stand 25.12.2026: Der Frachtauftrag ermittelt seine Fracht (POST /einkauf/frachtauftraege/{id}/fracht-ermitteln, Zeilenaktion Fracht ermitteln mit PLZ Belade- und Entladestelle): aktiver Tarif des Spediteurs aus freight_tariffs (Zone, Gewichtsstaffel, Preis je 100 kg, Mindestfracht) auf das Gewicht des Auftrags, Ergebnis als fracht_preis; ohne Spediteur oder Gewicht 422, ohne Tarif 404, fremder Mandant 404. Gewicht und Frachtpreis stehen als Spalten in der Liste.
     luecken:
-      - text: "Frachtermittlung ist nirgends angebunden: lookup_frachttabelle und calculate_freight werden von Lieferschein, Tour und Faktura nicht aufgerufen — Frachtkosten entstehen nur durch manuelle Eingabe"
-        prio: P1
+      - text: "Lieferschein, Tour und Faktura rufen die Frachtermittlung nicht selbst auf (nur der Frachtauftrag)"
+        prio: P2
       - text: "Frachttabelle ohne Staffelzeilen im Browser unbrauchbar: Aktion Position anlegen ist nicht verfuegbar, Zuordnung und Tarif-Anlage nur per API"
         prio: P1
       - text: "Drei konkurrierende Frachtpreis-Speicher (freight_tariffs, logistik_frachttabellen, strecke_speditionen) ohne Beziehung zueinander"

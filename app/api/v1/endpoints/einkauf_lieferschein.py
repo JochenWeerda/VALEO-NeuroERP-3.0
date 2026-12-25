@@ -363,6 +363,46 @@ async def frachtauftrag_aus_lieferschein_nr(
     return await frachtauftrag_aus_lieferschein(str(ls[0]), rest, tenant_id=tenant_id, db=db)
 
 
+class FrachtErmittelnIn(BaseModel):
+    """LO-09: Frachtermittlung am Frachtauftrag - Spediteur und Gewicht aus dem Auftrag, Zonen aus den PLZ."""
+
+    plz_von: str = Field(..., min_length=2, max_length=10)
+    plz_nach: str = Field(..., min_length=2, max_length=10)
+    entfernung_km: float = Field(default=0, ge=0)
+
+
+@router.post("/frachtauftraege/{fa_id}/fracht-ermitteln", response_model=Frachtauftrag,
+             summary="Fracht nach Spediteurtarif ermitteln", dependencies=SCHREIBEN["EINKAUF"])
+async def fracht_ermitteln(
+    fa_id: str,
+    payload: FrachtErmittelnIn,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    """LO-09 (25.12.2026): wendet den aktiven Tarif des Spediteurs (freight_tariffs: Zone, Gewichtsstaffel, Preis je
+    100 kg, Mindestfracht) auf den Frachtauftrag an und schreibt den Frachtpreis. Vorher entstanden Frachtkosten nur
+    durch manuelle Eingabe. Ohne Spediteur oder Gewicht 422, ohne passenden Tarif 404.
+    """
+    from app.api.v1.endpoints.logistics_freight import _calculate
+
+    fa = db.execute(text("SELECT id, spediteur_nr, gewicht_kg FROM einkauf_frachtauftraege "
+                         "WHERE id = :id AND tenant_id = :tenant_id"), {"id": fa_id, "tenant_id": tenant_id}).first()
+    if not fa:
+        raise HTTPException(status_code=404, detail="Frachtauftrag not found")
+    if not fa.spediteur_nr:
+        raise HTTPException(status_code=422, detail="Frachtauftrag ohne Spediteur - kein Tarif anwendbar")
+    if not fa.gewicht_kg:
+        raise HTTPException(status_code=422, detail="Frachtauftrag ohne Gewicht - kein Tarif anwendbar")
+    ergebnis = _calculate(db, fa.spediteur_nr, float(fa.gewicht_kg), payload.plz_von, payload.plz_nach,
+                          payload.entfernung_km, tenant_id=tenant_id)
+    db.execute(text("UPDATE einkauf_frachtauftraege SET fracht_preis = :preis, updated_at = NOW() "
+                    "WHERE id = :id AND tenant_id = :tenant_id"),
+               {"preis": ergebnis["freight_cost_eur"], "id": fa_id, "tenant_id": tenant_id})
+    db.commit()
+    row = db.execute(text("SELECT * FROM einkauf_frachtauftraege WHERE id = :id"), {"id": fa_id}).mappings().first()
+    return Frachtauftrag(**dict(row))
+
+
 @router.delete("/frachtauftraege/{fa_id}", status_code=204, response_class=Response, response_model=None, summary="Frachtauftrag löschen", dependencies=SCHREIBEN["EINKAUF"])
 async def delete_frachtauftrag(fa_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     row = db.execute(text("SELECT id FROM einkauf_frachtauftraege WHERE id = :id AND tenant_id = :tenant_id"), {"id": fa_id, "tenant_id": tenant_id}).first()

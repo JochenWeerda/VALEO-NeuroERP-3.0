@@ -16563,6 +16563,7 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
+            "app/core/lieferavis_abgleich.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/aufrechnung.py",
             "app/finance/rohertrag_vorgang.py",
@@ -41434,6 +41435,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/lieferavis_abgleich.py",
             "app/core/tour_aendern.py",
             "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py",
@@ -41500,6 +41502,7 @@
           "read_by": [
             "app/api/v1/endpoints/logistics_freight.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/lieferavis_abgleich.py",
             "app/core/tour_aendern.py",
             "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py"

@@ -4116,6 +4116,13 @@ def build_einkauf_frachtauftraege_liste() -> dict[str, Any]:
                  {"key": "kunde_name", "label": "Kunde / Empfaenger", "type": "text"},
                  {"key": "lade_datum", "label": "Ladedatum", "type": "date"},
                  {"key": "liefertermin", "label": "Liefertermin", "type": "date"}]},
+            {"key": "fracht_ermitteln", "label": "Fracht ermitteln", "dangerLevel": "safe",
+             "permission": "einkauf.frachtauftrag.update",
+             "commandEndpoint": "/api/v1/einkauf/frachtauftraege/{entity_id}/fracht-ermitteln", "method": "POST",
+             "inputFields": [
+                 {"key": "plz_von", "label": "PLZ Beladestelle", "type": "text", "required": True},
+                 {"key": "plz_nach", "label": "PLZ Entladestelle", "type": "text", "required": True},
+                 {"key": "entfernung_km", "label": "Entfernung km", "type": "number", "min": 0}]},
         ],
         purpose="Frachtauftraege an Spediteure anlegen und pflegen (Beleg, Spediteur, Lade- und Liefertermin).",
         prompts=["Welche offenen Frachtauftraege?", "Zeige aktuelle Frachtauftraege."],

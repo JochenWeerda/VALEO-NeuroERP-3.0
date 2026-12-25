@@ -390,6 +390,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `lagercode_mandant_20261008` | Lagercode je Mandant eindeutig statt systemweit. |
 | `lastschrift_mandant_20260930` | Eine Lastschrift gehoert einem Haus. |
 | `lead_pdf_archive_20261007` | Lead qualification reference and persistent PDF content in PostgreSQL. |
+| `lieferavis_beleg_tour_20261225` | Lieferavis mit Lieferschein, Tour und Zustellung (M4 LO-08, 25.12.2026). |
 | `lieferschein_abgleich_20261007` | Eingangslieferschein: gegen welche Bestellung abgeglichen, und wann. |
 | `lieferschein_status_bedingung_20260929` | Die Statusbedingung des Lieferscheins kennt die Zustaende, die es gibt. |
 | `lkw_annahme_queue_article_reference_20260328` | LKW-Annahme-Queue article reference |
