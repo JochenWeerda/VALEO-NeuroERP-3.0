@@ -91,6 +91,8 @@ prozesse:
     rolle: KONTRAKT_LESEN; Aendern KONTRAKT_BEARBEITEN
     nachweise:
       - tests/test_kontrakt_vorgang.py::test_positionen_und_bewegungen_haben_eine_zeilenkennung
+      - packages/frontend-web/src/__tests__/pages/kontrakte/kontrakt-detail-route.test.tsx
+      - packages/frontend-web/src/__tests__/pages/kontrakte/kontrakt-detail-native-switch.test.tsx
     status: teilweise
     befund: >-
       Backend: Positionen und Bewegungen je Kontrakt mit Zeilenkennung sind gegen PostgreSQL geprueft. Die Detailroute
@@ -98,9 +100,8 @@ prozesse:
       gesetzt ist; ohne die Variable (kein Standard in der Konfiguration) zeigt auch ein bestehender Kontrakt die
       Listenmaske vertrag/neu mit Preisabsicherungen. Die Protokollmaske (FrmKontraktProtokoll) hat keine Route, der
       Auditweg GET /kontrakte/{id}/audit keinen Test.
+      Nachpruefung 25.12.2026: Die native Kontraktmaske ist seit cd2251de5 Standard (kontrakt-mask-support.ts: nur VITE_ENABLE_UNIVERSAL_MASK_AGRAR_KONTRAKT=false schaltet sie ab); kontrakte/:id zeigt den Kontrakt, belegt durch kontrakt-detail-route.test.tsx und kontrakt-detail-native-switch.test.tsx.
     luecken:
-      - text: Detailmaske eines bestehenden Kontrakts erscheint nur hinter einem Build-Schalter, im Standard zeigt kontrakte/:id die Absicherungsliste statt des Kontrakts
-        prio: P1
       - text: Kontrakt-Protokoll (Aenderungshistorie) ohne Route in der Oberflaeche und ohne Test des Auditwegs
         prio: P2
   - id: KS-05

@@ -13,6 +13,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.public_kunden_mandant import KUNDE_GEHOERT_MANDANT_STRENG
+
 _LAT = 90.0
 _LNG = 180.0
 
@@ -167,9 +169,13 @@ def _zielort_lesen(db: Session, tenant_id: str, customer_id: str) -> dict[str, A
     if row is None:
         return {"address": None, "lat": None, "lng": None}
     teile = [str(row[k]).strip() for k in ("address", "postal_code", "city") if row[k]]
+    # public.kunden_geo hat keinen Mandanten: nur die Koordinate einer public.kunden-Zeile des eigenen Mandanten (LO-03).
     geo = db.execute(
-        text("SELECT lat, lon FROM public.kunden_geo WHERE kunden_nr = :nr LIMIT 1"),
-        {"nr": row["customer_number"]},
+        text(
+            "SELECT g.lat, g.lon FROM public.kunden_geo g JOIN public.kunden k ON k.kunden_nr = g.kunden_nr "
+            f"WHERE g.kunden_nr = :nr AND {KUNDE_GEHOERT_MANDANT_STRENG} LIMIT 1"  # nosec B608  # reviewed-safe: konstantes SQL-Fragment, Werte gebunden
+        ),
+        {"nr": row["customer_number"], "tid": tenant_id},
     ).mappings().first()
     lat = float(geo["lat"]) if geo and geo["lat"] is not None else None
     lng = float(geo["lon"]) if geo and geo["lon"] is not None else None

@@ -63,6 +63,10 @@ Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse
 
 Sechs P1 der Abnahmeblaetter: LO-01 Loeschsperre fuer Fahrzeug und Fahrer mit Touren (ORM-Kaskade nahm die Tourhistorie mit; 409, `tests/test_fuhrpark_loeschsperre.py`), LO-11 ePOD-Abrechnung akzeptiert ABGELIEFERT aus Zustellnachweis/Mobil-Sync, PM-01 Rezept speichern verlangt Anteilsumme 100 % und Min/Max, PM-04 Produktionsauftrag nur aus aktivem, gueltigem, vollstaendigem Rezept (`app/core/rezeptur_pruefung.py`). LO-04 Stoppstatus mit Wertebereich und Uebergaengen, Tour zieht UNTERWEGS/ABGESCHLOSSEN aus den Stopps nach (`app/core/tour_status.py`).
 
+## M4-LO03-GEO-MANDANT-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-03 (P1): Zielkoordinate der Tourstopps aus `public.kunden_geo` nur ueber eine `public.kunden`-Zeile des eigenen Mandanten (`KUNDE_GEHOERT_MANDANT_STRENG` in `app/core/public_kunden_mandant.py`; mit Partner entscheidet dessen Mandant). Test `tests/test_strecke_zielort_mandant.py`.
+
 ## M4-PLATZHALTER-LISTEN-20261225 — zur CI-Abnahme, Claude (M4)
 
 34 Platzhalter-Listen (nur Kennung/Name/Status/Datum, Felder meist gar nicht in der Antwort) zeigen Spalten ihrer deklarierten Zeile: `app/core/listen_spalten_aus_antwort.py`, angewendet in `build_stamm_list_screen` und den Kontroll-Worklists Batch 12; Test `tests/test_listen_spalten_aus_antwort.py`. Darunter Hofliste der Waage (EW-01), Frachtauftraege (LO-05), Verladung (LO-07), Fahrer (LO-02), offene Posten, Zahlungslaeufe, Partien, Silozellen, Labor- und Qualitaetswerte. Platzhaltermasken laut Abnahmeblaettern: Ernte/Waage 37 -> 23, Lager 15 -> 13, Logistik 6 -> 4, Einkauf 1 -> 0. Systemweit bleiben 139 Platzhalter-Listen: 87 lesen ungetypte Endpunkte, 14 einen Endpunkt, den es nicht gibt, und ein Teil eine fachfremde Quelle (z. B. acht Futtermittel-Masken lesen HACCP-Plaene, Bestandskorrektur liest Bestaende) - diese bleiben bewusst Platzhalter, damit die Abnahme sie weiter zaehlt.

@@ -36,6 +36,26 @@ KUNDE_GEHOERT_MANDANT = """
 """
 
 
+# Streng: traegt die Zeile einen Partner, entscheidet allein dessen Mandant; die Kundennummer zaehlt nur ohne Partner.
+# Kundennummern sind je Mandant vergeben - ``KUNDE_GEHOERT_MANDANT`` laesst eine fremde public.kunden-Zeile durch, wenn
+# der eigene Mandant zufaellig dieselbe Nummer fuehrt (Abnahme LO-03, Geokoordinate der Tourstopps, 25.12.2026).
+KUNDE_GEHOERT_MANDANT_STRENG = """
+(
+  (k.business_partner_id IS NOT NULL AND EXISTS (
+    SELECT 1 FROM domain_crm.business_partners bp
+    WHERE bp.partner_id::text = k.business_partner_id::text
+      AND bp.tenant_id = :tid
+  ))
+  OR (k.business_partner_id IS NULL AND EXISTS (
+    SELECT 1 FROM domain_crm.customers c
+    WHERE c.customer_number = k.kunden_nr
+      AND c.tenant_id::text = :tid
+      AND c.deleted_at IS NULL
+  ))
+)
+"""
+
+
 def public_kunde_im_mandanten(
     db: Session, *, kunden_nr: str, tenant_id: str
 ) -> Optional[dict[str, Any]]:
