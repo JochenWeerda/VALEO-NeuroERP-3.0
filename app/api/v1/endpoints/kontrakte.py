@@ -11,7 +11,7 @@ from pydantic import ConfigDict, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.auth.deps import User, anmeldename, get_current_user
+from app.auth.deps import User, anmeldename, get_current_user, require_roles
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
@@ -520,7 +520,7 @@ def _add_lines(db: Session, contract_id: str, tenant_id: str, user: User, lines:
         ))
 
 
-@router.post("", response_model=KontraktOut, summary="Kontrakt anlegen")
+@router.post("", response_model=KontraktOut, summary="Kontrakt anlegen", dependencies=[Depends(require_roles("KONTRAKT_BEARBEITEN", "KONTRAKT_ADMIN"))])
 async def create_kontrakt(
     payload: KonContractIn,
     db: Session = Depends(get_db),

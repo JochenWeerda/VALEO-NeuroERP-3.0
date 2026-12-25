@@ -300,6 +300,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kontrakt_mengenzeitraum` | Kontraktmengenzeitraum — Ratierliche Lieferpläne für Rohwarenkontrakte. |
 | `kontrakt_vorgang` | Kontrakt-Vorgang: Lese- und Kommandowege der Maskenfamilien ``kontrakt`` und ``kontrakt-liste`` (08.11.2026). |
 | `kontrakte` | Kontrakte endpoints — contract CRUD, movements, amendments, dispositionen. |
+| `kontrakte_auswahl` | Auswahlwege der Kontrakt-Anlage (KS-01): Partner und Artikel des eigenen Mandanten. |
 | `kontrolle` | Pruefkorb des Controllers (FIN-CONTROL-001). |
 | `kostenrechnung` | Kostenrechnung: Kostenstellen, Kostenarten, Kostenstellen-Buchungen. |
 | `kunden_stamm_pflege` | Partnerstamm-Pflege in der Studio-Maske ``crm/customer-360`` (09.11.2026). |

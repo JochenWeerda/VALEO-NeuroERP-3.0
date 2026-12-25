@@ -536,6 +536,12 @@
           "KONTRAKT_ADMIN",
           "KONTRAKT_BEARBEITEN"
         ]
+      ],
+      "kontrakt.create": [
+        [
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN"
+        ]
       ]
     },
     "agrar/kontrakte/formular": {

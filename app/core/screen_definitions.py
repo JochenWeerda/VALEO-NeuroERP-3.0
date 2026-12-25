@@ -988,6 +988,8 @@ def build_agrar_kontrakt_screen_definition() -> dict[str, Any]:
         edit = next(action for action in definition["actions"] if action["key"] == "bearbeiten")
         edit["kind"] = "primary"
         definition.setdefault("agentContract", {}).setdefault("testSelectors", {})["primaryAction"] = "[data-testid='action-bearbeiten']"
+    from app.core.kontrakt_anlage import KONTRAKT_ANLAGE  # KS-01: Anlage ueber POST /kontrakte
+    definition["creation"] = KONTRAKT_ANLAGE
     return definition
 
 
