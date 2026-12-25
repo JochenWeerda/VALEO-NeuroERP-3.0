@@ -237,12 +237,20 @@ def test_teilbetrag_und_alter_transit_landen_im_pruefkorb(k, echt):  # noqa: F81
     transit = Geldtransit(k["db"], k["t"], "fibu")
     transit.bestaetigen(zur["transitreferenz"], _bankzeile(k, _auszug(k), "149.50", zur["transitreferenz"]))
     tag = von["datum"] if isinstance(von["datum"], date) else date.fromisoformat(str(von["datum"]))
-    assert transit.kontrolle(tag + timedelta(days=4)) == 0
-    assert transit.kontrolle(tag + timedelta(days=5)) == 2  # beide noch offen (0,50 und 40,00)
-    assert transit.kontrolle(tag + timedelta(days=9)) == 0  # einmal je Vorgang
+
+    def zustand() -> str:
+        # Der Test kippte selten (24.12.2026) ohne gesicherte Meldung: bei Rot zeigt er Vorgaenge und Befunde.
+        offen = [(v["transitreferenz"], v["richtung"], str(v["datum"]), str(v["offen"])) for v in transit.vorgaenge()]
+        funde = k["sql"]("SELECT code, subject_id, amount FROM domain_docflow.control_findings WHERE tenant_id = :t "
+                         "AND subject_type = 'kassentransit' ORDER BY code").all()
+        return f"tag={tag} vorgaenge={offen} befunde={[tuple(map(str, f)) for f in funde]}"
+
+    assert transit.kontrolle(tag + timedelta(days=4)) == 0, zustand()
+    assert transit.kontrolle(tag + timedelta(days=5)) == 2, zustand()  # beide noch offen (0,50 und 40,00)
+    assert transit.kontrolle(tag + timedelta(days=9)) == 0, zustand()  # einmal je Vorgang
     befunde = dict(k["sql"]("SELECT code, count(*) FROM domain_docflow.control_findings WHERE tenant_id = :t "
                             "AND subject_type = 'kassentransit' GROUP BY code").all())
-    assert befunde == {"transit_differenz": 1, "transit_offen": 2}
+    assert befunde == {"transit_differenz": 1, "transit_offen": 2}, zustand()
 
 
 def test_eigenes_transitkonto_der_kasse_und_zweites_bankkonto(k, echt):  # noqa: F811
