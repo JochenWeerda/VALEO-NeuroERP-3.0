@@ -1,0 +1,96 @@
+"""LO-05: Frachtauftraege gegen den gemeinsamen Pruefstand - Vertrag, Mandantengrenze, Fehlerpfade.
+
+Mini-App mit dem echten Router; Mandant aus dem Kopf der Testanfrage, Datenbank in einer zurueckgerollten
+Transaktion (Savepoint je Commit des Endpunkts).
+"""
+from __future__ import annotations
+
+import os
+import uuid
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
+
+from app.api.v1.endpoints import einkauf_lieferschein
+from app.core.database import get_db
+from testgrenze import ALLE_FACHROLLEN, ersetze_mandant, ersetze_nutzer, pruefstand_erlaubt
+
+pytestmark = pytest.mark.integration
+
+DB_URL = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL")
+PFAD = "/api/v1/einkauf/frachtauftraege"
+
+
+@pytest.fixture()
+def client():
+    if not DB_URL:
+        pytest.fail("TEST_DATABASE_URL fehlt (gemeinsamer Pruefstand)")
+    assert pruefstand_erlaubt(make_url(DB_URL)), "nur gegen den Pruefstand"
+    engine = create_engine(DB_URL, connect_args={"connect_timeout": 5})
+    with engine.connect() as verbindung:
+        transaktion = verbindung.begin()
+        try:
+            with Session(bind=verbindung, join_transaction_mode="create_savepoint") as session:
+                app = FastAPI()
+                app.include_router(einkauf_lieferschein.router, prefix="/api/v1")
+                ersetze_nutzer(app, *ALLE_FACHROLLEN)
+                ersetze_mandant(app)
+                app.dependency_overrides[get_db] = lambda: session
+                yield TestClient(app)
+        finally:
+            transaktion.rollback()
+    engine.dispose()
+
+
+def _kopf(mandant: str) -> dict[str, str]:
+    return {"X-Tenant-ID": mandant}
+
+
+def _neu(client: TestClient, mandant: str, nr: str, **mehr) -> dict:
+    r = client.post(PFAD, json={"frachtauftrag_nr": nr, "spediteur_nr": "SP-7", "spediteur_name": "Spedition Janssen",
+                                "lade_datum": "2026-12-28", **mehr}, headers=_kopf(mandant))
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def test_anlegen_lesen_aendern_loeschen(client: TestClient):
+    mandant = f"fa-{uuid.uuid4().hex[:8]}"
+    fa = _neu(client, mandant, "FA-1", belegnummer="LS-4711")
+    assert fa["tenant_id"] == mandant and fa["spediteur_name"] == "Spedition Janssen"
+
+    liste = client.get(PFAD, headers=_kopf(mandant)).json()
+    assert [x["frachtauftrag_nr"] for x in liste] == ["FA-1"]
+
+    r = client.patch(f"{PFAD}/{fa['id']}", json={"liefertermin": "2026-12-30"}, headers=_kopf(mandant))
+    assert r.status_code == 200 and r.json()["liefertermin"] == "2026-12-30"
+
+    assert client.delete(f"{PFAD}/{fa['id']}", headers=_kopf(mandant)).status_code == 204
+    assert client.get(PFAD, headers=_kopf(mandant)).json() == []
+
+
+def test_fremder_mandant_sieht_und_aendert_nichts(client: TestClient):
+    eigen, fremd = f"fa-{uuid.uuid4().hex[:8]}", f"fa-{uuid.uuid4().hex[:8]}"
+    fa = _neu(client, eigen, "FA-2")
+    assert client.get(PFAD, headers=_kopf(fremd)).json() == []
+    assert client.patch(f"{PFAD}/{fa['id']}", json={"telefon": "0491 1"}, headers=_kopf(fremd)).status_code == 404
+    assert client.delete(f"{PFAD}/{fa['id']}", headers=_kopf(fremd)).status_code == 404
+    assert [x["id"] for x in client.get(PFAD, headers=_kopf(eigen)).json()] == [fa["id"]]
+
+
+def test_nummer_je_mandant_eindeutig(client: TestClient):
+    eigen, fremd = f"fa-{uuid.uuid4().hex[:8]}", f"fa-{uuid.uuid4().hex[:8]}"
+    _neu(client, eigen, "FA-3")
+    doppelt = client.post(PFAD, json={"frachtauftrag_nr": "FA-3"}, headers=_kopf(eigen))
+    assert doppelt.status_code == 409, doppelt.text
+    _neu(client, fremd, "FA-3")  # derselbe Nummernkreis in einem anderen Mandanten ist erlaubt
+    assert len(client.get(PFAD, headers=_kopf(eigen)).json()) == 1
+
+
+def test_pflichtfeld_und_unbekannte_id(client: TestClient):
+    mandant = f"fa-{uuid.uuid4().hex[:8]}"
+    assert client.post(PFAD, json={"spediteur_nr": "SP-7"}, headers=_kopf(mandant)).status_code == 422
+    assert client.patch(f"{PFAD}/gibt-es-nicht", json={}, headers=_kopf(mandant)).status_code == 404

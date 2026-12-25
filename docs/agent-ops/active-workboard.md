@@ -20,6 +20,10 @@ dieselbe Person ab (Vier-Augen). Loeschen verlangt einen Grund, hinterlaesst ein
 Lagerbewegung, Beleg, Wareneingang oder Laborauftrag (`app/core/chargen_freigabe.py`,
 `tests/test_chargen_freigabe_pruefstand.py`).
 
+Dazu LO-05 (P1 Test): Frachtauftrag-Endpunkte gegen den Pruefstand belegt (`tests/test_einkauf_frachtauftraege.py`:
+CRUD, fremder Mandant 404, Nummer je Mandant eindeutig - doppelt jetzt 409 statt 500 -, Pflichtfeld 422); die Liste
+verschluckt Datenbankfehler nicht mehr als leere Liste.
+
 LO-02 (P1): Fahrer im Browser anlegen und aendern. Der Fahrerstamm `transporte/fahrer-detail` legt ueber
 `POST /api/v1/transporte/fahrer` an (Pflicht: Name, Fuehrerschein) und aendert ueber `PATCH /api/v1/transporte/fahrer/{id}`;
 `/transporte/fahrer/neu` oeffnet die Anlage, `/transporte/fahrer/:id` den Stamm, „Neuer Fahrer" navigiert dorthin statt
