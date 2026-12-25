@@ -24,3 +24,5 @@ ai_harness:
   security_vertrag: Bestehende Statusbewertung und CI-Exitcodes bleiben verbindlich.
   betriebs_vertrag: Bestehende Pipeline erzeugt den Markdown-Bericht.
   dokumentations_vertrag: Workboard, Slice und Handoff halten Stand und offene Abnahme fest.
+external_gates:
+  - Reale externe Betriebs- und Fachabnahmen gemäß Fahrplan mit separaten Nachweisen belegen.
