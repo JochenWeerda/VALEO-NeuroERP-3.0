@@ -293,16 +293,13 @@ prozesse:
       - tests/test_process_kernel_wave9_domain.py
     status: teilweise
     befund: >-
-      Der Nachweis prueft das Kampagnenmodell rein (Planmenge, Fortschritt, Statuswechsel) und nicht den Endpunkt
-      /ernte-kampagnen, der eine eigene Tabelle (ErnteKampagneDB) beschreibt. Der Endpunkt nimmt tenant_id aus Body und
-      Pfad statt aus dem verifizierten Mandantenkontext, und Detail, Starten, Abschliessen und Loeschen filtern nicht nach
-      Mandant; der Schutz kommt allein aus der Zeilensicherheit (domain_agrar.ernte_kampagnen steht in alembic/versions/rls_rollout_20261026.py) und ist fuer diesen Endpunkt nicht getestet. Die
+      Der Endpunkt /ernte-kampagnen nimmt den Mandanten seit 25.12.2026 aus der geprueften Anmeldung
+      (get_tenant_id); ein abweichender tenant_id in Body oder Pfad wird mit 403 abgewiesen, Detail, Starten,
+      Abschliessen und Loeschen filtern nach Mandant und melden eine fremde Kampagne als nicht vorhanden (404).
+      test_api_ernte_kampagne_trennt_mandanten prueft das mit zwei Mandanten; zusaetzlich greift die
+      Zeilensicherheit (domain_agrar.ernte_kampagnen in alembic/versions/rls_rollout_20261026.py). Die
       Erntebilanz-Auswertung ist nicht gegen echte Annahmen belegt. agrar/erntefenster-konfig ist Altmuster.
     luecken:
-      - text: >-
-          Endpunkt /ernte-kampagnen trennt Mandanten nicht am Endpunkt (tenant_id aus Body/Pfad, Detail/Start/
-          Abschluss/Loeschen ohne Mandantenfilter); Mandantengrenze nicht durch Test belegt
-        prio: P1
       - text: Kampagne anlegen, starten, abschliessen als HTTP-Test gegen PostgreSQL fehlt
         prio: P2
       - text: Erntebilanz (auswertungen/erntebilanz) summiert Annahmen nicht nachweisbar gegen echte Daten

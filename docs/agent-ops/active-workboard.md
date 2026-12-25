@@ -17,6 +17,10 @@ Stand 23.12.2026: #501 nach gruener CI gemergt. Der Nutzer meldet, dass die Steu
 
 Fachliche Architekturentscheidung ABN-01 (Nutzer 23.12.2026): Geldtransit Kasse/Bank auf eigener Kontenrolle `GELDTRANSIT_KASSE_BANK` SKR03 1361 / SKR04 1461, allgemeiner Geldtransit 1360/1460 bleibt fuer andere Zahlungswege; auf Rueckfrage Kartenverrechnung auf 1360/1460 (kehrt die Kontenwahl aus #495 um). Erfolgsneutral, ohne USt; je Kasse konfigurierbar (`settings.konten`), Validierung `pruefe_kassenkonten` (keine Kontenfunktion teilt sich ein Konto), Bestaetigung gleicht das Konto des Tagesabschlusses aus. Neu: Storno der Bankbestaetigung mit Gegenbuchung (`pos_transit_storni`, nur fortgeschrieben; Bankzeile danach wieder frei, Eindeutigkeit je Folge), automatischer Abgleich nur bei eindeutigem Treffer, Pruefkorb-Befunde `transit_offen` (5 Tage) und `transit_differenz`. Migration `pos_geldtransit_storno_20261223` benennt unbebuchte 1361/1461 um. Tests: `tests/test_pos_geldtransit.py` 17 (Teilbetraege, Doppelimport, eigenes Transitkonto der Kasse und zweites Bankkonto, Jahreswechsel, Storno, Pruefkorb), POS/Fibu-Regression 109. Offen: Validierung des tatsaechlichen Kontenplans je Mandant vor Produktivfreigabe; mehrere Kassen nur ueber die Kontenwahl je Kasse getestet.
 
+## M0-QDRANT-NACHTLAUF-20261225 — zur CI-Abnahme, Claude (M0)
+
+Einziger roter Workflow auf main (`codebase-index.yml`, seit Einfuehrung nie gruen): `npm install` in der Wurzel kollidierte mit zod 4 (openai@4 verlangt zod 3), und `OPENAI_API_KEY`/`QDRANT_URL`/`QDRANT_API_KEY` sind nicht hinterlegt. Jetzt: Vorjob prueft die Secrets, ohne sie erscheint der Indexjob als skipped (nicht als Erfolg); Pakete im eigenen Ordner `.indexer/`. Kostenpflichtige Dienste (OpenAI, Qdrant Cloud) richtet nur der Nutzer ein.
+
 ## KASSE-FREIGABE-ADR-FIN-CASH-001 — offen, Claude (M3/M6)
 
 TSE-04 (Expose des Nutzers 23.12.2026), Claude: Ein amtliches DSFinV-K-Pruefwerkzeug gibt es nicht (BZSt-Seite gelesen 23.12.); geprueft wird gegen die amtliche `index.xml` der DSFinV-K 2.4 (Sammlung SHA-256 efd6816f…, Referenz `config/dsfinvk/v2_4/referenz.json`, Generator `scripts/dsfinvk_referenz.py --check`). Vorpruefung `dsfinvk_vorpruefung.py` mit neun Meldungsklassen, Kommandozeile `scripts/dsfinvk_pruefen.py`, Testdatensatz TSE04-DS-01, Workflow `dsfinvk-validierung`. Zweite Pruefstrecke `tools/dsfinvk_check` + zehn Golden Fixtures. **23.12.: Nutzer entscheidet TSE anbieterneutral** - kein DSFINVK-Vertrag; eigener Export `dsfinvk_export.py`/`dsfinvk_quelle.py`, Download `GET /pos/dsfinvk/export-datei`; ein echter Kassentag besteht beide Pruefstrecken. fiskaly-Sandbox (TSE-01) erstmals echt gelaufen: Zertifikatsformat Base64-DER und `_X509.der` angepasst, 4/4 gruen. 24.12.: TSE-Zertifikat in `tse.csv` anbieterneutral (`FiscalProvider.tse_zertifikat`, fiskaly liest die TSS). Offen: Lauf mit Betriebsdaten. [Spezifikation](../specs/kasse/tse-04-dsfinvk-validierung.md).
@@ -26,6 +30,10 @@ Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse
 ## M4-PLATZHALTER-LISTEN-20261225 — zur CI-Abnahme, Claude (M4)
 
 34 Platzhalter-Listen (nur Kennung/Name/Status/Datum, Felder meist gar nicht in der Antwort) zeigen Spalten ihrer deklarierten Zeile: `app/core/listen_spalten_aus_antwort.py`, angewendet in `build_stamm_list_screen` und den Kontroll-Worklists Batch 12; Test `tests/test_listen_spalten_aus_antwort.py`. Darunter Hofliste der Waage (EW-01), Frachtauftraege (LO-05), Verladung (LO-07), Fahrer (LO-02), offene Posten, Zahlungslaeufe, Partien, Silozellen, Labor- und Qualitaetswerte. Platzhaltermasken laut Abnahmeblaettern: Ernte/Waage 37 -> 23, Lager 15 -> 13, Logistik 6 -> 4, Einkauf 1 -> 0. Systemweit bleiben 139 Platzhalter-Listen: 87 lesen ungetypte Endpunkte, 14 einen Endpunkt, den es nicht gibt, und ein Teil eine fachfremde Quelle (z. B. acht Futtermittel-Masken lesen HACCP-Plaene, Bestandskorrektur liest Bestaende) - diese bleiben bewusst Platzhalter, damit die Abnahme sie weiter zaehlt.
+
+## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — erledigt, Claude (M4, PR #521 gemergt 25.12.2026)
+
+EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung (`get_tenant_id`) statt aus Body und Pfad; abweichender `tenant_id` -> 403, Detail/Start/Abschluss/Loeschen filtern nach Mandant (fremd -> 404). Test `test_api_ernte_kampagne_trennt_mandanten` in `tests/test_process_kernel_wave9_domain.py` mit zwei Mandanten; Abnahmeblatt ernte-waage EW-12 ohne P1.
 
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
@@ -1037,7 +1045,9 @@ Ziel: Architekturindex nach aktuellen Routen abgleichen und den beschaedigten Vo
 Stand 25.12.2026 (Claude): Alle Schnellaktionen des frueheren Cockpits sind in der nativen Akte `crm/customer-360` scharf (Drucken, Waehlen mit Kontaktprotokoll #509, Ansprechpartner-Detail, KI-Zusammenfassung #507, Angebot/Auftrag mit Kundenkontext, Beleg aus dem Register, offene Posten, Leads/Karte #510, Unterlagenablage #514). Offen nur die Abnahme im Browser und der Codex-Teil M4-CRM-KUNDENLISTE-AKTENROUTE.
 
 
-### M4-CRM-KUNDENLISTE-AKTENROUTE — in Arbeit, Codex
+### M4-CRM-KUNDENLISTE-AKTENROUTE — zur Abnahme, Claude (Codex-Claim verfallen; Nachpruefung 25.12.2026)
+
+Stand 25.12.2026 (Claude): Kundenliste liest `/api/v1/crm/customers/` (mit `id`), Zeilenroute `/crm/kunden/{id}` fuehrt in `customer-360-native`; belegt durch `tests/test_m4_crm_p1_vertraege.py`. Im selben Zug CR-09 behoben: Die Lead-Liste verwies auf `/crm/leads/{id}` und `/crm/leads/neu` (beide ohne Route) und zeigte die Spalten `name`/`datum`, die die Lead-Antwort nicht kennt; jetzt `/crm/lead/{id}`, Anlage `/crm/leads/new`, Spalten aus der Antwort. CR-03, CR-04 und CR-05 als erledigt belegt (Ansprechpartner-Detail, Kennzahl Kunden-Nr., Aktivitaetsumschlag). Offen im CRM nur P1 CR-01 "public.kunden ohne eigene Mandantenspalte" (Grenze heute ueber `app/core/public_kunden_mandant.py`) und die Browserabnahme.
 
 Teilabnahme CR-01. Dateibesitz: ScreenDefinition der CRM-Kundenliste, ihre generierten Projektionen und der Browserfall Liste → Kundenakte. Abnahme: Eine Zeile verwendet die ID aus dem mandantengebundenen Aktenvertrag und öffnet dieselbe Akte wie der Detail-Endpunkt.
 

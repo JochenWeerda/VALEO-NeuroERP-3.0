@@ -187,6 +187,16 @@ def test_die_360_sicht_findet_den_kunden(client, kunde) -> None:
     assert antwort.json()["customer_id"] == kunde["id"]
 
 
+def test_kennzahl_kunden_nr_der_akte_ist_belegt(client, kunde) -> None:
+    """M4 CR-04: Die Kachel Kunden-Nr. der Akte zeigt die Nummer, nicht "-"."""
+    antwort = client.get(
+        f"/api/v1/crm/customers/{kunde['id']}/screen-summary", headers=kopf(kunde["mandant"])
+    )
+    assert antwort.status_code == 200, antwort.text
+    kacheln = {k["key"]: k["value"] for k in antwort.json()["summary_items"]}
+    assert kacheln["kunden_nr"] == kunde["kunden_nr"]
+
+
 def test_die_360_sicht_findet_den_kunden_per_nummer(client, kunde) -> None:
     antwort = client.get(
         f"/api/v1/crm/customers/{kunde['kunden_nr']}/360", headers=kopf(kunde["mandant"])

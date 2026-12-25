@@ -6,7 +6,30 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Ohne hinterlegte Secrets (OpenAI, Qdrant) wird der Index nicht gebaut: der Job erscheint als
+  # "skipped", nicht als Erfolg. Kein kostenpflichtiger Dienst wird ohne Freigabe eingerichtet.
+  secrets-check:
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+        run: |
+          if [ -n "$OPENAI_API_KEY" ] && [ -n "$QDRANT_URL" ] && [ -n "$QDRANT_API_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Codebase-Index uebersprungen: OPENAI_API_KEY, QDRANT_URL oder QDRANT_API_KEY nicht hinterlegt."
+          fi
+
   index-and-alert:
+    needs: secrets-check
+    if: needs.secrets-check.outputs.configured == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,13 +51,15 @@ jobs:
       - name: Install deps
         run: |
           npm -v
-          mkdir -p scripts
+          # Eigener Ordner: die Wurzel-package.json (zod 4) kollidiert sonst mit openai@4 (peer zod 3).
+          mkdir -p .indexer
+          cd .indexer
           npm init -y
           npm install openai@^4 undici glob@^10
 
       - name: Write indexer script
         run: |
-          cat > scripts/index-codebase.mjs <<'EOF'
+          cat > .indexer/index-codebase.mjs <<'EOF'
           import { createHash } from "node:crypto";
           import { readFile, stat, readdir } from "node:fs/promises";
           import { join, extname } from "node:path";
@@ -215,7 +240,7 @@ jobs:
 
       - name: Write usage checker
         run: |
-          cat > scripts/qdrant-usage-check.mjs <<'EOF'
+          cat > .indexer/qdrant-usage-check.mjs <<'EOF'
           import { request } from "undici";
 
           const {
@@ -291,7 +316,7 @@ jobs:
           EOF
 
       - name: Run indexer
-        run: node scripts/index-codebase.mjs
+        run: node .indexer/index-codebase.mjs
 
       - name: Check usage / thresholds
-        run: node scripts/qdrant-usage-check.mjs
+        run: node .indexer/qdrant-usage-check.mjs

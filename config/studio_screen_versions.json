@@ -4061,7 +4061,7 @@
       "version": "1.0.0"
     },
     "crm/leads-liste": {
-      "definition_hash": "67bb696e2415b96f5b50de00806bfd87392260d047642483f9295a573090578a",
+      "definition_hash": "9fca2dffb97270e9947df9700189ec78e2ad83ef659e9e56c639a79ed80ef3bb",
       "gates_passed": [
         "A",
         "B",
