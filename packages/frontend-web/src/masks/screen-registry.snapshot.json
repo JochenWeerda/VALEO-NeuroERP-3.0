@@ -2781,6 +2781,22 @@
        "permission": "logistics.tour.read"
       },
       {
+       "command": "tour.update",
+       "commandEndpoint": "/api/v1/logistik/tours/{entity_id}",
+       "dangerLevel": "safe",
+       "key": "aendern",
+       "label": "Ändern",
+       "method": "PATCH",
+       "permission": "logistics.tour.update",
+       "visibleWhen": {
+        "field": "status",
+        "values": [
+         "geplant",
+         "unterwegs"
+        ]
+       }
+      },
+      {
        "command": "tour.cancel",
        "commandEndpoint": "/api/v1/logistik/tours/{entity_id}/cancel",
        "dangerLevel": "moderate",

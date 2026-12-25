@@ -39,6 +39,7 @@ import {
   type UxTaskItem,
 } from '@/components/workflow'
 import { tourenplanungScreen } from '@/masks/capture-screens'
+import { TourAendernDialog } from './tour-aendern-dialog'
 import { createScreenContext } from '@/components/mask-builder/governance/screen-context'
 import { UniversalMaskRenderer } from '@/components/mask-builder/UniversalMaskRenderer'
 import { useScreenPermissions } from '@/components/mask-builder/runtime/screen-permissions'
@@ -112,6 +113,8 @@ export default function TourenplanungPage(): JSX.Element {
   const [tourCancelTarget, setTourCancelTarget] = useState<Tour | null>(null)
   const [tourCancelGrund, setTourCancelGrund] = useState('')
   const [tourCancelSubmitting, setTourCancelSubmitting] = useState(false)
+  const [tourAendernId, setTourAendernId] = useState<string | null>(null)
+  const schliesseTourAendern = useCallback(() => setTourAendernId(null), [])
   const { data: touren, isLoading } = useTouren()
   const { data: fahrzeuge = [] } = useQuery({
     queryKey: ['fuhrpark', 'fahrzeuge', 'tour'],
@@ -352,6 +355,11 @@ export default function TourenplanungPage(): JSX.Element {
       await handleTourHints(String(payload.id ?? ''))
       return
     }
+    if (key === 'aendern') {
+      const id = String(payload.id ?? '').trim()
+      if (id) setTourAendernId(id)
+      return
+    }
     if (key === 'storno') {
       const tour = touren?.tourenListe.find((eintrag) => eintrag.id === payload.id)
       if (!tour) return
@@ -374,6 +382,7 @@ export default function TourenplanungPage(): JSX.Element {
       'tour.create': (payload) => handleAction('anlegen', payload),
       'tour.showHints': (payload) => handleAction('hinweise', payload),
       'tour.cancel': (payload) => handleAction('storno', payload),
+      'tour.update': (payload) => handleAction('aendern', payload),
     },
     navigation: { push: (route) => navigate(route) },
   }), [rechte, form.values, handleAction, lsBusy, lsResult, navigate, rows, tourBusy])
@@ -482,6 +491,13 @@ export default function TourenplanungPage(): JSX.Element {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <TourAendernDialog
+        tourId={tourAendernId}
+        fahrzeuge={fahrzeuge.map((f) => ({ value: f.id, label: f.kennzeichen || f.id }))}
+        fahrer={fahrer.map((f) => ({ value: f.id, label: [f.vorname, f.name].filter(Boolean).join(' ') || f.id }))}
+        onClose={schliesseTourAendern}
+      />
 
       <UniversalMaskRenderer
         plan={plan}

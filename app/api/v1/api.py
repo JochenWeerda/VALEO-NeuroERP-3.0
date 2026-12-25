@@ -1744,8 +1744,12 @@ api_router.include_router(
 )
 
 # Logistik – Tourenplanung-Engine + Track&Trace + ePOD + Statistik
-from app.api.v1.endpoints import logistics_tours, logistics_freight  # noqa: E402
+from app.api.v1.endpoints import logistics_tour_aendern, logistics_tours, logistics_freight  # noqa: E402
 
+api_router.include_router(
+    logistics_tour_aendern.router,
+    tags=["logistik", "tourenplanung"],
+)
 api_router.include_router(
     logistics_tours.router,
     tags=["logistik", "tourenplanung"],
@@ -2387,6 +2391,8 @@ api_router.include_router(projekte.router, tags=["projekte"])
 api_router.include_router(transporte.router, tags=["transporte", "fahrer"])
 
 # Kontrakte — Amendments & Amendment-Templates
+from app.api.v1.endpoints import kontrakte_auswahl  # noqa: E402
+api_router.include_router(kontrakte_auswahl.router, tags=["kontrakte"])  # vor kontrakte: feste Pfade zuerst
 from app.api.v1.endpoints import kontrakte  # noqa: E402
 api_router.include_router(kontrakte.router, tags=["kontrakte"])
 

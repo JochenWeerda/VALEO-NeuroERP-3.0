@@ -389,7 +389,10 @@ class StockMovement(StockMovementBase, TimestampMixin):
     previous_stock: Optional[Decimal] = Field(None, description="Stock before movement")
     new_stock: Optional[Decimal] = Field(None, description="Stock after movement")
     total_cost: Optional[Decimal] = Field(None, description="Total movement cost")
-    warehouse_name: Optional[str] = Field(None, description="Warehouse name; filled by the single-movement GET")
+    warehouse_name: Optional[str] = Field(None, description="Lagername; die Liste und das Einzel-GET fuellen ihn")
+    article_number: Optional[str] = Field(None, description="Artikelnummer (Bewegungsbuch, LG-02)")
+    article_name: Optional[str] = Field(None, description="Artikelbezeichnung (Bewegungsbuch, LG-02)")
+    richtung: Optional[str] = Field(None, description="Zugang, Abgang oder Zaehlwert nach dem Bewegungsregister")
 
 
 # Inventory Count Schemas

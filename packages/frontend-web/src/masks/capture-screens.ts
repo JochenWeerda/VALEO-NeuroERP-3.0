@@ -1280,6 +1280,22 @@ export const tourenplanungScreen = {
           "localEffect": "view"
         },
         {
+          "key": "aendern",
+          "label": "Ändern",
+          "command": "tour.update",
+          "dangerLevel": "safe",
+          "permission": "logistics.tour.update",
+          "visibleWhen": {
+            "field": "status",
+            "values": [
+              "geplant",
+              "unterwegs"
+            ]
+          },
+          "commandEndpoint": "/api/v1/logistik/tours/{entity_id}",
+          "method": "PATCH"
+        },
+        {
           "key": "storno",
           "label": "Stornieren",
           "command": "tour.cancel",

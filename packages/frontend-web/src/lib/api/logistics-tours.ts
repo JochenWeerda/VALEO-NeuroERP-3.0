@@ -112,3 +112,21 @@ export async function cancelLogisticsTourStop(
     body ?? {},
   )
 }
+
+export type TourAenderung = {
+  date?: string
+  vehicle_id?: string | null
+  driver_id?: string | null
+  notes?: string | null
+  /** Kennungen der offenen Stopps in der neuen Reihenfolge; gelieferte und stornierte bleiben vorn. */
+  stopp_reihenfolge?: string[]
+}
+
+/** LO-03: nur offene Touren (nicht storniert/abgeschlossen); Fahrzeug und Fahrer aus dem eigenen Fuhrpark (sonst 422). */
+export async function patchLogisticsTour(tourId: string, body: TourAenderung): Promise<LogisticsTourDetail> {
+  const res = await apiClient.patch<LogisticsTourDetail>(
+    `/api/v1/logistik/tours/${encodeURIComponent(tourId)}`,
+    body,
+  )
+  return res.data
+}

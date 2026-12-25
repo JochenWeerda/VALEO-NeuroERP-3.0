@@ -2657,12 +2657,15 @@
    "leser": [
     "app/api/v1/command_handlers/logistics.py",
     "app/api/v1/endpoints/logistics_freight.py",
+    "app/api/v1/endpoints/logistics_tour_aendern.py",
     "app/api/v1/endpoints/logistics_tours.py",
     "app/api/v1/endpoints/logistik_frachtbriefe.py",
     "app/api/v1/endpoints/pick_lists.py",
     "app/core/flow_spine_registry.py",
     "app/core/screen_definitions_capture.py",
     "app/core/screen_definitions_cluster_eigene_wege.py",
+    "app/core/tour_aendern.py",
+    "app/core/tour_status.py",
     "app/domains/logistik/sendung.py",
     "app/domains/logistik/strecke.py",
     "app/domains/operations/models.py",
@@ -2675,13 +2678,14 @@
    ],
    "schreiber": [
     "app/api/v1/endpoints/tours.py",
-    "app/domains/verladung/repository.py"
+    "app/domains/verladung/repository.py",
+    "app/services/mobile_sync_service.py"
    ],
    "worker": [],
    "identitaet": {
     "dienst": 1,
     "nutzlast": 1,
-    "token": 5
+    "token": 6
    },
    "standardmandant_stellen": [],
    "null_stellen": [
@@ -2920,6 +2924,7 @@
     "app/domains/operations/models.py"
    ],
    "leser": [
+    "app/api/v1/endpoints/logistics_tour_aendern.py",
     "app/api/v1/schemas/verladung_schemas.py",
     "app/core/belegvertrag.py",
     "app/core/database.py",
@@ -2927,6 +2932,7 @@
     "app/core/screen_definitions_cluster_eigene_wege.py",
     "app/core/screen_definitions_cockpit.py",
     "app/core/screen_definitions_fleet_workbench.py",
+    "app/core/tour_aendern.py",
     "app/domains/logistik/sendung.py",
     "app/domains/operations/models.py",
     "app/domains/verladung/models.py",
@@ -2952,7 +2958,7 @@
    "identitaet": {
     "kopfzeile": 1,
     "nutzlast": 2,
-    "token": 3
+    "token": 4
    },
    "standardmandant_stellen": [],
    "null_stellen": [
@@ -3293,6 +3299,7 @@
     "app/api/v1/endpoints/futter_read.py",
     "app/api/v1/endpoints/inventory_auxiliary.py",
     "app/api/v1/endpoints/kontrakt_vorgang.py",
+    "app/api/v1/endpoints/kontrakte_auswahl.py",
     "app/api/v1/endpoints/l3_report_catalog.py",
     "app/api/v1/endpoints/legacy_interface_adapters.py",
     "app/api/v1/endpoints/mail_workspace.py",
@@ -3415,7 +3422,7 @@
     "kopfzeile": 1,
     "nutzlast": 9,
     "standardmandant": 3,
-    "token": 67
+    "token": 68
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/rations_optimization.py:6336",

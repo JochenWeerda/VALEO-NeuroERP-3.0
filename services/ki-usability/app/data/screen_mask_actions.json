@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1107,
+    "actions": 1108,
     "screens_with_actions": 502,
     "domains": 52
   },
@@ -21252,6 +21252,30 @@
         "command": null,
         "method": null,
         "permission": "logistics:read",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:logistik/tourenplanung:aendern",
+      "label": "Ändern",
+      "description": "Ändern (logistik/tourenplanung)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/tourenplanung",
+      "intent_phrases": [
+        "Ändern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "logistik/tourenplanung",
+        "actionKey": "aendern",
+        "commandEndpoint": "/api/v1/logistik/tours/{entity_id}",
+        "navigationRoute": null,
+        "command": "tour.update",
+        "method": "PATCH",
+        "permission": "logistics.tour.update",
         "dangerLevel": "safe"
       }
     },

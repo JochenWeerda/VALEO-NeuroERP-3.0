@@ -12725,6 +12725,7 @@
             "app/api/v1/endpoints/crm_partner_klaerfaelle.py",
             "app/api/v1/endpoints/crm_segments.py",
             "app/api/v1/endpoints/finance_stammdaten.py",
+            "app/core/kontrakt_anlage.py",
             "app/core/public_kunden_mandant.py",
             "app/core/steuerarten.py",
             "app/crm/router.py",
@@ -33211,6 +33212,7 @@
             "app/api/v1/endpoints/stmd_duplikat.py",
             "app/api/v1/endpoints/supplier_portal.py",
             "app/api/v1/endpoints/warengruppen.py",
+            "app/core/kontrakt_anlage.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/we_re.py",
@@ -41428,12 +41430,15 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_aendern.py",
+            "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py",
             "app/services/logistics_epod_service.py"
           ],
           "written_by": [
             "app/api/v1/command_handlers/logistics.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_aendern.py",
             "app/services/logistics_epod_service.py",
             "app/services/mobile_sync_service.py"
           ]
@@ -41491,11 +41496,15 @@
           "read_by": [
             "app/api/v1/endpoints/logistics_freight.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_aendern.py",
+            "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py"
           ],
           "written_by": [
             "app/api/v1/command_handlers/logistics.py",
-            "app/api/v1/endpoints/logistics_tours.py"
+            "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_aendern.py",
+            "app/core/tour_status.py"
           ]
         }
       }
@@ -44136,6 +44145,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/tour_aendern.py",
             "app/domains/operations/models.py",
             "app/domains/verladung/models.py"
           ]
@@ -44911,6 +44921,7 @@
             "id"
           ],
           "read_by": [
+            "app/core/tour_aendern.py",
             "app/domains/operations/models.py",
             "app/domains/verladung/models.py"
           ]

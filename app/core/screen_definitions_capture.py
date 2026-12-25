@@ -800,6 +800,16 @@ def build_logistik_tourenplanung_screen_definition() -> dict[str, Any]:
                     {"key": "hinweise", "label": "Hinweise", "dangerLevel": "safe", "permission": "logistics.tour.read",
                      "localEffect": "view"},
                     {
+                        "key": "aendern",
+                        "label": "Ändern",
+                        "command": "tour.update",
+                        "dangerLevel": "safe",
+                        "permission": "logistics.tour.update",
+                        "visibleWhen": {"field": "status", "values": ["geplant", "unterwegs"]},
+                        "commandEndpoint": "/api/v1/logistik/tours/{entity_id}",
+                        "method": "PATCH",
+                    },
+                    {
                         "key": "storno",
                         "label": "Stornieren",
                         "command": "tour.cancel",

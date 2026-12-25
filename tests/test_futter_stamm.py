@@ -184,9 +184,44 @@ class TestRezeptSchemas:
             komponenten=[
                 RezeptKomponenteIn(komponente_name="Weizen", anteil=0.4),
                 RezeptKomponenteIn(komponente_name="Sojaschrot", anteil=0.3),
+                RezeptKomponenteIn(komponente_name="Gerste", anteil=0.3),
             ],
         )
-        assert len(r.komponenten) == 2
+        assert len(r.komponenten) == 3
+
+    def test_anteilsumme_ungleich_100_prozent_abgewiesen(self):
+        """PM-01: 40 % + 30 % ist keine Rezeptur - Speichern sperrt (Differenz wird genannt)."""
+        with pytest.raises(ValidationError, match="70.000 % statt 100 %"):
+            RezeptIn(
+                rezept_code="RZ-003",
+                name="Unvollstaendig",
+                tierart="Schwein",
+                komponenten=[
+                    RezeptKomponenteIn(komponente_name="Weizen", anteil=0.4),
+                    RezeptKomponenteIn(komponente_name="Sojaschrot", anteil=0.3),
+                ],
+            )
+
+    def test_anteilsumme_mit_rundung_zulaessig(self):
+        r = RezeptIn(
+            rezept_code="RZ-004",
+            name="Drittel",
+            tierart="Rind",
+            komponenten=[RezeptKomponenteIn(komponente_name=n, anteil=0.3333) for n in ("A", "B", "C")],
+        )
+        assert len(r.komponenten) == 3
+
+    def test_anteil_ausserhalb_min_max_abgewiesen(self):
+        with pytest.raises(ValidationError, match="Mindestanteil"):
+            RezeptIn(
+                rezept_code="RZ-005",
+                name="Grenze",
+                tierart="Rind",
+                komponenten=[
+                    RezeptKomponenteIn(komponente_name="Mineral", anteil=0.01, min_anteil=0.02),
+                    RezeptKomponenteIn(komponente_name="Weizen", anteil=0.99),
+                ],
+            )
 
     def test_missing_required_fields(self):
         with pytest.raises(ValidationError):

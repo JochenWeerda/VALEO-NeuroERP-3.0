@@ -169313,6 +169313,30 @@
             "title": "Article Id",
             "type": "string"
           },
+          "article_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Artikelbezeichnung (Bewegungsbuch, LG-02)",
+            "title": "Article Name"
+          },
+          "article_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Artikelnummer (Bewegungsbuch, LG-02)",
+            "title": "Article Number"
+          },
           "auto_created": {
             "default": false,
             "description": "Automatically created movement",
@@ -169507,6 +169531,18 @@
             "description": "Reference document number",
             "title": "Reference Number"
           },
+          "richtung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zugang, Abgang oder Zaehlwert nach dem Bewegungsregister",
+            "title": "Richtung"
+          },
           "storage_fee_last_charged_until": {
             "anyOf": [
               {
@@ -169631,7 +169667,7 @@
                 "type": "null"
               }
             ],
-            "description": "Warehouse name; filled by the single-movement GET",
+            "description": "Lagername; die Liste und das Einzel-GET fuellen ihn",
             "title": "Warehouse Name"
           },
           "weighing_ticket_id": {
@@ -177655,6 +177691,77 @@
           "event_type"
         ],
         "title": "TourEventIn",
+        "type": "object"
+      },
+      "TourPatch": {
+        "additionalProperties": false,
+        "description": "Aenderbare Felder einer offenen Tour; nicht genannte Felder bleiben unveraendert.",
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "driver_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "stopp_reihenfolge": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kennungen der offenen Stopps in der neuen Reihenfolge",
+            "title": "Stopp Reihenfolge"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          }
+        },
+        "title": "TourPatch",
         "type": "object"
       },
       "TourResponse": {
@@ -350848,6 +350955,130 @@
         ]
       }
     },
+    "/api/v1/kontrakte/auswahl/artikel": {
+      "get": {
+        "operationId": "kontrakt_artikel_auswahl_api_v1_kontrakte_auswahl_artikel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artikelauswahl fuer Kontraktpositionen",
+        "tags": [
+          "kontrakte",
+          "kontrakte"
+        ]
+      }
+    },
+    "/api/v1/kontrakte/auswahl/partner": {
+      "get": {
+        "operationId": "kontrakt_partner_auswahl_api_v1_kontrakte_auswahl_partner_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Partnerauswahl fuer die Kontrakt-Anlage",
+        "tags": [
+          "kontrakte",
+          "kontrakte"
+        ]
+      }
+    },
     "/api/v1/kontrakte/lookup/verkauf": {
       "post": {
         "operationId": "lookup_verkauf_kontrakte_api_v1_kontrakte_lookup_verkauf_post",
@@ -362392,6 +362623,65 @@
           "logistik",
           "tourenplanung"
         ]
+      },
+      "patch": {
+        "description": "Fahrzeug, Fahrer, Datum, Notiz und Stoppreihenfolge einer offenen Tour aendern.",
+        "operationId": "patch_tour_api_v1_logistik_tours__tour_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tour_id",
+            "required": true,
+            "schema": {
+              "title": "Tour Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TourPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogisticsTourOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tour aendern",
+        "tags": [
+          "logistik",
+          "tourenplanung",
+          "logistik",
+          "tourenplanung"
+        ]
       }
     },
     "/api/v1/logistik/tours/{tour_id}/cancel": {
@@ -362762,7 +363052,7 @@
     },
     "/api/v1/logistik/tours/{tour_id}/stops/{stop_id}": {
       "patch": {
-        "description": "Stopp-Status oder Ankunftszeit aktualisieren.",
+        "description": "Stopp-Status oder Ankunftszeit aktualisieren; der Status nur im Wertebereich und nach STOPP_UEBERGAENGE.",
         "operationId": "patch_stop_api_v1_logistik_tours__tour_id__stops__stop_id__patch",
         "parameters": [
           {

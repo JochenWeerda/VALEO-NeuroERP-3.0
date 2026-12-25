@@ -536,6 +536,12 @@
           "KONTRAKT_ADMIN",
           "KONTRAKT_BEARBEITEN"
         ]
+      ],
+      "kontrakt.create": [
+        [
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN"
+        ]
       ]
     },
     "agrar/kontrakte/formular": {
@@ -3031,6 +3037,17 @@
     },
     "logistik/tourenplanung": {
       "logistik.tour.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "logistics.tour.update": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",

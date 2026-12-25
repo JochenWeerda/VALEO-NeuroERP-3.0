@@ -60,11 +60,14 @@ def test_delivery_confirmation_uses_canonical_tenant_scoped_logistics_table() ->
 
     service._handle_delivery_confirmation({"tour_id": "tour-1", "stop_id": "stop-1"})
 
-    statement = str(db.execute.call_args.args[0])
-    params = db.execute.call_args.args[1]
+    # Erster Aufruf: die Ablieferung; danach zieht die Tour ihren Status nach (LO-04), ebenfalls im Mandanten.
+    statement = str(db.execute.call_args_list[0].args[0])
+    params = db.execute.call_args_list[0].args[1]
     assert "domain_logistics.tour_stops" in statement
     assert "tenant_id = :tid" in statement
     assert params["tid"] == "tenant-1"
+    nachziehen = [c for c in db.execute.call_args_list[1:] if "domain_logistics.tours" in str(c.args[0])]
+    assert nachziehen and all(c.args[1]["m"] == "tenant-1" for c in nachziehen)
 
 
 def test_retry_requires_failed_or_quarantined_state() -> None:

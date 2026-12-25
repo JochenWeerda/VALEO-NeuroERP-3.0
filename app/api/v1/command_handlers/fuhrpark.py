@@ -58,7 +58,11 @@ def delete_fahrzeug_tenant(
     db: Session, tenant_id: str, fahrzeug_id: str, *, commit: bool = False
 ) -> str:
     repo = FahrzeugRepository(db)
-    if not repo.delete(tenant_id, fahrzeug_id, commit=commit):
+    try:
+        geloescht = repo.delete(tenant_id, fahrzeug_id, commit=commit)
+    except ValueError as sperre:  # Loeschsperre: Touren, Rechnungen oder Zapfungen bestehen (LO-01)
+        raise HTTPException(status_code=409, detail=str(sperre)) from sperre
+    if not geloescht:
         raise HTTPException(status_code=404, detail="Fahrzeug not found")
     return fahrzeug_id
 

@@ -1147,7 +1147,7 @@
       "version": "1.0.0"
     },
     "agrar/kontrakte": {
-      "definition_hash": "0db53d8893529d51f67c37433961d0414118242b44167848a6b1ed8974a82a53",
+      "definition_hash": "8b064f3714c9ef01bd96d590a5ad6cb2c02e3e0dde5b88bfe90a51bbea18dfef",
       "gates_passed": [
         "A",
         "B",
@@ -6752,7 +6752,7 @@
       "version": "1.0.0"
     },
     "lager/lagerbewegungen-liste": {
-      "definition_hash": "1ea8861d32e8042f9b66ba130075d8c0ea83c16a1ddf988f7093212dc12a29d6",
+      "definition_hash": "5a2f0229e54c5f25b1fbcf5aa32398c3d06e5015e6eb685ffd71e6cf6eb07cbb",
       "gates_passed": [
         "A",
         "B",
@@ -6961,7 +6961,7 @@
       "version": "1.0.0"
     },
     "logistik/tourenplanung": {
-      "definition_hash": "78b55a570c40de50851933f75c43602736f5c66ab5d72a1fc0c366f2e54ceac2",
+      "definition_hash": "a9e1d6650ecf41f5e8ae310465e41e73c1ecbe538c086d7040ebf2a8e4c4eded",
       "gates_passed": [
         "A",
         "B",

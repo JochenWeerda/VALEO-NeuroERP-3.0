@@ -17,7 +17,7 @@ from ....core.database import get_db
 from ....infrastructure.models import StockMovement as StockMovementModel
 from ....core.module_registry import registry
 from ....services.customer_reference import resolve_reference
-from ....services.inventory_movement_direction import signed_quantity
+from ....services.inventory_movement_direction import direction_of, signed_quantity
 from modules.bootstrap import initialize_module_registry
 from .inventory_auth import get_current_tenant_id, require_inventory_access
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
@@ -100,8 +100,31 @@ def _to_schema(row: StockMovementModel) -> StockMovement:
             "total_cost": row.total_cost,
             "tenant_id": str(row.tenant_id),
             "created_at": row.created_at,
+            "richtung": _RICHTUNG[direction_of(row.movement_type)],
         }
     )
+
+
+_RICHTUNG = {1: "Zugang", -1: "Abgang", 0: "Zaehlwert"}
+
+
+def _beschriftet(db: Session, tenant_id: str, rows: list[StockMovementModel]) -> list[StockMovement]:
+    """Bewegungsbuch (LG-02): Artikel und Lager mit Nummer und Namen statt nur der Kennung; je Seite einmal aufgeloest."""
+    artikel: dict[str, object] = {}
+    lager: dict[str, object] = {}
+    ergebnis = []
+    for row in rows:
+        a_id, l_id = str(row.article_id), str(row.warehouse_id)
+        if a_id not in artikel:
+            artikel[a_id] = resolve_reference(db, tenant_id, "article", row.article_id)
+        if l_id not in lager:
+            lager[l_id] = resolve_reference(db, tenant_id, "warehouse", row.warehouse_id)
+        art, lag = artikel[a_id], lager[l_id]
+        ergebnis.append(_to_schema(row).model_copy(update={
+            "article_number": art.number, "article_name": art.name,
+            "warehouse_name": lag.name or lag.number,
+        }))
+    return ergebnis
 
 
 @router.get("/", response_model=PaginatedResponse[StockMovement])
@@ -145,7 +168,7 @@ async def list_stock_movements(
     pages = (total + limit - 1) // limit if total else 1
 
     return PaginatedResponse(
-        items=[_to_schema(item) for item in items],
+        items=_beschriftet(db, effective_tenant, items),
         total=total,
         page=page,
         pages=pages,

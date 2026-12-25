@@ -186,6 +186,53 @@ def test_epod_abrechnung_nur_eigener_stopp(fach):
         settle_epod(db, tour_id=rows[TOURS, A], stop_id=rows[STOPS, B], tenant_id=B)
 
 
+def test_epod_abrechnung_nach_zustellnachweis(fach):
+    """LO-11: Ein per Zustellnachweis quittierter Stopp (ABGELIEFERT) ist abrechenbar, ein offener nicht."""
+    db, _ = fach
+    from app.services.logistics_epod_service import EpodError, settle_epod
+
+    tour = touren.create_tour(touren.TourIn(stops=[touren.TourStopIn(address="Hof 2", lat=53.2, lng=7.3)]), tenant_id=A, db=db)
+    stopp = db.execute(sa.text("SELECT id FROM domain_logistics.tour_stops WHERE tour_id = :t"), {"t": tour["id"]}).scalar()
+    with pytest.raises(EpodError, match="Zustellnachweis"):
+        settle_epod(db, tour_id=tour["id"], stop_id=stopp, tenant_id=A)
+    touren.save_pod(tour["id"], stopp, touren.PodIn(signature_base64="x", recipient_name="H. Janssen",
+                                                     delivered_at="2026-12-25"), tenant_id=A, db=db)
+    abrechnung = settle_epod(db, tour_id=tour["id"], stop_id=stopp, tenant_id=A, recipient_name="H. Janssen")
+    assert abrechnung["stop_id"] == stopp
+    # idempotent: zweite Abrechnung liefert dieselbe
+    assert settle_epod(db, tour_id=tour["id"], stop_id=stopp, tenant_id=A)["id"] == abrechnung["id"]
+
+
+def test_stoppstatus_und_tourstatus(fach):
+    """LO-04: Stoppstatus im Wertebereich, Endzustand bleibt; die Tour wird UNTERWEGS und ABGESCHLOSSEN."""
+    db, _ = fach
+    tour = touren.create_tour(touren.TourIn(stops=[touren.TourStopIn(address="Hof 3"), touren.TourStopIn(address="Hof 4")]),
+                              tenant_id=A, db=db)
+    tid = tour["id"]
+    erster, zweiter = db.execute(
+        sa.text("SELECT id FROM domain_logistics.tour_stops WHERE tour_id = :t ORDER BY stop_order, id"), {"t": tid}
+    ).scalars().all()
+
+    def tourstatus() -> str:
+        return db.execute(sa.text("SELECT status FROM domain_logistics.tours WHERE id = :t"), {"t": tid}).scalar()
+
+    with pytest.raises(HTTPException) as info:
+        touren.patch_stop(tid, erster, touren.TourStopPatch(status="irgendwas"), tenant_id=A, db=db)
+    assert info.value.status_code == 422
+    touren.patch_stop(tid, erster, touren.TourStopPatch(status="ANGEFAHREN"), tenant_id=A, db=db)
+    assert tourstatus() == "UNTERWEGS"
+    touren.save_pod(tid, erster, touren.PodIn(signature_base64="x", recipient_name="x", delivered_at="2026-12-25"),
+                    tenant_id=A, db=db)
+    with pytest.raises(HTTPException) as info:
+        touren.patch_stop(tid, erster, touren.TourStopPatch(status="GEPLANT"), tenant_id=A, db=db)
+    assert info.value.status_code == 409
+    assert tourstatus() == "UNTERWEGS"
+    touren.patch_stop(tid, zweiter, touren.TourStopPatch(status="GELIEFERT"), tenant_id=A, db=db)
+    assert db.execute(sa.text("SELECT status FROM domain_logistics.tour_stops WHERE id = :s"), {"s": zweiter}).scalar() \
+        == "ABGELIEFERT"
+    assert tourstatus() == "ABGESCHLOSSEN"
+
+
 def test_frachttarife_und_spediteur_rechnung(fach, monkeypatch):
     db, rows = fach
     tarif = fracht.create_tariff(fracht.FreightTariffIn(carrier_id="SPED-1", price_per_100kg=4.5), tenant_id=A, db=db)

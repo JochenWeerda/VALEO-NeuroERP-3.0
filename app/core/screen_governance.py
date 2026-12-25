@@ -131,6 +131,7 @@ REFERENCE_COMMANDS: dict[str, frozenset[str]] = {
     "logistik/tourenplanung": frozenset({
         "tour.create",
         "tour.cancel",
+        "tour.update",
     }),
     "transporte/fahrer": frozenset({"driver.create"}),
     "fuhrpark/fahrzeuge": frozenset({"vehicle.create"}),

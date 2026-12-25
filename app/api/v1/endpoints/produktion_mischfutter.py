@@ -17,6 +17,7 @@ from sqlalchemy import and_
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
+from app.core.rezeptur_pruefung import hinderungsgruende
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
 from app.infrastructure.models.futtermittel_models import (
@@ -208,6 +209,13 @@ async def create_produktionsauftrag(
         raise HTTPException(status_code=404, detail=f"Rezept '{payload.rezept_id}' nicht gefunden")
     if not rezept:
         raise HTTPException(status_code=404, detail=f"Rezept '{payload.rezept_id}' nicht gefunden")
+    # Nur ein aktives, gueltiges Rezept mit Anteilsumme 100 % wird produziert (Abnahme PM-04, 25.12.2026).
+    gruende = hinderungsgruende(rezept)
+    if gruende:
+        raise HTTPException(
+            status_code=422,
+            detail={"message": "Rezept ist nicht produzierbar", "gruende": gruende},
+        )
 
     # Check component availability
     menge = Decimal(str(payload.menge_t))

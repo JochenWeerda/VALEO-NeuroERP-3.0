@@ -11,6 +11,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO03-TOUR-AENDERN-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-03 (P1): Tour nach dem Anlegen aenderbar - `PATCH /api/v1/logistik/tours/{tour_id}` (eigener Router
+`logistics_tour_aendern.py`, Regeln in `app/core/tour_aendern.py`): Fahrzeug, Fahrer, Datum, Notiz, Reihenfolge der offenen
+Stopps; 409 fuer stornierte/abgeschlossene Touren, 422 fuer Fuhrpark eines anderen Mandanten oder unvollstaendige Folge.
+Tourenplanung: Zeilenaktion Aendern mit Dialog (`pages/logistik/tour-aendern-dialog.tsx`). Baut auf PR #523 (LO-04) auf.
+Nachweise: `tests/test_tour_aendern_pruefstand.py`, `src/__tests__/pages/logistik/tour-aendern-dialog.test.tsx`.
+
 ## M4-LO02-FAHRERSTAMM-20261225 — zur CI-Abnahme, Claude (M4)
 
 Zweite Haelfte im selben Zweig — PM-11 (zwei P1): Chargenfreigabe nur mit Prueflauf. PATCH/PUT setzen weder
@@ -35,6 +43,22 @@ ohne Wirkung zu bleiben. Freigabe des PATCH-Wegs in CLI und Frontend-Adapter. Na
 `tests/test_fahrer_stamm_vertrag.py`, `src/__tests__/pages/transporte/fahrer-route.test.tsx`. Nebenbei: KS-04 ist im Code
 seit cd2251de5 erledigt (native Kontraktmaske Standard), Abnahmeblatt nachgezogen (Zweig claude/m4-lo03-geo-mandant).
 
+## M4-KS01-KONTRAKT-ANLAGE-20261225 — zur CI-Abnahme, Claude (M4)
+
+KS-01 (P1): `kontrakte/neu` oeffnet die Anlage der nativen Kontraktmaske `agrar/kontrakte`
+(`app/core/kontrakt_anlage.py`: Kopf, Menge in dt, Positionen, Preisbildung) und legt ueber `POST /api/v1/kontrakte` an.
+Partner und Artikel kommen aus mandantengebundenen Auswahlwegen `/api/v1/kontrakte/auswahl/{partner,artikel}`
+(Rolle KONTRAKT_BEARBEITEN); die Anlagerolle steht als `require_roles` am Weg, damit die Rechteprojektion
+`kontrakt.create` kennt. Nachweise: `tests/test_kontrakt_anlage_vertrag.py`, `tests/test_kontrakt_anlage_pruefstand.py`,
+`src/__tests__/pages/kontrakte/kontrakt-anlage-route.test.tsx`. Offen bleibt P2: Dublette und Mandant am Anlageweg.
+
+## M4-LG02-BEWEGUNGSBUCH-20261225 — zur CI-Abnahme, Claude (M4)
+
+LG-02 (P1): Bewegungsbuch `lager/lagerbewegungen-liste` statt Platzhalter - Spalten Datum, Bewegung, Richtung, Bewegungsart,
+Artikel-Nr./Artikel, Lager, Menge/Einheit, Charge, Beleg, Gebucht von; `GET /inventory/stock-movements/` liefert dazu
+`article_number`, `article_name`, `warehouse_name`, `richtung`. Zeile oeffnet `lager/stock-movement/{id}` (Altlast im
+Routenziel-Vertrag entfernt). Nachweis: `tests/test_bewegungsbuch_liste.py`. Offen P2: Filter und Summen je Artikel/Lager/Zeitraum.
+
 ## ABN-01-GELDTRANSIT-KONTEN-20261223 — gemergt #501; Kontenplan von der Steuerberatung bestaetigt (23.12.2026), Claude (M3)
 
 Stand 23.12.2026: #501 nach gruener CI gemergt. Der Nutzer meldet, dass die Steuerberatung mit dem Kontenplan zufrieden ist; damit sind FIBU-01 und die Kontenbedingung von ABN-01 erfuellt. Offen fuer die Produktivfreigabe der Kasse bleiben die echte TSE (TSE-01 bis TSE-04, fiskaly-Secrets) und GOBD-02 (Angaben des Mandanten, Abnahme der Verfahrensdokumentation). 25.12.2026 (Claude): GOBD-02 technisch vorbereitet - Verfahrensdokumentation 1.1.0 mit DSFinV-K 2.4 aus eigenen Kassendaten, fiskaly TEST 4/4, Betrieb (Sicherung, Restore-Test, Verantwortung, Aenderungsprotokoll), Aufbewahrung je Dokumentart nach Paragraf 147 AO und gegliederter Mandantendokumentation (Abschnitt 7, synthetische Referenzwerte). Freigabe erst nach tatsaechlichen Mandantenangaben und Abnahme.
@@ -50,6 +74,14 @@ Einziger roter Workflow auf main (`codebase-index.yml`, seit Einfuehrung nie gru
 TSE-04 (Expose des Nutzers 23.12.2026), Claude: Ein amtliches DSFinV-K-Pruefwerkzeug gibt es nicht (BZSt-Seite gelesen 23.12.); geprueft wird gegen die amtliche `index.xml` der DSFinV-K 2.4 (Sammlung SHA-256 efd6816f…, Referenz `config/dsfinvk/v2_4/referenz.json`, Generator `scripts/dsfinvk_referenz.py --check`). Vorpruefung `dsfinvk_vorpruefung.py` mit neun Meldungsklassen, Kommandozeile `scripts/dsfinvk_pruefen.py`, Testdatensatz TSE04-DS-01, Workflow `dsfinvk-validierung`. Zweite Pruefstrecke `tools/dsfinvk_check` + zehn Golden Fixtures. **23.12.: Nutzer entscheidet TSE anbieterneutral** - kein DSFINVK-Vertrag; eigener Export `dsfinvk_export.py`/`dsfinvk_quelle.py`, Download `GET /pos/dsfinvk/export-datei`; ein echter Kassentag besteht beide Pruefstrecken. fiskaly-Sandbox (TSE-01) erstmals echt gelaufen: Zertifikatsformat Base64-DER und `_X509.der` angepasst, 4/4 gruen. 24.12.: TSE-Zertifikat in `tse.csv` anbieterneutral (`FiscalProvider.tse_zertifikat`, fiskaly liest die TSS). Offen: Lauf mit Betriebsdaten. [Spezifikation](../specs/kasse/tse-04-dsfinvk-validierung.md).
 
 Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).
+
+## M4-INTEGRITAET-LOGISTIK-PRODUKTION-20261225 — zur CI-Abnahme, Claude (M4)
+
+Sechs P1 der Abnahmeblaetter: LO-01 Loeschsperre fuer Fahrzeug und Fahrer mit Touren (ORM-Kaskade nahm die Tourhistorie mit; 409, `tests/test_fuhrpark_loeschsperre.py`), LO-11 ePOD-Abrechnung akzeptiert ABGELIEFERT aus Zustellnachweis/Mobil-Sync, PM-01 Rezept speichern verlangt Anteilsumme 100 % und Min/Max, PM-04 Produktionsauftrag nur aus aktivem, gueltigem, vollstaendigem Rezept (`app/core/rezeptur_pruefung.py`). LO-04 Stoppstatus mit Wertebereich und Uebergaengen, Tour zieht UNTERWEGS/ABGESCHLOSSEN aus den Stopps nach (`app/core/tour_status.py`).
+
+## M4-LO03-GEO-MANDANT-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-03 (P1): Zielkoordinate der Tourstopps aus `public.kunden_geo` nur ueber eine `public.kunden`-Zeile des eigenen Mandanten (`KUNDE_GEHOERT_MANDANT_STRENG` in `app/core/public_kunden_mandant.py`; mit Partner entscheidet dessen Mandant). Test `tests/test_strecke_zielort_mandant.py`.
 
 ## M4-PLATZHALTER-LISTEN-20261225 — zur CI-Abnahme, Claude (M4)
 

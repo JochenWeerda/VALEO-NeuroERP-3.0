@@ -3944,16 +3944,27 @@ def build_lager_umlagerung() -> dict[str, Any]:
 def build_lager_lagerbewegungen_liste() -> dict[str, Any]:
     return _liste(
         screen_id="lager/lagerbewegungen-liste", domain="lager", title="Lagerbewegungen", subtitle="Zugaenge, Abgaenge und Umbuchungen",
-        endpoint="/api/v1/inventory/stock-movements/", row_route="/lager/lagerbewegungen/{id}", bundle="lager",
+        # LG-02 (25.12.2026): vorher Platzhalterspalten id/name/status/datum und ein Zeilenweg ohne Seite.
+        endpoint="/api/v1/inventory/stock-movements/", row_route="/lager/stock-movement/{id}", bundle="lager",
         columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
+            {"key": "movement_date", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "primary"},
+            {"key": "movement_number", "label": "Bewegung", "filterable": True, "priority": "secondary"},
+            {"key": "richtung", "label": "Richtung", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "movement_type", "label": "Bewegungsart", "filterable": True, "priority": "secondary"},
+            {"key": "article_number", "label": "Artikel-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "article_name", "label": "Artikel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "warehouse_name", "label": "Lager", "filterable": True, "priority": "primary"},
+            {"key": "quantity", "label": "Menge", "numeric": True, "renderKind": "quantity", "sortable": True,
+             "priority": "primary"},
+            {"key": "unit", "label": "Einheit", "priority": "secondary"},
+            {"key": "charge", "label": "Charge", "filterable": True, "priority": "secondary"},
+            {"key": "reference_number", "label": "Beleg", "filterable": True, "priority": "primary"},
+            {"key": "booking_user", "label": "Gebucht von", "priority": "tertiary"},
         ],
         actions=[_EXPORT],
         row_actions=[],
-        purpose="Lagerbewegungen: Eintraege finden und Details oeffnen.",
+        purpose="Bewegungsbuch: Zugaenge, Abgaenge und Umbuchungen je Artikel und Lager mit Charge und Beleg; "
+                "Zeile oeffnet die Bewegung.",
         prompts=["Welche offenen Lagerbewegungen?", "Zeige aktuelle Lagerbewegungen."],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )

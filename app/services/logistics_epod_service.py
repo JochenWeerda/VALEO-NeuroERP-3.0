@@ -10,7 +10,9 @@ from sqlalchemy import text
 
 logger = logging.getLogger(__name__)
 
-VALID_SETTLE_STATUSES = {"GELIEFERT", "SIGNED"}
+# ABGELIEFERT setzen der Zustellnachweis (logistics_tours.save_pod) und der Mobil-Sync; ohne ihn war ein
+# regulaer quittierter Stopp nicht abrechenbar, nur ein von Hand auf GELIEFERT gesetzter (Abnahme LO-11, 25.12.2026).
+VALID_SETTLE_STATUSES = {"ABGELIEFERT", "GELIEFERT", "SIGNED"}
 
 
 class EpodError(Exception):
@@ -35,7 +37,7 @@ def settle_epod(
     delivered_at_iso: Optional[str] = None,
     notes: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Settle an ePOD stop (fail-closed: requires GELIEFERT or SIGNED status).
+    """Settle an ePOD stop (fail-closed: requires ABGELIEFERT, GELIEFERT or SIGNED status).
 
     Idempotent: if a settlement already exists for this stop_id, returns it.
     """
@@ -51,7 +53,7 @@ def settle_epod(
     epod_status = (stop.get("epod_status") or "").upper()
     if current_status not in VALID_SETTLE_STATUSES and epod_status not in VALID_SETTLE_STATUSES:
         raise EpodError(
-            f"ePOD-Settlement erfordert Status GELIEFERT oder SIGNED "
+            f"ePOD-Settlement erfordert einen Zustellnachweis (ABGELIEFERT, GELIEFERT oder SIGNED) "
             f"(aktuell: status={stop.get('status')}, epod_status={stop.get('epod_status')})"
         )
 
