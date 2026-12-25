@@ -2674,6 +2674,7 @@
     "app/domains/logistik/strecke.py",
     "app/domains/operations/models.py",
     "app/domains/verladung/models.py",
+    "app/services/frachtabrechnung.py",
     "app/services/logistics_disposition_service.py",
     "app/services/logistics_epod_service.py",
     "app/services/mcp_execution_service.py",

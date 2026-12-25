@@ -29,7 +29,7 @@ from rls_domain_support import A, B, SYSTEM
 LOG = "domain_logistics"
 TOURS, STOPS = f"{LOG}.tours", f"{LOG}.tour_stops"
 ISOLATED = (TOURS, STOPS, f"{LOG}.tour_events", f"{LOG}.tour_disposition_checks", f"{LOG}.epod_settlements",
-            f"{LOG}.freight_tariffs", f"{LOG}.carrier_invoices")
+            f"{LOG}.freight_tariffs", f"{LOG}.carrier_invoices", f"{LOG}.carrier_invoice_tours")
 LINKS = (
     (STOPS, "tour_id", TOURS),
     (f"{LOG}.tour_events", "tour_id", TOURS),
@@ -37,6 +37,7 @@ LINKS = (
     (f"{LOG}.epod_settlements", "tour_id", TOURS),
     (f"{LOG}.epod_settlements", "stop_id", STOPS),
     (f"{LOG}.carrier_invoices", "tour_id", TOURS),
+    (f"{LOG}.carrier_invoice_tours", "tour_id", TOURS),
 )
 PARENTS = (TOURS, STOPS)
 CHILDREN = tuple(dict.fromkeys(child for child, _, _ in LINKS))
@@ -54,6 +55,8 @@ def probe():
         for tenant in (A, B, SYSTEM):
             for table in tuple(dict.fromkeys(PARENTS + ISOLATED)):
                 links = {column: rows[parent, tenant] for column, parent in _links_of(table) if (parent, tenant) in rows}
+                if table == f"{LOG}.carrier_invoice_tours":  # eigene Tour: eine Tour wird nur einmal abgerechnet
+                    links["tour_id"] = str(support.seed_row(conn, TOURS, tenant)["id"])
                 full = support.seed_row(conn, table, tenant, **links)
                 rows["full", table, tenant] = full
                 rows[table, tenant] = str(full["id"])

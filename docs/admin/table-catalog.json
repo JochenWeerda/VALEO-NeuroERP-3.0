@@ -40970,6 +40970,66 @@
     },
     "domain_logistics": {
       "tables": {
+        "carrier_invoice_tours": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "invoice_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tour_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "net_amount_eur",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "invoice_id",
+              "references": "domain_logistics.carrier_invoices.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_logistics.tours.tenant_id"
+            },
+            {
+              "column": "tour_id",
+              "references": "domain_logistics.tours.id"
+            }
+          ],
+          "owner_domain": "logistics",
+          "ownership_reason": "Custodian domain_logistics / Domain logistics.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/frachtabrechnung.py"
+          ],
+          "written_by": [
+            "app/services/frachtabrechnung.py"
+          ]
+        },
         "carrier_invoices": {
           "columns": [
             {
@@ -40984,7 +41044,7 @@
             },
             {
               "name": "tour_id",
-              "nullable": false,
+              "nullable": true,
               "type": "character varying"
             },
             {
@@ -41041,6 +41101,16 @@
               "name": "created_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "belegart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "steuersatz",
+              "nullable": true,
+              "type": "numeric"
             }
           ],
           "foreign_keys": [
@@ -41060,10 +41130,12 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/logistics_freight.py"
+            "app/api/v1/endpoints/logistics_freight.py",
+            "app/services/frachtabrechnung.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/logistics_freight.py"
+            "app/api/v1/endpoints/logistics_freight.py",
+            "app/services/frachtabrechnung.py"
           ]
         },
         "epod_settlements": {
@@ -41626,6 +41698,7 @@
             "app/core/lieferavis_abgleich.py",
             "app/core/tour_aendern.py",
             "app/core/tour_status.py",
+            "app/services/frachtabrechnung.py",
             "app/services/logistics_disposition_service.py"
           ],
           "written_by": [

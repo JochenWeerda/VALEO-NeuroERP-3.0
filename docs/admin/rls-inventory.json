@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 851,
+  "tables": 852,
   "by_class": {
-   "A": 781,
+   "A": 782,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 749,
+  "rls_enabled": 750,
   "tenant_types": {
-   "character varying": 332,
+   "character varying": 333,
    "character varying(100)": 9,
    "character varying(120)": 62,
    "character varying(128)": 1,
@@ -3702,6 +3702,14 @@
    "rls": false,
    "force_rls": false,
    "policies": 0
+  },
+  {
+   "table": "domain_logistics.carrier_invoice_tours",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
   },
   {
    "table": "domain_logistics.carrier_invoices",

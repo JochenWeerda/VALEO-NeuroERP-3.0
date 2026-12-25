@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 772 Tabellen, 10075 Spalten.**
+**31 Schemas, 773 Tabellen, 10083 Spalten.**
 
 ## Schemas
 
@@ -41,7 +41,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_integration` | `platform` | 6 | 67 |
 | `domain_inventory` | `inventory` | 91 | 1261 |
 | `domain_log` | `platform` | 4 | 60 |
-| `domain_logistics` | `logistics` | 8 | 92 |
+| `domain_logistics` | `logistics` | 9 | 100 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
 | `domain_mfg` | `inventory` | 3 | 15 |
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
@@ -502,14 +502,15 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_log.log_tour_events` | `app/domains/verladung/models.py` | — | — |
 | `domain_log.log_tour_stops` | `app/domains/verladung/models.py` | — | — |
 | `domain_log.log_touren` | `app/domains/verladung/models.py` | — | — |
-| `domain_logistics.carrier_invoices` | `app/api/v1/endpoints/logistics_freight.py` | `app/api/v1/endpoints/logistics_freight.py` | — |
+| `domain_logistics.carrier_invoice_tours` | `app/services/frachtabrechnung.py` | `app/services/frachtabrechnung.py` | — |
+| `domain_logistics.carrier_invoices` | `app/api/v1/endpoints/logistics_freight.py`, `app/services/frachtabrechnung.py` | `app/api/v1/endpoints/logistics_freight.py`, `app/services/frachtabrechnung.py` | — |
 | `domain_logistics.epod_settlements` | `app/services/logistics_epod_service.py` | `app/services/logistics_epod_service.py` | — |
 | `domain_logistics.frachtbriefe` | `app/api/v1/endpoints/logistik_frachtbriefe.py`, `app/services/frachtbrief_service.py` | `app/api/v1/endpoints/logistik_frachtbriefe.py`, `app/services/frachtbrief_service.py` | — |
 | `domain_logistics.freight_tariffs` | `app/api/v1/endpoints/logistics_freight.py` | `app/api/v1/endpoints/logistics_freight.py` | — |
 | `domain_logistics.tour_disposition_checks` | — | `app/services/logistics_disposition_service.py` | — |
 | `domain_logistics.tour_events` | `app/api/v1/endpoints/logistics_tours.py` | `app/api/v1/endpoints/logistics_tours.py` | — |
 | `domain_logistics.tour_stops` | `app/api/v1/endpoints/logistics_tours.py`, `app/core/lieferavis_abgleich.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py`, `app/services/logistics_disposition_service.py`, `app/services/logistics_epod_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/services/logistics_epod_service.py`, `app/services/mobile_sync_service.py` | — |
-| `domain_logistics.tours` | `app/api/v1/endpoints/logistics_freight.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/lieferavis_abgleich.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py`, `app/services/logistics_disposition_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py` | — |
+| `domain_logistics.tours` | `app/api/v1/endpoints/logistics_freight.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/lieferavis_abgleich.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py`, `app/services/frachtabrechnung.py`, `app/services/logistics_disposition_service.py` | `app/api/v1/command_handlers/logistics.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/core/tour_aendern.py`, `app/core/tour_status.py` | — |
 | `domain_meldewesen.meldung_log` | — | `app/services/meldewesen_lifecycle_service.py` | — |
 | `domain_meldewesen.meldungen` | `app/services/meldewesen_lifecycle_service.py` | `app/services/meldewesen_lifecycle_service.py` | — |
 | `domain_nachweisraum.gobd_exporte` | `app/api/v1/schemas/docflow_bundle_schemas.py`, `app/services/doc_nachweisraum_lifecycle_service.py`, `app/services/mcp_execution_service.py` | `app/services/doc_nachweisraum_lifecycle_service.py` | — |
@@ -1352,7 +1353,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 
 | Tabelle | Domain | Lage | PK | Spalten |
 |---|---|---|---|---|
-| `carrier_invoices` | `logistics` | native | `id` | id, tenant_id, tour_id, carrier_id, invoice_number, invoice_date, net_amount_eur, tax_amount_eur, gross_amount_eur, currency, bemerkung, fibu_journal_ref, status, created_at |
+| `carrier_invoice_tours` | `logistics` | native | `id` | id, tenant_id, invoice_id, tour_id, net_amount_eur, created_at |
+| `carrier_invoices` | `logistics` | native | `id` | id, tenant_id, tour_id, carrier_id, invoice_number, invoice_date, net_amount_eur, tax_amount_eur, gross_amount_eur, currency, bemerkung, fibu_journal_ref, status, created_at, belegart, steuersatz |
 | `epod_settlements` | `logistics` | native | `id` | id, tour_id, stop_id, settled_at, recipient_name, delivered_at, notes, tenant_id |
 | `frachtbriefe` | `logistics` | native | `id` | id, tenant_id, nummer, kennzeichen, artikel, menge, absender, empfaenger, datum, status, tour_id, lieferschein_ref, created_at, updated_at |
 | `freight_tariffs` | `logistics` | native | `id` | id, carrier_id, zone_from, zone_to, weight_from_kg, weight_to_kg, price_per_100kg, min_charge, tenant_id, created_at, status, storno_ts, storno_grund |
