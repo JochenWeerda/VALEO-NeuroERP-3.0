@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO07-VERLADUNG-TEST-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-07: Datenbanktest fuer die Verladung-Endpunkte (`tests/test_verladung_pruefstand.py`: CRUD, Mandantengrenze, Rolle,
+Frachtbrief genau einmal) und Loeschsperre bei bestehendem Frachtbrief (409). Offen P1: Verladungsmaske statt Platzhalter.
+
 ## M4-PM05-FERTIGWARENZUGANG-20261225 — zur CI-Abnahme, Claude (M4)
 
 PM-05 (P1): Fertigmeldung bucht den Zugang des Mischfutters mit Charge ins Lager der Komponenten
