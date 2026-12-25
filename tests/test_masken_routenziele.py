@@ -43,7 +43,6 @@ ALTBESTAND = {
     "fibu/zahlungslaeufe-liste rowRouteTemplate=/fibu/zahlungslaeufe/{id}",
     "fibu/zahlungsmeldungen detailRoute=/fibu/zahlungsmeldungen/{entity_id}",
     "genossenschaft/mitglieder-liste rowRouteTemplate=/genossenschaft/mitglieder/{id}",
-    "lager/lagerbewegungen-liste rowRouteTemplate=/lager/lagerbewegungen/{id}",
     "lager/massebilanz detailRoute=/lager/massebilanz/{entity_id}",
     "lager/partiestamm-liste rowRouteTemplate=/lager/partiestamm/{id}",
     "lager/permanente-inventur detailRoute=/lager/permanente-inventur/{entity_id}",

@@ -169313,6 +169313,30 @@
             "title": "Article Id",
             "type": "string"
           },
+          "article_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Artikelbezeichnung (Bewegungsbuch, LG-02)",
+            "title": "Article Name"
+          },
+          "article_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Artikelnummer (Bewegungsbuch, LG-02)",
+            "title": "Article Number"
+          },
           "auto_created": {
             "default": false,
             "description": "Automatically created movement",
@@ -169507,6 +169531,18 @@
             "description": "Reference document number",
             "title": "Reference Number"
           },
+          "richtung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zugang, Abgang oder Zaehlwert nach dem Bewegungsregister",
+            "title": "Richtung"
+          },
           "storage_fee_last_charged_until": {
             "anyOf": [
               {
@@ -169631,7 +169667,7 @@
                 "type": "null"
               }
             ],
-            "description": "Warehouse name; filled by the single-movement GET",
+            "description": "Lagername; die Liste und das Einzel-GET fuellen ihn",
             "title": "Warehouse Name"
           },
           "weighing_ticket_id": {

@@ -54,6 +54,7 @@ prozesse:
       - tests/test_inventory_movement_register.py::test_alle_gebuchten_belegarten_sind_registriert
       - tests/test_inventory_movement_direction.py::test_saldo_zaehlt_abgang_negativ_und_zaehlwerte_gar_nicht
       - tests/test_api_gap_lager_pricing_scan.py::test_bewegungen_happy_path_wareneingang
+      - tests/test_bewegungsbuch_liste.py
     status: teilweise
     befund: >-
       Der Schreibweg ist gegen PostgreSQL belegt: Abgang mit positiver Menge senkt Buch- und Artikelbestand,
@@ -63,9 +64,8 @@ prozesse:
       id/name/status/datum, nur CSV-Export, keine Zeilenaktion — Artikel, Lager, Menge, Bewegungsart und Beleg sind
       im Bewegungsbuch nicht zu sehen. Browser: nur Ladetest der Ueberschrift (lager-smoke.spec.ts).
       test_inventory_operations (nur Schema und 422) zaehlt nicht.
+      Stand 25.12.2026: Das Bewegungsbuch lager/lagerbewegungen-liste (auch statistik/bewegungen) zeigt Datum, Bewegung, Richtung (Zugang/Abgang/Zaehlwert aus dem Bewegungsregister), Bewegungsart, Artikel-Nr. und Artikel, Lager, Menge mit Einheit, Charge, Beleg und Buchenden; die Liste loest Artikel und Lager je Seite einmal auf (stock_movements._beschriftet). Die Zeile oeffnet die native Bewegung lager/stock-movement (vorher ein Zeilenweg ohne Seite).
     luecken:
-      - text: Bewegungsbuch-Maske ist Platzhalter (nur id/name/status/datum, nur Export) — Artikel, Lager, Menge, Richtung, Charge, Beleg und der Sprung in die Bewegung fehlen
-        prio: P1
       - text: Filter und Summen je Artikel/Lager/Zeitraum (L3 "Artikel-Konto anzeigen") nicht belegt
         prio: P2
   - id: LG-03
