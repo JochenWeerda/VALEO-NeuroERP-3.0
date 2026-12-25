@@ -145,13 +145,18 @@ def buche_mahlung(db: Session, tenant_id: str, *, lager_ref: str, rohware: Poste
     return lese_mahlung(db, tenant_id, mahl_id)
 
 
-_SPALTEN = ("SELECT id, nummer, warehouse_id, rohware_artikel_id, rohware_menge, einheit, schwund_menge, positionen, "
-            "status, buchungsdatum, bemerkung, gebucht_von, storniert_von, storniert_am "
-            "FROM domain_inventory.mahlbuchungen WHERE tenant_id = :t ")
+_EINE = text(
+    "SELECT id, nummer, warehouse_id, rohware_artikel_id, rohware_menge, einheit, schwund_menge, positionen, status, "
+    "buchungsdatum, bemerkung, gebucht_von, storniert_von, storniert_am FROM domain_inventory.mahlbuchungen "
+    "WHERE tenant_id = :t AND (id = :r OR nummer = :r)")
+_LISTE = text(
+    "SELECT id, nummer, warehouse_id, rohware_artikel_id, rohware_menge, einheit, schwund_menge, positionen, status, "
+    "buchungsdatum, bemerkung, gebucht_von, storniert_von, storniert_am FROM domain_inventory.mahlbuchungen "
+    "WHERE tenant_id = :t ORDER BY buchungsdatum DESC, created_at DESC LIMIT :l")
 
 
 def lese_mahlung(db: Session, tenant_id: str, ref: str) -> dict[str, Any]:
-    zeile = db.execute(text(_SPALTEN + "AND (id = :r OR nummer = :r)"), {"t": tenant_id, "r": ref}).mappings().first()
+    zeile = db.execute(_EINE, {"t": tenant_id, "r": ref}).mappings().first()
     if zeile is None:
         raise HTTPException(404, f"Mahlbuchung {ref} nicht gefunden")
     return _aus(zeile)
@@ -192,6 +197,5 @@ def storniere_mahlung(db: Session, tenant_id: str, ref: str, akteur: str, datum:
 
 
 def liste_mahlungen(db: Session, tenant_id: str, limit: int = 200) -> list[dict[str, Any]]:
-    zeilen = db.execute(text(_SPALTEN + "ORDER BY buchungsdatum DESC, created_at DESC LIMIT :l"),
-                        {"t": tenant_id, "l": limit}).mappings().all()
+    zeilen = db.execute(_LISTE, {"t": tenant_id, "l": limit}).mappings().all()
     return [_aus(z) for z in zeilen]
