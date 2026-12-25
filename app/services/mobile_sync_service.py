@@ -288,6 +288,9 @@ class MobileSyncService:
         )
         if result.rowcount == 0:
             raise ValueError("Tourstopp nicht gefunden oder nicht fuer den Mandanten freigegeben")
+        from app.core.tour_status import tourstatus_nachziehen
+
+        tourstatus_nachziehen(self.db, tour_id, self.tenant_id)  # letzte Ablieferung schliesst die Tour (LO-04)
 
     def _handle_inventory_count(self, payload: dict) -> None:
         """Mobile Inventurzaehlung als Differenzbuchung (DOM-INV-006).

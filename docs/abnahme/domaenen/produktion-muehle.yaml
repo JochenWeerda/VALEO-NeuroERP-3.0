@@ -50,6 +50,7 @@ prozesse:
       - tests/test_stammdaten_bearbeiten.py::test_mischfutter_vollersatz_leert_nichts
       - tests/test_rls_domain_shared.py::test_mandantengrenze_je_tabelle
       - tests/test_rls_domain_shared.py::test_kein_verweis_auf_fremden_eltern
+      - tests/test_rezeptur_pruefung.py
     status: teilweise
     befund: >-
       Die Rezeptur, aus der die Produktion bucht, ist domain_shared.futtermittel_rezepte mit futtermittel_rezept_komponenten
@@ -66,10 +67,9 @@ prozesse:
       existieren zwei weitere Rezeptmodelle: domain_futtermittel.feed_recipes mit recipe_ingredients (futtermittel_rezepte.py,
       mit 100-%-Pruefung bei activate) und feed_rezepturen (feed_rezeptur_service.py, 100-%-Pruefung bei FREIGEGEBEN, nur
       mit MagicMock getestet). Keines davon speist die Produktion.
+      Seit 25.12.2026 weist das Speichern (RezeptIn) eine Anteilsumme ungleich 100 % (Toleranz 0,1 Prozentpunkte) und Anteile ausserhalb Min/Max ab und nennt die Differenz (app/core/rezeptur_pruefung.py, tests/test_futter_stamm.py, tests/test_rezeptur_pruefung.py); ein Freigabestatus fehlt weiter.
     luecken:
       - text: Rezeptur ist ueber keine Maske erfassbar oder sichtbar — rezepte/editor ist Platzhalter mit falscher Quelle (Kreditoren), der Rezeptur-Reiter des Mischfuttermittels ist ein leerer Stub
-        prio: P1
-      - text: Rezept speichern prueft die Summe der Anteile nicht (L3 zeigt Summen Rezeptur und Differenz-Menge) und kennt keinen Freigabestatus; ein Rezept mit Summe ungleich 1 ist produzierbar (siehe PM-04)
         prio: P1
       - text: Drei konkurrierende Rezeptmodelle (futtermittel_rezepte, feed_recipes, feed_rezepturen) mit eigenen Endpunkten — nur das erste speist Produktion und Lagerbuchung; die anderen haben weder Anbindung noch Datenbanktest
         prio: P2
@@ -156,10 +156,9 @@ prozesse:
       get_verfuegbarkeit und get_rezepte fangen jede Ausnahme und liefern []. Daneben gibt es einen zweiten
       Auftragsweg /futtermittel/produktion/auftraege (kg, domain_futtermittel.feed_produktionsauftraege, QS-Status bis
       AUSGELAGERT) ohne jede Bestandsbuchung, ohne Maske und nur mit MagicMock getestet.
+      Seit 25.12.2026 legt POST /produktion/mischfutter/auftrag nur aus einem aktiven, am Tag gueltigen Rezept mit Anteilsumme 100 % an, sonst 422 mit Gruenden (hinderungsgruende; test_auftrag_abgewiesen_wenn_anteile_nicht_100_prozent in tests/test_feed_production_chain.py).
     luecken:
       - text: Produktionsauftrag ist ueber die Oberflaeche weder anlegbar noch freigebbar oder stornierbar — Maske produktion/mischfutter ist eine nur lesende Liste, die Hooks in lib/api/produktion.ts haben keinen Aufrufer, das Leitstand-Freigeben bucht nichts
-        prio: P1
-      - text: Auftrag und Freigabe pruefen Rezept nicht auf aktiv, Gueltigkeit und Summe der Anteile — bei Summe ungleich 1 wird weniger oder mehr Rohstoff abgebucht als produziert wird
         prio: P1
       - text: Komponenten ohne einzelfutter_id werden weder geprueft noch abgebucht, und eine Freigabe ohne aktives Lager (ok False) laesst den Einzelfutter-Bestand sinken, ohne dass eine Lagerbewegung entsteht — Bestandsfuehrung und Bewegungsbuch laufen still auseinander
         prio: P1

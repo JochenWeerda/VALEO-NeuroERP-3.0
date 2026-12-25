@@ -41426,6 +41426,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py",
             "app/services/logistics_epod_service.py"
           ],
@@ -41489,11 +41490,13 @@
           "read_by": [
             "app/api/v1/endpoints/logistics_freight.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_status.py",
             "app/services/logistics_disposition_service.py"
           ],
           "written_by": [
             "app/api/v1/command_handlers/logistics.py",
-            "app/api/v1/endpoints/logistics_tours.py"
+            "app/api/v1/endpoints/logistics_tours.py",
+            "app/core/tour_status.py"
           ]
         }
       }

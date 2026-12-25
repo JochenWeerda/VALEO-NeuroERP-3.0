@@ -12,7 +12,7 @@ from app.domains.operations.models import (
     Waage, Wiegung,
     Fahrzeug,
     Fahrer, FahrzeugTour,
-    FuhrparkTerminart, FuhrparkRechnung,
+    FuhrparkTerminart, FuhrparkRechnung, Zapfung,
     FuhrparkAusgehendesDokument,
     SpeditionFrachttarif,
     Dokument,
@@ -131,6 +131,19 @@ class WiegungRepository:
         return False
 
 
+def _verwendung(db: Session, tenant_id: str, bezuege, objekt_id: str) -> str:
+    """Erster Bezug (Bezeichnung), der das Objekt im Mandanten noch verwendet; leer, wenn keiner."""
+    for modell, spalte, bezeichnung in bezuege:
+        treffer = (
+            db.query(modell.id)
+            .filter(modell.tenant_id == tenant_id, spalte == objekt_id)
+            .first()
+        )
+        if treffer is not None:
+            return bezeichnung
+    return ""
+
+
 class FahrzeugRepository:
     """Repository for Fahrzeug operations (tenant-scoped)."""
 
@@ -202,6 +215,15 @@ class FahrzeugRepository:
     def delete(self, tenant_id: str, fahrzeug_id: str, *, commit: bool = True) -> bool:
         fahrzeug = self.get_by_id(tenant_id, fahrzeug_id)
         if fahrzeug:
+            # Loeschsperre wie WaageRepository.delete: Fahrzeug.tours kaskadiert (delete-orphan), ein Loeschen
+            # nahm die Tourhistorie mit; Rechnungen und Zapfungen verloeren ihren Bezug (Abnahme LO-01, 25.12.2026).
+            verwendet = _verwendung(self.db, tenant_id, (
+                (FahrzeugTour, FahrzeugTour.fahrzeug_id, "Touren"),
+                (FuhrparkRechnung, FuhrparkRechnung.fahrzeug_id, "Fuhrparkrechnungen"),
+                (Zapfung, Zapfung.fahrzeug_id, "Zapfungen"),
+            ), fahrzeug_id)
+            if verwendet:
+                raise ValueError(f"Fahrzeug hat bestehende {verwendet}")
             self.db.delete(fahrzeug)
             if commit:
                 self.db.commit()
@@ -259,6 +281,9 @@ class FahrerRepository:
     def delete(self, fahrer_id: str) -> bool:
         fahrer = self.get_by_id(fahrer_id)
         if fahrer:
+            # Fahrer.tours kaskadiert (delete-orphan): ohne Sperre loeschte der Fahrer seine Touren mit (LO-01).
+            if _verwendung(self.db, self.tenant_id, ((FahrzeugTour, FahrzeugTour.fahrer_id, "Touren"),), fahrer_id):
+                raise ValueError("Fahrer hat bestehende Touren")
             self.db.delete(fahrer)
             self.db.commit()
             return True

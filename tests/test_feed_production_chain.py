@@ -220,6 +220,26 @@ class TestFeedProductionChainIntegration:
         assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0)
         assert _bestand(feed_seed["ef2"]) == pytest.approx(100.0)
 
+    def test_auftrag_abgewiesen_wenn_anteile_nicht_100_prozent(self, feed_seed):
+        """PM-04: Anteilsumme 130 % wuerde mehr Rohstoff abbuchen als Mischfutter entsteht - kein Auftrag."""
+        db = SessionLocal()
+        try:
+            db.execute(
+                text("UPDATE domain_shared.futtermittel_rezept_komponenten SET anteil = 0.9 WHERE id = :k"),
+                {"k": feed_seed["k1"]},
+            )
+            db.commit()
+        finally:
+            db.close()
+        r = self.client.post(
+            "/api/v1/produktion/mischfutter/auftrag",
+            json={"rezept_id": feed_seed["rezept"], "menge_t": 10.0},
+            headers=HEADERS,
+        )
+        assert r.status_code == 422, r.text
+        assert any("130.000 % statt 100 %" in g for g in r.json()["detail"]["gruende"])
+        assert _bestand(feed_seed["ef1"]) == pytest.approx(100.0)
+
     def test_freigabe_fail_closed_bei_unterdeckung(self, feed_seed):
         auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
 

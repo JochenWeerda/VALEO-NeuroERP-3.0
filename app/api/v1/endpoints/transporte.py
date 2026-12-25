@@ -141,5 +141,9 @@ def delete_fahrer(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    if not FahrerRepository(db, tenant_id).delete(fahrer_id):
+    try:
+        geloescht = FahrerRepository(db, tenant_id).delete(fahrer_id)
+    except ValueError as sperre:  # Loeschsperre: der Fahrer hat Touren (LO-01)
+        raise HTTPException(409, str(sperre)) from sperre
+    if not geloescht:
         raise HTTPException(404, "Fahrer nicht gefunden")

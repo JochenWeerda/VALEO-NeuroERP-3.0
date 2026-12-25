@@ -55,6 +55,7 @@ prozesse:
       - tests/test_fuhrpark_vertiefung.py::test_status_wechsel_ungueltig
       - tests/test_fuhrpark_vertiefung.py::test_schaden_anlegen_und_abrufen
       - tests/test_rls_domain_ops.py::test_mandantengrenze_je_tabelle
+      - tests/test_fuhrpark_loeschsperre.py
     status: teilweise
     befund: >-
       Das Fahrzeug ist mandantenfest: app/domains/operations/repository.py::FahrzeugRepository filtert je Aufruf nach
@@ -69,9 +70,8 @@ prozesse:
       (das Gegenmuster zeigt WaageRepository.delete mit Loeschsperre bei Belegen). Die Endpunkte drucker-einrichten, drucken und
       unfall-anzeige in app/api/v1/endpoints/fuhrpark.py melden ok=True, ohne etwas zu speichern oder zu drucken; die Maske
       kennzeichnet Unfall-Anzeige als nicht verfuegbar. Browser: nur Ladetest (fuhrpark-logistics.spec.ts, nicht gezaehlt).
+      Seit 25.12.2026 sperren FahrzeugRepository.delete und FahrerRepository.delete wie WaageRepository.delete, solange Touren (Fahrzeug auch Fuhrparkrechnungen, Zapfungen) im Mandanten bestehen; Endpunkte und Maskenkommando antworten 409 (tests/test_fuhrpark_loeschsperre.py gegen den Pruefstand).
     luecken:
-      - text: "Fahrzeug loeschen kaskadiert ueber Fahrzeug.tours (cascade delete-orphan) auf ops_fahrzeug_touren und prueft weder Touren noch Rechnungen noch Schaeden — Tourhistorie geht ohne Sperre verloren (FahrzeugRepository.delete)"
-        prio: P1
       - text: "Routen fuhrpark/fahrzeuge und fuhrpark/uebersicht zeigen die Platzhalterliste fuhrpark/fahrzeuge-liste (id/name/status/datum, nur Export, keine Zeilenaktion) statt der Fachliste fuhrpark/fahrzeuge"
         prio: P2
       - text: "Endpunkte drucker-einrichten, drucken und unfall-anzeige geben Erfolg zurueck, ohne zu speichern oder zu drucken (fuhrpark.py setup_fahrzeug_printer, print_fahrzeugakte, create_unfall_anzeige)"
@@ -159,6 +159,7 @@ prozesse:
     nachweise:
       - tests/test_rls_domain_logistics.py::test_touren_wege_nur_im_eigenen_mandanten
       - playwright-tests/specs/logistik/log-lifecycle-smoke.spec.ts
+      - tests/test_tour_status.py
     status: teilweise
     befund: >-
       Der Stopp-Status laesst sich ueber PATCH /logistik/tours/{tour}/stops/{stop} setzen (patch_stop), mandantengefiltert; der
@@ -171,11 +172,8 @@ prozesse:
       sperrt nur Touren mit ABGELIEFERT (ein Stopp im Status GELIEFERT verhindert den Storno nicht). Tourlisten laden die Stopps
       je Tour einzeln (mapToursApiToTourenData, useTouren). Die Tourstatistik (logistics_tours.py, Zaehlung nach ABGELIEFERT)
       und die Dispositions-Auswertung beruhen auf diesem Wert.
+      Seit 25.12.2026: Stoppstatus nur im Wertebereich GEPLANT, ANGEFAHREN, PROBLEM, ABGELIEFERT (GELIEFERT wird zu ABGELIEFERT, STORNIERT nur ueber /cancel), Endzustaende wechseln nicht (422/409); die Tour zieht ihren Status aus den Stopps nach (UNTERWEGS ab dem ersten bewegten Stopp, ABGESCHLOSSEN wenn alle nicht stornierten Stopps geliefert sind) in patch_stop, save_pod, Stopp-Storno und Mobil-Sync; Tour-Storno sperrt auch GELIEFERT (app/core/tour_status.py, tests/test_tour_status.py, test_stoppstatus_und_tourstatus in tests/test_rls_domain_logistics.py).
     luecken:
-      - text: "Kein Tourstatusfluss: nichts setzt eine Tour auf UNTERWEGS oder ABGESCHLOSSEN; die Kennzahlen unterwegs und abgeschlossen der Tourenplanung bleiben leer (logistics_tours.py, nur Anlegen und Storno)"
-        prio: P1
-      - text: "Stoppstatus ohne Wertebereich und Uebergangspruefung (TourStopPatch.status frei); ABGELIEFERT (POD, Mobil) und GELIEFERT (Kettenspec) nebeneinander, Tour-Storno sperrt nur ABGELIEFERT"
-        prio: P1
       - text: "Kein Testnachweis fuer Tour- und Stopp-Statuswechsel mit Fehlerpfaden (nur Kettenspec Happy Path)"
         prio: P2
       - text: "Abschluss der Tour bucht nichts (kein Uebergang zu Lieferschein, Frachtkosten, Kilometer am Fahrzeug)"
@@ -388,9 +386,8 @@ prozesse:
       von Hand per PATCH auf GELIEFERT gesetzt wurde, laesst sich abrechnen. Die Mandantengrenze der Abrechnung ist gegen PostgreSQL
       belegt. Es gibt keine Fahrer-Oberflaeche und keinen Frontend-Aufruf fuer POD oder ePOD (keine Treffer in packages/frontend-web
       ausser dem Hilfeverweis epod). test_log_pod_dn_001.py und test_dom_log_004.py nutzen Mocks (nicht gezaehlt).
+      Seit 25.12.2026 gilt ABGELIEFERT (Zustellnachweis, Mobil-Sync) als abrechenbar (VALID_SETTLE_STATUSES); test_epod_abrechnung_nach_zustellnachweis in tests/test_rls_domain_logistics.py prueft Tour anlegen, POD speichern, abrechnen, idempotent.
     luecken:
-      - text: "ePOD-Abrechnung ist auf dem regulaeren Weg nicht erreichbar: save_pod und Mobil-Sync setzen ABGELIEFERT, settle_epod verlangt GELIEFERT oder SIGNED (logistics_epod_service.VALID_SETTLE_STATUSES); epod_status wird nie auf GELIEFERT/SIGNED gesetzt"
-        prio: P1
       - text: "Keine Fahrer-Oberflaeche (Fahrer-App, Unterschrift, Foto) im Frontend; POD nur ueber API oder Mobil-Sync"
         prio: P2
       - text: "Zustellnachweis am Lieferschein nur als Eintrag im Befehlsprotokoll (document_command_log), nicht am Beleg sichtbar; kein Datenbanktest der Kette POD, Lieferschein, Abrechnung"

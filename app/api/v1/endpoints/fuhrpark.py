@@ -124,7 +124,11 @@ async def delete_fahrzeug(
     tenant_id: str = Depends(get_tenant_id),
 ):
     repo = FahrzeugRepository(db)
-    if not repo.delete(tenant_id, fahrzeug_id):
+    try:
+        geloescht = repo.delete(tenant_id, fahrzeug_id)
+    except ValueError as sperre:  # Loeschsperre: Touren, Rechnungen oder Zapfungen bestehen (LO-01)
+        raise HTTPException(status_code=409, detail=str(sperre)) from sperre
+    if not geloescht:
         raise HTTPException(status_code=404, detail=f"Fahrzeug {fahrzeug_id} not found")
 
 

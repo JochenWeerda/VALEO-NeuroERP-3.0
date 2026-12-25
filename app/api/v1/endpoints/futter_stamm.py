@@ -9,12 +9,13 @@ from typing import Optional
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_
 
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
+from app.core.rezeptur_pruefung import summenfehler
 from app.core.uuid7 import uuid7
 from app.agrar.rations.authz import READ_ROLES, WRITE_ROLES, require_roles
 from app.agrar.rations.feed_catalog import infer_feed_kind
@@ -108,6 +109,19 @@ class RezeptIn(BaseModel):
     gueltig_ab: Optional[date] = None
     gueltig_bis: Optional[date] = None
     komponenten: list[RezeptKomponenteIn] = []
+
+    @model_validator(mode="after")
+    def _anteile_ergeben_ein_ganzes(self) -> "RezeptIn":
+        # Speichern sperrt eine Rezeptur, deren Anteile nicht 100 % ergeben (Abnahme PM-01, 25.12.2026).
+        fehler = summenfehler(k.anteil for k in self.komponenten)
+        if fehler:
+            raise ValueError(fehler)
+        for k in self.komponenten:
+            if k.min_anteil is not None and k.anteil < k.min_anteil:
+                raise ValueError(f"{k.komponente_name}: Anteil unter dem Mindestanteil")
+            if k.max_anteil is not None and k.anteil > k.max_anteil:
+                raise ValueError(f"{k.komponente_name}: Anteil ueber dem Hoechstanteil")
+        return self
 
 
 class RezeptOut(BaseModel):

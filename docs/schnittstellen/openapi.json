@@ -362743,7 +362743,7 @@
     },
     "/api/v1/logistik/tours/{tour_id}/stops/{stop_id}": {
       "patch": {
-        "description": "Stopp-Status oder Ankunftszeit aktualisieren.",
+        "description": "Stopp-Status oder Ankunftszeit aktualisieren; der Status nur im Wertebereich und nach STOPP_UEBERGAENGE.",
         "operationId": "patch_stop_api_v1_logistik_tours__tour_id__stops__stop_id__patch",
         "parameters": [
           {

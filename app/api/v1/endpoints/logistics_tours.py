@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.command_handlers import logistics as command_handlers
 from app.core.database import get_db
+from app.core import tour_status
 from app.core.tenant import get_tenant_id
 from app.domains.logistik.strecke import touren_mit_stopps
 from app.services.mask_action_runtime_service import MaskActionResult
@@ -397,13 +398,13 @@ def patch_stop(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    """Stopp-Status oder Ankunftszeit aktualisieren."""
+    """Stopp-Status oder Ankunftszeit aktualisieren; der Status nur im Wertebereich und nach STOPP_UEBERGAENGE."""
     try:
         updates = []
         params: Dict[str, Any] = {"stop_id": stop_id, "tour_id": tour_id, "tenant_id": tenant_id}
         if body.status is not None:
+            params["status"] = tour_status.stoppstatus_fuer_patch(db, tour_id, stop_id, tenant_id, body.status)
             updates.append("status = :status")
-            params["status"] = body.status
         if body.actual_arrival is not None:
             updates.append("actual_arrival = :actual_arrival")
             params["actual_arrival"] = body.actual_arrival
@@ -426,6 +427,8 @@ def patch_stop(
                  "WHERE id = :stop_id AND tour_id = :tour_id AND tenant_id = :tenant_id"),  # nosec B608  # reviewed-safe: column names code-controlled, values parameterized
             params,
         )
+        if body.status is not None:
+            tour_status.tourstatus_nachziehen(db, tour_id, tenant_id)
         db.commit()
         row = db.execute(
             text("SELECT * FROM domain_logistics.tour_stops WHERE id = :stop_id AND tour_id = :tour_id "
@@ -465,7 +468,7 @@ def cancel_tour(
         delivered = db.execute(
             text(
                 "SELECT COUNT(*)::int FROM domain_logistics.tour_stops "
-                "WHERE tour_id = :tid AND tenant_id = :tenant_id AND status = 'ABGELIEFERT'"
+                "WHERE tour_id = :tid AND tenant_id = :tenant_id AND status IN ('ABGELIEFERT', 'GELIEFERT')"
             ),
             {"tid": tour_id, "tenant_id": tenant_id},
         ).scalar()
@@ -517,7 +520,7 @@ def cancel_stop(
         st = (s.get("status") or "").upper()
         if st == "STORNIERT":
             raise HTTPException(status_code=409, detail="Stopp ist bereits storniert.")
-        if st == "ABGELIEFERT":
+        if st in tour_status.GELIEFERT_WERTE:
             raise HTTPException(status_code=409, detail="Gelieferter Stopp kann nicht storniert werden.")
         if st not in ("GEPLANT", "ANGEFAHREN"):
             raise HTTPException(
@@ -532,6 +535,7 @@ def cancel_stop(
             ),
             {"sid": stop_id, "tag": f" [STORNO:{grund}]"[:200], "tenant_id": tenant_id},
         )
+        tour_status.tourstatus_nachziehen(db, tour_id, tenant_id)
         db.commit()
         row = db.execute(
             text("SELECT * FROM domain_logistics.tour_stops WHERE id = :sid AND tenant_id = :tenant_id"),
@@ -780,6 +784,7 @@ def save_pod(
         lieferschein = (_lookup_sales_delivery_note(db, str(row["delivery_note_ref"]), tenant_id)
                         if row and row.get("delivery_note_ref") else None)
         command_handlers.zustellnachweis_am_lieferschein(db, tenant_id, lieferschein, tour_id, stop_id, body)
+        tour_status.tourstatus_nachziehen(db, tour_id, tenant_id)
         db.commit()
 
         return dict(row)
