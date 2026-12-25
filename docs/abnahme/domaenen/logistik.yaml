@@ -119,6 +119,7 @@ prozesse:
       - tests/test_rls_domain_logistics.py::test_kein_verweis_auf_fremden_eltern
       - tests/test_rls_domain_logistics.py::test_mandantengrenze_je_tabelle
       - playwright-tests/specs/logistik/log-lifecycle-smoke.spec.ts
+      - tests/test_strecke_zielort_mandant.py
     status: teilweise
     befund: >-
       Anlegen, Liste, Detail und Storno einer Tour (app/api/v1/endpoints/logistics_tours.py, command_handlers/logistics.py
@@ -135,10 +136,9 @@ prozesse:
       nicht verfuegbar gekennzeichnet. Tourenplanung zeigt je Tour Stoppzahl und Luftlinie (strecke.py touren_mit_stopps), keine
       Fahrstrecke. Nicht gezaehlt: test_logistics_tour_freight.py, test_logistics_delivery_hint.py, test_tourenplanung_definition.py
       (Mock bzw. Definitionstest), test_mcp_mask_ce_batch2_tour_po.py.
+      Seit 25.12.2026 liest _zielort_lesen die Koordinate nur ueber eine public.kunden-Zeile des eigenen Mandanten (KUNDE_GEHOERT_MANDANT_STRENG: mit Partner entscheidet dessen Mandant, die Kundennummer nur ohne Partner); tests/test_strecke_zielort_mandant.py mit zwei Mandanten und gleicher Kundennummer.
     luecken:
       - text: "Tour ist nach dem Anlegen nicht aenderbar (kein PATCH): Fahrzeug, Fahrer, Datum und Stopp-Reihenfolge nur durch Storno und Neuanlage; weitere Stopps lassen sich in der Maske nicht ergaenzen"
-        prio: P1
-      - text: "Zielort-Koordinate der Stopps kommt aus public.kunden_geo, gelesen nur ueber kunden_nr ohne Mandantenfilter (strecke.py _zielort_lesen, Tabelle ohne tenant_id); gleiche Kundennummern in zwei Mandanten koennen eine fremde Koordinate liefern"
         prio: P1
       - text: "vehicle_id und driver_id werden nicht gegen Fuhrpark und Mandant geprueft, status ist freier Text; das Kettenspec legt eine Tour mit erfundenen Kennungen an"
         prio: P2

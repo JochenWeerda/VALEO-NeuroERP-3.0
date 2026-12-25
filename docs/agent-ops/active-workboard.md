@@ -27,6 +27,10 @@ TSE-04 (Expose des Nutzers 23.12.2026), Claude: Ein amtliches DSFinV-K-Pruefwerk
 
 Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).
 
+## M4-LO03-GEO-MANDANT-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-03 (P1): Zielkoordinate der Tourstopps aus `public.kunden_geo` nur ueber eine `public.kunden`-Zeile des eigenen Mandanten (`KUNDE_GEHOERT_MANDANT_STRENG` in `app/core/public_kunden_mandant.py`; mit Partner entscheidet dessen Mandant). Test `tests/test_strecke_zielort_mandant.py`.
+
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
 Stand 25.12.2026 (Claude): Die Abnahmekriterien sind im Code erfuellt und durch Tests belegt; offen ist nur die Abnahme im Browser. Import KML/GeoJSON (`lib/maps/poi-import.ts`) mit Ebenen je Ordner bzw. `layer`, leere und gleichnamige Ebenen bleiben erhalten; Vorschau (`specialized/poi-preview.tsx`) mit einzeln und gemeinsam schaltbaren Ebenen, Zaehlung "gueltig / verworfen / sichtbar", verworfene Eintraege mit Position und Grund (Koordinaten, Geometrie, Eintrag); Karte (`specialized/poi-map.tsx`) auf der OSM-Basiskarte erst nach Zustimmung, Punktdaten bleiben lokal (keine Uebertragung an OSM, keine Netzverweise, keine Geokodierung). Nachweise: `__tests__/lib/poi-import.test.ts` (10), `specialized/poi-preview.test.tsx` (9), `specialized/poi-map.test.tsx` (1).
