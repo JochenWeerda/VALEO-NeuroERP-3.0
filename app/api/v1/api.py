@@ -157,6 +157,7 @@ from app.api.v1.endpoints import (
     admin_mobile,
     admin_reporting,
     admin_suite,
+    mandant_firmenangaben,
     admin_suite_parity,
     einkauf_compat_writes,
     config_service,
@@ -482,6 +483,7 @@ api_router.include_router(
 )
 
 api_router.include_router(admin_suite.router)
+api_router.include_router(mandant_firmenangaben.router)  # Firmenangaben (XRechnung, Futtermitteletikett PM-13)
 api_router.include_router(admin_suite_parity.router)
 api_router.include_router(einkauf_compat_writes.router)
 

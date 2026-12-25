@@ -469,6 +469,26 @@ async def trace_auftrag(
     return result
 
 
+@router.get("/auftraege/{ref}/etikett", response_model=TypedObjectOut,
+            summary="Etikett der produzierten Charge (VO (EG) 767/2009)")
+async def etikett_der_charge(
+    ref: str,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """PM-13: Etikett aus Charge, Verbrauchs-Snapshot, Produktionsrezept und Firmenangaben; fehlt eine Pflichtangabe,
+    antwortet der Weg 422 mit der Liste - ein unvollstaendiges Etikett entsteht nicht."""
+    from app.services.futtermittel_etikett import ChargeUnbekannt, EtikettUnvollstaendig, etikett_der_charge as bauen
+
+    try:
+        return bauen(db, tenant_id, ref)
+    except ChargeUnbekannt as exc:
+        raise HTTPException(status_code=404, detail=f"Charge '{ref}' nicht gefunden") from exc
+    except EtikettUnvollstaendig as exc:
+        raise HTTPException(status_code=422, detail={"meldung": "Etikett unvollstaendig",
+                                                     "fehlende_angaben": exc.fehlend}) from exc
+
+
 @router.get("/inventory-links", response_model=TypedObjectOut, summary="Einzelfutter ↔ Lagerartikel-Mapping (FEED-CHAIN-004)")
 async def list_inventory_links(
     limit: int = Query(100, ge=1, le=500),

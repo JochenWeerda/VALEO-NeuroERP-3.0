@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-25
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-25T22:15:50Z'
+generated_at: '2026-12-25T22:27:58Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1775,6 +1775,7 @@ domains:
     - etikettendruck_service
     - foreign_goods_worklist_service
     - funktionale_gruppen
+    - futtermittel_etikett
     - gebinde_aufloesung
     - inventory_auxiliary_service
     - inventory_balance_reconciliation
@@ -2319,6 +2320,7 @@ domains:
     - knowledge_api
     - legacy_interface_adapters
     - mailkonto
+    - mandant_firmenangaben
     - mask_actions
     - mask_frontend_bridges
     - mask_registry
@@ -2555,10 +2557,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1179
   frontend_routes_mapped: 1179
-  backend_services_total: 413
-  backend_services_mapped: 413
-  backend_endpoints_total: 515
-  backend_endpoints_mapped: 515
+  backend_services_total: 414
+  backend_services_mapped: 414
+  backend_endpoints_total: 516
+  backend_endpoints_mapped: 516
 unmapped:
   frontend_routes: []
   backend_services: []

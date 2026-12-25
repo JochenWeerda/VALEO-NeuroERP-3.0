@@ -228,6 +228,10 @@ class FuttermittelRezept(Base):
     aktiv = Column(Boolean, default=True)
     gueltig_ab = Column(Date, nullable=True)
     gueltig_bis = Column(Date, nullable=True)
+    # PM-13: Pflichtangaben des Etiketts (VO (EG) 767/2009), Migration futter_etikett_pflichtangaben_20261225
+    futtermittelart = Column(String(40), nullable=True)
+    haltbarkeit_tage = Column(Integer, nullable=True)
+    gebrauchsanweisung = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -253,6 +257,11 @@ class RezeptKomponente(Base):
     min_anteil = Column(DECIMAL(6, 4), nullable=True, comment="Min-Anteil für Optimierung")
     max_anteil = Column(DECIMAL(6, 4), nullable=True, comment="Max-Anteil für Optimierung")
     sortierung = Column(Integer, default=0)
+    # PM-13: Zusatzstoff mit Kennnummer, Funktionsgruppe und Gehalt je kg Fertigfutter
+    zusatzstoff_kennnummer = Column(String(30), nullable=True)
+    zusatzstoff_funktion = Column(String(80), nullable=True)
+    zusatzstoff_gehalt = Column(DECIMAL(14, 4), nullable=True)
+    zusatzstoff_einheit = Column(String(10), nullable=True)
 
     rezept = relationship("FuttermittelRezept", back_populates="komponenten")
 

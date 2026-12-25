@@ -379,6 +379,8 @@ prozesse:
     routen: []
     rolle: Lesen ohne Rollenpruefung; Mandant aus dem Token
     nachweise: []
+    nachweise:
+      - tests/test_feed_production_chain.py::TestEtikettDerCharge
     status: teilweise
     befund: >-
       GET /futtermittel/rezepte/{id}/deklaration und /etikett (futtermittel_rezepte.py) rechnen aus domain_futtermittel.recipe_ingredients
@@ -389,10 +391,9 @@ prozesse:
       Chargendaten, die Mindesthaltbarkeit eine Zahl in Tagen (Vorgabe 90); die Charge der Produktion (PM-05) ist nicht
       verbunden. Tests: test_futtermittel_complete.py ist MagicMock-DB und zaehlt nicht; kein Test gegen PostgreSQL und keine Maske
       oder Route. Die Rechtsgrundlage "EU 2017/2279" im Etikett ist eine Konstante des Codes und hier nicht geprueft.
+      Stand 25.12.2026 (PM-13): GET /produktion/mischfutter/auftraege/{charge}/etikett baut das Etikett aus der Charge (Menge, Herstelldatum), ihrem Verbrauchs-Snapshot (eingesetzte Rezeptur, Zusammensetzung absteigend), dem Produktionsrezept (Futtermittelart, Tierart, Haltbarkeit in Tagen, Gebrauchsanweisung, Zusatzstoffe mit Kennnummer, Funktionsgruppe und Gehalt je kg) und den Firmenangaben des Mandanten (Name, Anschrift, Registriernummer; gepflegt ueber /mandant/firmenangaben). Fehlt eine Pflichtangabe, antwortet der Weg 422 mit der Liste - ein unvollstaendiges Etikett entsteht nicht. Die Rezepturmaske erfasst die neuen Angaben (Migration futter_etikett_pflichtangaben_20261225).
     luecken:
-      - text: Etikett und Deklaration sind nicht an die produzierte Charge und nicht an das Produktionsrezept gebunden; Zusatzstoffe fest leer, Hersteller und Registriernummer aus Query-Parametern — ein rechtlich unvollstaendiges Futtermitteletikett ist moeglich
-        prio: P1
-      - text: Deklaration und Etikett ohne Datenbanktest (nur MagicMock) und ohne Maske
+      - text: Etikett der Charge hat einen Datenbanktest, aber keine Druck-/Anzeigemaske am Produktionsauftrag; die Firmenangaben haben keine Pflegemaske (nur der Weg /mandant/firmenangaben)
         prio: P2
   - id: PM-14
     name: Verbrauch, Ausbeute und Bewertung der Produktion

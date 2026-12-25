@@ -58041,6 +58041,26 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "zusatzstoff_kennnummer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "zusatzstoff_funktion",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "zusatzstoff_gehalt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "zusatzstoff_einheit",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -58147,6 +58167,21 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "futtermittelart",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "haltbarkeit_tage",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "gebrauchsanweisung",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -66346,6 +66381,7 @@
             "app/api/v1/endpoints/admin_suite.py",
             "app/api/v1/endpoints/agrar_wetter.py",
             "app/api/v1/endpoints/health.py",
+            "app/api/v1/endpoints/mandant_firmenangaben.py",
             "app/api/v1/endpoints/vat_return_export.py",
             "app/core/geheimnis.py",
             "app/core/policy_overrides.py",
@@ -66374,6 +66410,7 @@
             "app/services/finance_read_model_service.py",
             "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/fiscalization/meldung.py",
+            "app/services/futtermittel_etikett.py",
             "app/services/llm_gateway.py",
             "app/services/mandantenantrag.py",
             "app/services/portal_tenant_directory.py",
@@ -66388,6 +66425,7 @@
           "written_by": [
             "app/api/v1/endpoints/admin_monitoring.py",
             "app/api/v1/endpoints/admin_suite.py",
+            "app/api/v1/endpoints/mandant_firmenangaben.py",
             "app/api/v1/endpoints/waehrung.py",
             "app/core/workflow_template_marketplace.py",
             "app/seeds/inventory_seed.py",
