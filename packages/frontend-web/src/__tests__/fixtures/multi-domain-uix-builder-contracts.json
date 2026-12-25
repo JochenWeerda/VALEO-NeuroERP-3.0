@@ -2809,31 +2809,49 @@
         "rowHeight": 40,
         "columns": [
           {
-            "key": "id",
-            "label": "ID",
-            "filterable": true,
-            "priority": "secondary"
+            "key": "run_number",
+            "label": "Zahlungslauf",
+            "sortable": true,
+            "priority": "primary",
+            "filterable": true
           },
           {
-            "key": "name",
-            "label": "Bezeichnung",
+            "key": "execution_date",
+            "label": "Ausfuehrung",
             "sortable": true,
+            "priority": "primary",
+            "renderKind": "date"
+          },
+          {
+            "key": "payment_count",
+            "label": "Zahlungen",
+            "sortable": true,
+            "priority": "primary",
+            "numeric": true
+          },
+          {
+            "key": "total_amount",
+            "label": "Summe",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true,
+            "renderKind": "currency"
+          },
+          {
+            "key": "approval_status",
+            "label": "Freigabe",
+            "sortable": true,
+            "priority": "secondary",
             "filterable": true,
-            "priority": "primary"
+            "renderKind": "status"
           },
           {
             "key": "status",
             "label": "Status",
-            "renderKind": "status",
-            "filterable": true,
-            "priority": "primary"
-          },
-          {
-            "key": "datum",
-            "label": "Datum",
-            "renderKind": "date",
             "sortable": true,
-            "priority": "secondary"
+            "priority": "secondary",
+            "filterable": true,
+            "renderKind": "status"
           }
         ],
         "rowActions": [],
@@ -3377,31 +3395,70 @@
         "rowHeight": 40,
         "columns": [
           {
-            "key": "id",
-            "label": "ID",
-            "filterable": true,
-            "priority": "secondary"
-          },
-          {
-            "key": "name",
-            "label": "Bezeichnung",
+            "key": "rechnungsnr",
+            "label": "Rechnung",
             "sortable": true,
-            "filterable": true,
-            "priority": "primary"
+            "priority": "primary",
+            "filterable": true
           },
           {
-            "key": "status",
-            "label": "Status",
-            "renderKind": "status",
-            "filterable": true,
-            "priority": "primary"
+            "key": "konto_nr",
+            "label": "Konto",
+            "sortable": true,
+            "priority": "primary",
+            "filterable": true
           },
           {
-            "key": "datum",
+            "key": "konto_name",
+            "label": "Name",
+            "sortable": true,
+            "priority": "primary",
+            "filterable": true
+          },
+          {
+            "key": "rechnungsdatum",
             "label": "Datum",
-            "renderKind": "date",
             "sortable": true,
-            "priority": "secondary"
+            "priority": "secondary",
+            "renderKind": "date"
+          },
+          {
+            "key": "faelligkeit",
+            "label": "Faellig",
+            "sortable": true,
+            "priority": "secondary",
+            "renderKind": "date"
+          },
+          {
+            "key": "op_betrag",
+            "label": "Betrag",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true,
+            "renderKind": "currency"
+          },
+          {
+            "key": "offen",
+            "label": "Offen",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true,
+            "renderKind": "currency"
+          },
+          {
+            "key": "mahn_stufe",
+            "label": "Mahnstufe",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true
+          },
+          {
+            "key": "op_status",
+            "label": "Status",
+            "sortable": true,
+            "priority": "secondary",
+            "filterable": true,
+            "renderKind": "status"
           }
         ],
         "rowActions": []
@@ -4598,33 +4655,49 @@
         "rowHeight": 44,
         "columns": [
           {
-            "key": "id",
-            "label": "ID",
+            "key": "position",
+            "label": "Position",
             "sortable": true,
-            "filterable": true,
-            "width": 120
+            "priority": "primary",
+            "filterable": true
           },
           {
-            "key": "name",
+            "key": "description",
             "label": "Bezeichnung",
             "sortable": true,
-            "filterable": true,
-            "width": 220
+            "priority": "primary",
+            "filterable": true
           },
           {
-            "key": "status",
-            "label": "Status",
-            "renderKind": "status",
+            "key": "current_period",
+            "label": "Aktuelle Periode",
             "sortable": true,
-            "filterable": true,
-            "width": 120
+            "priority": "primary",
+            "numeric": true,
+            "renderKind": "currency"
           },
           {
-            "key": "datum",
-            "label": "Datum",
-            "renderKind": "date",
+            "key": "previous_period",
+            "label": "Vorperiode",
             "sortable": true,
-            "width": 130
+            "priority": "secondary",
+            "numeric": true,
+            "renderKind": "currency"
+          },
+          {
+            "key": "year_to_date",
+            "label": "Kumuliert",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true,
+            "renderKind": "currency"
+          },
+          {
+            "key": "percentage",
+            "label": "Anteil %",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true
           }
         ],
         "rowActions": [],
@@ -9735,31 +9808,54 @@
         "rowHeight": 40,
         "columns": [
           {
-            "key": "id",
-            "label": "ID",
-            "filterable": true,
-            "priority": "secondary"
+            "key": "partie_nr",
+            "label": "Partie",
+            "sortable": true,
+            "priority": "primary",
+            "filterable": true
           },
           {
-            "key": "name",
+            "key": "bezeichnung",
             "label": "Bezeichnung",
             "sortable": true,
-            "filterable": true,
-            "priority": "primary"
+            "priority": "primary",
+            "filterable": true
+          },
+          {
+            "key": "artikel_nr",
+            "label": "Artikel",
+            "sortable": true,
+            "priority": "primary",
+            "filterable": true
+          },
+          {
+            "key": "lager_nr",
+            "label": "Lager",
+            "sortable": true,
+            "priority": "secondary",
+            "filterable": true
+          },
+          {
+            "key": "erntejahr",
+            "label": "Erntejahr",
+            "sortable": true,
+            "priority": "secondary",
+            "numeric": true
+          },
+          {
+            "key": "partie_typ",
+            "label": "Art",
+            "sortable": true,
+            "priority": "secondary",
+            "filterable": true
           },
           {
             "key": "status",
             "label": "Status",
-            "renderKind": "status",
-            "filterable": true,
-            "priority": "primary"
-          },
-          {
-            "key": "datum",
-            "label": "Datum",
-            "renderKind": "date",
             "sortable": true,
-            "priority": "secondary"
+            "priority": "secondary",
+            "filterable": true,
+            "renderKind": "status"
           }
         ],
         "rowActions": [],

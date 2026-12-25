@@ -278,7 +278,7 @@
       "version": "1.0.0"
     },
     "admin/berechtigungen-matrix": {
-      "definition_hash": "f7e626d825937d257bd77332ec9ec4477df0a3a224841d636e68ee49f311da29",
+      "definition_hash": "c590cf71eb9196bfacaea6924bf256ae6f810956f63abe8c1184bd162b8b5c4a",
       "gates_passed": [
         "A",
         "B",
@@ -432,7 +432,7 @@
       "version": "1.0.0"
     },
     "admin/devices": {
-      "definition_hash": "4f0a877969b28287cab5dc24c89203b22fc5d33a753d3d7ae9a19e23e27fe060",
+      "definition_hash": "ba1e4ac6e349087f309f034b00ebd81cde58993c950b66875d7a8b5c54b49ccf",
       "gates_passed": [
         "A",
         "B",
@@ -454,7 +454,7 @@
       "version": "1.0.0"
     },
     "admin/erntepeak-stabilitaet": {
-      "definition_hash": "abfd206f6543245dc2b30be324800e79a1b48cf89f3867197ae613f786bfb444",
+      "definition_hash": "ab5ec103d2f2d3d02c64cf229c28d63bce212008df3b92bfe4d634bcbd0bac69",
       "gates_passed": [
         "A",
         "B",
@@ -509,7 +509,7 @@
       "version": "1.0.0"
     },
     "admin/monitoring/alerting": {
-      "definition_hash": "d6a7fab3c7cf693ed69a5efdd2317bca556412a9bb292d5f67ac656a092e49c0",
+      "definition_hash": "c3e8a7a815319619fde451c655333b12d929e596907890395ec1e2a64be73b56",
       "gates_passed": [
         "A",
         "B",
@@ -520,7 +520,7 @@
       "version": "1.0.0"
     },
     "admin/monitoring/historie": {
-      "definition_hash": "c4fc0e1c216717a7e2357adef3062e91e84ff54f079574a867d802c64df8b38c",
+      "definition_hash": "99f336ff0aadff21288243dd22270d0d35c4638d5183c58a2c707b0e0717f25f",
       "gates_passed": [
         "A",
         "B",
@@ -531,7 +531,7 @@
       "version": "1.0.0"
     },
     "admin/monitoring/regeln": {
-      "definition_hash": "8629e91e3538ed684f1fc63f30c6c7605064a78749908d1c63366c10b680d750",
+      "definition_hash": "953f2e36348a44d318de03d63ccdf9492a4f99eae5f549175fe6ed7815a673bf",
       "gates_passed": [
         "A",
         "B",
@@ -784,7 +784,7 @@
       "version": "1.0.0"
     },
     "admin/zeitachsen-editor": {
-      "definition_hash": "d09c7bb15076040b44cb5db81545cd3dca2e0a99c1cc86ab0e8dada133e950b2",
+      "definition_hash": "cc2933d4de79454df492ef38ff8d02e12126d985b23da092b10e2a263856a910",
       "gates_passed": [
         "A",
         "B",
@@ -828,7 +828,7 @@
       "version": "1.0.0"
     },
     "agrar/daily-prices": {
-      "definition_hash": "aaee4bb5b59cbd167cd36a459bc81db36653075ec0986a03f18be7783e692435",
+      "definition_hash": "6b4dca5d9c8c117ef05fbcdf8f03cb14d80be55ccd239359306780bf34ddb741",
       "gates_passed": [
         "A",
         "B",
@@ -872,7 +872,7 @@
       "version": "1.0.0"
     },
     "agrar/ernte-annahme-abrechnung": {
-      "definition_hash": "5e0f0d7a53fe2509885fccce184a770e220c7915f100b9c9f0613efa6f90eab7",
+      "definition_hash": "30936b4349b234eca75b8ad2bc1eda88063a855f994ddb92c034f43145e7824e",
       "gates_passed": [
         "A",
         "B",
@@ -1158,7 +1158,7 @@
       "version": "1.0.0"
     },
     "agrar/kontrakte/formular": {
-      "definition_hash": "89410464b591f1b3af691774b8f0d0a512c8748568fe0a8afc08a9dd78e55f34",
+      "definition_hash": "4521a248deb9075a4818f626a9b95c8e2a8b2be9ac9b5d099b6aaea2b5b85de0",
       "gates_passed": [
         "A",
         "B",
@@ -1202,7 +1202,7 @@
       "version": "1.0.0"
     },
     "agrar/lieferschein-erstellen": {
-      "definition_hash": "7c2855dfdbffa8591ca3e865f2162effcddafc3b0f3bfb36a468b61e723dce66",
+      "definition_hash": "6a902a707d64e4196ab1dbc119a333e6b860573a5dab3f78224daf51e2ffffb3",
       "gates_passed": [
         "A",
         "B",
@@ -1279,7 +1279,7 @@
       "version": "1.0.0"
     },
     "agrar/nawaro-erntemeldung": {
-      "definition_hash": "bdda8cbd8187801b28e17436cad5fe06dc68383e9dfcaea0e16eea3bc4cf649b",
+      "definition_hash": "45b485a751e8b316c434435713b1aac2f611b4b012c276a61bb0d8bde81d45cd",
       "gates_passed": [
         "A",
         "B",
@@ -1290,7 +1290,7 @@
       "version": "1.0.0"
     },
     "agrar/nawaro-kaskade": {
-      "definition_hash": "882ac7f20debfb1e4dfc01edb49dae484415cce661557ffefd29ef72a23b84b2",
+      "definition_hash": "e03f5a9e2f17754628715ae80590a65d03e624d664591cb04510f9ce16175c6a",
       "gates_passed": [
         "A",
         "B",
@@ -1301,7 +1301,7 @@
       "version": "1.0.0"
     },
     "agrar/nawaro-vertraege": {
-      "definition_hash": "7586ccd2cc1f913b5d1fdb383a5419265ad980b4a38bae8a54dc9580420e1bc0",
+      "definition_hash": "258791f2afd9c4f72971109c7334ae33e2281993d808fcc41d7beea011c2554b",
       "gates_passed": [
         "A",
         "B",
@@ -1312,7 +1312,7 @@
       "version": "1.0.0"
     },
     "agrar/partie-historie": {
-      "definition_hash": "f481b579eac8a8a32a1f912f6900f62e01b9fdfc44a87db57b57e5e73553d2eb",
+      "definition_hash": "70a3421c7eee4b24da15aaf21943e627644b53e454599f5329f2c9d344ea3012",
       "gates_passed": [
         "A",
         "B",
@@ -1378,7 +1378,7 @@
       "version": "1.0.0"
     },
     "agrar/probenehmer-stamm": {
-      "definition_hash": "6dd8619e1d3161ec9ee896041034d5c70c542ded61aebee3c1d7e5d206c4b167",
+      "definition_hash": "62752317de908cb66120e04241ed142f9ff265a200d8d1e4ee1063fed3420315",
       "gates_passed": [
         "A",
         "B",
@@ -1488,7 +1488,7 @@
       "version": "1.0.0"
     },
     "agrar/qualitaet/laborwerte": {
-      "definition_hash": "a607d2da71dcfee1e3379020bbe876c601753ccf490b7e573e4ad8ed5187d4e9",
+      "definition_hash": "7f7396ff736f17f641101c50c776c30af73f73b91839837c3d2a763fea35c589",
       "gates_passed": [
         "A",
         "B",
@@ -1499,7 +1499,7 @@
       "version": "1.0.0"
     },
     "agrar/qualitaet/mykotoxine": {
-      "definition_hash": "21eeaff9cfccf25f7bd2b9e00b67488edc20fcc6ad622d706f7e3b65a227b75c",
+      "definition_hash": "fcee9f96f979693c957f53b9934fad47b4c295670ce6ac6f218fa8ccf8eec499",
       "gates_passed": [
         "A",
         "B",
@@ -1587,7 +1587,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/abrechnung": {
-      "definition_hash": "c5ec476c1b14da1a6b745a8b53fabdf228132d478a4359bf219e6070d0594319",
+      "definition_hash": "74f7dd1890fee7c381e206205c2c76fe814099896d0a8be727a5456e1744117d",
       "gates_passed": [
         "A",
         "B",
@@ -1609,7 +1609,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/formular": {
-      "definition_hash": "c71eb5378a5db02bc0261e7795b1dd9835230dd9780e99965cd62197147e9902",
+      "definition_hash": "6b40e01872f4f6b47d5eb88d5c10d3dae9fd336570b8754b2f633e576d951117",
       "gates_passed": [
         "A",
         "B",
@@ -1642,7 +1642,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/royalties": {
-      "definition_hash": "f157f1067b6ebb137f634bec69c121b8f72fd89fe1ce5ac7b2b2017810007393",
+      "definition_hash": "8dcdeea4f80deb631017baf7fdd70c5f50812fdaed60e793b33b9ff62dc2bc0b",
       "gates_passed": [
         "A",
         "B",
@@ -1664,7 +1664,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/vermehrung": {
-      "definition_hash": "d9ae991a8ddc21c9416a0c41e125cada8a5c41f2e87956b422de362c1fb97335",
+      "definition_hash": "9d45a11ae0441cbea3488a9693a1963b99d49f4cd8b94ecf6af8786ede345c7c",
       "gates_passed": [
         "A",
         "B",
@@ -1785,7 +1785,7 @@
       "version": "1.0.0"
     },
     "agrar/schlaege/saat": {
-      "definition_hash": "02f19322c23f248df01413807e7fda31ce8658919ea899f1052ea1da2504cf8f",
+      "definition_hash": "0e4d6fd8618493ab407943181ae36bed60146f540b7ad405ea908dba44fd4728",
       "gates_passed": [
         "A",
         "B",
@@ -1818,7 +1818,7 @@
       "version": "1.0.0"
     },
     "agrar/silo-qualitaet": {
-      "definition_hash": "8d0513862234fe514a68769d4455514c2c65967a98dbfe7a0433ee089c28a818",
+      "definition_hash": "2238f0a903d22710742200bf1da4218a956b23c0cfebfb7b3ffa49af830a1a80",
       "gates_passed": [
         "A",
         "B",
@@ -1829,7 +1829,7 @@
       "version": "1.0.0"
     },
     "agrar/silo-trocknung": {
-      "definition_hash": "c2e45967e2709327cecb85ab82fb8c79e3417cf6e3b61f28db4b33702c7228d8",
+      "definition_hash": "87095f1e345088508223da4c4671d4b9c40bc90f7091a7899a94eba68f71bf08",
       "gates_passed": [
         "A",
         "B",
@@ -1840,7 +1840,7 @@
       "version": "1.0.0"
     },
     "agrar/soil-samples": {
-      "definition_hash": "d088585a1eaf181c89b67830720d98697acaeee7e892feb7678423cb406ed2aa",
+      "definition_hash": "0dbb734c049de7a9c17df73d996280928a1b8f020e9492dba951e74f963356ff",
       "gates_passed": [
         "A",
         "B",
@@ -1862,7 +1862,7 @@
       "version": "1.0.0"
     },
     "agrar/sorten-vermehrung": {
-      "definition_hash": "b3723d8b2e1284753761149ae1be19f61f4f1ba11ed6710a5ca8f3ff97c47c98",
+      "definition_hash": "4724b0ddab0fc52ce5a99df6ef6969f913e8cb19c1aa87e234dae1cc3e4ce179",
       "gates_passed": [
         "A",
         "B",
@@ -1873,7 +1873,7 @@
       "version": "1.0.0"
     },
     "agrar/trocknungsregeln": {
-      "definition_hash": "c7e7d76f23c0d2a06c529309e0b2af2c2d29d6aaf1e5c132d97f1d2e07e3543f",
+      "definition_hash": "56b197aa67628f56c03e2801cfa33babf4ec8608c4504281752bce8469d0b26d",
       "gates_passed": [
         "A",
         "B",
@@ -1906,7 +1906,7 @@
       "version": "1.0.0"
     },
     "agrar/vermehrungsvertraege-liste": {
-      "definition_hash": "e78797d81268941402c90c059266b2e31c52eec7794fee35e4d52ff00ac9b375",
+      "definition_hash": "aed3480d4f192ca318d2b4f7d123db1956030765e0dfbca2d5feedb600ddad7c",
       "gates_passed": [
         "A",
         "B",
@@ -1917,7 +1917,7 @@
       "version": "1.0.0"
     },
     "agrar/vertraege/formular": {
-      "definition_hash": "a01dbe6d815e07bf42421ae1fdf5dabcc25fb1d67d8856d703db6914430e3c2c",
+      "definition_hash": "2d4b4881204a3b5936391df7dd5a201473368fd1672acca7f854151bd2317c33",
       "gates_passed": [
         "A",
         "B",
@@ -1961,7 +1961,7 @@
       "version": "1.0.0"
     },
     "agrar/wiegeschein-detail": {
-      "definition_hash": "098843c5b29d4be59aeea4bde84d57ba3a300faec45bd17a284dc6e12ed6094a",
+      "definition_hash": "747c23a2fd5f653ddd724844692d984000fb3204534bfe2dfe5dd764fb20bac7",
       "gates_passed": [
         "A",
         "B",
@@ -2005,7 +2005,7 @@
       "version": "1.0.0"
     },
     "aktien/dividenden": {
-      "definition_hash": "11b991f17902e1bd4c5d49a343b09720d2c60ad47dd7b4b5dfee5f03c349cbcc",
+      "definition_hash": "f6ca765a79ed487e8dc497e71082c607b24bd3dea8dc8e64b23a8883d88fe6ef",
       "gates_passed": [
         "A",
         "B",
@@ -2016,7 +2016,7 @@
       "version": "1.0.0"
     },
     "aktien/hauptversammlung": {
-      "definition_hash": "56e88d938a794e80f6eda579215c83fd63d07768e1ea39f3afa58f079cdefd7b",
+      "definition_hash": "51c9d2d54276ae426ccbe326be891194e4a721cd4c38a0a3fc46424b137ea1bd",
       "gates_passed": [
         "A",
         "B",
@@ -2027,7 +2027,7 @@
       "version": "1.0.0"
     },
     "aktien/mitglieder": {
-      "definition_hash": "48650e6966fb7cb2475d98af852065e128a2c98b69e101d91af3bbbfda3c6e6c",
+      "definition_hash": "7d878fc209834e1ecd7fe0dab884d064646cae033cbcc188f523ee60cf85253d",
       "gates_passed": [
         "A",
         "B",
@@ -2038,7 +2038,7 @@
       "version": "1.0.0"
     },
     "aktien/stimmrechte": {
-      "definition_hash": "ab57acb42ce0ede3d45f6a6bc63d27c57e56e22a81a8efeae73548b32c499c65",
+      "definition_hash": "52e021156660553005b138e2a3c52594a1391bd8ecd6ea01600ef2a75f7a24da",
       "gates_passed": [
         "A",
         "B",
@@ -2049,7 +2049,7 @@
       "version": "1.0.0"
     },
     "aktien/zeichnungen": {
-      "definition_hash": "cc129596f39bc618d6bee12316042358dbdf946c02f4f48b7c9f1fadfc1fadbf",
+      "definition_hash": "7e48726d0387967678ab1b6756f9a4effdd0191792f6593ae57b69b4a9b4514a",
       "gates_passed": [
         "A",
         "B",
@@ -2060,7 +2060,7 @@
       "version": "1.0.0"
     },
     "analysis/what-if-simulator": {
-      "definition_hash": "af1ef734f86a1670426b53878753a0e15f3b6a529617c85681e3d7c63132d486",
+      "definition_hash": "d8f073aee5a8bd708431804381692316fda04aba188fab63fde3f1e664404a2b",
       "gates_passed": [
         "A",
         "B",
@@ -2236,7 +2236,7 @@
       "version": "1.0.0"
     },
     "annahme/wiegeschein": {
-      "definition_hash": "a886f618c3a6b868a000a5886ffaa191cb0506ba25330490cf091f5d13c37ff8",
+      "definition_hash": "954d0bf78efa21b4a9e65874413f932dc04da3a1f4f6595fe65afcd40082e8a3",
       "gates_passed": [
         "A",
         "B",
@@ -2247,7 +2247,7 @@
       "version": "1.0.0"
     },
     "artikel/bestandsuebersicht": {
-      "definition_hash": "dd156ce064b6ce9ed01d4e95cee1d9487aad51ab5cd2065ea63db3a5cc29d90f",
+      "definition_hash": "9db5171d7f22389be4e7217446dc9d370e8077faeebe04af17a7d80bee2a840b",
       "gates_passed": [
         "A",
         "B",
@@ -2258,7 +2258,7 @@
       "version": "1.0.0"
     },
     "artikel/chargen-pflicht": {
-      "definition_hash": "9c32589c1c94b38b4c2f5fcc05b2e76e5583ead0139a1c9b56d7483b15b768f3",
+      "definition_hash": "f7827e70e616449a5507b79203259626d5aaf1cf93520c1d850d4db177156ca4",
       "gates_passed": [
         "A",
         "B",
@@ -2269,7 +2269,7 @@
       "version": "1.0.0"
     },
     "artikel/ersatzteile": {
-      "definition_hash": "69a0584a8a662e3b98bd3ddec73ff4194abb1dae8aee3581ee06899cf9f23a42",
+      "definition_hash": "a18a86903d004c8bf74d04ae5469bbe1a799f4138f9abd5396a54cc3cc61e47e",
       "gates_passed": [
         "A",
         "B",
@@ -2280,7 +2280,7 @@
       "version": "1.0.0"
     },
     "artikel/gebinde": {
-      "definition_hash": "6bf2f525664bf93804351ec3a43a044cef2702dfe6ed973920d1aa2f04b4cb62",
+      "definition_hash": "848e9406af14048ee511b0d270e6f829fa978c1289e15565b8b782c7ed824a63",
       "gates_passed": [
         "A",
         "B",
@@ -2291,7 +2291,7 @@
       "version": "1.0.0"
     },
     "artikel/gefahrgut": {
-      "definition_hash": "ae059d2bbf41b10183bac110f3000f68a1461a560ce5732103d5ed328e090744",
+      "definition_hash": "a80bcc504a1d7f3df201a3d510f12f0b5326ce21f006a73b8f54312f8e37053c",
       "gates_passed": [
         "A",
         "B",
@@ -2302,7 +2302,7 @@
       "version": "1.0.0"
     },
     "artikel/herkunft": {
-      "definition_hash": "66b1ec9798d74c09e8e67adff2f6b4c3e89c7c7a1638255515828b872d6d0fc9",
+      "definition_hash": "d447ce5146505194b09a3a331d182adc9ae0a9c746115b49564f4c7172a3a7f8",
       "gates_passed": [
         "A",
         "B",
@@ -2313,7 +2313,7 @@
       "version": "1.0.0"
     },
     "artikel/kategorien": {
-      "definition_hash": "643a731537746a90778e3cd10171136421e6d53f72beab481785ec7ef9d97519",
+      "definition_hash": "a829530c5af09ddb20609f112de19a55923622a62b60b545cdf6a0b71500d5b3",
       "gates_passed": [
         "A",
         "B",
@@ -2324,7 +2324,7 @@
       "version": "1.0.0"
     },
     "artikel/konditionen": {
-      "definition_hash": "a9d25048c650d5241ca407ca7a3eb14ca23a99d7d18e6d16883c3041544b29e8",
+      "definition_hash": "a6ba174db691a0b0bf77c205246035048c4664a443c0639f9a336e0708b5019e",
       "gates_passed": [
         "A",
         "B",
@@ -2335,7 +2335,7 @@
       "version": "1.0.0"
     },
     "artikel/lieferanten-artikel": {
-      "definition_hash": "291b7c4e66f82a9582a70a87f5fbb6002ed81c0b40afddc041368616529a448e",
+      "definition_hash": "dd81ce201520dbc8d53b26a5d25ed9c7a3cdd369c2145a71b558aa2f66bf92ad",
       "gates_passed": [
         "A",
         "B",
@@ -2357,7 +2357,7 @@
       "version": "1.0.0"
     },
     "artikel/preisstaffeln": {
-      "definition_hash": "1938babefb51c5991d5ee50e9473f9f2a287f7717a5b50752f24803aff8f2164",
+      "definition_hash": "3b4d41c4c34c2f7b1942032c778d108e19d9200b15c9f09a862a59e036cd3acc",
       "gates_passed": [
         "A",
         "B",
@@ -2368,7 +2368,7 @@
       "version": "1.0.0"
     },
     "artikel/qualitaetsmerkmale": {
-      "definition_hash": "bd857d83b43cf9301fee9dc0c572e7b05fdae2c713ad508afa9fc9068154dfff",
+      "definition_hash": "51868835184e5b25009e8e1406fe298cbe6ba5c44a9343dfcffcbd17d9d8c412",
       "gates_passed": [
         "A",
         "B",
@@ -2379,7 +2379,7 @@
       "version": "1.0.0"
     },
     "artikel/rabattgruppen": {
-      "definition_hash": "9ae557ef146d1793df1f9f7afd09ddc2380d25b079202dbdefed3223be8cbc20",
+      "definition_hash": "de906d6e01f34c2ed72ab9a5ef345f6529f629cf6d00ba2c8be5ed95949b07e1",
       "gates_passed": [
         "A",
         "B",
@@ -2401,7 +2401,7 @@
       "version": "1.0.0"
     },
     "artikel/stuecklisten": {
-      "definition_hash": "d49c9b62fa78827dc39bd9ac8d30ddfabbcdd8e2481e551cde915e743bec0ec5",
+      "definition_hash": "fa9f582c1867ea332775d52c69e1b733805f8989c8606f0c2c254b9604dbd6a1",
       "gates_passed": [
         "A",
         "B",
@@ -2412,7 +2412,7 @@
       "version": "1.0.0"
     },
     "artikel/texte-medien": {
-      "definition_hash": "3df74f8eb102447542d972ff6ef952eb914607366608d17987f06ef9ebb3c93f",
+      "definition_hash": "dcf456945849823d398145b2b9591d3e86dfab46c2651add544c9f0b5d384e35",
       "gates_passed": [
         "A",
         "B",
@@ -2423,7 +2423,7 @@
       "version": "1.0.0"
     },
     "artikel/umrechnungen": {
-      "definition_hash": "67185adef8b436d8f627724c7cce113e54a6c3fc16b3782945e49eb202c42902",
+      "definition_hash": "d9588c533452eb2fe5f56e28861582fafe7766bd454079af18cffdb6b3dadfd8",
       "gates_passed": [
         "A",
         "B",
@@ -2456,7 +2456,7 @@
       "version": "1.0.0"
     },
     "auswertungen/abfrage-generator": {
-      "definition_hash": "5ab2df60893168551d542830940279a36019ff05e42e43f9a098038117019dae",
+      "definition_hash": "0052b3c357499e1acf7e8d4d4b32fa4eceb57232a82b061771464f4ca0c380ae",
       "gates_passed": [
         "A",
         "B",
@@ -2478,7 +2478,7 @@
       "version": "1.0.0"
     },
     "auswertungen/agrarmarkt-bericht": {
-      "definition_hash": "d41c78b9718e9354fa73cfbd076c943985f2f39bc163a685487da3b7fb50a454",
+      "definition_hash": "3abcca7f020e64ad583d92563b92e3c0b51b416c6fb641655a94b57ace56645e",
       "gates_passed": [
         "A",
         "B",
@@ -2554,7 +2554,7 @@
       "version": "1.0.0"
     },
     "auswertungen/erntebilanz": {
-      "definition_hash": "a7aa56fac14585fe4f9c199eaf609eff85236514ef964732b0e69c5d96f36dae",
+      "definition_hash": "578661e952aa0aca6be2ce76d548b44751d192fd57ad48ba6da54a9bcfa6919e",
       "gates_passed": [
         "A",
         "B",
@@ -2565,7 +2565,7 @@
       "version": "1.0.0"
     },
     "auswertungen/kundenumsatz": {
-      "definition_hash": "da8af05f68514d55f3541725a6e3157176d4b08d2f1e79238849347b76dd3a6f",
+      "definition_hash": "e7fed3c30ecd6290dbfa05be230d64b1675ce83108fcde6fb4378fb246c2cfae",
       "gates_passed": [
         "A",
         "B",
@@ -2587,7 +2587,7 @@
       "version": "1.0.0"
     },
     "auswertungen/lagerumschlag": {
-      "definition_hash": "9adeee10cd6b7634debe192063c60fca202f587f0b919f3a360e4902b81d9fc2",
+      "definition_hash": "06ee33f47b53f0bb92e8ebd981baf6239ef401c2c0ef341b708213ce079edbef",
       "gates_passed": [
         "A",
         "B",
@@ -2598,7 +2598,7 @@
       "version": "1.0.0"
     },
     "auswertungen/lieferantenbewertung": {
-      "definition_hash": "2144ddeffec00480047beed074a67dc557a6e271e14c0eed76f0a91fbd6f159f",
+      "definition_hash": "55248d9bf3b09cdb1e9ce7a61b19aa388cf58753aba551d45ccc594261d4d14f",
       "gates_passed": [
         "A",
         "B",
@@ -2620,7 +2620,7 @@
       "version": "1.0.0"
     },
     "auswertungen/rohertrag": {
-      "definition_hash": "882aed3c214f93518ff9301d3773620c02c9d3ad993cfdedc4f68ca686ace3e9",
+      "definition_hash": "4bbc94a0dfd18760beed18916c2cac7d24a5da51da108e9b763980f46dccc441",
       "gates_passed": [
         "A",
         "B",
@@ -3159,7 +3159,7 @@
       "version": "1.0.0"
     },
     "compliance/gelangensbestaetigung-liste": {
-      "definition_hash": "d3f40debf02410c3fdadc87e8bf0244161e1008853d4c3b8055417383454d25b",
+      "definition_hash": "bb51705912b882714084caf5cb52cfcc15a55482fd37cf432e282481368ba480",
       "gates_passed": [
         "A",
         "B",
@@ -3434,7 +3434,7 @@
       "version": "1.0.0"
     },
     "controlling/bwa": {
-      "definition_hash": "d2549424f18f4d657d4aea0a30c7af75bf212005c32ffdc1cf9f11e1f7890e3d",
+      "definition_hash": "01b7fab10425309bb71151f023e09de74d711a6de74d7e03d547ddae4f6975ee",
       "gates_passed": [
         "A",
         "B",
@@ -4072,7 +4072,7 @@
       "version": "1.0.0"
     },
     "crm/lieferant": {
-      "definition_hash": "20a6e9d307c42e87d36ce13f216f0df0fd43109898350243da7bbe68688a90fd",
+      "definition_hash": "5336a100ae815fd12f131612ba53f7740293a50c5931fe11291d626511620f87",
       "gates_passed": [
         "A",
         "B",
@@ -4753,7 +4753,7 @@
       "version": "1.0.0"
     },
     "einkauf/frachtauftraege-liste": {
-      "definition_hash": "d5fc7ad205a1fa6e5956412bc9899d422653fdc4a9aa19006ecc22068c53b886",
+      "definition_hash": "dcadcd96c803f766dcee265b72ad1921920b74daace22abfebe9f2a64764241d",
       "gates_passed": [
         "A",
         "B",
@@ -5149,7 +5149,7 @@
       "version": "1.0.0"
     },
     "fibu/abschluss-checklist": {
-      "definition_hash": "27a6e8593684896473b054499529b8a138e3447f3a5b601a3fa623c4ae10a888",
+      "definition_hash": "2997689b699ed259fe3e7c924669d988c6f323fc10c46077a55115fcf8714b72",
       "gates_passed": [
         "A",
         "B",
@@ -5347,7 +5347,7 @@
       "version": "1.0.0"
     },
     "fibu/kostenstellen-liste": {
-      "definition_hash": "8ced2b153079cba941d546302a7ad6805029f0c7306941b9e4772fb66a69fcc7",
+      "definition_hash": "e468beaf0f2bcee7df1f2f1c8f05f00507689f538606dee392fac536ff227f49",
       "gates_passed": [
         "A",
         "B",
@@ -5402,7 +5402,7 @@
       "version": "1.0.0"
     },
     "fibu/offene-posten-liste": {
-      "definition_hash": "593c1f1a0db8214d298b77c5281376f8af21722d9b690a1a2c41c2dc73220cc5",
+      "definition_hash": "6afc3516e77d9f69939930f0608dc1d44a2b0d61eef8535b7777ff2eada3a809",
       "gates_passed": [
         "A",
         "B",
@@ -5545,7 +5545,7 @@
       "version": "1.0.0"
     },
     "fibu/zahlungslaeufe-liste": {
-      "definition_hash": "8684c3a2cf7da697f5abf9d7dc10118206341fd556766208fa5d7b2d106588d5",
+      "definition_hash": "bbcb4c57eeb9120f7955b264b67fcd17a6c98d06f720716ae2b1922d862e40ac",
       "gates_passed": [
         "A",
         "B",
@@ -5622,7 +5622,7 @@
       "version": "1.0.0"
     },
     "finance/bank-account": {
-      "definition_hash": "936c7f7fd734c3a56c41c85c37d89cf116d0f4de8819abf7d860638035e6962d",
+      "definition_hash": "84eb97aab5ce3090b8418adb66284ccd011d3fbd6413183b1a1f8d30023316a9",
       "gates_passed": [
         "A",
         "B",
@@ -5831,7 +5831,7 @@
       "version": "1.0.0"
     },
     "finance/payment-matching-liste": {
-      "definition_hash": "67d8afd65e9c49d2b834c756766cc82127f872b34974b1f39ba509a7c8126d88",
+      "definition_hash": "dfc87def00afb0e08256d76cba011e7b45ec38e52cbe10f5b3bdcc0d1fbd457a",
       "gates_passed": [
         "A",
         "B",
@@ -5962,7 +5962,7 @@
       "version": "1.0.0"
     },
     "foerderung/antrag": {
-      "definition_hash": "d24d842b747479d29c1b52619a8d5bacac3c575f234ed6506b02eae536fbce83",
+      "definition_hash": "df656f2e22ca2c3f19bd9712e6166b68dac540df90e89d8858ab8b542d175165",
       "gates_passed": [
         "A",
         "B",
@@ -6105,7 +6105,7 @@
       "version": "1.0.0"
     },
     "futter/einzel": {
-      "definition_hash": "a2bb9ef10f07a000d2e0ddec182a57f9e642095930175da2b1e69298a59ed436",
+      "definition_hash": "6b47521e9cdbba7ce650480763cc67d2bc278d373561cd1854a5a3be25ccae5d",
       "gates_passed": [
         "A",
         "B",
@@ -6127,7 +6127,7 @@
       "version": "1.0.0"
     },
     "futter/misch": {
-      "definition_hash": "cff005a8bfaf46abee9cd46bf71cf29f3b0e5058c055193a3c90266041e90f13",
+      "definition_hash": "c70badf57139177d3eb4e5a92236541e5f74b0bcd83de669f189932d850c2b94",
       "gates_passed": [
         "A",
         "B",
@@ -6413,7 +6413,7 @@
       "version": "1.0.0"
     },
     "genossenschaft/mitglieder-liste": {
-      "definition_hash": "a3e4d0fb44acdcba3ace1a29bf8672130a5e7c921f59413c09117874c4edccf3",
+      "definition_hash": "731805caefc45d9774640f28ac37051730268fc749fbf629d58718c25bd041cb",
       "gates_passed": [
         "A",
         "B",
@@ -6534,7 +6534,7 @@
       "version": "1.0.0"
     },
     "kontrakte/kontraktklassen-liste": {
-      "definition_hash": "c150e3a191a309b537931124cc448fb7ad7c11c3652fc3d88ab568e8c3aabb67",
+      "definition_hash": "02235a697977697ce0b4b5c8a156f5696ae817d7e53f8e273ff92f801a543784",
       "gates_passed": [
         "A",
         "B",
@@ -6829,7 +6829,7 @@
       "version": "1.0.0"
     },
     "lager/partiestamm-liste": {
-      "definition_hash": "11809b0dff1b6892274bdab78dba9e38bce012fa044662747013b24fa3fdac52",
+      "definition_hash": "18fb3f4308b1c6193bed190144c5844e20b16d5aea52521840b750a10f9201cd",
       "gates_passed": [
         "A",
         "B",
@@ -6873,7 +6873,7 @@
       "version": "1.0.0"
     },
     "lager/silo-uebersicht-liste": {
-      "definition_hash": "619d58ee17d9b318b7daa52b82d68e5ec728145d4073def5d4cb87541e62b4b9",
+      "definition_hash": "0c750967cb48d8e1ea93df2f1cb704fcdd824bc3505584ecd260a93dfc369e10",
       "gates_passed": [
         "A",
         "B",
@@ -7192,7 +7192,7 @@
       "version": "1.0.0"
     },
     "personal/zeiterfassung-liste": {
-      "definition_hash": "1b73c8eb71d5a4092dd761556904b2ceb221655906800279aec6d985fb80106b",
+      "definition_hash": "51c37f77bf189d56be17d286351ecc94700ba751cd8226dfc5480c24e2886dbe",
       "gates_passed": [
         "A",
         "B",
@@ -7335,7 +7335,7 @@
       "version": "1.0.0"
     },
     "portal/onboarding": {
-      "definition_hash": "0effb92029f821ae1b82bb7bbd244e970e962a67ebfbc6863c89c01277dc4612",
+      "definition_hash": "48136268445a259a10d85b547a3b19fd95af6f156da5ca9a187fcb593842f06f",
       "gates_passed": [
         "A",
         "B",
@@ -7663,7 +7663,7 @@
       "version": "1.0.0"
     },
     "produktion/rezepturgruppe": {
-      "definition_hash": "2a80f49e2b9123a68a2566b50a7a9f934250141b06a9a8804744b34d8e08b215",
+      "definition_hash": "63c1d2303195b865c32a9a27a360e74b94a52af61c02bb1c94285278826f36f6",
       "gates_passed": [
         "A",
         "B",
@@ -8354,7 +8354,7 @@
       "version": "1.0.0"
     },
     "transporte/fahrer-liste": {
-      "definition_hash": "1a22c411f3f10c66c09a38048f2cd6b19b89d90cfd21776a097b6df304c7b764",
+      "definition_hash": "5247c3b2bb0c04fdb3214f6ac99afcca0da7760605eaf66ec2d16ff009f21737",
       "gates_passed": [
         "A",
         "B",
@@ -8453,7 +8453,7 @@
       "version": "1.0.0"
     },
     "verkauf/kunde": {
-      "definition_hash": "834a04f63d5a4f9fc2f532bcd884117d844aff009300b8bf256065699534d70f",
+      "definition_hash": "41ffa5985e7a1945c314223093a0a2e0dec61d32abedc4ced583ceca0a5a65a6",
       "gates_passed": [
         "A",
         "B",
@@ -8508,7 +8508,7 @@
       "version": "1.0.0"
     },
     "verladung/liste": {
-      "definition_hash": "9d7af496f6e440a8acae06c3c902ba38069929e21a9a862228331847fd39278a",
+      "definition_hash": "80f858264c4879d5b25fd1444682939b4127082aeb1e24e344e8d1c850bf9466",
       "gates_passed": [
         "A",
         "B",
@@ -8596,7 +8596,7 @@
       "version": "1.0.0"
     },
     "waage/hofliste": {
-      "definition_hash": "d0d9861d6129df06ac7e0d1bc61cde884bd92ad0a1b635585d0e864b8e03c9bb",
+      "definition_hash": "648d3990684de106e55c4b7d06d97571bcf1e206109e74f61be4ab201841c2e5",
       "gates_passed": [
         "A",
         "B",
@@ -8651,7 +8651,7 @@
       "version": "1.0.0"
     },
     "waage/wiegeschein": {
-      "definition_hash": "3e682a715c01ee6e66e85badf5711bb467718c50c0c19857e3d484b4f06c54e2",
+      "definition_hash": "554cbfa4963472a9f9a18ac199840478f4bf97bbe611b42d42b4bc50e79c40c0",
       "gates_passed": [
         "A",
         "B",
