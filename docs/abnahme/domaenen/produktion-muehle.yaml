@@ -182,6 +182,7 @@ prozesse:
     nachweise:
       - tests/test_feed_production_chain.py::TestFeedProductionChainIntegration::test_freigabe_snapshot_fertig_charge_und_trace
       - tests/test_feed_production_chain.py::TestFeedProductionChainIntegration::test_fertig_fail_closed_bei_fremder_chargen_id
+      - tests/test_feed_production_chain.py::TestFertigwarenzugang::test_fertig_bucht_den_zugang_des_erzeugnisses
     status: teilweise
     befund: >-
       Status fertig erzeugt ueber FeedProductionChainService.complete_to_charge idempotent eine Charge in domain_ops.ops_chargen
@@ -193,9 +194,8 @@ prozesse:
       "Mischanlage", mhd bleibt leer, qualitaetsstatus startet als in-pruefung bei status erfasst; die Kennzahl "In Pruefung" von
       Chargen bearbeiten zaehlt aber status in-pruefung (ChargeRepository.get_stats) und erfasst daher diese Chargen nicht.
       Der Export /export Futtermittel-Chargen beschriftet menge als menge_kg, der Wert ist Tonnen.
+      Stand 25.12.2026: fertig bucht den Zugang des Erzeugnisses (FeedInventoryLinkService.book_finished_goods) mit der Auftragscharge in dasselbe Lager wie die Komponentenbuchung der Freigabe; Lagerartikel aus dem Mischfutter des Rezepts (produkt_code), sonst aus dem Rezeptcode, bei Bedarf angelegt (chargenpflichtig, GMP+); idempotent ueber den Buchungsschluessel futter:<auftrag>:erzeugnis:in. Die Charge vermerkt den Zugang in produktionsprozess.lagerzugang. Ohne aktives Lager bucht wie bei den Komponenten keine Seite.
     luecken:
-      - text: Fertigmeldung bucht keinen Warenzugang des hergestellten Erzeugnisses (kein Lagerzugang, kein Bestand des Mischfutters) — Rohstoffe gehen aus dem Bestand, die Fertigware kommt nicht hinein
-        prio: P1
       - text: Lagerort der Produktionscharge fest "Mischanlage", Lagerhalle/Lagerfach aus dem Auftrag fehlen; mhd wird nicht gesetzt
         prio: P2
       - text: Kennzahl In Pruefung und Status der Produktionscharge passen nicht zusammen (status erfasst, qualitaetsstatus in-pruefung; get_stats zaehlt status)

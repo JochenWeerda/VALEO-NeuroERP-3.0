@@ -23,6 +23,7 @@ from app.core.uuid7 import uuid7
 from app.infrastructure.models.futtermittel_models import (
     Einzelfuttermittel,
     FuttermittelRezept,
+    Mischfuttermittel,
     ProduktionsAuftrag,
 )
 from app.services.feed_inventory_link_service import FeedInventoryLinkError, FeedInventoryLinkService
@@ -253,6 +254,26 @@ async def create_produktionsauftrag(
     return _to_out(auftrag)
 
 
+def _fertigwarenzugang(db: Session, tenant_id: str, auftrag: ProduktionsAuftrag, akteur: Optional[str]) -> dict:
+    """Erzeugnis der Fertigmeldung ins Lager buchen (PM-05): Artikel aus dem Mischfutter des Rezepts, sonst dem Rezept."""
+    nummer, name = None, auftrag.rezept_name
+    rezept = db.query(FuttermittelRezept).filter(
+        FuttermittelRezept.id == auftrag.rezept_id, FuttermittelRezept.tenant_id == tenant_id,
+    ).first() if auftrag.rezept_id else None
+    if rezept is not None:
+        nummer, name = rezept.rezept_code, rezept.name
+        if rezept.mischfutter_id:
+            produkt = db.query(Mischfuttermittel).filter(
+                Mischfuttermittel.id == rezept.mischfutter_id, Mischfuttermittel.tenant_id == tenant_id,
+            ).first()
+            if produkt is not None:
+                nummer, name = produkt.produkt_code, produkt.name
+    return FeedInventoryLinkService(db, tenant_id).book_finished_goods(
+        production_order_id=auftrag.id, artikel_nummer=(nummer or f"MF-{auftrag.id}")[:50], name=name,
+        menge_t=auftrag.menge_t, chargen_id=auftrag.chargen_id, booked_by=akteur or "produktion",
+    )
+
+
 @router.patch("/auftrag/{auftrag_id}/status", response_model=ProduktionsauftragOut, summary="Auftrag status aktualisieren", dependencies=SCHREIBEN["PRODUKTION"])
 async def update_auftrag_status(
     auftrag_id: str,
@@ -327,10 +348,12 @@ async def update_auftrag_status(
     # 'fertig' erzeugt die Fertigwaren-Charge; die verifizierte FiBu-Bewertung fehlt noch.
     if payload.status == "fertig":
         try:
-            chain.complete_to_charge(auftrag)
-        except FeedChainError as exc:
+            charge = chain.complete_to_charge(auftrag)
+            zugang = _fertigwarenzugang(db, tenant_id, auftrag, payload.freigegeben_von or auftrag.freigegeben_von)
+        except (FeedChainError, FeedInventoryLinkError) as exc:
             db.rollback()
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+        charge.produktionsprozess = {**(charge.produktionsprozess or {}), "lagerzugang": zugang}
         auftrag.fertig_am = datetime.now()
 
         # Fehlende Bewertung sichtbar melden; ohne Beleg keine FiBu-Referenz setzen.

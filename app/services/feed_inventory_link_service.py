@@ -278,3 +278,71 @@ class FeedInventoryLinkService:
             booked.append({"movement_id": movement_id, "article_id": article_id, "quantity_t": float(qty)})
 
         return {"ok": True, "warehouse_id": wh, "movements": booked, "skipped": skipped}
+
+    def ensure_product_article(self, *, artikel_nummer: str, name: str) -> str:
+        """Lagerartikel des Erzeugnisses (Mischfutter) zur Artikelnummer; fehlt er, wird er angelegt (PM-05)."""
+        vorhanden = self.db.execute(
+            text("SELECT id FROM domain_inventory.articles WHERE tenant_id = :tid AND article_number = :nr LIMIT 1"),
+            {"tid": self.tenant_id, "nr": artikel_nummer},
+        ).first()
+        if vorhanden:
+            return str(vorhanden[0])
+        article_id = str(uuid7())
+        self.db.execute(
+            text("""
+                INSERT INTO domain_inventory.articles
+                    (id, article_number, name, description, unit, category,
+                     sales_price, currency, current_stock, available_stock,
+                     lager_silo, tenant_id, is_active, created_at,
+                     lagerartikel, mhd_erforderlich, lagerorte, chargenpflicht,
+                     qs_pruefung_erforderlich, bio_kennzeichnung, gmp_plus_relevanz)
+                VALUES
+                    (:id, :nr, :name, 'Mischfutter aus Eigenproduktion', 't', 'futtermittel',
+                     0, 'EUR', 0, 0,
+                     true, :tid, true, NOW(),
+                     true, false, '[]'::jsonb, true, false, false, true)
+            """),
+            {"id": article_id, "nr": artikel_nummer, "name": name, "tid": self.tenant_id},
+        )
+        self.db.flush()
+        return article_id
+
+    def book_finished_goods(
+        self,
+        *,
+        production_order_id: str,
+        artikel_nummer: str,
+        name: str,
+        menge_t: Decimal,
+        chargen_id: str,
+        booked_by: str,
+    ) -> dict[str, Any]:
+        """Zugang des hergestellten Erzeugnisses mit Charge ins Lager der Komponentenbuchung (Abnahme PM-05).
+
+        Bis 25.12.2026 gingen die Rohstoffe bei der Freigabe aus dem Bestand, die Fertigware kam bei der
+        Fertigmeldung nicht hinein. Gebucht wird in dasselbe Lager wie die Komponenten (``resolve_warehouse_id``);
+        ohne Lager bucht auch die Komponentenseite nichts, und beides bleibt aus. Idempotent ueber den
+        Buchungsschluessel ``futter:<auftrag>:erzeugnis:in``.
+        """
+        wh = self.resolve_warehouse_id()
+        if not wh:
+            return {"ok": False, "reason": "no_warehouse"}
+        qty = abs(Decimal(str(menge_t or "0")))
+        if qty <= 0:
+            return {"ok": False, "reason": "no_quantity"}
+        article_id = self.ensure_product_article(artikel_nummer=artikel_nummer, name=name)
+        from app.domains.inventory.application.services.inventory_service import InventoryService
+
+        try:
+            bewegung = InventoryService(self.db).process_stock_movement(
+                article_id, wh, "in", qty, unit="t",
+                reference_number=f"FP{production_order_id.replace('-', '')[:24]}E",
+                notes=f"Produktion {production_order_id}: Zugang {name} {float(qty):.3f}t",
+                charge=chargen_id, booking_user=booked_by, auto_created=True, tenant_id=self.tenant_id,
+                source_document_type="feed_production", source_document_id=f"{production_order_id}:erzeugnis",
+                buchungsschluessel=f"futter:{production_order_id}:erzeugnis:in", commit=False,
+            )
+        except ValueError as fehler:
+            raise FeedInventoryLinkError(f"Fertigwarenzugang {name}: {fehler}") from fehler
+        return {"ok": True, "warehouse_id": wh, "article_id": article_id, "movement_id": str(bewegung.id),
+                "quantity_t": float(qty)}
