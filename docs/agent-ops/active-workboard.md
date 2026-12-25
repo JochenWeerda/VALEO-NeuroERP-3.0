@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LG02-BEWEGUNGSBUCH-20261225 — zur CI-Abnahme, Claude (M4)
+
+LG-02 (P1): Bewegungsbuch `lager/lagerbewegungen-liste` statt Platzhalter - Spalten Datum, Bewegung, Richtung, Bewegungsart,
+Artikel-Nr./Artikel, Lager, Menge/Einheit, Charge, Beleg, Gebucht von; `GET /inventory/stock-movements/` liefert dazu
+`article_number`, `article_name`, `warehouse_name`, `richtung`. Zeile oeffnet `lager/stock-movement/{id}` (Altlast im
+Routenziel-Vertrag entfernt). Nachweis: `tests/test_bewegungsbuch_liste.py`. Offen P2: Filter und Summen je Artikel/Lager/Zeitraum.
+
 ## ABN-01-GELDTRANSIT-KONTEN-20261223 — gemergt #501; Kontenplan von der Steuerberatung bestaetigt (23.12.2026), Claude (M3)
 
 Stand 23.12.2026: #501 nach gruener CI gemergt. Der Nutzer meldet, dass die Steuerberatung mit dem Kontenplan zufrieden ist; damit sind FIBU-01 und die Kontenbedingung von ABN-01 erfuellt. Offen fuer die Produktivfreigabe der Kasse bleiben die echte TSE (TSE-01 bis TSE-04, fiskaly-Secrets) und GOBD-02 (Angaben des Mandanten, Abnahme der Verfahrensdokumentation). 25.12.2026 (Claude): GOBD-02 technisch vorbereitet - Verfahrensdokumentation 1.1.0 mit DSFinV-K 2.4 aus eigenen Kassendaten, fiskaly TEST 4/4, Betrieb (Sicherung, Restore-Test, Verantwortung, Aenderungsprotokoll), Aufbewahrung je Dokumentart nach Paragraf 147 AO und gegliederter Mandantendokumentation (Abschnitt 7, synthetische Referenzwerte). Freigabe erst nach tatsaechlichen Mandantenangaben und Abnahme.

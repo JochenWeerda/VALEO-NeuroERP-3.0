@@ -21648,7 +21648,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `lager/lagerbewegungen-liste` — Lagerbewegungen
 
-**Zweck:** Lagerbewegungen: Eintraege finden und Details oeffnen.
+**Zweck:** Bewegungsbuch: Zugaenge, Abgaenge und Umbuchungen je Artikel und Lager mit Charge und Beleg; Zeile oeffnet die Bewegung.
 
 | | |
 |---|---|
