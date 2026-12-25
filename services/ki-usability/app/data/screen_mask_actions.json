@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1141,
-    "screens_with_actions": 508,
+    "actions": 1144,
+    "screens_with_actions": 509,
     "domains": 53
   },
   "actions": [
@@ -23592,6 +23592,76 @@
         "command": null,
         "method": "PATCH",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/mahlbuchung:buchen",
+      "label": "Mahlung buchen",
+      "description": "Mahlung buchen (produktion/mahlbuchung)",
+      "category": "mask-action",
+      "domain": "produktion",
+      "mask": "produktion/mahlbuchung",
+      "intent_phrases": [
+        "Mahlung buchen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "produktion/mahlbuchung",
+        "actionKey": "buchen",
+        "commandEndpoint": "/api/v1/produktion/mahlbuchungen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "produktion.mahlbuchung.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/mahlbuchung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (produktion/mahlbuchung)",
+      "category": "mask-action",
+      "domain": "produktion",
+      "mask": "produktion/mahlbuchung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "produktion/mahlbuchung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/mahlbuchung:stornieren",
+      "label": "Mahlung stornieren",
+      "description": "Mahlung stornieren (produktion/mahlbuchung)",
+      "category": "mask-action",
+      "domain": "produktion",
+      "mask": "produktion/mahlbuchung",
+      "intent_phrases": [
+        "Mahlung stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/mahlbuchung",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/produktion/mahlbuchungen/{entity_id}/storno",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "produktion.mahlbuchung.create",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "critical"
       }
     },
     {

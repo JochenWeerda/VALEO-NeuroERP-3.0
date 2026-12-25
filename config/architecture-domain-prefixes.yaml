@@ -302,6 +302,7 @@ domains:
       - produktionsbewertung
       - produktion_rohwarenchargen
       - futtermittel_etikett
+      - mahlbuchung
       - lagergeld_
       - articles_
       - article_

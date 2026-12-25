@@ -411,6 +411,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `process_sla` | Process SLA API — Wave 4 AP3 |
 | `procurement_match` | Beschaffungs-Abgleich / 3-Wege-Match (DOM-PROC-004). |
 | `production_control` | General production control worklist API. |
+| `produktion_mahlbuchung` | PM-08: Mahlbuchung - Rohwarencharge vermahlen, Erzeugnisse mit Ausbeute und Verpackung buchen, stornieren. |
 | `produktion_mischfutter` | Produktion – Mischfutter: Verfuegbarkeit, Rezepte & Produktionsauftraege |
 | `produktion_rezepturgruppen` | Rezepturgruppen und Produktions-Schnellerfassung für Mischfutter. |
 | `projection_consumer` | Projektions-Consumer API — Wave 4 AP2 |

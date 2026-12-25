@@ -1455,6 +1455,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'logistics', scope: 'logistics:write' },
       },
       {
+        id: 'mahlbuchung',
+        label: 'Mahlbuchung',
+        icon: Settings,
+        module: '@/pages/produktion/mahlbuchung',
+        preferredPath: 'produktion/mahlbuchung',
+        keywords: ['muehle', 'mahlen', 'mehl', 'kleie', 'ausbeute', 'verpackung'],
+        mcp: { businessDomain: 'logistics', scope: 'logistics:write' },
+      },
+      {
         id: 'chargen-bearbeiten',
         label: 'Chargen-Nummern bearbeiten',
         icon: Package,

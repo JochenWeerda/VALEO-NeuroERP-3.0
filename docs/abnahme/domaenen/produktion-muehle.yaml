@@ -263,9 +263,11 @@ prozesse:
   - id: PM-08
     name: Muehle — Mahlbuchung mit mehreren Erzeugnissen (Ausbeute, Verpackung)
     l3: PRODUKTION > Buchen > Muehle — Verarbeiteter Artikel, Alternativ-Menge, mehrere Erzeugnisse (Mehl, Kleie, Nachmehl), Reiter REZEPTUR / VERPACKUNG / BUCHUNG
-    routen: []
+    routen: [produktion/mahlbuchung]
     rolle: PRODUKTION
     nachweise: []
+    nachweise:
+      - tests/test_mahlbuchung_pruefstand.py
     status: fehlt
     befund: >-
       Eine Mahlbuchung gibt es nicht: weder ein Endpunkt, der aus einer Verarbeitungscharge mehrere Erzeugnisse mit Ausbeute
@@ -273,9 +275,8 @@ prozesse:
       Arbeitsplatz" im Produktionsleitstand vor (Registrieren per API, Statuswechsel, Kennzahl "Muehlenlaeufe"; PM-07); das
       bucht keinen Bestand. Ein Verpackungsschritt als eigener Rezepturposten fehlt ebenfalls. Der Produktionsweg von PM-04 kennt
       genau ein Erzeugnis je Auftrag.
+      Stand 25.12.2026 (PM-08): POST /produktion/mahlbuchungen bucht in einer Transaktion den Abgang der Rohware (genannte Charge oder FIFO auf die Wareneingangschargen), je Erzeugnis (Mehl, Kleie, Nachmehl) einen Zugang mit eigener Fertigcharge und Ausbeute, den Abgang der Verpackung als Rezepturposten und den Schwund als Rest der Massenbilanz (Erzeugnisse ueber der Rohware = 422, Bestand oder Charge zu knapp = 409). Die Erzeugnisse tragen den Einstandspreis aus dem Durchschnittswert von Rohware und Verpackung, verteilt nach Menge; jede Rohwarencharge zeigt in der Chargenkette auf jede Fertigcharge. Der Storno bucht alles zurueck und bricht ab, wenn ein Erzeugnis schon abgegangen ist. Maske produktion/mahlbuchung (Studio-Liste mit Buchungsdialog und Storno).
     luecken:
-      - text: Mahlbuchung fehlt — Verarbeitete Charge abbuchen, mehrere Erzeugnisse (Mehl, Kleie, Nachmehl) mit Ausbeute zubuchen, Verpackung als Rezepturposten
-        prio: P1
       - text: Alternativ-Menge (zweite Mengeneinheit) und Abteilung als Kostenstelle der Muehle fehlen
         prio: P3
   - id: PM-09

@@ -7663,6 +7663,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "produktion/mahlbuchung": {
+      "definition_hash": "28c4af6bebdaa6ecd34bb7ee40aaa5d66734fa0e537e92d41ce7623916c9815e",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "produktion/mischfutter-produktion": {
       "definition_hash": "cb8b8abc2d550e156b46d7fd8e49b05545a769086f1037a9dba6a2f6b07d8676",
       "gates_passed": [

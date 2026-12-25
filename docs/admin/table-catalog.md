@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 771 Tabellen, 10059 Spalten.**
+**31 Schemas, 772 Tabellen, 10075 Spalten.**
 
 ## Schemas
 
@@ -39,7 +39,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
-| `domain_inventory` | `inventory` | 90 | 1245 |
+| `domain_inventory` | `inventory` | 91 | 1261 |
 | `domain_log` | `platform` | 4 | 60 |
 | `domain_logistics` | `logistics` | 8 | 92 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
@@ -436,7 +436,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_inventory.bestandsbuchung_schluessel` | `app/services/bestandsbuchung_schluessel.py`, `app/services/inventory_count_close_service.py` | `app/services/bestandsbuchung_schluessel.py` | — |
 | `domain_inventory.bin_locations` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_inventory.bin_stock` | `app/infrastructure/models/wms_models.py`, `app/services/mask_rollout_summary_service.py`, `app/services/warehouse_service.py` | `app/services/warehouse_service.py` | — |
-| `domain_inventory.charge_lineage_links` | `app/core/chargen_kette.py`, `app/domains/inventory/api/charge_lineage.py`, `app/services/produktion_rohwarenchargen.py` | `app/domains/inventory/api/charge_lineage.py`, `app/domains/inventory/api/stock_movements.py`, `app/services/produktion_rohwarenchargen.py` | — |
+| `domain_inventory.charge_lineage_links` | `app/core/chargen_kette.py`, `app/domains/inventory/api/charge_lineage.py`, `app/services/produktion_rohwarenchargen.py` | `app/domains/inventory/api/charge_lineage.py`, `app/domains/inventory/api/stock_movements.py`, `app/services/mahlbuchung.py`, `app/services/produktion_rohwarenchargen.py` | — |
 | `domain_inventory.consignment_storage_fee_charges` | `app/domains/inventory/api/storage_fees.py`, `app/services/lagergeld_rechnung.py` | `app/domains/inventory/api/storage_fees.py` | — |
 | `domain_inventory.consignment_storage_fee_runs` | `app/domains/inventory/api/storage_fees.py`, `app/services/lagergeld_rechnung.py` | `app/domains/inventory/api/storage_fees.py` | — |
 | `domain_inventory.daily_prices` | `app/infrastructure/models/l3c_models.py` | — | — |
@@ -457,6 +457,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_inventory.inventory_stock_movements` | `app/api/v1/endpoints/articles.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/einkauf_lieferschein.py`, `app/api/v1/endpoints/health.py`, `app/api/v1/endpoints/inventory_counts.py`, `app/api/v1/endpoints/inventory_operations.py`, `app/api/v1/endpoints/mask_actions.py`, `app/api/v1/endpoints/warehouse_transfers.py`, `app/core/chargen_freigabe.py`, `app/core/chargen_kette.py`, `app/domains/inventory/api/storage_fees.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/l3c_models.py`, `app/services/agri_lot_link_booking_service.py`, `app/services/bestandsbewertung.py`, `app/services/docflow_lagerzugang.py`, `app/services/feed_inventory_link_service.py`, `app/services/inventory_balance_reconciliation.py`, `app/services/inventory_correction_service.py`, `app/services/inventory_count_close_service.py`, `app/services/inventory_document_reference.py`, `app/services/inventory_movement_direction.py`, `app/services/inventory_stock_balance.py`, `app/services/mcp_execution_service.py`, `app/services/procurement_service.py`, `app/services/produktion_rohwarenchargen.py`, `app/services/spiegel_uebernahme.py` | `app/api/v1/endpoints/inventory_operations.py`, `app/api/v1/endpoints/warehouse_transfers.py`, `app/domains/inventory/api/storage_fees.py`, `app/services/agri_flush_booking.py`, `app/services/agri_lot_link_booking_service.py`, `app/services/agri_silo_material_flow_service.py`, `app/services/docflow_lagerzugang.py`, `app/services/inventory_correction_service.py`, `app/services/mobile_sync_service.py`, `app/services/warehouse_service.py` | — |
 | `domain_inventory.lkw_annahme_queue` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_inventory.lot_eudr_erklaerungen` | `app/services/eudr_register_service.py` | — | — |
+| `domain_inventory.mahlbuchungen` | `app/services/mahlbuchung.py` | `app/services/mahlbuchung.py` | — |
 | `domain_inventory.material_flow_edges` | `app/api/v1/schemas/silo_material_flow_schemas.py`, `app/infrastructure/models/wms_models.py`, `app/services/agri_silo_material_flow_service.py`, `app/services/mcp_execution_service.py` | `app/services/agri_flush_booking.py`, `app/services/agri_silo_material_flow_service.py` | — |
 | `domain_inventory.material_flow_nodes` | `app/api/v1/schemas/silo_material_flow_schemas.py`, `app/infrastructure/models/wms_models.py`, `app/services/agri_flush_booking.py`, `app/services/agri_silo_material_flow_service.py`, `app/services/mcp_execution_service.py` | `app/services/agri_silo_material_flow_service.py` | — |
 | `domain_inventory.merkmal_definitionen` | `app/services/artikel_vorlagen.py`, `app/services/saatgut_aufzeichnungen.py` | `app/services/artikel_vorlagen.py` | — |
@@ -1291,6 +1292,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `inventory_stock_movements` | `inventory` | native | `id` | id, article_id, warehouse_id, movement_type, quantity, unit_cost, reference_number, notes, previous_stock, new_stock, total_cost, tenant_id, created_at, movement_number, movement_date, movement_time, unit, warehouse_location, charge, booking_user, auto_created, linked_order_id, updated_at, ownership_type, owner_partner_id, agrar_contract_id, weighing_ticket_id, storage_fee_relevant, storage_fee_start_date, storage_fee_monthly_rate, storage_fee_last_charged_until, source_document_id, source_document_type, bin_id, storno_ref, reference_type, reference_id, booked_at, booked_by |
 | `lkw_annahme_queue` | `inventory` | legacy | `id` | id, tenant_id, kennzeichen, lieferant, lieferschein_nr, artikel, ankunftszeit, prioritaet, status, attachment_ids, created_at, updated_at, article_id, klaerung |
 | `lot_eudr_erklaerungen` | `inventory` | native | `id` | id, tenant_id, lot_id, erklaerung_id, menge_kg, verknuepft_am, verknuepft_durch |
+| `mahlbuchungen` | `inventory` | native | `id` | id, tenant_id, nummer, warehouse_id, rohware_artikel_id, rohware_menge, einheit, schwund_menge, positionen, status, buchungsdatum, bemerkung, gebucht_von, storniert_von, storniert_am, created_at |
 | `material_flow_edges` | `inventory` | native | `id` | id, warehouse_id, from_node_id, to_node_id, conveyor_type, status, contamination_guard_enabled, flush_required, max_capacity_kg_h, tenant_id, created_at |
 | `material_flow_nodes` | `inventory` | native | `id` | id, warehouse_id, node_type, ref_type, ref_id, code, name, status, geo_lat, geo_lng, layout_x, layout_y, tenant_id, is_active, created_at |
 | `merkmal_definitionen` | `inventory` | native | `id` | id, tenant_id, schluessel, bezeichnung, datentyp, einheit, auswahlwerte, referenz_auf, merkmalsart, aktiv, angelegt_am |

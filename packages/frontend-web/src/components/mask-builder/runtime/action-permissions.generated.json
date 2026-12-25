@@ -3387,6 +3387,19 @@
         ]
       ]
     },
+    "produktion/mahlbuchung": {
+      "produktion.mahlbuchung.create": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "produktion/mischfutter-produktion": {
       "produktion.auftrag.create": [
         [

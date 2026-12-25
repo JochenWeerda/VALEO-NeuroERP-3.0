@@ -4901,6 +4901,11 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/produktion/mahlbuchung",
+      "path": "produktion/mahlbuchung",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/produktion/mischfutter-produktion",
       "path": "produktion/mischfutter",
       "source": "alias"

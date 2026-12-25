@@ -193,6 +193,7 @@ from app.api.v1.endpoints import (
     schaeden,
     etiketten,
     produktion_mischfutter,
+    produktion_mahlbuchung,
     pos_payments,
     central_contracts,
     futtermittel_rohwaren,
@@ -1739,6 +1740,7 @@ api_router.include_router(
 api_router.include_router(
     produktion_mischfutter.router
 )
+api_router.include_router(produktion_mahlbuchung.router)  # PM-08 Mahlbuchung
 
 # Tours API
 api_router.include_router(

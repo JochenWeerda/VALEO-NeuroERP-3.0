@@ -34296,6 +34296,7 @@
           "written_by": [
             "app/domains/inventory/api/charge_lineage.py",
             "app/domains/inventory/api/stock_movements.py",
+            "app/services/mahlbuchung.py",
             "app/services/produktion_rohwarenchargen.py"
           ]
         },
@@ -36592,6 +36593,112 @@
           ],
           "read_by": [
             "app/services/eudr_register_service.py"
+          ]
+        },
+        "mahlbuchungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "nummer",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "warehouse_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rohware_artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rohware_menge",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "einheit",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schwund_menge",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "positionen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "buchungsdatum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "gebucht_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "storniert_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "storniert_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "rohware_artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/mahlbuchung.py"
+          ],
+          "written_by": [
+            "app/services/mahlbuchung.py"
           ]
         },
         "material_flow_edges": {

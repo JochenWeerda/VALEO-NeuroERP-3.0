@@ -113387,6 +113387,101 @@
         "title": "LowStockSimulateRequest",
         "type": "object"
       },
+      "MahlbuchungIn": {
+        "properties": {
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "buchungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsdatum"
+          },
+          "einheit": {
+            "default": "t",
+            "pattern": "^(kg|dt|t)$",
+            "title": "Einheit",
+            "type": "string"
+          },
+          "erzeugnisse": {
+            "items": {
+              "$ref": "#/components/schemas/PostenIn"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Erzeugnisse",
+            "type": "array"
+          },
+          "lager": {
+            "description": "Lager-ID oder Lagercode",
+            "minLength": 1,
+            "title": "Lager",
+            "type": "string"
+          },
+          "rohware_artikel": {
+            "minLength": 1,
+            "title": "Rohware Artikel",
+            "type": "string"
+          },
+          "rohware_charge": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ohne Angabe FIFO auf die Chargen",
+            "title": "Rohware Charge"
+          },
+          "rohware_menge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rohware Menge"
+          },
+          "verpackung": {
+            "items": {
+              "$ref": "#/components/schemas/PostenIn"
+            },
+            "maxItems": 20,
+            "title": "Verpackung",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lager",
+          "rohware_artikel",
+          "rohware_menge",
+          "erzeugnisse"
+        ],
+        "title": "MahlbuchungIn",
+        "type": "object"
+      },
       "MahnstufeIn": {
         "properties": {
           "operator": {
@@ -140565,6 +140660,46 @@
           "position_id"
         ],
         "title": "PositionsMarge",
+        "type": "object"
+      },
+      "PostenIn": {
+        "properties": {
+          "artikel": {
+            "description": "Artikel-ID oder Artikel-Nr.",
+            "minLength": 1,
+            "title": "Artikel",
+            "type": "string"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Menge"
+          }
+        },
+        "required": [
+          "artikel",
+          "menge"
+        ],
+        "title": "PostenIn",
         "type": "object"
       },
       "PostfachIn": {
@@ -409707,6 +409842,198 @@
           "production-control",
           "agrar",
           "inventory"
+        ]
+      }
+    },
+    "/api/v1/produktion/mahlbuchungen": {
+      "get": {
+        "operationId": "liste_api_v1_produktion_mahlbuchungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TypedObjectOut"
+                  },
+                  "title": "Response Liste Api V1 Produktion Mahlbuchungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mahlbuchungen",
+        "tags": [
+          "Produktion - Muehle"
+        ]
+      },
+      "post": {
+        "operationId": "buchen_api_v1_produktion_mahlbuchungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MahlbuchungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mahlbuchung buchen",
+        "tags": [
+          "Produktion - Muehle"
+        ]
+      }
+    },
+    "/api/v1/produktion/mahlbuchungen/{ref}": {
+      "get": {
+        "operationId": "lesen_api_v1_produktion_mahlbuchungen__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mahlbuchung lesen",
+        "tags": [
+          "Produktion - Muehle"
+        ]
+      }
+    },
+    "/api/v1/produktion/mahlbuchungen/{ref}/storno": {
+      "post": {
+        "operationId": "stornieren_api_v1_produktion_mahlbuchungen__ref__storno_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mahlbuchung stornieren",
+        "tags": [
+          "Produktion - Muehle"
         ]
       }
     },
