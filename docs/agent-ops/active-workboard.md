@@ -61,41 +61,41 @@ Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische
 Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
 
 
-## ADAPTIVE-WORKSPACE-20261022 — offen (Reservierung aufgehoben 15.12.2026)
+## ADAPTIVE-WORKSPACE-20261022 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Cursor Grok (Phase-1 Lead)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Cursor Grok. **Stand:** reserviert 2026-10-22. **Ziel:** Adaptive Workspace Framework INNERHALB von VALEO, Phase 1 — zentrale Registry fuer Module/Views/typisierte Fachaktionen/User-Context; Command Center (Strg+K) auf berechtigte Fachaktionen; deterministische Priorisierung (KI nur leerer Hook); Pin/Fixieren der Startseite. **Dateibesitz (exklusiv):** `packages/frontend-web/src/workspace/**`, `packages/frontend-web/src/app/navigation/**`, Command-Palette-Mapping (`command-palette-model.ts` / `CommandPalette.tsx`), `docs/architecture/adaptive-workspace-framework.md`, Slice-YAML, Workboard, eigene Tests. **Nicht anfassen:** Inbox/Documents/CaptureScreenHost; Touren/Dispo/Fuhrpark-Godfiles; `mcp_execution_service.py` / `mask_action_runtime_service.py` / NATS-Core; Geschwister-Docs `adaptive-workspace-inbox.md`, `-disposition.md`, `-events-mcp.md`, `-erpclow-lessons.md`; Codex … (gekuerzt; Volltext unter ADAPTIVE-WORKSPACE-20261022 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## UIX-MASKENFAMILIEN-TAXONOMIE-20261022 — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: offen (Plan), Cursor Composer)
+## UIX-MASKENFAMILIEN-TAXONOMIE-20261022 — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: offen (Plan), Cursor Composer) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** — (Status `offen`, nicht reserviert). **Stand:** Planartefakt 2026-10-22. **Ziel:** Beleg-Vererbungsprinzip systemweit auf Ein-/Ausgabemasken: Kategorien Beleg/Stamm/Liste/Worklist/Ausnahme, Parent-Vertraege, reale Cluster aus Inventar (941 Routen / ~61 runtime_wired / ~120 legacy / ~760 hand_built) und ScreenDefinitions, Roadmap P0–P3. **Artefakt:** `docs/architecture/uix/maskenfamilien-taxonomie.md`; Slice-YAML `docs/agent-ops/slices/UIX-MASKENFAMILIEN-TAXONOMIE-20261022.yaml`; Handshake `docs/agent-ops/handshakes/maskenfamilien-taxonomie-20261022.md`. **Nicht anfassen:** Beleg-Slice `UIX-BELEG-FAMILIE-VERERBUNG-20261022` (bleibt separat offen); STUDIO-BELEG-THEME / STUDIO-MODEL / CI-GRUEN; Touren/Training/Bestellvorschlag; keine Page-Migration. **Abnahme:** Taxonomie + Roadmap + Handshake; keine Implementierungspflicht.
 
-## UIX-BELEG-FAMILIE-VERERBUNG-20261022 — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: offen (Plan), Cursor Composer)
+## UIX-BELEG-FAMILIE-VERERBUNG-20261022 — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: offen (Plan), Cursor Composer) (M2)
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** — (Status `offen`, nicht reserviert). **Stand:** Planartefakt 2026-10-22. **Ziel:** Eingehende/ausgehende Belegfolgen als Parent/Child-Familie einer Maske planen (Taxonomie, Vererbungsmodell ScreenDefinition/Studio, Mapping ~9–14 Einstiege, Migrationsreihenfolge, Abgrenzung Studio-Import vs Runtime). **Artefakt:** `docs/architecture/uix/beleg-maskenfamilie-vererbung.md`; Slice-YAML `docs/agent-ops/slices/UIX-BELEG-FAMILIE-VERERBUNG-20261022.yaml`; Querverweis in `docs/design/beleg-studio-variantenmatrix.md`. Systemweite Erweiterung: `docs/architecture/uix/maskenfamilien-taxonomie.md`. **Nicht anfassen:** STUDIO-BELEG-THEME / STUDIO-MODEL / `screen_definitions_beleg.py` / `document_screen_versions.json` ohne Codex-Handshake; Bestellung-Create/Listen-WIP nicht ueberschreiben. **Abnahme dieses Plan-Slices:** Doku vollstaendig; keine Implementierungspflicht.
 
-## MASK-STUDIO-ROLLOUT-20261020 — offen (Reservierung aufgehoben 15.12.2026)
+## MASK-STUDIO-ROLLOUT-20261020 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Claude Code“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Stand:** in Arbeit 2026-10-20. **Nutzerziel:** alle Masken Studio-kompatibel (Nutzerentscheid 19.10.: nur Studio-generierte Masken). **Ziel:** handgebaute (477) und Altmuster-Routen (102) in ScreenDefinitions ueberfuehren, in Wellen nach Familien, Reihenfolge Landhandel-Kern -> Finanzen -> CRM/Personal/Admin; vorher je Bereich Altlasten sichten (verwaist/Scheinseite -> entfernen statt umbauen). Laufzeit-Aktivierung nativer Masken aus dem Studio bleibt unveraendert (Sicherheitsentscheidung der Studio-Slices, eigene Nutzerentscheidung). **Dateibesitz je Welle:** betroffene Seiten unter `packages/frontend-web/src/pages/`, ihre Aliase/Routengruppen, neue ScreenDefinitions/Builder, eigene Tests, Ratsche und generierte Projektionen. Masken mit aktivem fremdem Claim werden uebersprungen. **Welle 0 erledigt:** sechs Scheinseiten/acht Routen entfernt (Ratsche 483->477, … (gekuerzt; Volltext unter MASK-STUDIO-ROLLOUT-20261020 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## MASK-CLI-20261019 — offen (Reservierung aufgehoben 15.12.2026)
+## MASK-CLI-20261019 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Claude Code“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Stand:** reserviert 2026-10-19. **Nutzerauftrag:** CLI fuer Maskenaktionen (Folge aus MASK-STUDIO-INVENTAR). **Ziel:** Kommandozeile `python -m valeo_cli` als reiner Client derselben Fachkommandos wie Maske und MCP: Aktionsvertrag live aus `GET /api/v1/masks/{id}/screen-definition` (mandantengenau), Request wie useActionRuntime (Pfadparameter, Eingabefelder, `_mode`/`_auditReason`/`_idempotencyKey`), Bestaetigung/Pflichtgrund/Agentensperre wie ActionRuntime; Rechte und Mandant ausschliesslich serverseitig. Anmeldung per OAuth Device Authorization Grant (Mensch meldet sich im Browser an, SSO/MFA/Passkey), alternativ Token aus Umgebung fuer Automatisierung; keine Passwoerter in der CLI. Nicht unterstuetzte Wege (commandBinding-Adapter docflow/harvest, inputFlow humanForm, Aktionen ohne Endpunkt) werden mit Grund abgewiesen und zaehlen in der Ratsche weiter als … (gekuerzt; Volltext unter MASK-CLI-20261019 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## AUDIT-IDENTITY-INTEGRITY-20261019 — offen (Reservierung aufgehoben 15.12.2026)
+## AUDIT-IDENTITY-INTEGRITY-20261019 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex. **Nutzerauftrag:** Vier im Review zu7dbc168df bestaetigte Restbefunde schliessen. **Dateibesitz:** app/core/akteur.py nur unverkuerzte Kennung und FK-gebundene tenant-/providergebundene Nutzeraufloesung; app/infrastructure/models/__init__.py ausschliesslich AuditLog-FK-Metadaten an frisches Migrationsschema angleichen; sales_delivery_notes.py ausschliesslich Attestierungszuordnung/Identitaetsprovenienz; app/core/fibu_audit.py erforderliche Auditfehler/Transaktionsgrenze und schrittweise zugehoerige Aufrufer nach expliziter Erweiterung; eigene SQL-/Negativtests, QA/Workboard. **Abnahme:** Providerkennung ungleich lokaler PK, Fremdmandant/fehlende Zuordnung gesperrt statt system, SQL-Fehler kein stiller Fallback, Auditkennung unverkuerzt, keine fingierte atomare Gesamtfreigabe fuer unveraenderte Aufrufer. Bestehender valeo_probe und eigene Rollbackdaten, keine neue … (gekuerzt; Volltext unter AUDIT-IDENTITY-INTEGRITY-20261019 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-MIGRATION-ENGINE-20261020 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-MIGRATION-ENGINE-20261020 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -112,7 +112,7 @@ MASK-STUDIO-ROLLOUT-Seiten/Builder. Abnahme: unregistrierte Commands/URLs,
 mehrdeutige Bindungen, SQL-/Namensinjektion und ueberschriebene Identitaetsfelder
 sperren; Artefakt-/Definitionshash bindet Freigabeplan; … (gekuerzt; Volltext unter STUDIO-MIGRATION-ENGINE-20261020 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-GENERATED-ENTITIES-20261021 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-GENERATED-ENTITIES-20261021 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -129,7 +129,7 @@ verifizierter Identitaet, Idempotenz/Version/Audit transaktional. Keine freie
 SQL-Ausfuehrung oder Aktivierung durch MCP. Bestehende Register statt zweiter
 Rechteverwaltung; ungepruefte Writes bleiben … (gekuerzt; Volltext unter STUDIO-GENERATED-ENTITIES-20261021 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-ENTITY-RELEASE-20261021 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-ENTITY-RELEASE-20261021 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -146,13 +146,13 @@ synthetische Daten/Outbox; kein neuer Container/DB/Reset. Testtabellen nur eigen
 eindeutig bezeichnete Artefakte, kontrollierte eigene Bereinigung.
 Abnahme: serverseitige Registrierung und … (gekuerzt; Volltext unter STUDIO-ENTITY-RELEASE-20261021 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-MODEL-20261015 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-MODEL-20261015 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex. **Stand:** in Arbeit 2026-10-15. **Ziel:** Optionales echtes Sprachmodell fuer kataloggebundene Anforderungsinterpretation, ohne unkontingentierte Agentenaufrufe. **Dateibesitz:** llm_gateway.py nur additive metered response; neue studio_semantic_model.py; Erweiterungen im eigenen Semantic-Dialog/API/UI-Claim und eigene Tests/Doku. config/architecture-domain-prefixes.yaml nur neue Studio-Servicezuordnung, generierte eigene Architektur-/Service-/OpenAPI-Projektionen. **Abnahme:** vorhandenes Modellgateway und Kontingentnebenbuch wiederverwenden; vor Aufruf reservieren; verifizierter Budgeteigentuemer/Mandant, begrenzte Eingabe/Ausgabe; kein Wiederholungs-Doppellauf; fehlende Nutzungsdaten/unklare Fehler behalten Reservierung, keine erfundenen Tokenwerte. Modellvorschlag serverseitig strikt auf Vertrag und erlaubte Felder beschraenken. **Risiko:** Positive … (gekuerzt; Volltext unter STUDIO-MODEL-20261015 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-SEMANTIC-20261015 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-SEMANTIC-20261015 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -160,7 +160,7 @@ Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **Zwischenergebnis:** STUDIO-SEMANTIC-001 uebernommen und Governance verknuepft; CI-Nachlauf der … (gekuerzt; Volltext unter STUDIO-SEMANTIC-20261015 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CI-GRUEN-20261014 — offen (Reservierung aufgehoben 15.12.2026)
+## CI-GRUEN-20261014 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex (uebernommen)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -168,37 +168,37 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **Zwischenstand 2:** UAT-Vertrag getrennt (ohne Anmeldung → main:app, Fachpruefungen → … (gekuerzt; Volltext unter CI-GRUEN-20261014 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## MCP-WRITE-CANONICAL-ENFORCEMENT — offen
+## MCP-WRITE-CANONICAL-ENFORCEMENT — offen (M2)
 
 Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** offen. **Ziel:** Separaten MCP-ERP-Ausfuehrungsdienst und Command-/Capability-/Superglue-Pfade gemaess MCP-WRITE-001 bis 015 inventarisieren und durchsetzen; keine Schreibfreischaltung ohne versionierte Domain-Commands und Agentenrollen-Nachweise. **Dateibesitz:** vor Umsetzung separat claimen. **Abnahme:** Mandant/Rechte/Idempotenz/Version/Freigabe/Transaktion/Audit/Outbox sowie Gleichwertigkeit der Adapter.
 
-## LOGIN-VARIANTS-20261013 — offen (Reservierung aufgehoben 15.12.2026)
+## LOGIN-VARIANTS-20261013 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex, Chat 01a0f3fc. **Von:** Auftraggeber: Anmeldeprozess in allen Varianten testen, real im Browser mit Screenshots. **Ziel:** nachvollziehbare Testmatrix fuer Providerlogin, PKCE/Callback, Token-/Mandanten-/Rollenbindung, Refresh, Logout, Widerruf, MFA-/Kennwortablauf und Dienste. **Dateibesitz:** lib/auth.test.ts nur neue Varianten, gegebenenfalls Authquellen innerhalb bestehender Elternclaims; eigene QA/Handbuch samt ausschliesslich echten synthetischen Screenshots; eigene Provider-Testfixture-/Pruefskripte. **Abnahme:** automatische Verträge und reale Browsernachweise getrennt; kein fingierter Erfolg, keine persönlichen Kennungen/Passwörter/OTP in Git oder Screenshots; persönliche MFA bleibt vertagt, Kennwortänderung im Browser erforderlichenfalls Benutzerhandoff. Vorhandener Prüfstand, keine DB/Container/Reset. Provider-Testdaten nur eigene synthetische Kennungen, … (gekuerzt; Volltext unter LOGIN-VARIANTS-20261013 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## IDENTITY-ADMIN-HANDBUCH-20261012 — offen (Reservierung aufgehoben 15.12.2026)
+## IDENTITY-ADMIN-HANDBUCH-20261012 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex, Chat 01a0f3fc. **Von:** Auftraggeber: Testanmeldung, Mandanten-/Administrator-/Nutzer-/Agentenverwaltung mit Handbuch-Screenshots und hierarchischen Kontingenten. **Ziel:** echte Verwaltungswege, Loeschschutz ab erster Buchung, Sperre statt Loeschen, kontingentgebundene Unterdelegation und nachvollziehbares Verbrauchsnebenbuch. **Dateibesitz:** app/api/v1/endpoints/tenants.py, neues app/services/tenant_lifecycle_service.py; neue identity_quota-Module und eigene Tests; neue native Verwaltungs-ScreenDefinitions in eigenem Modul samt eng begrenzter Registry-Anbindung, neue thin-wrapper Routen (kein fremdes Maskenstyling); docs/benutzerhandbuch/identity-administration.md samt ausschliesslich synthetischen Screenshots, eigene QA/Workboard/ADR083-Ergaenzung. Bestehender IDENTITY-CONTROL-Claim behaelt Provider/User-/Agent-API und deren Integration. **Abnahme:** … (gekuerzt; Volltext unter IDENTITY-ADMIN-HANDBUCH-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## IDENTITY-INTEGRATION-REST-20261012 — offen (Reservierung aufgehoben 15.12.2026)
+## IDENTITY-INTEGRATION-REST-20261012 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex, Chat 01a0f3fc. **Von:** Auftraggeber „rest bitte auch noch umsetzen“. **Ziel:** offene Sitzungs-, Agenten-, Freigabe- und Ressourcenvertraege in vorhandene Wege integrieren. **Dateibesitz:** app/auth/oidc.py und dependencies.py nur zentrale verifizierte Identitaet; operator_agent.py samt operator_agent_service.py und agent_proposal_repository.py/model/schemas nur Tokenurheber, Inhaltsbindung, Idempotenz und Ausfuehrungsgrenze; frontend hooks/useAuth.ts, lib/api-client.ts und axios.ts nur Authkonfiguration/Refresh/Logout, ProtectedRoute.tsx nur OIDC-Bypass-Hunk (fremdes Styling erhalten); config/architecture-domain-prefixes.yaml nur neue eigene Identitaetsmodule; eigene Tests/QA/ADR und Plattform-Domainpack. Elternclaim IDENTITY-CONTROL behaelt Sessionmodule, Neuro-Broker/Gateway und lib/auth.ts. **Abnahme:** kein frei gelieferter Urheber/Rolle, kein dev/HS-Fallback, … (gekuerzt; Volltext unter IDENTITY-INTEGRATION-REST-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## IDENTITY-CONTROL-20261012 — offen (Reservierung aufgehoben 15.12.2026)
+## IDENTITY-CONTROL-20261012 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex, Chat 01a0f3fc. **Von:** Auftraggeber „Rest auch noch umsetzen“. **Ziel:** ERP-Providerbetrieb, administratives Mandantenprofil, Sitzungswiderruf, Agentenmandate, inhaltsgebundene Freigaben und atomare Ressourcenbegrenzung an vorhandenen Ausfuehrungswegen integrieren.
 **Dateibesitz:** config/keycloak/realm-export.json, realm-staging.json und neues user-profile.json; neuer scripts/provision_identity_provider.py; app/core/config.py nur Identitaets-/Sitzungs-/Limitfelder; neue core-Identitaetsmodule und identity_management-Endpoint samt API-Registrierung; main.py/core/security.py/deps_oidc.py nur gemeinsame Enforcement-/Streaming-Anbindung; services/neuro_tool_broker.py, neuro_tool_execution.py und llm_gateway.py nur Autorisierung/Budget; frontend lib/auth.ts nur vorhandene Anmeldung/Logout (kein fremdes Masken-WIP); neue Tests/QA/Proposed ADR/Runbook/Domainpack/Inventare … (gekuerzt; Volltext unter IDENTITY-CONTROL-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## IDENTITY-ARCHITECTURE-IMPLEMENTATION-20261012 — offen (Reservierung aufgehoben 15.12.2026)
+## IDENTITY-ARCHITECTURE-IMPLEMENTATION-20261012 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -206,54 +206,54 @@ Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Dateibesitz:** docs/architecture/security/central-identity-agent-management-proposal.md fuer Umsetzungslieferstand; eigener QA-/Workboard-Plan. Ausfuehrender Code bekommt weiterhin abgegrenzte Unterclaims.
 **Abnahme:** echte RSA-Token, fehlende Claims/Signatur/Dev/HS abweisen; fremde Header/Querywerte vor Fachzugriff, nicht-API-Routen ebenfalls authentifizieren; Querytoken nur SSE/WS. WS-Kontext nicht frei waehlen und nach Ablauf keine Fachwirkung. Bestehende Nachbarvertraege und explizite Callback-Vertraege pruefen. Keine … (gekuerzt; Volltext unter IDENTITY-ARCHITECTURE-IMPLEMENTATION-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## SYSTEM-TENANT-BOUNDARY-20261012 — offen (Reservierung aufgehoben 15.12.2026)
+## SYSTEM-TENANT-BOUNDARY-20261012 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex, Chat 01a0f3fc. **Von:** Auftraggeber „dann schliesse diese Sicherheitsluecke systemweit“. **Ziel:** verbindlicher verifizierter Mandantenkontext vor allen geschuetzten API-Fachzugriffen; kein permissiver Missing-Claim-/Dev-/Headerfallback. Zentrale Path-/Query-/Body-Bindung und Inventar aller Umgehungsflaechen, schrittweise echte zwei-Mandanten-Abnahme. Breite Rollen und explizite Shared-Data-Policies bleiben getrennte Rechte.
 **Dateibesitz:** main.py nur Bearer-/Mandantenmiddleware und abschliessende Routebindung; app/auth/tenant.py zentraler vorhandener Claimvertrag; app/core/tenant.py und app/auth/deps.py/deps_oidc.py nur Wiederverwendung verifizierter Requestidentitaet; neues zentrales Route-Binding-Modul und Tests/QA/Proposed ADR/Workboard. Bank-/SEPA-Folgeobjekte und WebSocket-/MCP-Kontext nach eigenem abgegrenztem Unterclaim. Keine … (gekuerzt; Volltext unter SYSTEM-TENANT-BOUNDARY-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## FINANCE-BANK-ACTIONS-TOKEN-CONTEXT-20261012 — offen
+## FINANCE-BANK-ACTIONS-TOKEN-CONTEXT-20261012 — offen (M3)
 
 Meilenstein: M3 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Von:** Codex, Rollenschnitt FINANCE-BANK-ACTIONS-ROLES-20261012. **Ziel:** Bank-/Finanzaktionsmandant an verifizierte Tokenmitgliedschaft binden; eigene SEPA-/Raten-/Mahn-default-Fallbacks entfernen, Mahnstufenoperator aus Token, Folgeobjekte fuer denselben Kontext pruefen. **Dateibesitz:** vor Claim Bank-/Finanzaktions- und Serviceverbraucher klaeren; keine Uebernahme von Claudes aktivem Kontenplan-Praxis-/Tokenclaim. **Abnahme:** echte Tokens/Providerkonfiguration, zwei Mandanten, fremde Header/Referenzen ohne Fachwrite/Datenabfluss, Rechte/Widerruf und atomarer Urheber/Auditvertrag; Tests im bestehenden gemeinsamen Pruefstand, keine neue DB/Container/Reset. **Risiko:** bestehende Finanzrollen verwenden legacy JWT-Deps, WhatsApp verifizierte OIDC-Deps; zentralen bestehenden Vertrag konsolidieren, keine weitere Auth-Parallelpipeline. **Lieferung bisher:** nur … (gekuerzt; Volltext unter FINANCE-BANK-ACTIONS-TOKEN-CONTEXT-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## WHATSAPP-EMERGENCY-ALLOCATION-20261012 — offen
+## WHATSAPP-EMERGENCY-ALLOCATION-20261012 — offen (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Ziel:** seltene Last-minute-Ausnahme auf kanonischer Auftrags-/Dispositionsebene: freigegebene Kammerumverteilung, akzeptierte Ersatz-Teilmenge und Restmengen beider Kunden; originalen Wunsch und operative Abweichung trennen. **Dateibesitz:** vor Claim Verbraucher-/Schemaabgleich, kein paralleles Auftragsmodell. **Abnahme:** Mengenbilanz/richtige Artikel-/Chargen; menschliche Dispositions- und belegte Ersatzfreigabe; zwei autorisierte Kunden ohne gegenseitigen Datenauszug; konkurrierende Allokation/Replay/Rollback/Ruecknahme ohne Doppelbindung; Folgetermin nur bei Verfuegbarkeit, Ausnahme nicht als normale Mengen-/Sortenpraeferenz lernen. **Risiken:** Kammer-/Kesselvertrag fuer Bestelleingang nicht nachgewiesen, Rations-Einzelfutterassistenz keine Freigabe fuer Kraftfuttermischung oder Transport. **Abhaengigkeiten:** INBOX-TRUST, ORDER-HISTORY, DELIVERY-PLANNING; … (gekuerzt; Volltext unter WHATSAPP-EMERGENCY-ALLOCATION-20261012 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## KONTENPLAN-VERIFIED-SHARED-POLICY-20261012 — offen
+## KONTENPLAN-VERIFIED-SHARED-POLICY-20261012 — offen (M3)
 
 Meilenstein: M3 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Von:** Codex, Hinweis und Codeabgleich zu Claudes fbc4aedb6. **Befund:** Kontenplan-Query-/Rumpfumgehung repariert; get_tenant_id aus app/core/tenant.py nimmt weiterhin X-Tenant-ID mit Default statt verifizierter Tokenbindung. _konto erlaubt system auch fuer Aendern/Deaktivieren; gemeinsame Lesbarkeit und allgemeine Pflege sind unterschiedliche Rechte. Keine Gegenreparatur in fremdem Slice vorgenommen. **Ziel:** bestehende verifizierte Guards und explizite Pflegepolicy fuer gemeinsamen Rahmen konsolidieren. **Abnahme:** fremder Header mit echtem Token abgewiesen, system fuer erlaubte Leser sichtbar, fehlende gemeinsame Pflegerechte ohne globale Mutation, zwei echte Mandanten. **Risiko:** bestehende Kontenplan- und Benutzer-/Maskenvertraege vorher pruefen; eigener Claim/Dateibesitz noetig. Kein Reset/neue Testdatenbank.
 
-## WHATSAPP-INBOX-TRUST-20261011 — offen
+## WHATSAPP-INBOX-TRUST-20261011 — offen (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Ziel:** Eingangsrechte, mandantengepruefte Kunden-/Artikelreferenzen, Tokenurheber und atomarer Eingangs-/Korrektur-Replay vor Historienlernen. **Dateigrenzen vor Claim:** whatsapp_intake Endpoint/Service, passende Tests und eigener Doku-Nachweis. **Abnahme:** zwei echte Mandanten, fremde Referenzen, kein Default-/Headerbypass, konkurrierender Replay, Original/Korrektur nachvollziehbar. **Risiko:** bestehender globaler Kundenlookup. Vertrag: ../workflows/whatsapp-order-learning.md.
 
-## WHATSAPP-ORDER-HISTORY-20261011 — offen
+## WHATSAPP-ORDER-HISTORY-20261011 — offen (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Ziel:** kanonische Silo-/Gebinde-/Einheitenvertraege und begrenzte autorisierte Auftragsgeschichte. **Abnahme:** Verbraucher-/Schemaabgleich; Artikelvarianten/Lieferstellen getrennt, keine zweite JSON-Auftragshistorie. **Abhaengigkeit:** INBOX-TRUST; eigene Dateigrenzen/Claim vor Umsetzung. Vertrag: ../workflows/whatsapp-order-learning.md.
 
-## WHATSAPP-LEARNING-ENGINE-20261011 — offen
+## WHATSAPP-LEARNING-ENGINE-20261011 — offen (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Ziel:** heuristisch lernende feldbezogene Vorschlaege, Kalibrierung und menschliche Korrektur; keine starre Letztauftrag-Kopie. **Abnahme:** zeitlich getrennte Bewertungsdaten, verbesserter Folgefall nach Korrektur, Cold Start/Ambiguitaet, explizite Angaben erhalten, kein Feedback-Replay/Trainingsleck. **Abhaengigkeit:** INBOX-TRUST und ORDER-HISTORY; eigene Dateigrenzen/Claim. Vertrag: ../workflows/whatsapp-order-learning.md.
 
-## WHATSAPP-DELIVERY-PLANNING-20261011 — offen
+## WHATSAPP-DELIVERY-PLANNING-20261011 — offen (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Ziel:** aktuelle Verfuegbarkeit und feste woechentliche Stueckguttour, Alternativen und persistente Kundeninformation bei fehlendem Folgetag. **Abnahme:** Kapazitaet/Annahmeschluss/Feiertag/Wochenwechsel/ausdruecklicher Wunsch; kein Termin ohne Quelle, keine doppelte Meldung. **Risiko:** Browser-Versand bleibt eigener offener Claim; eigene Dateigrenzen/Claim. Vertrag: ../workflows/whatsapp-order-learning.md.
 
-## WHATSAPP-WEB-INTEGRATION-20261011 — offen
+## WHATSAPP-WEB-INTEGRATION-20261011 — offen (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** unbesetzt. **Ziel:** Browsertransport gemaess docs/workflows/whatsapp-web-computer-use.md implementieren; Meta-/Simulatorwege nach Verbraucheranalyse konsolidieren. **Abnahme:** verifizierte Konto-/Mandantenbindung; dauerhafte idempotente Eingangs-/Versandnachweise; echte Negativ- und Wiederanlauftests; autorisierter Browser-Testversand mit benanntem Empfaenger. **Risiken:** vorhandener Header-/Default-Mandant im Webhook, fluechtige Outbox, paralleler Bestellsimulator. Vor Umsetzung eigene Dateigrenzen/Claim festlegen.
 
-## QUALITY-GATE-MASK-CONTRACT-20261011 — offen (Reservierung aufgehoben 15.12.2026)
+## QUALITY-GATE-MASK-CONTRACT-20261011 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -263,7 +263,7 @@ Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **Zwischenabnahme / … (gekuerzt; Volltext unter QUALITY-GATE-MASK-CONTRACT-20261011 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## QUALITY-GATE-SONAR-BACKEND-20261011 — offen (Reservierung aufgehoben 15.12.2026)
+## QUALITY-GATE-SONAR-BACKEND-20261011 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -273,7 +273,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **Zwischenabnahme:** Fuenf Backend-Befunde korrigiert; fuenf echte Verhaltensvertraege gruen, gemeinsam mit staged MCP-Vertraegen … (gekuerzt; Volltext unter QUALITY-GATE-SONAR-BACKEND-20261011 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## QUALITY-GATE-CATALOG-SYNC-20261011 — offen (Reservierung aufgehoben 15.12.2026)
+## QUALITY-GATE-CATALOG-SYNC-20261011 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -283,7 +283,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **Abnahme:** Echte CI-Ernte 38122841810: 670 Tabellen unveraendert, genau vier additive tenant_id-Spalten, sieben Code-Verbraucherzuordnungen korrigiert. Keine PK/FK-Aenderung, keine fehlende Lineage. JSON/Markdown … (gekuerzt; Volltext unter QUALITY-GATE-CATALOG-SYNC-20261011 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## QUALITY-GATE-MCP-DRIFT-20261011 — offen (Reservierung aufgehoben 15.12.2026)
+## QUALITY-GATE-MCP-DRIFT-20261011 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -293,7 +293,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **Zwischenabnahme:** Referenz aus committed Registry auf 56 Tools regeneriert; sieben staged Drift-Vertraege bestanden. GitHub-Folgeabnahme nach Ergebnis-Push; … (gekuerzt; Volltext unter QUALITY-GATE-MCP-DRIFT-20261011 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CI-RUN-REPAIR-20261005 — offen (Reservierung aufgehoben 15.12.2026)
+## CI-RUN-REPAIR-20261005 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex (Chat 01a0f3fc)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -301,7 +301,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **FUHRPARK-CI-CONSUMERS-20261009 (abgeschlossen):** Owner Codex-01a0f3fc. Zwoelf bestehende Fuhrpark-Vertiefungsvertraege auf eigene rollback-isolierte Probe-Fahrzeuge und verifizierte Testclaims umgestellt; keine fremden Entwicklungsdaten/Seed-Skips. Drei fehlende Slice-Pflichtfelder im roten GitHub-DocsGovernance ergaenzt; lokaler Check genau1 Slice gruen. Isoliert final581 Tests ohne Skip … (gekuerzt; Volltext unter CI-RUN-REPAIR-20261005 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## BANK-RECONCILIATION-PROOF-20261001 — offen (Reservierung aufgehoben 15.12.2026)
+## BANK-RECONCILIATION-PROOF-20261001 — offen (Reservierung aufgehoben 15.12.2026) (M3)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex (Chat 01a0f3fc)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M3 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -318,7 +318,7 @@ kein erfolgreicher Saldenbeleg; fehlender GL-Link/Journalnachweis ungeklärt;
 PARTIAL/Unknown-Zaehler und Dezimalwerte typisiert; reale PostgreSQL-Vertraege.
 **Risiken:** Fremde EUDR-Migrationen aktiv: keine gemeinsame … (gekuerzt; Volltext unter BANK-RECONCILIATION-PROOF-20261001 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## OPENAPI-DRIFT-REFRESH-20260930 — offen (Reservierung aufgehoben 15.12.2026)
+## OPENAPI-DRIFT-REFRESH-20260930 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -332,7 +332,7 @@ gruen; keine fremden Arbeitsbaumdateien im Commit.
 **Risiken:** Jeder spaetere Router-Commit muss die Spezifikation erneut
 regenerieren; der Workflow bleibt bewusst read-only und fail-closed.
 
-## HOME-UIX-ANWENDER-BEDIENWEGE — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: Touch, Sprache, Agent 2026-09-17, Cursor)
+## HOME-UIX-ANWENDER-BEDIENWEGE — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: Touch, Sprache, Agent 2026-09-17, Cursor) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Stand:** in Arbeit 2026-09-29, Code auf main (`e7aa92913`). BWA, Bilanz, GuV und Lastschriften:
@@ -350,7 +350,7 @@ bedienbar machen; Lücken dokumentieren statt Dynamics-MCP vortäuschen.
 
 **Dateibesitz:** `TopBar.tsx`, … (gekuerzt; Volltext unter HOME-UIX-ANWENDER-BEDIENWEGE in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## FSX-ARTIKEL-IMPORT — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15)
+## FSX-ARTIKEL-IMPORT — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15) (M4)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Ziel:** Kanonisches XML-Zwischenformat fuer den
@@ -367,7 +367,7 @@ eigener Schritt mit eigener Abnahme.
 keine gedeutete Bedeutung; 49 x 25 kg = 1225 kg wird geprueft statt geglaubt;
 Preis ohne Preisbasis wird abgewiesen.
 
-## FSX-MENGENMODELL — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15)
+## FSX-MENGENMODELL — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15) (M4)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Ziel:** Positionsbezogenes n:m-Mengenmodell (K5) mit
@@ -381,7 +381,7 @@ Migration fuer die Positionszuordnung, zugehoerige Tests, Slice, dieser Abschnit
 Standardgroesse; Pack-Aufloesung und -Sperre modelliert; Split/Merge auf
 Positionsebene mit Restmengenfuehrung.
 
-## FSX-LS-KONSOLIDIERUNG — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15)
+## FSX-LS-KONSOLIDIERUNG — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15) (M4)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Ziel:** Die dritte, aeltere `capture-then-resolve`-Umsetzung
@@ -396,7 +396,7 @@ Speichern). Nur die Verknuepfung danach.
 **Abnahme:** bestehende Lieferschein-Tests unveraendert gruen; Verhalten der
 Verknuepfung identisch; keine dritte Entscheidungslogik mehr im Repo.
 
-## RESTFEHLER-20260911 — offen (Reservierung aufgehoben 15.12.2026)
+## RESTFEHLER-20260911 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -416,7 +416,7 @@ schliessen — keine Schwellensenkung, keine Testentschaerfung.
 `app/services/agrar_settlement_service.py` (nur Datumsfallback),
 `app/services/settlement_drying_service.py` (nur … (gekuerzt; Volltext unter RESTFEHLER-20260911 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## DESIGN-STATUS-COLORS-020 — offen (Claim verfallen 23.12.2026; vorher: in Arbeit)
+## DESIGN-STATUS-COLORS-020 — offen (Claim verfallen 23.12.2026; vorher: in Arbeit) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Welle 6 aus DESIGN-STATUS-COLORS-019, User-Auftrag „Rest nach Best
@@ -435,7 +435,7 @@ einzige Traeger einer Information sein.
 
 **Der Befund widerspricht … (gekuerzt; Volltext unter DESIGN-STATUS-COLORS-020 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## DESIGN-STATUS-COLORS-018 — offen (Claim verfallen 23.12.2026; vorher: in arbeit)
+## DESIGN-STATUS-COLORS-018 — offen (Claim verfallen 23.12.2026; vorher: in arbeit) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Welle 4 aus DESIGN-STATUS-COLORS-017. **Owner:** Claude Code.
@@ -453,7 +453,7 @@ begruendet ausgenommen, `tsc --noEmit` exit 0, Vitest identisch zur Baseline.
 
 **Messung … (gekuerzt; Volltext unter DESIGN-STATUS-COLORS-018 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## DESIGN-STATUS-COLORS-015 — offen (Claim verfallen 23.12.2026; vorher: in arbeit)
+## DESIGN-STATUS-COLORS-015 — offen (Claim verfallen 23.12.2026; vorher: in arbeit) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Aufgeschobener Sweep aus dem Frontend-Design-Audit, aufgenommen waehrend
@@ -470,7 +470,7 @@ einzige Datei unter `packages/frontend-web/src`**. Vor dem Commit erneut gepruef
 **Abnahme:** Welle-1-Vorkommen auf 0, TypeScript und Vitest gruen,
 Badge-Tripel … (gekuerzt; Volltext unter DESIGN-STATUS-COLORS-015 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## ADDRESS-VALUE-OBJECT — kanonisches Adressmodell (P2-Fundament)
+## ADDRESS-VALUE-OBJECT — kanonisches Adressmodell (P2-Fundament) (M4)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Claude
@@ -480,7 +480,7 @@ Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Dateibesitz:** `app/core/address.py`, `tests/test_address_value_object.py`, `docs/adr/adr-038-address-value-object.md`, `app/services/customer_service.py`, `mkdocs.yml`.
 **Abnahme:** VO-Tests + customer-Tests gruen; ADR-Nav aktuell; Doku-Drift 0.
 
-## A7-RESPONSE-MODEL-TYPING — API-Vertragshaertung + PII-Praevention
+## A7-RESPONSE-MODEL-TYPING — API-Vertragshaertung + PII-Praevention (M5)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Claude
@@ -490,7 +490,7 @@ Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Dateibesitz:** `app/api/v1/endpoints/*.py`, `.github/workflows/quality-gate.yml`, `scripts/check_no_pii_data.py`, `scripts/run-staged-checks.cjs`, `.pii-guard-allow.txt`, `docs/schnittstellen/openapi.json`.
 **Abnahme:** … (gekuerzt; Volltext unter A7-RESPONSE-MODEL-TYPING in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## AUDIT-1/2/5 — ISO-27001-/SOC-2-Readiness + Audit-Orchestrator
+## AUDIT-1/2/5 — ISO-27001-/SOC-2-Readiness + Audit-Orchestrator (M5)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Claude
@@ -499,7 +499,7 @@ Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Ziel:** AUDIT-1 (ISO Annex-A-SoA 93/93 mit Verdikt), AUDIT-2 (SOC-2-TSC-Matrix + Profil), AUDIT-5 (maschinenlesbares Dashboard). LLM-/Agenten-Zugriffe als eigenes Risiko erfasst.
 **Dateibesitz:** `config/audit/*.yaml`, `scripts/check_audit_matrices.py`, `scripts/aggregate_audit_dashboard.py`, … (gekuerzt; Volltext unter AUDIT-1/2/5 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## SPEC-P0-04-PII-REMEDIATION — Repo-Hygiene & PII-Bereinigung
+## SPEC-P0-04-PII-REMEDIATION — Repo-Hygiene & PII-Bereinigung (M5)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Codex
@@ -509,7 +509,7 @@ Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Dateibesitz:** `.gitignore`, `.gitleaks-baseline.json`, `scripts/purge_pii_history.sh`, `artifacts/pii-remediation-report.md`, `docs/project-context/open-gaps-and-known-issues.md`, `docs/agent-ops/slices/SPEC-P0-04-PII-REMEDIATION.yaml`, `docs/agent-ops/active-workboard.md`.
 **Abnahme:** Arbeitsbaum enthaelt keine getrackten PII-/Tmp-/Build-Artefakte aus SPEC-P0-04; Scan-Ergebnisse und DSB-Bewertung liegen in `artifacts/pii-remediation-report.md`; History-Purge-Plan ist dokumentiert; Slice-Verify und relevante … (gekuerzt; Volltext unter SPEC-P0-04-PII-REMEDIATION in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## UIX-047 — AP-Freigabe CommandEndpoint + Bestätigungsdialog-Fortsetzung
+## UIX-047 — AP-Freigabe CommandEndpoint + Bestätigungsdialog-Fortsetzung (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Cursor Agent
@@ -519,7 +519,7 @@ Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Dateibesitz:** `app/api/v1/endpoints/ap_invoices.py`, `app/core/screen_definitions.py`, `tests/test_uix046_048_command_endpoints_safety.py`.
 **Abnahme:** pytest UIX-046/048-Suite grün inkl. freigeben-Contract-Tests.
 
-## STUDIO-BELEG-THEME-20261016 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-BELEG-THEME-20261016 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -527,13 +527,13 @@ Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **STUDIO-BELEG-THEME Teilabnahme Kontext:** Nutzerhinweis umgesetzt: Ernte-Abrechnungssteuerung nur im ausdruecklichen Fachzugang harvestControls=1; keine permanente Zeile im allgemeinen … (gekuerzt; Volltext unter STUDIO-BELEG-THEME-20261016 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## MIGRATION-PARITY-REPAIR-20261022 — offen (Reservierung aufgehoben 15.12.2026)
+## MIGRATION-PARITY-REPAIR-20261022 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Codex. **Ziel:** Nachgewiesene Funktionsverluste und falsche Runtime-/Freigabezaehlung aus abgeschlossenen Cursor-Batches korrigieren. **Besitz:** DATEV-ScreenDefinition (eigener gezielter Builder statt generischer Nebenbuchliste), zentraler deklarativer Download-/Formularvertrag und zugehoerige Renderer/Compiler; Masken-Routen-Inventar und made_by_studio_gates ausschliesslich Nachweisstrenge fuer Legacy-Wrapper; neue gezielte Regressionen, QA/Workboard und betroffene generierte Projektionen. Adaptive Workspace, Touren/Training/Bestellvorschlag und fremde WIP bleiben unberuehrt. Keine neue DB/Container, keine pauschalen Reverts oder erfundenen Freigaben. **Abnahme:** echter DATEV-Transport mit Typauswahl/CSV/Fehler/Download, Wrapper allein ergibt nie Runtimefreigabe, Feld-/Transportparitaet und aktuelle Tests. Isolierte HEAD-Ansicht artifacts/migration-repair-source; alte … (gekuerzt; Volltext unter MIGRATION-PARITY-REPAIR-20261022 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## MIGRATION-CI-REPAIR-20261023 — offen (Reservierung aufgehoben 15.12.2026)
+## MIGRATION-CI-REPAIR-20261023 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -541,7 +541,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **MIGRATION-CI-REPAIR Erweiterung:** doc_drift_report.py nur echte transitive Importerreichbarkeit pruefen (positive und negative Regressionen, keine Suffix-Ausnahme fuer Legacy); requirements.txt nur offiziell bestaetigte Updates GitPython3.2.1/Black26.10.1 und zusammenpassende … (gekuerzt; Volltext unter MIGRATION-CI-REPAIR-20261023 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## SECURITY-PATCHES-20261023 — offen (Reservierung aufgehoben 15.12.2026)
+## SECURITY-PATCHES-20261023 — offen (Reservierung aufgehoben 15.12.2026) (M5)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -549,7 +549,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **SECURITY-PATCHES-20261023 abgeschlossen:** Drei bestaetigte Advisory-Korrekturen als kohaerente Versionsgruppe. Frische155er-Gesamtaufloesung auditiert ohne bekannte Schwachstellen; echter HTTP-/SQL-Trace-Kompatibilitaetstest gruen. Keine Ausnahme, keine Datenbank-/Docker-Ressource. QA docs/quality-assurance/security-patches-20261023.md. Keine Aktivierung der … (gekuerzt; Volltext unter SECURITY-PATCHES-20261023 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## RUNTIME-SOURCE-SYNC-20261023 — offen (Reservierung aufgehoben 15.12.2026)
+## RUNTIME-SOURCE-SYNC-20261023 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -557,7 +557,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **RUNTIME-SOURCE-SYNC Zwischenstand:** Frontend auf3000 ersetzt, Image9dc7e71d9f4f healthy/HTTP200, neueStartflaeche real sichtbar. Vier Backendimport-Vertragsbrueche und belegte Auth-/Dokument-Rechteruecknahmen gezielt auf veroeffentlichten Stand synchronisiert, Inbox-Mount … (gekuerzt; Volltext unter RUNTIME-SOURCE-SYNC-20261023 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-CANONICAL-BINDINGS-20261023 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-CANONICAL-BINDINGS-20261023 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -565,7 +565,7 @@ Ziel: reale falsche Stamm-API-/Feldbindungen und OpenAPI-Pfadtemplateabgleich ze
 
 **STUDIO-CANONICAL-BINDINGS API-Erweiterung:** Zwei echte Detail-Lesevertraege fehlen bisher vollstaendig. Besitz eng um GET in bestehenden artikel_mengeneinheiten.py und individuelle_artikelnummern.py … (gekuerzt; Volltext unter STUDIO-CANONICAL-BINDINGS-20261023 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-CLOSURE-PARALLEL-20261023 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-CLOSURE-PARALLEL-20261023 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -574,7 +574,7 @@ Nutzerklarstellung: Commit/Push bleiben freigegeben; die angehaengte NoCommit-No
 - API-CONTRACTS, delegierter Owner api_contracts:22 offene Datenquellenvertraege; Besitz betroffene bestehende Domainrouter sowie ScreenDefinition-Builderdateien stamm/capture/batch13/batch15 nur fuer die22 konkret gemeldeten Bindungen. Asset-Projektion mit folgendem Slice abstimmen. Vorhandene Fachmodelle/Rollen/Commands fuehrend, kein erfundenes Mapping und kein paralleles CRUD.
 - RUNTIME-EVIDENCE, delegierter Owner runtime_closure:54 konkret gemeldete Runtimewege; Besitz betroffene Frontend-Seiteneinstiege und zentrale Runtime-Evidenzanalyse samt eigenen Tests. Keine generischen Legacy-Wrapper/unsichtbaren Runtime-Alibis, kein Verlust bestehender Fachfunktionen. Gesperrte … (gekuerzt; Volltext unter STUDIO-CLOSURE-PARALLEL-20261023 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## ADAPTIVE-WORKSPACE-REVIEW-20261023 — offen (Reservierung aufgehoben 15.12.2026)
+## ADAPTIVE-WORKSPACE-REVIEW-20261023 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -582,13 +582,13 @@ Nutzerauftrag: acht ausdruecklich benannte Root-Dateien pruefen (Framework/Event
 
 **ADAPTIVE-WORKSPACE-REVIEW Ergebnis:** Pruefung abgeschlossen,9 Befunde offen (5P1/4P2).76Unit+3echtePG+4Frontendfaelle bestanden; eigeneReproducer bestaetigen405,Nullwertverlust,SSEvorCommit,Retryverlust undNATS-Umschlagbruch. Keine derachtQuellenkorrigiert, keinReset/neueDB. QA adaptive-workspace-review-20261023.md; … (gekuerzt; Volltext unter ADAPTIVE-WORKSPACE-REVIEW-20261023 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## ADAPTIVE-WORKSPACE-CLOSURE-20261024 — offen (Reservierung aufgehoben 15.12.2026)
+## ADAPTIVE-WORKSPACE-CLOSURE-20261024 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerauftrag: sieben restliche Reviewbefunde AW-R01/02/03/04/05/06/09 schliessen. Besitzer api_contracts: QualityAPI, QualityRepo, benoetigte Servicevertraege und eigene Tests fuer Tokenurheber, Pflichttenant/Parent, atomare Finalisierung/Updates und echten Listen-GET. Besitzer runtime_closure: live-signals.ts und eigene Wiederverbindungs-/Queue-/Auth-Tests. Lead: Outbox/NATS/IntegrationEvent und Workspace-Umschlag nur fuer Commitgrenze und tatsaechlichen Tenanttransport, eigene Serializer-/Rollbacktests, Integrationsartefakte/Doku/Commit/Push. Fremde Vorarbeiten erhalten; keine konkurrierende Bearbeitung derselben Abschnitte, Finalize-Outboxparameter mit API-Owner abstimmen. Keine neueDB/Container/Reset. Bestehender valeo_probe nur nach Status und eigene Daten/Rollbacks. Ziel: sieben belegte Befunde mit negativen und positiven Vertragen; keine fingierte … (gekuerzt; Volltext unter ADAPTIVE-WORKSPACE-CLOSURE-20261024 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## PR38-CI-FOLLOWUP-20261024 — offen (Reservierung aufgehoben 15.12.2026)
+## PR38-CI-FOLLOWUP-20261024 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -597,7 +597,7 @@ Nachlauf auf7bc7e37fa: CI rot in Migration/Backend/Frontend und Dependencysecuri
 
 **PR38-CI-FOLLOWUP Migrationsmeilenstein:** Fehlende dms_inbox_tenant_20261022 wiederhergestellt; Singlehead und Syntax geprueft,437 Migrationsdateien inhaltlich identisch zum separat abgenommenen … (gekuerzt; Volltext unter PR38-CI-FOLLOWUP-20261024 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## PENDING-INTEGRATION-20261024 — offen (Reservierung aufgehoben 15.12.2026)
+## PENDING-INTEGRATION-20261024 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -607,7 +607,7 @@ Ziel: 19 historische Detailmasken-Routen gegen kanonische ScreenDefinitions und 
 
 Nutzerauftrag: alle uebrigen offenen Aenderungen commit-/pushfaehig … (gekuerzt; Volltext unter PENDING-INTEGRATION-20261024 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-CRM-ACTIVITIES-RUNTIME-20261029 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-CRM-ACTIVITIES-RUNTIME-20261029 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -615,13 +615,13 @@ Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Dateibesitz:** `app/core/screen_definitions_listen.py` nur Aktivitätenbuilder; `app/services/studio_list_contracts.py`; neuer gemeinsamer Listenpreset-Service; `app/services/mask_table_query.py`; `app/api/v1/schemas/mask_data_contracts.py`; Query-Adapter in `mask_screen_definition.py`; `app/api/v1/schemas/crm.py` nur Activity-Leseprojektion; zentrale Frontend-Schema-/RenderPlan-/Listenruntime-/Preset-Renderer; `pages/crm/aktivitaeten.tsx`; CLI-Datenleseoptionen; eigene gezielte Tests/Fixtures; abgeleitete Vertragsartefakte und CRM-/QA-/Handoff-Dokumentation. Andere Builder/Schreibwege bleiben unverändert.
 **Vertrag:** Vordefinierte Auswahlfilter werden serverseitig aus registrierten Metadaten auf den … (gekuerzt; Volltext unter STUDIO-CRM-ACTIVITIES-RUNTIME-20261029 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CRM-ACTIVITY-CANONICAL-20261029 — offen (Reservierung aufgehoben 15.12.2026)
+## CRM-ACTIVITY-CANONICAL-20261029 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerauftrag: Vereinheitlichung autonom nach Best Practice uebernehmen. Fuehrendes bereits beschlossenes Modell ist domain_crm.activities (Migration mandant_finanz_crm_20261007); keine neue Parallelquelle. Besitz: activities.py/API-Activity-Schemas; app/crm/router.py nur Aktivitaeten-CRUD/Timeline/Export; Activity-Infrastrukturmodell; neuer gemeinsamer CRM-Aktivitaetenservice/Commandvertrag; CRM-360 und MCP-Adapter nur Aktivitaetenanlage; neuer additiver Alembic-Schritt/gezielte Pruefstandabnahme; betroffene Listen-/Objektdefinitionen und CRM-Frontend-Service/Seiten; enge Tests, Generatoren, Architekturentscheidung und Doku. Der lesende Inventaragent bearbeitet keine Dateien. Die drei Nebensammlungen muessen echt gespeichert und atomar veraendert werden; Mandant/Urheber ausschliesslich verifiziert, Versionsschutz/Idempotenz/Audit/Outbox fuer Writes. Vorhandene Fremddaten nicht still … (gekuerzt; Volltext unter CRM-ACTIVITY-CANONICAL-20261029 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-RUNTIME46-CLOSURE-20261029 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-RUNTIME46-CLOSURE-20261029 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -629,13 +629,13 @@ Nutzerauftrag: verbleibende46Runtimepunkte funktional schliessen; vorhandene Mig
 
 **Unterclaim WORKFLOWS, runtime_workflows:** neun pages/workflow/flow-spine-*.tsx ohne Studioseite; app/core/screen_definitions_domain_batch15.py nur neun flowSpineBuilder; components/workflow/FlowSpineWorkspace.tsx nur echte Aufteilung bestehender Funktion; neue FlowSpine-Runtime/Renderer. Zentraler Besitz schema.ts, render-plan/types.ts/schema-compiler.ts, useUniversalMaskRuntime, UniversalMaskRenderer und UniversalNativeCockpitPage ausschliesslich … (gekuerzt; Volltext unter STUDIO-RUNTIME46-CLOSURE-20261029 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-RUNTIME46-RESUME-20261030 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-RUNTIME46-RESUME-20261030 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Fortsetzung des ausdruecklichen Nutzerauftrags aus PR90. Isolierter Checkout auf 662dfaed; gemischte Root-/Indexaenderungen bleiben unangetastet. Besitz: bereits begonnene Runtime46-Vertraege, Angebots-/Lieferlisten-Dateiimport/Druck/Arbeitsfokus, Annahme/Waage-Spezialrenderer und eng notwendige Mandanten-/Referenzschutzkorrekturen; Tests, Generatorprojektionen und Statusdoku. Bestehende Unterclaims werden im Nutzerauftrag fortgesetzt, keine doppelte Neuentwicklung. Teilung: Lead gemeinsame Integration/Backend/Sicherheit/Tests/Git; sales_integration NativeListPage/Listenbedienung samt eigenen UI-Tests; intake_integration spezialisierte Annahme-/Waagenoberflaechen, feste Definitionen und Seiten. Kein fremder aktiver Workspacebesitz, keine neue DB/Container/Reset. Altzeilen ohne belegten Mandanten bleiben NULL und gesperrt. Abschluss erst mit benannten Testbelegen; strukturelle Gates und … (gekuerzt; Volltext unter STUDIO-RUNTIME46-RESUME-20261030 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-UMBAU-RUNTIME46 — offen (Nutzerentscheidung 02.11.2026: Weg 2)
+## STUDIO-UMBAU-RUNTIME46 — offen (Nutzerentscheidung 02.11.2026: Weg 2) (M2)
 
 Stand 25.12.2026 (Claude, M2): Feldvertrag Stamm-Batch 13 und acht Stamm-Koepfe repariert - Altlast `abweichungen_masken` 51 -> 3, Identitaets-Altlast 110 -> 68. 40 Masken zeigen Felder ihrer deklarierten Antwort statt Platzhalter `bezeichnung`/`status` (Artikel-Teilmasken je Aspekt, z. B. Gefahrgut: Klasse/UN-Nummer/Verpackungsgruppe; Genossenschaft: Mitglied/Anteile/Guthaben; Saatgut, Saatzucht, Wiegung, Stueckliste, Warengruppe, Mengeneinheiten, Berichte). Die Bearbeiten-Aktion der Artikel-Teilmasken schickte `bezeichnung`, das der Artikel-Aenderungsweg nicht kennt; jetzt nur Kopffelder aus `ARTIKEL_BEARBEITEN_FELDER`. `crm/lieferant` liest den Partner-Umschlag ueber eine Projektion. Bewusst in der Altlast: `admin/backup-restore` (liest Benutzer), `admin/system-einstellungen` und `agrar/probenehmer-stamm` (lesen Artikel) - die Quelle ist fachlich falsch, ein passender Endpunkt fehlt; kein Schein-Kopf.
 
@@ -661,7 +661,7 @@ Nebenbuch-Abstimmung statt des Bankstamms - falscher Leseweg, eigener Schritt.
 24.12.2026 (Claude): `finance/bank-stamm` liest jetzt `/api/v1/banken/konten/{id}` (wie die Route `finance/bankkonto`),
 Kopf IBAN/Bank/BIC/Waehrung/Saldo/Status. Feldvertrag 0 Abweichungen.
 
-## PSM-ZULASSUNGEN-20261104 — offen (Reservierung aufgehoben 15.12.2026)
+## PSM-ZULASSUNGEN-20261104 — offen (Reservierung aufgehoben 15.12.2026) (M4)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M3 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -673,7 +673,7 @@ Risiken: Verbraucher vor Tabellenentfernung vollstaendig pruefen; ungemergte Mig
 
 PSM-ZULASSUNGEN Zwischenstand: lokale PSM-Projektion und native Liste vorbereitet. Der Ablaufzaehler betrachtet alle Seiten in der Betriebszeitzone. Nach vorrangiger Nutzerentscheidung vom 04.11.2026 … (gekuerzt; Volltext unter PSM-ZULASSUNGEN-20261104 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CODEX-ROLLOUT-INTEGRATION-20261104 — offen (Reservierung aufgehoben 15.12.2026)
+## CODEX-ROLLOUT-INTEGRATION-20261104 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -688,13 +688,13 @@ keine ungemergte Migration auf dem Pruefstand gestempelt. Fachslices werden vor 
 separat mit Dateien und Abnahme reserviert. Stand: #102 Security/Frontend/Smoke gruen,
 Backend und Test & Lint laufen; #103 basiert noch auf #102. A/B/C/E/F im Code bestaetigt offen.
 
-## STUDIO-WEBHOOKS-NATIVE-20261105 — offen (Reservierung aufgehoben 15.12.2026)
+## STUDIO-WEBHOOKS-NATIVE-20261105 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerauftrag: restliche Masken auf Studio-made, fehlende Funktionen zentral im Designer ergaenzen, CLI/MCP nutzen. Erste Familie Webhooks: echte native Worklist statt Intake-Spezialhost; Anlage, Suche, Abmeldung, Zustellprotokoll und Rollen-/Mandantengrenzen erhalten. Zentrale neue Deklaration readView fuer rein lesende zeilenbezogene Tabellen im Dialog; kein seitenspezifisches Formular. Lead besitzt schema.ts, NativeListPage, neuen zentralen Renderer/Frontendtests, Admin-Builder/Webhook-Seite, Ratschen und Generatoren/QA. Unterclaim readView-Vertrag besitzt nur neue enge Backendvalidierung samt Anbindung in studio_validation.py, CLI-Leseadapter und eigene Tests; keine anderen Dateien oder DB. Agentenwrites bleiben ausdruecklich gesperrt. Abnahme: gleicher GET fuer UI/CLI/MCP, keine Identitaets-/Fremd-URLs, stale Antworten verwerfen, Aktionenrechte vor Aufruf, Geheimnis als Passwort, … (gekuerzt; Volltext unter STUDIO-WEBHOOKS-NATIVE-20261105 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## MCP-ROW-COMMANDS-20261107 — offen (Reservierung aufgehoben 15.12.2026)
+## MCP-ROW-COMMANDS-20261107 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Subagent“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -702,25 +702,25 @@ Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 MCP-ROW-COMMANDS-20261107 Erweiterung: HR-Subslice besitzt `app/api/v1/endpoints/training.py`, neuen HR-Fachservice, drei HR-UI-Seiten und zugehörige Tests; Lead des Slices integriert `screen_definitions_capture.py` und Projektionen. Versand: `app/api/v1/endpoints/versandprofile.py`, kanonischer Versandservice, Versand-UI/Tests. Bestehender `valeo_probe` nur nach … (gekuerzt; Volltext unter MCP-ROW-COMMANDS-20261107 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## MCP-ROW-CLI-20261107 — offen (Reservierung aufgehoben 15.12.2026)
+## MCP-ROW-CLI-20261107 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Subagent mailbox_replay“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Besitz valeo_cli/cli.py, support.py, gezielte neue CLI-Vertragstests und QA. Ziel volle CLI-Paritaet der vier Zeilencommands: versionierte Eingaben, Idempotenzschluessel bei ungewissem Ausgang erhalten, keine Identitaets-/Mandantenoverrides, bestehende Rollen/Agentenfreigabe beachten. Zentrale Register und ScreenDefinitions verbleiben beim MCP-ROW-COMMANDS-Owner. Keine DB.
 
-## MCP-INVENTUR-COUNT-RELEASE-20261107 — offen (Reservierung aufgehoben 15.12.2026)
+## MCP-INVENTUR-COUNT-RELEASE-20261107 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Subagent inventory_count_sheet“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Ziel:** Inventur-Zählblatt aus bestehender Maskenaktion nur über einen gemeinsamen, versionierten und sicher freigegebenen Fachcommand für UI, REST, CLI und MCP bereitstellen. **Dateibesitz:** zugehörige Inventur-Nebenlauf-Services/Endpoints, `packages/frontend-web/src/pages/lager/inventur-nebenlaeufe.tsx`, passende Tests und eigene QA; zentrale ScreenDefinition, MCP-Registry und Projektionen beim Lead des Slices. **Abnahme:** Mandant/Rollen, atomarer Audit/Outbox, akteur-/payloadgebundene Wiederholung und Kanalparität geprüft; keine DDL oder neue Datenbank, geteilter Prüfstand nur nach Slotkoordination. **Risiko:** bisheriger UI- und Command-Weg unterscheiden sich; bestehender Replayvertrag bindet weder Akteur noch Payload.
 
-## RESPONSE-CONTRACTS-HR-VERSAND-20261107 — offen (Reservierung aufgehoben 15.12.2026)
+## RESPONSE-CONTRACTS-HR-VERSAND-20261107 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Subagent row_response_contracts“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Besitz training.py und versandprofile.py, enge Antwortmodell-/Routentests und eigene QA. Acht untypisierte Routen mit realen Antwortvertraegen absichern, keine Gateausnahmen. OpenAPI-Regeneration beim Lead. Keine DB.
 
-## ROW-SERVICE-DOMAIN-MAPPING-20261107 — offen (Reservierung aufgehoben 15.12.2026)
+## ROW-SERVICE-DOMAIN-MAPPING-20261107 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -728,7 +728,7 @@ Besitz architecture-domain-prefixes.yaml und erzeugter architecture-index.yaml. 
 
 STUDIO-CHANNEL-RELEASE-20261107 Abnahme: Default-Deny bleibt erhalten; explizite Deploymentrollen werden ueber gemeinsamen Binding-Helper in bestehende MCP-Capabilities projiziert. Capability-Test und signierter HTTP/CLI/MCP-SQL-Kanaltest je 1 passed; Scope, Rolle, Confirmation, Tenant, Forgery, Version und Replay geprueft. Probe nach Rollback ohne fremde Sitzungen und Revision ruestlisten_tabelle_20261103 unveraendert. QA studio-channel-release-20261107.md.
 
-## KATALOG-LINEAGE-20261108 — offen (Reservierung aufgehoben 15.12.2026)
+## KATALOG-LINEAGE-20261108 — offen (Reservierung aufgehoben 15.12.2026) (M0)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex Subagent row_response_contracts“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: Strang A (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -740,44 +740,44 @@ Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: groessere Listen-Testgruppe auf echte Studio-Runtime umstellen: neun Agrar-Dateien, betrieb/listen-uix und mask-listen-family-nav. Besitz diese Testdateien, neue gemeinsame Listenverhaltenstests/Fixtures, tests/test_frontend_native_list_fixtures.py und QA studio-test-listen-final-20261113.md. Enge bestaetigte Routingkorrektur packages/frontend-web/src/pages/zertifikate/liste.tsx erlaubt; app/core/screen_definitions_listen.py nur nach erneut belegtem Ziel und Lead-Abstimmung. Keine erfundene Kulturdetailroute. Abnahme: fachliche Navigation/Suche/Export/Aktionen/Rechte, echte Renderer und passende Schema-Fixtures; kein Quelltext-Mimikry und keine Funktionsluecke wegloeschen. Bestehende echte Funktionsluecken separat benennen, erforderliche Erweiterung Lead melden.
 AI-Harness: Fachvertrag je Liste aus vorhandenen Wegen und bisherigen gueltigen Erwartungen; Architektur gemeinsame … (gekuerzt; Volltext unter STUDIO-TEST-LISTEN-FINAL-20261113 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CI-PYTHON-OTEL-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent ci_dependency_audit)
+## CI-PYTHON-OTEL-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent ci_dependency_audit) (M0)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: aktuelles pip-audit blockiert opentelemetry-api1.45.1 (CVE-2026-126360/GHSA-mf5v-w3w3-f6cg), Herstellerfix1.45.2. Besitz direkte Root-Requirements und nur erforderliche gekoppelte OTel-Pins/zugehoerige Constraints, gezielter Security-Vertrag und QA. Kein Ignore oder Gatebypass. Abnahme: Primaeradvisory und kompatible SDK-/Exporter-Kette, Aufloesung/Imports, ReDoS-Negativ- und validerTrace-Vertrag, aktueller Audit. Keine DB/Container.
 AI-Harness: Fach-/Securityvertrag sichere TraceContext-Verarbeitung auch MCP-Metadaten; Architektur bestehende OTel-Instrumentierung, keine Paralleltelemetrie; Daten synthetische Tracewerte; Tests begrenzt auf betroffene Pakete plus Audit; Betrieb keine Vollbuilds/DB; Doku QA/Workboard/Handshake. Externes Gate: Security-Scan auf exaktem Commit.
 
-## CI-STUDIO-PROJEKTIONEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_lists)
+## CI-STUDIO-PROJEKTIONEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_lists) (M0)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: drei konkrete rote Backend-Gates auf Main eb42a87fc korrigieren: screen_action_catalog (796/797), screen_list_routes Drift, test_identitaet_je_belegmaske fehlende neue Sortenmaske. Besitz services/ki-usability/app/data/screen_mask_actions.json, config/screen_list_routes.generated.json und tests/test_meridian_beleg_systemweit.py ausschliesslich kanonischer Identitaetseintrag agrar/saatgut/sorte=name. Keine Altlastbaseline erhoehen. Generatoren unveraendert ausser nachweislichem Fehler; passende Generator-/Identitaetstests gezielt ausfuehren.
 AI-Harness: Fachvertrag reale Identitaet und aktuelle Kataloge; Architektur vorhandene Generatoren; Daten keine DB; Tests keine PG-/Devtoken-Testfaelle ausfuehren, nur reine Identitaets-/Katalogvertraege; Security keine Freigabe-/Scopeaenderung; Betrieb keine DB/Container/Builds; Doku QA und Lead-Handoff. Externes Gate: CI-Nachlauf, keine … (gekuerzt; Volltext unter CI-STUDIO-PROJEKTIONEN-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## ACTION-MATRIX-NACHWEIS-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_workflows)
+## ACTION-MATRIX-NACHWEIS-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_workflows) (M2)
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: Nutzerbefund action-matrix-report.md (32 Gaps/38 Aktionen) ehrlich integrieren: zwei green/vier partial sind nur YAML-Status, ohne Aktions-ID/Testfall/Run/SHA-Verknuepfung und mit schwachen/veralteten Tests. Besitz scripts/generate_action_matrix_report.py, generierter Bericht, neue gezielte Generatorvertraege und QA action-matrix-audit-20261114.md. Bestehende acht YAML-Gaps nicht gruenfaerben, keine API-/Browserabnahme vortaeuschen. Abnahme: deklarierte Statuszahlen deutlich von verifiziertem Laufnachweis trennen; Tags/Dateiexistenz duerfen kein bestandenes Ergebnis erzeugen. Nachweisbedarf/konkrete alte-Routen-/Fehlerakzeptanzbefunde dokumentieren; fehlerhafte/duplizierte/ungueltige Matrixeintraege nicht still als gruen behandeln. --check bleibt hart.
 AI-Harness: Fachvertrag Nachweis fachlicher Wirkung statt Navigation/503; Architektur bestehende Matrix und Evidencekette, kein … (gekuerzt; Volltext unter ACTION-MATRIX-NACHWEIS-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-TEILMENGEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead)
+## STUDIO-TEILMENGEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: bestehende DocFlow-Teilumwandlung sicher in der gemeinsamen Studio-Belegmaske bedienbar machen; Versions-/Idempotenz-/Rollen-/Mandantenvertrag erhalten. Dateibesitz app/core/beleg_maske_parent.py, app/services/docflow_belegaktionen.py und nur erforderliche vorhandene Docflow-Adapter/Schema/Runtimekomponenten nach Istpruefung, gezielte Tests, QA/Handbuch/Generatorprojektionen. Keine eigene Fachlogik oder neue Tabellen; kanonische DocflowConvertRequest verwenden. Abnahme: explizite Positionsmengen, negative Mengen/ueber Rest/fremde Position abgewiesen, keine unbeabsichtigte Volluebernahme, sichere Wiederholung und fachlicher Readback. Annahme: bestehende API-Umwandlung bleibt einziger Domain-Command; Browser-/OIDC-Nachweis separat bis real erbracht. Doku/Open-Gaps/Handshakes nachziehen.
 
 CI-134-NACHLAUF Ergebnis: Security-Summary e733d8828 erfolgreich. Vollsuite nur ein echter … (gekuerzt; Volltext unter STUDIO-TEILMENGEN-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## PROBE-DATENRECHTE-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_workflows)
+## PROBE-DATENRECHTE-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_workflows) (M0)
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: bestehende technische Datenrechte nach Schemaaufbau gezielt anwenden koennen, ohne clusterweite Rollen, Passwoerter, BYPASSRLS, Eigentum oder fremde Schemata zu veraendern. Besitz scripts/provision_db_roles.py, eigene enge Unit-/CLI-Vertraege und QA. Bestehende DML-/USAGE-Politik zentral wiederverwenden; explizite Schema-/Datrollenliste, Default Plan/optional Rollback, unbekannte/reservierte Namen ablehnen. Wartungsanwendung durch Lead ausschliesslich auf bestehendem valeo_probe nach Status-/Nutzungskontrolle, keine neue DB/Container, kein Reset/Tabellen-DDL. Nicht fuer Produktionsdaten verwenden.
 
-## DOCFLOW-TEILMENGEN-SQL-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead)
+## DOCFLOW-TEILMENGEN-SQL-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead) (M1)
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: echte PostgreSQL-Wirkung der Studio-Teilumwandlung nachweisen: Optionsabruf, Vorschau, 4 aus10, Readback/Rest6, Replay, Versions-/Uebermengen-/Fremdpositions-/Mandantenfehler, keine Doppelwirkung. Besitz neue gezielte PostgreSQL-Testdatei, QA/Handshake/Open-Gaps und Workboard. Vorhandenen valeo_probe nur als valeo_agent nutzen, eigene synthetische Datensaetze in aeusserer Transaktion mit Savepoints und Rollback; keine Datenbankkopie, keine dauerhaften Testdaten, keine Migration/Reset. Fachkommandos und reale Rollen-/Tenantgrenzen beibehalten; SQL-/API-Abnahme getrennt von noch fehlender Browser-/OIDC-Abnahme ausweisen. Lokale Berechtigungsluecke nicht durch Fachtests als Superuser umgehen.
 
 Nachlauf15.11: 82 gezielte No-DB-Consumer-/Rechte-/Improvement-Vertraege gruen, drei echte PG-Teilmengen-/Replay-/RLS-Faelle gruen ohneSkip. Pruefstand … (gekuerzt; Volltext unter DOCFLOW-TEILMENGEN-SQL-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## RLS-ALTTEST-BESTELLUNGEN-20261115 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead)
+## RLS-ALTTEST-BESTELLUNGEN-20261115 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead) (M0)
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: genau2alteTestbestellungenmitLieferantenverweisineinenanderenMandanten blockierenregulaeresEinkauf-RLS. LesenderNachweis: 2Bestellkoepfe(Statusbestellt,Testmandant00000000-0000-0000-0000-000000000001)und3Positionen; bei11geprueftenBestell-ID-SpaltenkeineweiterenVerweise, einzigerFKzeigtvonPositionenzumKopf. AufgrundbestehenderUserfreigabeAlt-TestdatenentfernenstattMandantenzuerraten: vollstaendige lokaleSicherunggenaudieser5Zeilen, atomareUUID-/Status-/Tenant-/Referenzvorbedingungen, Reihenfolge3Positionen/2Koepfe, HashvergleichalleranderenZeilen. AbbruchbeiAbweichung, keineFremdschluessel-/RLS-/Rechteaenderung, keinpauschalerReset. NurvorhandenencrashendenBackendkurzfuerOperationsfensterstoppen/starten; keineanderenDienste/DB/Container. LeadDokumentationimInventoryOperationsnachlauf/Handshake, keinevertraulichenZeilendatennachGitHub.
@@ -847,7 +847,7 @@ betraf nur die externe Review, kein Testgate. main/develop auf a5f60738a.
 M0-LOCAL-SCHEMA-ROLLOUT-20261116 Erweiterung vor Edit: Nutzer meldet SSO Failed to fetch.
 Lesend bestaetigt: … (gekuerzt; Volltext unter M0-LOCAL-SCHEMA-ROLLOUT-20261116 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## WORKSPACE-HOME-USABILITY-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; GitHub-Integration offen)
+## WORKSPACE-HOME-USABILITY-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; GitHub-Integration offen) (M2)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerbefund: Start zeigt technische Diagnosen, doppelte operative Listen und
@@ -863,7 +863,7 @@ erweitern oder Fehler als leere Daten tarnen. Gezielte Verhaltenstests, Typpruef
 und visuelle Hell-/Dunkelpruefung; nur ein Build zur lokalen Bereitstellung.
 Keine DB-Schreibtests, neuen Container oder … (gekuerzt; Volltext unter WORKSPACE-HOME-USABILITY-20261116 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## GROUPED-APP-LAUNCHER-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; GitHub-Integration offen)
+## GROUPED-APP-LAUNCHER-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; GitHub-Integration offen) (M2)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerpraezisierung mit drei Bildern: Start ist primaer funktional gruppierter
@@ -878,7 +878,7 @@ Keine Attrappen, Rechteerweiterung, neue Datenbank oder Container.
 
 GROUPED-APP-LAUNCHER-20261116 implementiert: Nutzerbilder praezisieren Appstarter statt Dashboard. Default zeigt vorhandene Navigation als gruppierte Symbole und echte Maskenlinks mit Suche; keine operativen Dashboard-GETs. … (gekuerzt; Volltext unter GROUPED-APP-LAUNCHER-20261116 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## RUNTIME-FIVE-503-20261117 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead)
+## RUNTIME-FIVE-503-20261117 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead) (M0)
 
 Ziel: fuenf noch offene Runtime503 aus M0-Nachlauf konkret zuordnen und
 beheben; keine erfundenen Erfolgswerte oder gelockerten Fehler-Gates.
@@ -1121,13 +1121,13 @@ Unbekannte Werte fuer Jobstatus oder Jobtyp liefern HTTP 422. Wave 86 deckt beid
 ## M2-UEBERNAHME-CODEX-CLAIMS-FREI-20261125 — Hinweis, Claude Code (M2)
 Nutzer 25.11.2026: Codex arbeitet nicht mehr, M2 uebernimmt Claude Code. Alle offenen Codex-Claims dieses Workboards (STUDIO-*, QUALITY-GATE-MASK-CONTRACT, Runtime46 u. a.) gelten als freigegeben; offene Codex-PRs (#163, #178, #179) fuehrt Claude Code weiter.
 
-## D4d – AGRAR-Rollenkatalog (Codex)
+## D4d – AGRAR-Rollenkatalog (Codex) (M4)
 Version 1 über die Kontenplan-Vorlagen-API: neun Sparten, getrennte Waren- und Dienstleistungsrollen sowie ein separat prüfpflichtiges Genossenschaftsprofil. Freigegebene Regeln mit Zeitraum, Mandantenkonto, Artikelgruppe und Belegart. DocFlow-Ausgangsrechnungen buchen die Spartenreferenz positionsweise. Die BWA kann nach der gebuchten Sparte filtern. Die DocFlow-Eingangsrechnung und bewertete Lagerabgänge verwenden dieselben Regeln. Kontraktabrufe bleiben in der vorhandenen DocFlow-Belegkette. Steuerkonten kommen weiterhin aus dem Steuerschlüssel.
 
-## D4b/D4c – Review der Abschluss- und Berichtsfreigaben (Codex)
+## D4b/D4c – Review der Abschluss- und Berichtsfreigaben (Codex) (M3)
 Fehlende Bilanzzuordnungstabelle blockiert den Abschluss. Berichte und Unterobjekte binden ihre Fremdschlüssel an den Mandanten. Import und Freigabe sperren denselben Schemakopf. Gespeicherte Läufe setzen ein freigegebenes, im gesamten Zeitraum gültiges Schema voraus und sind mit ihrem gespeicherten Ergebnis abrufbar.
 
-## D3b – Abstimmung der UStVA nach Steuerzuordnungen
+## D3b – Abstimmung der UStVA nach Steuerzuordnungen (M3)
 
 Die Vorberechnung meldet bebuchte Steuer- und Erlöskonten aus den im Buchungsmonat gültigen Steuerschlüsseln, wenn eine freigegebene Kennzahl fehlt. Die Prüfung deckt auch im Monatsverlauf endende Schlüssel ab. Der Befund ist eine Voraussetzung für die spätere mandantenbezogene Umschaltung. Anmeldung, Freigabe und DATEV bleiben in diesem Schritt offen.
 
@@ -1142,7 +1142,7 @@ Die Festschreibung erfolgt über `POST /finance/datev-journal` mit einem Abrufsc
 ## M2 Einkauf – vollständiger Nachweis gespeicherter Abgleiche
 
 Jeder neue Drei-Wege-Abgleich speichert alle vom Server ermittelten Wareneingangs- und Rechnungs-IDs mit dem Ergebnis. Der Abruf gespeicherter Ergebnisse gibt diesen Stand zurück, auch wenn später weitere Teilbelege hinzukommen. Alte Zeilen haben einen unbekannten vollständigen Belegbestand. Eindeutige Alt-Einzelbezüge bleiben abrufbar.
-## D3c – Belegnachweis für die Zusammenfassende Meldung
+## D3c – Belegnachweis für die Zusammenfassende Meldung (M3)
 
 Die Freigabe einer als innergemeinschaftliche Lieferung beurteilten Verkaufsrechnung hält die normalisierte USt-IdNr., den Prüfstatus, das für die Steuerentscheidung verwendete Datum und die Meldeart je Position fest. Eine spätere Änderung des Geschäftspartners ändert den Belegnachweis nicht. Die Steuerhinweise und das Abweichungsprotokoll enthalten die USt-IdNr. aus diesem Nachweis nicht. Die Auswertung gebuchter Belege, weitere Meldearten und Berichtigungen folgen separat.
 
@@ -1159,16 +1159,16 @@ Bestätigungen, Belegberichtigungen und Meldestände werden angefügt. Der Melde
 - 2026-12-14 Claude: Margenkontrolle Backend (Spec preisbezug-saatguteinheiten PR 3): Nebenkostenvorgaben je Artikel/Warengruppe, Kalkulation des Artikels und Marge des Belegs (app/services/margenkontrolle.py, /api/v1/margenkontrolle), neue Fachrolle MARGE_LESEN - Branch claude/margenanzeige-20261214. Masken folgen.
 - 2026-12-12 Codex: #340 ergänzt die Abnahmefälle für Z-Liniengetreide nach Nettogewicht und Hybrid-EH mit Keimzahlgarantie. Rechenkern separat in #341.
 
-## Engineering-Metriken und Drift-Dashboard
+## Engineering-Metriken und Drift-Dashboard (M0)
 
 Beide Generatoren aktualisieren ihre Doku-Seiten ueber eigene Bot-Pull-Requests. Die Engineering-Metriken liegen kanonisch unter Entwickler-Dokumentation. Die Veroeffentlichung verwendet einen normalen Push und bewahrt die Historie des Bot-Zweigs.
 
 Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository installiert. GitHub Actions erzeugt aus der Repository-Variable `DOCS_SNAPSHOT_APP_ID` und dem Actions-Secret `DOCS_SNAPSHOT_APP_PRIVATE_KEY` ein kurzlebiges Installationstoken mit Schreibrechten fuer Inhalte und Pull Requests. Ohne gesetzte Variable bleiben die Snapshots als Workflow-Artefakte verfuegbar. Der Standard-Workflow-Token bleibt lesend. Der Bot aktualisiert ausschliesslich die Snapshot-Zweige und ihre Pull Requests.
 
-## ACTIONS-BUMPS-20261222 — zur CI-Abnahme, Claude
+## ACTIONS-BUMPS-20261222 — abgeschlossen (gemergt), Claude (M0)
 
 Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).
 
-## USTVA-KZ42-AUSFUEHRUNGSMONAT-20261222 — Abnahme-Nachbesserung Grenze 2, zur CI-Abnahme, Claude
+## USTVA-KZ42-AUSFUEHRUNGSMONAT-20261222 — abgeschlossen (#490 gemergt), Claude (M3)
 
 Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 UStG), die Fibu-Buchung bleibt im Rechnungsmonat. Fachpruefung 23.12. mit 10 Punkten umgesetzt (Belegkette statt Fenster, Direktbuchungen einzeln, Zuordnung periodengenau, Paragraf 18b/17 getrennt, Sperre bis zur Uebermittlung, Fassungskette mit ELSTER Kz 10, Abgleich Monat/Quartal/Jahr/ZM). Erneute Abnahme 23.12.: Grenzen 1, 3, 4 akzeptiert, **Grenze 2 beseitigt** - abweichender Meldemonat ist Klaerungsfall mit Sperre; Aufloesung nur ueber begruendete Festlegung (Begruendung, Nachweis, Benutzer, Zeitstempel) mit Freigabe im Vier-Augen-Prinzip, gebunden an die Nachweisfassung, ohne Ueberschreiben historischer Nachweise; Berichtigungsbedarf aller betroffenen uebermittelten Perioden in den Pruefkorb; Uebermittlung transaktional unter Meldesperre; Migration mit Diagnosebericht bei mehrfachen Uebermittlungen. Abnahme auf `valeo_probe`: Steuertests 121 (106 bisherige + 15 neue in `tests/test_ustva_kz42_regression.py`), betroffene Regression 1715 + Vertraege 1322 gruen, Migration down/up geprueft. Merge nach gruener CI freigegeben (Nutzer 23.12.).
