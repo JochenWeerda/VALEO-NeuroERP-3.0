@@ -21,7 +21,8 @@ describe('FremdwarePage', () => {
 
   it('oeffnet die Erfassung des Empfangsscheins', () => {
     render(<FremdwarePage />)
-    expect(screen.getByTestId('empfangsschein-dialog-mock')).toHaveAttribute('data-open', 'false')
+    // Geschlossen nicht eingehaengt: keine Lagerabfrage beim Laden der Seite.
+    expect(screen.queryByTestId('empfangsschein-dialog-mock')).toBeNull()
     fireEvent.click(screen.getByTestId('empfangsschein-erfassen'))
     expect(screen.getByTestId('empfangsschein-dialog-mock')).toHaveAttribute('data-open', 'true')
   })
