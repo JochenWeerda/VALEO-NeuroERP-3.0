@@ -8,6 +8,7 @@ from app.core.kontroll_worklist_parent import (
     kontroll_entity_and_queue_sources,
     kontroll_queue_table,
 )
+from app.core.listen_spalten_aus_antwort import spalten_aus_antwort
 
 _COLS = [
     {"key": "id", "label": "ID", "sortable": True, "filterable": True, "width": 120},
@@ -129,7 +130,7 @@ def build_batch12_kontroll_screen(screen_id: str) -> dict[str, Any]:
             kontroll_queue_table(
                 table_key=queue_key,
                 label=title,
-                columns=list(_COLS),
+                columns=spalten_aus_antwort(screen_id, _COLS),
                 row_actions=row_actions,
             ),
         ],

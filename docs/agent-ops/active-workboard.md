@@ -27,7 +27,11 @@ TSE-04 (Expose des Nutzers 23.12.2026), Claude: Ein amtliches DSFinV-K-Pruefwerk
 
 Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).
 
-## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — zur CI-Abnahme, Claude (M4)
+## M4-PLATZHALTER-LISTEN-20261225 — zur CI-Abnahme, Claude (M4)
+
+34 Platzhalter-Listen (nur Kennung/Name/Status/Datum, Felder meist gar nicht in der Antwort) zeigen Spalten ihrer deklarierten Zeile: `app/core/listen_spalten_aus_antwort.py`, angewendet in `build_stamm_list_screen` und den Kontroll-Worklists Batch 12; Test `tests/test_listen_spalten_aus_antwort.py`. Darunter Hofliste der Waage (EW-01), Frachtauftraege (LO-05), Verladung (LO-07), Fahrer (LO-02), offene Posten, Zahlungslaeufe, Partien, Silozellen, Labor- und Qualitaetswerte. Platzhaltermasken laut Abnahmeblaettern: Ernte/Waage 37 -> 23, Lager 15 -> 13, Logistik 6 -> 4, Einkauf 1 -> 0. Systemweit bleiben 139 Platzhalter-Listen: 87 lesen ungetypte Endpunkte, 14 einen Endpunkt, den es nicht gibt, und ein Teil eine fachfremde Quelle (z. B. acht Futtermittel-Masken lesen HACCP-Plaene, Bestandskorrektur liest Bestaende) - diese bleiben bewusst Platzhalter, damit die Abnahme sie weiter zaehlt.
+
+## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — erledigt, Claude (M4, PR #521 gemergt 25.12.2026)
 
 EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung (`get_tenant_id`) statt aus Body und Pfad; abweichender `tenant_id` -> 403, Detail/Start/Abschluss/Loeschen filtern nach Mandant (fremd -> 404). Test `test_api_ernte_kampagne_trennt_mandanten` in `tests/test_process_kernel_wave9_domain.py` mit zwei Mandanten; Abnahmeblatt ernte-waage EW-12 ohne P1.
 
