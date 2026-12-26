@@ -14282,6 +14282,7 @@
             "app/services/kunden_merge.py",
             "app/services/kunden_unterlagen.py",
             "app/services/mcp_execution_service.py",
+            "app/services/nawaro_ernte.py",
             "app/services/o2c_chain_service.py",
             "app/services/portal_intelligence_service.py",
             "app/services/portal_lohndienst_service.py",
@@ -14295,6 +14296,7 @@
             "app/services/sales_posting_service.py",
             "app/services/spiegel_preise.py",
             "app/services/spiegel_uebernahme.py",
+            "app/services/streckengeschaeft_druck.py",
             "app/services/webshop_integration_service.py",
             "app/services/whatsapp_agent_service.py"
           ],
@@ -16924,6 +16926,7 @@
             "app/services/saatgut_aufzeichnungen.py",
             "app/services/saatgut_position.py",
             "app/services/sales_match_service.py",
+            "app/services/streckengeschaeft_druck.py",
             "app/services/warehouse_service.py"
           ],
           "written_by": [
@@ -20099,7 +20102,8 @@
             "app/services/rfq_service.py",
             "app/services/saatgut_aufzeichnungen.py",
             "app/services/spiegel_uebernahme.py",
-            "app/services/streckengeschaeft.py"
+            "app/services/streckengeschaeft.py",
+            "app/services/streckengeschaeft_druck.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
@@ -33253,6 +33257,7 @@
             "app/services/margenkontrolle.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
+            "app/services/nawaro_ernte.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/preisfindung_service.py",
@@ -35167,7 +35172,8 @@
             "id"
           ],
           "read_by": [
-            "app/infrastructure/models/l3c_models.py"
+            "app/infrastructure/models/l3c_models.py",
+            "app/services/nawaro_ernte.py"
           ]
         },
         "harvest_acceptances": {
@@ -35496,6 +35502,7 @@
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
+            "app/services/nawaro_ernte.py",
             "app/services/supply_chain_trace_service.py"
           ]
         },
@@ -37372,7 +37379,8 @@
             "id"
           ],
           "read_by": [
-            "app/infrastructure/models/l3c_models.py"
+            "app/infrastructure/models/l3c_models.py",
+            "app/services/nawaro_ernte.py"
           ]
         },
         "nawaro_raps_balances": {
@@ -41809,7 +41817,8 @@
             "app/core/tour_status.py",
             "app/services/frachtabrechnung.py",
             "app/services/logistics_disposition_service.py",
-            "app/services/streckengeschaeft.py"
+            "app/services/streckengeschaeft.py",
+            "app/services/streckengeschaeft_druck.py"
           ],
           "written_by": [
             "app/api/v1/command_handlers/logistics.py",

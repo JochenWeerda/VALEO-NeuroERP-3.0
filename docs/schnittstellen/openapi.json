@@ -60205,6 +60205,24 @@
         "title": "DropoffInfo",
         "type": "object"
       },
+      "DruckOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateiname",
+          "pdf"
+        ],
+        "title": "DruckOut",
+        "type": "object"
+      },
       "DruckauftragIn": {
         "additionalProperties": false,
         "properties": {
@@ -231337,6 +231355,143 @@
         ]
       }
     },
+    "/api/v1/agrar/nawaro/ernteerklaerung/{zeile_id}/druck": {
+      "get": {
+        "operationId": "ernteerklaerung_druck_api_v1_agrar_nawaro_ernteerklaerung__zeile_id__druck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zeile_id",
+            "required": true,
+            "schema": {
+              "title": "Zeile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ernteerklaerung eines Erzeugers als PDF (Zeile der Uebersicht: Erzeuger|Erntejahr|Artikel)",
+        "tags": [
+          "agrar",
+          "nawaro"
+        ]
+      }
+    },
+    "/api/v1/agrar/nawaro/lieferungen": {
+      "get": {
+        "operationId": "lieferungen_api_v1_agrar_nawaro_lieferungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "erzeuger",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erzeuger"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nachhaltige NaWaRo-Lieferungen (Ernteannahmen)",
+        "tags": [
+          "agrar",
+          "nawaro"
+        ]
+      }
+    },
     "/api/v1/agrar/nawaro/print-notifications": {
       "get": {
         "operationId": "list_print_notifications_api_v1_agrar_nawaro_print_notifications_get",
@@ -231557,6 +231712,54 @@
           }
         ],
         "summary": "Print notification aktualisieren",
+        "tags": [
+          "agrar",
+          "nawaro"
+        ]
+      }
+    },
+    "/api/v1/agrar/nawaro/print-notifications/{item_id}/druck": {
+      "get": {
+        "operationId": "mitteilung_druck_api_v1_agrar_nawaro_print_notifications__item_id__druck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Druckmitteilung ausfuehren: Erntemitteilung je Erzeuger als PDF",
         "tags": [
           "agrar",
           "nawaro"
@@ -231866,6 +232069,152 @@
           "agrar",
           "nawaro",
           "raps"
+        ]
+      }
+    },
+    "/api/v1/agrar/nawaro/uebersicht": {
+      "get": {
+        "operationId": "uebersicht_api_v1_agrar_nawaro_uebersicht_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "NaWaRo-Uebersicht je Erzeuger, Erntejahr, Artikel",
+        "tags": [
+          "agrar",
+          "nawaro"
+        ]
+      }
+    },
+    "/api/v1/agrar/nawaro/uebersicht/druck": {
+      "get": {
+        "operationId": "uebersicht_druck_api_v1_agrar_nawaro_uebersicht_druck_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "NaWaRo-Uebersicht als PDF",
+        "tags": [
+          "agrar",
+          "nawaro"
         ]
       }
     },
@@ -428898,6 +429247,87 @@
           }
         ],
         "summary": "Streckenakte: Belege, Positionen, Kennzahlen",
+        "tags": [
+          "Strecke - Streckengeschaefte"
+        ]
+      }
+    },
+    "/api/v1/strecke/geschaefte/{akte_id}/druck/{dokument}": {
+      "get": {
+        "description": "Lieferung und Rechnung durch den Belegdruck mit dessen Rechten (ohne Preisrecht ohne Preise); der\nFrachtauftrag aus der Akte. Schreibt nichts.",
+        "operationId": "druck_api_v1_strecke_geschaefte__akte_id__druck__dokument__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "akte_id",
+            "required": true,
+            "schema": {
+              "title": "Akte Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dokument",
+            "required": true,
+            "schema": {
+              "enum": [
+                "lieferung",
+                "rechnung",
+                "frachtauftrag"
+              ],
+              "title": "Dokument",
+              "type": "string"
+            }
+          },
+          {
+            "description": "bestimmter Beleg der Kette",
+            "in": "query",
+            "name": "beleg_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "bestimmter Beleg der Kette",
+              "title": "Beleg Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Streckendokument als PDF: Lieferung, Rechnung oder Frachtauftrag (KS-20)",
         "tags": [
           "Strecke - Streckengeschaefte"
         ]

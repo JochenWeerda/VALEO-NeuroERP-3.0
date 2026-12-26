@@ -307,15 +307,17 @@ prozesse:
     l3: Ernte-Abrechnung > Reiter NaWaRo, Checkbox "Nachhaltige Biomasse", NUTS-2-Code; Erntererklaerung drucken
     routen: [agrar/nawaro-erntemeldung, strecke/nawaro-ernterklaerung-drucken]
     rolle: ERNTE bzw. AGRAR (Schreiben)
-    nachweise: []
+    nachweise:
+      - tests/test_nawaro_ernte_pruefstand.py::test_lieferungen_uebersicht_und_ernteerklaerung
+      - tests/test_nawaro_ernte_pruefstand.py::test_druckmitteilung_je_erzeuger_im_debitorenbereich
     status: teilweise
     befund: >-
       Masken und Tabellen (NaWaRo-Druckmeldungen, Raps-Profile) bestehen, NUTS-2 wird aus der Postleitzahl abgeleitet
       (nur Mock-Unit-Test). Es gibt keinen Test, der Erntemeldung oder Erntererklaerung gegen die Datenbank prueft. Der
       EUDR-Chargenvertrag (test_eudr_chargenkennzeichnung_vertrag.py, PostgreSQL/HTTP) gehoert zur Compliance und deckt die
       NaWaRo-Erklaerung nicht ab.
+      Stand 26.12.2026 (KS-22): Druckmitteilung (Erntemeldung) und Ernteerklaerung sind gegen PostgreSQL geprueft - aus
+      den Annahmen mit Kennzeichen nachhaltige Biomasse und NUTS-2 der Annahme, Mengen aus dem Nettogewicht.
     luecken:
-      - text: NaWaRo-Erntemeldung und Erntererklaerung (Druck) ohne jeden Test gegen Datenbank oder HTTP
-        prio: P2
       - text: Verknuepfung der Nachhaltigkeitsangabe und des NUTS-2-Codes mit der Annahme (Reiter NaWaRo) nicht belegt
         prio: P2
