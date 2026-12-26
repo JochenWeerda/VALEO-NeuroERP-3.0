@@ -1,5 +1,8 @@
 """Domaenenabnahme (scripts/domaenen_abnahme.py): Pruefregeln und Aktualitaet der Abnahmeblaetter, ohne Datenbank."""
 import pytest
+import yaml
+
+import scripts.domaenen_abnahme as generator
 
 from scripts.domaenen_abnahme import Pruefung, ist_platzhalter, main, pruefe_prozess
 
@@ -82,3 +85,26 @@ def test_unbekannte_route_fehlender_nachweis_falscher_status_und_luecke_ohne_pri
     assert "Route 'gibt/es/nicht' nicht im Masken-Inventar" in text
     assert "Nachweis 'tests/fehlt.py::test_x' existiert nicht" in text
     assert "Luecke ohne Prioritaet" in text
+
+
+def test_ungueltige_evidenz_ueberschreibt_keine_abnahmeblaetter(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(generator, "ROOT", tmp_path)
+    monkeypatch.setattr(generator, "BLAETTER", tmp_path)
+    monkeypatch.setattr(generator, "ROLLEN_RATSCHE", tmp_path / "rollen.json")
+    monkeypatch.setattr(generator, "erhebe", lambda: {"routen": {}, "definitionen": {}, "aktionen": []})
+    (tmp_path / "rollen.json").write_text('{"wege": []}', encoding="utf-8")
+    (tmp_path / "verkauf.yaml").write_text(yaml.safe_dump({
+        "id": "verkauf",
+        "titel": "Verkauf",
+        "prozesse": [{"id": "VK-01", "name": "Auftrag", "status": "abgenommen"}],
+    }), encoding="utf-8")
+    (tmp_path / "crm.yaml").write_text("id: crm\ntitel: CRM\n", encoding="utf-8")
+    existing = {tmp_path / "verkauf.md": "Bisheriges Blatt", tmp_path / "README.md": "Bisherige Übersicht"}
+    for path, content in existing.items():
+        path.write_text(content, encoding="utf-8")
+
+    assert main([]) == 1
+    assert "VK-01: abgenommen ohne Nachweis" in capsys.readouterr().out
+    for path, content in existing.items():
+        assert path.read_text(encoding="utf-8") == content
+    assert not (tmp_path / "crm.md").exists()
