@@ -19,6 +19,7 @@ sys.path.insert(0, str(SCRIPTS))
 from architecture_impact_map import (  # noqa: E402
     KNOWN_REGISTER_IDS,
     ImpactMapError,
+    _normalize_path,
     load_map,
     match_paths,
 )
@@ -245,3 +246,16 @@ def test_match_paths_to_dict_keys():
 def test_list_screen_changes_check_mcp_action_map():
     report = match_paths(["app/core/screen_definitions_listen.py"], map_path=MAP_PATH)
     assert "python scripts/generate_mcp_mask_action_map.py --check" in report.checks_dbfree
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (".github/workflows/ci.yml", ".github/workflows/ci.yml"),
+        (".env.example", ".env.example"),
+        ("./app/main.py", "app/main.py"),
+        ("././app/main.py", "app/main.py"),
+        (r"app\core\x.py", "app/core/x.py"),
+    ],
+)
+def test_normalize_keeps_leading_dot_segments(raw: str, expected: str):
+    assert _normalize_path(raw) == expected
+

@@ -79,6 +79,13 @@ Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `stre
 KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
 Uebersicht, Ernteerklaerung und Druckmitteilung aus den nachhaltigen Ernteannahmen (`app/services/nawaro_ernte.py`).
 
+## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
+  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
+  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
+  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
+
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 
 KS-02 (P1): `kontrakte/positionen` als Kontraktvergleich EK/VK je Artikel (`/kontrakte/positionen/artikel`), Preis
