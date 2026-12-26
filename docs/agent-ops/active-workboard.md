@@ -11,6 +11,19 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
+  `ers_invoices`, `ers_suppliers`, `invoice_verification` entfernt - Wege entfernt mit #543/#546/#547, kein Leser mehr;
+  Abbruch bei Produktivmarke (geprueft mit nachgestellter Tabelle in zurueckgerollter Transaktion). Rueckweg legt sie
+  leer mit RLS wieder an. Tabellenkatalog, RLS-Inventar, Schemaregeln, RLS-Test Einkauf nachgezogen.
+
+## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
+  Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
+  Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
+- `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
 ## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
@@ -79,6 +92,13 @@ Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `stre
 KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
 Uebersicht, Ernteerklaerung und Druckmitteilung aus den nachhaltigen Ernteannahmen (`app/services/nawaro_ernte.py`).
 
+## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
+  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
+  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
+  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
+
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 
 KS-02 (P1): `kontrakte/positionen` als Kontraktvergleich EK/VK je Artikel (`/kontrakte/positionen/artikel`), Preis
@@ -95,6 +115,13 @@ Zweitwiegung je Zeile (`app/core/hofliste_offene_wiegungen.py`: Tara/Brutto, Net
 gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstandwechsel am Mischfutterauftrag ueber
 `wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`). EK-05 (P1):
 Sammelrechnung aus mehreren Wareneingaengen belegt; Drei-Wege-Abgleich zaehlte sie doppelt (behoben).
+
+## M4-STEUERSATZ-OHNE-SCHLUESSEL-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `DocflowService._schluessel_aus_zuordnung`: ein mitgegebener Satz ohne Steuerschluessel ueberging die freigegebene
+  Zuordnung (per API angelegte Positionen behielten 0 %; eine ig. Lieferung mit 19 % ging still durch). Jetzt schlaegt
+  die Zuordnung auch dann den Schluessel vor; 0 % gilt als leer (Satz aus dem Schluessel), ein anderer Satz wird gegen den
+  Schluessel geprueft (Widerspruch = Fehler). Test in `tests/test_steuerzuordnungen.py`.
 
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
