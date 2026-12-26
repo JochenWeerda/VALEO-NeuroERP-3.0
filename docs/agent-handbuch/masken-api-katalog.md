@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (851 Masken).
+> Generiert aus `app/core/screen_definitions.py` (852 Masken).
 
 ## Übersicht
 
@@ -685,6 +685,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `management/executive-dashboard` | Executive Dashboard | management | niedrig | — | `GET /api/v1/masks/management/executive-dashboard/agent-contract` |
 | `mobile/scanner` | Scanner | mobile | niedrig | — | `GET /api/v1/masks/mobile/scanner/agent-contract` |
 | `nachhaltigkeit/eudr-compliance` | Eudr compliance | nachhaltigkeit | niedrig | — | `GET /api/v1/masks/nachhaltigkeit/eudr-compliance/agent-contract` |
+| `nawaro/mitteilung-drucken` | NaWaRo-Mitteilung drucken | agrar | niedrig | — | `GET /api/v1/masks/nawaro/mitteilung-drucken/agent-contract` |
 | `nawaro/raps-profil` | Raps-Profile | agrar | niedrig | — | `GET /api/v1/masks/nawaro/raps-profil/agent-contract` |
 | `personal/bewerbung-einwilligung` | Einwilligung zur Aufbewahrung | hr | mittel | — | `GET /api/v1/masks/personal/bewerbung-einwilligung/agent-contract` |
 | `personal/bewerbungen` | Bewerbungen | hr | niedrig | — | `GET /api/v1/masks/personal/bewerbungen/agent-contract` |
@@ -791,10 +792,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `strecke/dokumente-drucken` | Strecken-Dokumente drucken | logistics | niedrig | — | `GET /api/v1/masks/strecke/dokumente-drucken/agent-contract` |
 | `strecke/geschaefte` | Streckengeschäfte | logistics | niedrig | — | `GET /api/v1/masks/strecke/geschaefte/agent-contract` |
 | `strecke/menu` | Streckengeschäft | logistics | niedrig | — | `GET /api/v1/masks/strecke/menu/agent-contract` |
-| `strecke/nawaro-ernterklaerung-drucken` | NaWaRo-Ernterklärung drucken | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-ernterklaerung-drucken/agent-contract` |
+| `strecke/nawaro-ernterklaerung-drucken` | NaWaRo-Ernteerklärung drucken | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-ernterklaerung-drucken/agent-contract` |
 | `strecke/nawaro-lieferungen` | NaWaRo-Lieferungen | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-lieferungen/agent-contract` |
 | `strecke/nawaro-uebersicht` | NaWaRo | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-uebersicht/agent-contract` |
-| `strecke/nawaro-uebersicht-drucken` | Nawaro uebersicht drucken | strecke | niedrig | — | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/agent-contract` |
+| `strecke/nawaro-uebersicht-drucken` | NaWaRo-Übersicht drucken | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/agent-contract` |
 | `strecke/nawaro-vertraege-pruefen` | NaWaRo-Vertraege pruefen | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-vertraege-pruefen/agent-contract` |
 | `strecke/qualitaets-abweichung` | Qualitätsabweichung | qualitaet | niedrig | — | `GET /api/v1/masks/strecke/qualitaets-abweichung/agent-contract` |
 | `strecke/speditionen-fracht-preise` | Speditionen fracht preise | strecke | niedrig | — | `GET /api/v1/masks/strecke/speditionen-fracht-preise/agent-contract` |
@@ -7772,6 +7773,44 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `nawaro/mitteilung-drucken` — NaWaRo-Mitteilung drucken
+
+**Zweck:** Die Erntemitteilung je Erzeuger aus einem gespeicherten Druckauftrag erzeugen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/nawaro/mitteilung-drucken/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/nawaro/mitteilung-drucken/agent-contract` |
+| Readiness | `GET /api/v1/masks/nawaro/mitteilung-drucken/readiness` |
+| Rollout-Route | `/mask-rollout/nawaro__mitteilung-drucken/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/agrar/nawaro/print-notifications`
+
+**MCP-Tools (Domäne):**
+
+- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
+- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
+- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
+- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Drucke die Raps-Mitteilung 2026 fuer die Debitoren 10000 bis 19999.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `nawaro/raps-profil` — Raps-Profile
 
 **Zweck:** Rapsprofile pruefen: Ertrag, Verwendung und Treibhausgaswert je Erntejahr.
@@ -7892,9 +7931,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `strecke/nawaro-ernterklaerung-drucken` — NaWaRo-Ernterklärung drucken
+### `strecke/nawaro-ernterklaerung-drucken` — NaWaRo-Ernteerklärung drucken
 
-**Zweck:** Die Ernterklaerung ueber den NaWaRo-Mitteilungsdruck ausgeben.
+**Zweck:** Je Erzeuger und Erntejahr die Ernteerklaerung zur nachhaltigen Biomasse drucken.
 
 | | |
 |---|---|
@@ -7903,6 +7942,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | Readiness | `GET /api/v1/masks/strecke/nawaro-ernterklaerung-drucken/readiness` |
 | Rollout-Route | `/mask-rollout/strecke__nawaro-ernterklaerung-drucken/:entityId` |
 | Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/agrar/nawaro/uebersicht`
 
 **MCP-Tools (Domäne):**
 
@@ -7916,13 +7959,19 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Oeffne NaWaRo-Ernterklärung drucken.
+- Wie viel nachhaltigen Raps hat Erzeuger 10001 2026 geliefert?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
 ### `strecke/nawaro-lieferungen` — NaWaRo-Lieferungen
 
-**Zweck:** NaWaRo-Lieferungen nach Streckennummer, Datum, Typ und Status suchen.
+**Zweck:** Nachhaltig angenommene NaWaRo-Lieferungen mit Herkunft und Nettogewicht finden.
 
 | | |
 |---|---|
@@ -7934,7 +7983,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/tours`
+- `list` → `/api/v1/agrar/nawaro/lieferungen`
 
 **MCP-Tools (Domäne):**
 
@@ -7948,13 +7997,19 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche NaWaRo-Lieferungen sind noch geplant?
+- Welche nachhaltigen Rapslieferungen kamen 2026 aus DE94?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
 ### `strecke/nawaro-uebersicht` — NaWaRo
 
-**Zweck:** Von NaWaRo in Lieferungen, Vertragspruefung und Ernteerklaerung springen.
+**Zweck:** Nachhaltig angenommene NaWaRo-Mengen je Erzeuger, Erntejahr und Artikel sehen.
 
 | | |
 |---|---|
@@ -7964,6 +8019,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | Rollout-Route | `/mask-rollout/strecke__nawaro-uebersicht/:entityId` |
 | Adapter | `native` (temporary=nein) |
 
+**Data Sources:**
+
+- `list` → `/api/v1/agrar/nawaro/uebersicht`
+
 **MCP-Tools (Domäne):**
 
 - `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
@@ -7976,7 +8035,52 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Oeffne NaWaRo.
+- Wie viel nachhaltigen Raps hat Erzeuger 10001 2026 geliefert?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `strecke/nawaro-uebersicht-drucken` — NaWaRo-Übersicht drucken
+
+**Zweck:** Die NaWaRo-Uebersicht eines Erntejahres als PDF drucken.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/agent-contract` |
+| Readiness | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/readiness` |
+| Rollout-Route | `/mask-rollout/strecke__nawaro-uebersicht-drucken/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/agrar/nawaro/uebersicht`
+
+**MCP-Tools (Domäne):**
+
+- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
+- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
+- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
+- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Wie viel nachhaltigen Raps hat Erzeuger 10001 2026 geliefert?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `drucken` | Übersicht drucken | safe | nein | `—` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
@@ -23274,7 +23378,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `strecke/dokumente-drucken` — Strecken-Dokumente drucken
 
-**Zweck:** Fracht, Paket, Versand-Avis und Produktion zum Druck oeffnen.
+**Zweck:** Je Strecke Lieferschein, Rechnung und Frachtauftrag an die Spedition als PDF erzeugen.
 
 | | |
 |---|---|
@@ -23283,6 +23387,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | Readiness | `GET /api/v1/masks/strecke/dokumente-drucken/readiness` |
 | Rollout-Route | `/mask-rollout/strecke__dokumente-drucken/:entityId` |
 | Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/strecke/geschaefte`
 
 **MCP-Tools (Domäne):**
 
@@ -23296,7 +23404,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Oeffne Strecken-Dokumente drucken.
+- Welche Strecken haben eine negative Marge?
+- Zeige die Strecke zu Auftrag SO-1001.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
@@ -28077,35 +28192,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 ---
 
 ## Domäne: strecke
-
-### `strecke/nawaro-uebersicht-drucken` — Nawaro uebersicht drucken
-
-**Zweck:** Nawaro uebersicht drucken mandantensicher als Cockpit bereitstellen.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/agent-contract` |
-| Readiness | `GET /api/v1/masks/strecke/nawaro-uebersicht-drucken/readiness` |
-| Rollout-Route | `/mask-rollout/strecke__nawaro-uebersicht-drucken/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/strecke/speditionen/frachttarife`
-
-**Beispiel-Prompts:**
-
-- Zeige Nawaro uebersicht drucken.
-- Aktualisiere die Kennzahlen.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `refresh` | Aktualisieren | safe | nein | `—` |
-
----
 
 ### `strecke/speditionen-fracht-preise` — Speditionen fracht preise
 

@@ -3,7 +3,7 @@
 Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](kontrakte-strecke.yaml); nicht von Hand bearbeiten.
 
 - Reifematrix: D11; L3-Referenz: `l3-stammdaten-referenz`
-- Prozesse: 23 — abgenommen 2, teilweise 20, fehlt 1; hoechste offene Luecke: P1
+- Prozesse: 23 — abgenommen 2, teilweise 21, fehlt 0; hoechste offene Luecke: P2
 - Erhoben: 2026-11-23 von Cursor
 
 ## Prozessliste (L3-Referenz)
@@ -29,9 +29,9 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](
 | KS-17 | Margenueberwachung der Strecke (Deckungsbeitrag, Rest, Fracht Soll/Ist) | Liste Streckengeschaefte, Summenzeile EK-Betrag, VK-Betrag, Fracht Soll/Ist, DB (Deckungsbeitrag), kalk. VK, Rest-Menge, Rest-Wert, geplante Menge EK/VK | `strecke/streckengeschaefte` (studio_versioniert)<br>`strecke/vorlaeufige-streckengeschaefte` (studio_versioniert) | LOGISTIK/CONTROLLING lesen | `tests/test_streckengeschaeft_pruefstand.py::test_strecke_traegt_eine_nummer_ueber_die_ganze_kette_und_ueberwacht_die_marge`<br>`tests/test_streckengeschaeft_pruefstand.py::test_fracht_ist_aus_den_spediteur_belegen_der_tour` | teilweise |
 | KS-18 | Streckendisposition und vorlaeufige Streckengeschaefte | Disposition der Strecken (Lkw, Verladedatum, Be-/Entladestelle) | `strecke/disposition` (studio_versioniert)<br>`strecke/vorlaeufige-streckengeschaefte` (studio_versioniert) | LOGISTIK | — | teilweise |
 | KS-19 | Fracht der Strecke (Speditionen, Frachttarife) | Strecken-Spalten Sped.-Nr., Fracht-Art, Sped.-Preis, Fracht Soll/Ist | `strecke/speditionen-fracht-preise` (studio_versioniert, **Platzhalter**) | LOGISTIK; Mandantengrenze der Tarife | `tests/test_rls_domain_ops_teil2.py::test_frachttarife_und_rahmenvertraege_im_eigenen_mandanten` | teilweise |
-| KS-20 | Streckendokumente drucken (Lieferung, Rechnung, Frachtauftrag der Strecke) | Strecke Reiter LIEFERUNG/RECHNUNG und Druck der Streckenbelege | `strecke/dokumente-drucken` (studio_versioniert)<br>`strecke/menu` (studio_versioniert) | LOGISTIK | — | fehlt |
+| KS-20 | Streckendokumente drucken (Lieferung, Rechnung, Frachtauftrag der Strecke) | Strecke Reiter LIEFERUNG/RECHNUNG und Druck der Streckenbelege | `strecke/dokumente-drucken` (studio_versioniert)<br>`strecke/menu` (studio_versioniert)<br>`strecke/streckengeschaefte` (studio_versioniert) | LOGISTIK | `tests/test_streckendruck_pruefstand.py::test_streckendokumente_der_kette_und_frachtauftrag` | teilweise |
 | KS-21 | NaWaRo-Vertragsblatt und Flaechenblatt | Stammdaten > Weitere > NaWaRo (nachwachsende Rohstoffe), Felder Nachhaltige Biomasse | `nawaro/vertraege` (studio_versioniert)<br>`nawaro/anbauflaechen` (studio_versioniert)<br>`agrar/nawaro-kaskade` (studio_versioniert)<br>`strecke/nawaro-vertraege-pruefen` (studio_versioniert) | AGRAR (Schreibrecht); Mandantengrenze | — | teilweise |
-| KS-22 | NaWaRo-Erntemitteilung, Ernteerklaerung und Uebersicht drucken | NaWaRo-Untermenue (Mitteilungen, Uebersicht, Ernteerklaerung) | `agrar/nawaro-erntemeldung` (studio_versioniert)<br>`nawaro/mitteilung-drucken` (screen_definition)<br>`strecke/nawaro-ernterklaerung-drucken` (studio_versioniert)<br>`strecke/nawaro-uebersicht` (studio_versioniert)<br>`strecke/nawaro-uebersicht-drucken` (studio_versioniert)<br>`strecke/nawaro-lieferungen` (studio_versioniert) | AGRAR (Schreibrecht) | `tests/test_rls_domain_inventory.py::test_mandantengrenze_je_tabelle` | teilweise |
+| KS-22 | NaWaRo-Erntemitteilung, Ernteerklaerung und Uebersicht drucken | NaWaRo-Untermenue (Mitteilungen, Uebersicht, Ernteerklaerung) | `agrar/nawaro-erntemeldung` (studio_versioniert)<br>`nawaro/mitteilung-drucken` (studio_versioniert)<br>`strecke/nawaro-ernterklaerung-drucken` (studio_versioniert)<br>`strecke/nawaro-uebersicht` (studio_versioniert)<br>`strecke/nawaro-uebersicht-drucken` (studio_versioniert)<br>`strecke/nawaro-lieferungen` (studio_versioniert) | AGRAR (Schreibrecht) | `tests/test_rls_domain_inventory.py::test_mandantengrenze_je_tabelle`<br>`tests/test_nawaro_ernte_pruefstand.py::test_lieferungen_uebersicht_und_ernteerklaerung`<br>`tests/test_nawaro_ernte_pruefstand.py::test_druckmitteilung_je_erzeuger_im_debitorenbereich` | teilweise |
 | KS-23 | Raps-Profil (Nachhaltige Biomasse, THG) | Artikel LH Block Nachhaltige Biomasse und NaWaRo Enderzeugnis | `nawaro/raps-profil` (studio_versioniert) | AGRAR (Schreibrecht) | `tests/test_rls_domain_inventory.py::test_kein_verweis_auf_fremden_eltern` | teilweise |
 
 ## Befunde je Prozess
@@ -55,17 +55,15 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](
 - **KS-17 Margenueberwachung der Strecke (Deckungsbeitrag, Rest, Fracht Soll/Ist):** Keine Route, kein Endpunkt, keine Spalte: Streckengeschaeft kennt keine Verkaufsseite, daher gibt es keinen Deckungsbeitrag, keine Rest-Menge und keinen Rest-Wert, keine kalkulatorische Gegenueberstellung und keine Fracht Soll/Ist. L3 rechnet Einkaufs- und Verkaufsseite parallel und zeigt die Marge live. Der Spread EK/VK der Kontraktposition (KS-02) ersetzt das nicht. Stand 26.12.2026 (KS-17): Masken strecke/geschaefte (Streckengeschaefte) und strecke/vorlaeufig (nicht endgueltig abgerechnet; zeigte bis dahin Touren). Je Strecke EK- und VK-Betrag, Deckungsbeitrag aus dem Rohertrag je Vorgang (erwartet, vorlaeufig, endgueltig), Rest-Menge und Rest-Wert der Verkaufsseite, Fracht Soll (Akte) gegen Fracht Ist (Spediteur-Belege der Tour aus LO-10, ohne Stornos), Deckungsbeitrag nach Fracht und Warnungen bei negativem Deckungsbeitrag nach Fracht, Fracht Ist ueber Soll und offener Klaerung; Filter nur_negativ, Summenzeile.
 - **KS-18 Streckendisposition und vorlaeufige Streckengeschaefte:** strecke/disposition und strecke/vorlaeufige-streckengeschaefte lesen /api/v1/tours, also Touren, nicht Streckengeschaefte; strecke/disposition hat die Aktionen neu und loeschen ohne deklarierte Serverwirkung. Die Zielort-/Fahrtpositionslogik (test_strecke_zielort) ist reine Logik und zaehlt nicht. Ein vorlaeufiges Streckengeschaeft als Stand der Strecke gibt es im Modell nicht.
 - **KS-19 Fracht der Strecke (Speditionen, Frachttarife):** Frachttarife (PLZ von/bis, Spediteur, Preis EUR/t) sind je Mandant getrennt (RLS, Fremdmandant 404). Die Maske strecke/speditionen-fracht-preise ist eine generische Platzhaltermaske (nur Kennung, Name, Status, Datum und CSV-Export): PLZ-Bereich, Spediteur und Preis sind nicht sichtbar. Eine Frachtberechnung gegen eine Strecke (Soll) und die Istfracht fehlen.
-- **KS-20 Streckendokumente drucken (Lieferung, Rechnung, Frachtauftrag der Strecke):** strecke/dokumente-drucken und strecke/menu sind leere Cockpits ohne Datenquelle und ohne Aktion. Ein Druck der Streckenbelege (Lieferschein/Rechnung/Frachtauftrag aus der Strecke) ist weder in den Masken noch am Endpunkt vorhanden.
+- **KS-20 Streckendokumente drucken (Lieferung, Rechnung, Frachtauftrag der Strecke):** strecke/dokumente-drucken und strecke/menu sind leere Cockpits ohne Datenquelle und ohne Aktion. Ein Druck der Streckenbelege (Lieferschein/Rechnung/Frachtauftrag aus der Strecke) ist weder in den Masken noch am Endpunkt vorhanden. Stand 26.12.2026 (KS-20): strecke/dokumente-drucken ist die Liste der Streckengeschaefte mit drei Druckaktionen je Strecke (GET /strecke/geschaefte/{id}/druck/{lieferung\|rechnung\|frachtauftrag}). Lieferschein und Rechnung sind die Belege der Kette (Kundenlieferschein, Ausgangsrechnung) und gehen durch den gemeinsamen Belegdruck mit dessen Rechten (ohne Preisrecht ohne Preise); fehlt der Beleg, 409 mit Hinweis. Der Frachtauftrag an die Spedition entsteht aus der Akte (Belade-/Entladestelle, sonst Lieferant/Kunde, Gut und Menge aus dem Auftrag, Fracht Soll) und braucht eine Spedition. Erzeugt werden die Belege in der Kette (Streckenbestellung, Bestaetigung, Umwandlung), nicht im Druck.
 - **KS-21 NaWaRo-Vertragsblatt und Flaechenblatt:** Endpunkte fuer Vertragsblaetter (/agrar/nawaro/contract-sheets) und Flaechenblaetter (area-sheets) bestehen mit Schreibrecht AGRAR; die Listenmasken lesen sie. Es gibt keinen Test dieser Wege gegen PostgreSQL (die RLS-Tests decken nawaro_print_notifications und nawaro_raps_profiles ab, nicht die Blaetter). strecke/nawaro-vertraege-pruefen hat die nicht deklarierte Aktion open_source. Die Listen zeigen nur Kennung, Name, Status, Datum; Anlegen und Bearbeiten ist in den Masken nicht moeglich.
-- **KS-22 NaWaRo-Erntemitteilung, Ernteerklaerung und Uebersicht drucken:** Nur die Mandantengrenze von nawaro_print_notifications ist gegen PostgreSQL geprueft. Von den Masken liest allein agrar/nawaro-erntemeldung die Druckmitteilungen. strecke/nawaro-ernterklaerung-drucken und strecke/nawaro-uebersicht sind leere Cockpits; strecke/nawaro-uebersicht-drucken liest die Frachttarife und strecke/nawaro-lieferungen die Touren, also fachfremde Daten; nawaro/mitteilung-drucken hat keine eigene Maskendefinition.
+- **KS-22 NaWaRo-Erntemitteilung, Ernteerklaerung und Uebersicht drucken:** Nur die Mandantengrenze von nawaro_print_notifications ist gegen PostgreSQL geprueft. Von den Masken liest allein agrar/nawaro-erntemeldung die Druckmitteilungen. strecke/nawaro-ernterklaerung-drucken und strecke/nawaro-uebersicht sind leere Cockpits; strecke/nawaro-uebersicht-drucken liest die Frachttarife und strecke/nawaro-lieferungen die Touren, also fachfremde Daten; nawaro/mitteilung-drucken hat keine eigene Maskendefinition. Stand 26.12.2026 (KS-22): Quelle sind die Ernteannahmen mit Kennzeichen nachhaltige Biomasse (Erzeuger, Artikel, Lieferdatum = Erntejahr, Herkunft NUTS-2, Nettogewicht Position 65 in dt; ohne stornierte). strecke/nawaro-lieferungen zeigt sie je Annahme (statt Touren), strecke/nawaro-uebersicht je Erzeuger, Erntejahr und Artikel (statt leerem Cockpit), strecke/nawaro-uebersicht-drucken druckt die Uebersicht als PDF (statt Frachttarife), strecke/nawaro-ernterklaerung-drucken die Ernteerklaerung je Erzeuger und Erntejahr - als Vorlage zur Selbsterklaerung; Wortlaut und Pflichtangaben gibt das Zertifizierungssystem vor (REDcert/ISCC). nawaro/mitteilung-drucken hat eine eigene Maske und fuehrt die gespeicherte Druckmitteilung aus: je Erzeuger im Debitorenbereich eine Erntemitteilung mit Kopien in einem PDF.
 - **KS-23 Raps-Profil (Nachhaltige Biomasse, THG):** Die Maske liest /agrar/nawaro/raps-profiles (Ertrag, Verwendungsanteile, THG gCO2eq/MJ) mit CSV-Export; nawaro_raps_profiles ist in den RLS-Verweistests des Artikelbereichs enthalten (kein Verweis auf fremde Artikel). Anlage, Ableitung aus dem Betrieb (derive-from-ops) und die Berechnung der Anteile sind nicht belegt.
 
 ## Luecken
 
 | Prio | Prozess | Luecke | Eintrag |
 |---|---|---|---|
-| P1 | KS-20 | Druck und Erzeugung der Streckenbelege (Lieferung, Rechnung, Frachtauftrag) aus dem Streckengeschaeft fehlt; Masken sind leere Huellen | — |
-| P1 | KS-22 | NaWaRo-Uebersicht, Ernteerklaerung und Lieferungen zeigen leere Huellen oder fachfremde Daten (Frachttarife, Touren); Druckweg der Mitteilung nicht lauffaehig belegt | — |
 | P2 | KS-01 | Anlageweg POST /kontrakte (Nummernkreis, 409 bei Dublette, Rolle, Mandant) als Integrationstest gegen PostgreSQL fehlt | — |
 | P2 | KS-02 | Spread-Berechnung (kontrakt_position_service) ohne Integrationstest gegen PostgreSQL | — |
 | P2 | KS-03 | Browserkette Kontraktliste mit echtem Backend und Testkontrakt (Filter, Ansichtswechsel, Oeffnen) fehlt | — |
@@ -95,14 +93,16 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](
 | P2 | KS-18 | Dispositionsmasken der Strecke zeigen Touren statt Streckengeschaefte; Zuordnung Strecke zu Lkw/Verladetermin fehlt | — |
 | P2 | KS-18 | Aktionen neu und loeschen in strecke/disposition ohne deklarierte Serverwirkung | — |
 | P2 | KS-19 | Frachttarif-Maske als Platzhalter (keine PLZ, kein Spediteur, kein Preis); Fracht Soll aus dem Tarif und Fracht Ist je Strecke fehlen | — |
+| P2 | KS-20 | Browserabnahme der drei Druckaktionen gegen echtes Backend fehlt | — |
 | P2 | KS-21 | Vertrags- und Flaechenblaetter lassen sich in der Oberflaeche nicht anlegen oder pruefen; Wege ohne Integrationstest | — |
-| P2 | KS-22 | Druckmitteilung (print-notifications) Anlage, Aenderung und Druck ohne Integrationstest ueber die Mandantengrenze hinaus | — |
+| P2 | KS-22 | Wortlaut der Ernteerklaerung mit dem Zertifizierungssystem des Mandanten (REDcert/ISCC) abgleichen; bis dahin Vorlage | — |
+| P2 | KS-22 | Browserabnahme der NaWaRo-Masken und Drucke gegen echtes Backend fehlt | — |
 | P2 | KS-23 | Raps-Profil anlegen und aus Betriebsdaten ableiten (derive-from-ops) mit Pruefung der Anteilssumme ohne Integrationstest; Maske nur Liste mit Export | — |
 | P3 | KS-10 | Loeschnummer/Loeschprotokoll wie im L3-Menue nicht vorhanden oder nicht belegt | — |
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: contracts, kontrakte, nawaro, strecke, vertrag. Routen: 33 — screen_definition 2, studio_versioniert 31.
+Bereiche im Inventar: contracts, kontrakte, nawaro, strecke, vertrag. Routen: 33 — screen_definition 1, studio_versioniert 32.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 3:
 
@@ -110,7 +110,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 3:
 - `strecke/speditionen-fracht-preise` — Speditionen fracht preise
 - `vertrag/rahmenvertraege` — Rahmenvertraege
 
-Aktionen der Domaenenmasken: 80, davon serverwirksam 38; ohne CLI 1; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 83, davon serverwirksam 38; ohne CLI 1; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

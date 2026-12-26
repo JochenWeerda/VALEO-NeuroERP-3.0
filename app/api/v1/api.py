@@ -1420,6 +1420,8 @@ api_router.include_router(
     prefix="/agrar/nawaro",
     tags=["agrar", "nawaro", "raps"]
 )
+from app.api.v1.endpoints import nawaro_ernte  # noqa: E402
+api_router.include_router(nawaro_ernte.router)  # KS-22 NaWaRo-Lieferungen, Uebersicht, Drucke
 
 # Kundenportal: Zuordnung Anmeldung -> Kundenkonto (TENANT-DOC-001)
 from app.api.v1.endpoints import portal_kundenzugaenge  # noqa: E402
