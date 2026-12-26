@@ -197,7 +197,7 @@ async def list_transfers(
 ):
     q = db.query(WarehouseTransfer).filter(WarehouseTransfer.tenant_id == tenant_id)
     total = q.count()
-    items = q.order_by(WarehouseTransfer.transfer_number.desc()).offset(skip).limit(limit).all()
+    items = q.offset(skip).limit(limit).all()
     page = (skip // limit) + 1
     pages = max((total + limit - 1) // limit, 1)
     lager_ids = {i.from_warehouse_id for i in items} | {i.to_warehouse_id for i in items}
