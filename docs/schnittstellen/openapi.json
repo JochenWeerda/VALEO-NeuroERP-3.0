@@ -304833,7 +304833,7 @@
     },
     "/api/v1/einkauf/kpis": {
       "get": {
-        "description": "Einkaufs-KPIs berechnen.\n\nBestellkennzahlen aus DocFlow; nur die Preisabweichung haengt an der Rechnungspruefung.",
+        "description": "Einkaufs-KPIs berechnen.\n\nBestellkennzahlen aus DocFlow; die Preisabweichung aus den gespeicherten Ergebnissen des Drei-Wege-Abgleichs.",
         "operationId": "get_kpis_api_v1_einkauf_kpis_get",
         "parameters": [
           {
