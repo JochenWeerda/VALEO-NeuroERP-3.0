@@ -31,6 +31,8 @@ LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrech
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
 gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+KS-14/KS-17 (P1): Streckenakte `domain_logistics.streckengeschaefte` (STR-JJJJ-NNNN ueber die ganze Kette,
+Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `strecke/geschaefte` + `strecke/vorlaeufig`.
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 

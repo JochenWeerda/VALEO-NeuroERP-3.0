@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1145
-    screens_with_actions: 509
+    actions: 1149
+    screens_with_actions: 511
     domains: 53
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 617
-  mask_mutations_considered: 552
+  mask_actions_considered: 619
+  mask_mutations_considered: 554
   by_coverage:
     blocked_human_only: 224
-    blocked_unreleased: 283
+    blocked_unreleased: 285
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -6196,6 +6196,26 @@ mappings:
   action_key: neu
   label: Neue Strecke
   command_endpoint: /api/v1/tours
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:strecke/geschaefte:festlegen
+  mask: strecke/geschaefte
+  domain: logistics
+  action_key: festlegen
+  label: Strecke festlegen
+  command_endpoint: /api/v1/strecke/geschaefte/{entity_id}/festlegen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:strecke/vorlaeufig:festlegen
+  mask: strecke/vorlaeufig
+  domain: logistics
+  action_key: festlegen
+  label: Strecke festlegen
+  command_endpoint: /api/v1/strecke/geschaefte/{entity_id}/festlegen
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

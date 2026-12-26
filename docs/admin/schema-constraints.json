@@ -15910,6 +15910,54 @@
     ]
    ]
   },
+  "domain_logistics.streckengeschaefte": {
+   "regeln": [
+    [
+     "check",
+     "ck_streckengeschaefte_fracht_soll",
+     "CHECK ((fracht_soll_eur >= (0)::numeric))"
+    ],
+    [
+     "eindeutig",
+     "uq_streckengeschaefte_auftrag",
+     "UNIQUE (tenant_id, auftrag_id)"
+    ],
+    [
+     "eindeutig",
+     "uq_streckengeschaefte_nummer",
+     "UNIQUE (tenant_id, nummer)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_streckengeschaefte_auftrag_id_tenant",
+     "FOREIGN KEY (auftrag_id, tenant_id) REFERENCES domain_docflow.document_headers(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_streckengeschaefte_tour_id_tenant",
+     "FOREIGN KEY (tour_id, tenant_id) REFERENCES domain_logistics.tours(id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "pk_streckengeschaefte",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "pk_streckengeschaefte",
+     "CREATE UNIQUE INDEX pk_streckengeschaefte ON domain_logistics.streckengeschaefte USING btree (id)"
+    ],
+    [
+     "uq_streckengeschaefte_auftrag",
+     "CREATE UNIQUE INDEX uq_streckengeschaefte_auftrag ON domain_logistics.streckengeschaefte USING btree (tenant_id, auftrag_id)"
+    ],
+    [
+     "uq_streckengeschaefte_nummer",
+     "CREATE UNIQUE INDEX uq_streckengeschaefte_nummer ON domain_logistics.streckengeschaefte USING btree (tenant_id, nummer)"
+    ]
+   ]
+  },
   "domain_logistics.tour_disposition_checks": {
    "regeln": [
     [

@@ -23777,6 +23777,40 @@
       ]
     },
     {
+      "mask_id": "strecke/geschaefte",
+      "title": "Streckengeschäfte",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/strecke__geschaefte/:entityId",
+      "agent_contract_url": "/api/v1/masks/strecke/geschaefte/agent-contract",
+      "screen_definition_url": "/api/v1/masks/strecke/geschaefte/screen-definition",
+      "readiness_url": "/api/v1/masks/strecke/geschaefte/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
       "mask_id": "strecke/menu",
       "title": "Streckengeschäft",
       "domain": "logistics",
@@ -23808,7 +23842,19 @@
       "screen_definition_url": "/api/v1/masks/strecke/vorlaeufig/screen-definition",
       "readiness_url": "/api/v1/masks/strecke/vorlaeufig/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",

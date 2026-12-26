@@ -654,6 +654,8 @@
   "mask:stammdaten/mengeneinheit:edit",
   "mask:strecke/disposition:loeschen",
   "mask:strecke/disposition:neu",
+  "mask:strecke/geschaefte:festlegen",
+  "mask:strecke/vorlaeufig:festlegen",
   "mask:tankstelle/adapter-inbox:process",
   "mask:tankstelle/adapter-inbox:retry",
   "mask:tankstelle/adapter-inbox:validate",
@@ -686,7 +688,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 783,
+  "kein_endpunkt": 785,
   "pfadparameter": 16
  }
 }

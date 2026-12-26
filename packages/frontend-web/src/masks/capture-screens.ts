@@ -209,7 +209,7 @@ export const streckeVorlaeufigScreen = {
   "domain": "logistics",
   "mode": "list",
   "title": "Vorläufige Streckengeschäfte",
-  "subtitle": "Touren",
+  "subtitle": "Strecken, deren Einkaufs- oder Verkaufsseite noch nicht endgueltig berechnet ist",
   "adapter": {
     "type": "native",
     "sourceId": "strecke/vorlaeufig",
@@ -218,8 +218,20 @@ export const streckeVorlaeufigScreen = {
   "dataSources": [
     {
       "key": "list",
-      "endpoint": "/api/v1/tours",
+      "endpoint": "/api/v1/strecke/geschaefte?stand=offen",
       "pageSize": 100
+    }
+  ],
+  "actions": [
+    {
+      "key": "export",
+      "label": "CSV-Export",
+      "kind": "secondary",
+      "dangerLevel": "safe",
+      "zone": "header",
+      "command": "list.exportCsv",
+      "localEffect": "download",
+      "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
     }
   ],
   "tables": [
@@ -228,65 +240,217 @@ export const streckeVorlaeufigScreen = {
       "label": "Vorläufige Streckengeschäfte",
       "dataSourceKey": "list",
       "serverPagination": false,
-      "pageSize": 100,
+      "pageSize": 50,
       "virtualized": true,
-      "rowHeight": 36,
+      "rowHeight": 40,
       "columns": [
         {
-          "key": "tour_no",
+          "key": "nummer",
           "label": "Strecke-Nr.",
           "sortable": true,
           "filterable": true,
-          "width": 140
+          "priority": "primary"
         },
         {
-          "key": "date",
+          "key": "auftrag_nr",
+          "label": "Auftrag",
+          "sortable": true,
+          "filterable": true,
+          "priority": "primary"
+        },
+        {
+          "key": "auftrag_datum",
           "label": "Datum",
           "renderKind": "date",
           "sortable": true,
-          "width": 120
+          "priority": "secondary"
         },
         {
-          "key": "week",
-          "label": "KW",
-          "width": 90
-        },
-        {
-          "key": "status",
-          "label": "Status",
-          "renderKind": "status",
+          "key": "kunde",
+          "label": "Kunde",
+          "sortable": true,
           "filterable": true,
-          "width": 120
+          "priority": "secondary"
         },
         {
-          "key": "type",
-          "label": "Typ",
-          "width": 120
+          "key": "lieferant",
+          "label": "Lieferant",
+          "sortable": true,
+          "filterable": true,
+          "priority": "secondary"
         },
         {
-          "key": "notes",
-          "label": "Notiz"
+          "key": "stand",
+          "label": "Stand",
+          "sortable": true,
+          "filterable": true,
+          "priority": "primary"
+        },
+        {
+          "key": "vk_betrag",
+          "label": "VK-Betrag",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "primary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "ek_betrag",
+          "label": "EK-Betrag",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "primary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "deckungsbeitrag",
+          "label": "DB",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "primary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "fracht_soll_eur",
+          "label": "Fracht Soll",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "secondary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "fracht_ist_eur",
+          "label": "Fracht Ist",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "secondary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "deckungsbeitrag_nach_fracht",
+          "label": "DB nach Fracht",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "primary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "rest_menge",
+          "label": "Rest-Menge",
+          "renderKind": "quantity",
+          "numeric": true,
+          "sortable": true,
+          "priority": "secondary"
+        },
+        {
+          "key": "rest_wert",
+          "label": "Rest-Wert",
+          "renderKind": "currency",
+          "numeric": true,
+          "sortable": true,
+          "priority": "secondary",
+          "aggregate": "sum"
+        },
+        {
+          "key": "negativ",
+          "label": "Marge negativ",
+          "renderKind": "boolean",
+          "filterable": true,
+          "priority": "primary"
+        },
+        {
+          "key": "beladestelle",
+          "label": "Beladestelle",
+          "sortable": true,
+          "filterable": true,
+          "priority": "tertiary"
+        },
+        {
+          "key": "entladestelle",
+          "label": "Entladestelle",
+          "sortable": true,
+          "filterable": true,
+          "priority": "tertiary"
+        },
+        {
+          "key": "spedition",
+          "label": "Spedition",
+          "sortable": true,
+          "filterable": true,
+          "priority": "tertiary"
+        }
+      ],
+      "rowActions": [
+        {
+          "key": "festlegen",
+          "label": "Strecke festlegen",
+          "dangerLevel": "moderate",
+          "permission": "logistics:write",
+          "commandEndpoint": "/api/v1/strecke/geschaefte/{entity_id}/festlegen",
+          "method": "POST",
+          "inputFields": [
+            {
+              "key": "beladestelle",
+              "label": "Beladestelle",
+              "type": "text"
+            },
+            {
+              "key": "entladestelle",
+              "label": "Entladestelle",
+              "type": "text"
+            },
+            {
+              "key": "spedition",
+              "label": "Spedition (Lieferanten-Nr.)",
+              "type": "text"
+            },
+            {
+              "key": "tour_id",
+              "label": "Tour",
+              "type": "select",
+              "optionsSource": {
+                "endpoint": "/api/v1/logistik/tours",
+                "valueKey": "id",
+                "labelKey": "date"
+              }
+            },
+            {
+              "key": "fracht_soll_eur",
+              "label": "Fracht Soll EUR",
+              "type": "number"
+            },
+            {
+              "key": "bemerkung",
+              "label": "Bemerkung",
+              "type": "textarea"
+            }
+          ]
         }
       ]
     }
   ],
-  "noWorkflowReason": "Die Liste zeigt Touren. Der Status haengt an der Tour, nicht an einem eigenen Beleg.",
+  "noWorkflowReason": "Akte zur Belegkette; Stand und Betraege kommen aus den Belegen, die Akte aendert keinen Beleg.",
   "layout": {
     "floorplan": "worklist",
-    "density": "expertDense",
+    "density": "compact",
     "contextRail": "none",
-    "tableProfile": "standard",
-    "columnNavigation": "listDetail",
     "preferredMode": "desktopDense",
     "mobileMode": "mobileStack",
-    "touchTargetPx": 44
+    "touchTargetPx": 44,
+    "tableProfile": "financial"
   },
   "performance": {
-    "initialPayloadBudgetKb": 32,
+    "initialPayloadBudgetKb": 60,
     "requiresLazyTabs": false,
     "requiresVirtualTables": true,
     "lookupMinChars": 2,
-    "bundleGroup": "logistics"
+    "bundleGroup": "logistik"
   }
 } satisfies ScreenDefinition
 

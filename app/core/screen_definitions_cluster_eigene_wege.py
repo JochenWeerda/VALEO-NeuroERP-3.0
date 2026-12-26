@@ -229,6 +229,59 @@ def build_logistik_frachttarife() -> dict[str, Any]:
     )
 
 
+def _streckengeschaefte(screen_id: str, title: str, subtitle: str, endpoint: str) -> dict[str, Any]:
+    """KS-14/KS-17 (26.12.2026): Streckengeschaefte mit Nummer ueber die ganze Kette und Margenueberwachung.
+
+    Die Akte entsteht mit der Streckenbestellung zum Verkaufsauftrag. EK, VK und Deckungsbeitrag rechnet der Rohertrag
+    je Vorgang (erwartet, vorlaeufig, endgueltig); Fracht Ist kommt aus den Spediteur-Belegen der Tour.
+    """
+    festlegen = {
+        "key": "festlegen", "label": "Strecke festlegen", "dangerLevel": "moderate", "permission": "logistics:write",
+        "commandEndpoint": "/api/v1/strecke/geschaefte/{entity_id}/festlegen", "method": "POST",
+        "inputFields": [
+            {"key": "beladestelle", "label": "Beladestelle", "type": "text"},
+            {"key": "entladestelle", "label": "Entladestelle", "type": "text"},
+            {"key": "spedition", "label": "Spedition (Lieferanten-Nr.)", "type": "text"},
+            {"key": "tour_id", "label": "Tour", "type": "select",
+             "optionsSource": {"endpoint": "/api/v1/logistik/tours", "valueKey": "id", "labelKey": "date"}},
+            {"key": "fracht_soll_eur", "label": "Fracht Soll EUR", "type": "number"},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+        ],
+    }
+    return build_stamm_list_screen(
+        screen_id=screen_id, domain="logistics", bundle="logistik", table_profile="financial",
+        title=title, subtitle=subtitle, endpoint=endpoint,
+        columns=[text("nummer", "Strecke-Nr.", "primary"), text("auftrag_nr", "Auftrag", "primary"),
+                 datum("auftrag_datum", "Datum", "secondary"), text("kunde", "Kunde", "secondary"),
+                 text("lieferant", "Lieferant", "secondary"), text("stand", "Stand", "primary"),
+                 betrag("vk_betrag", "VK-Betrag"), betrag("ek_betrag", "EK-Betrag"),
+                 betrag("deckungsbeitrag", "DB"), betrag("fracht_soll_eur", "Fracht Soll", prioritaet="secondary"),
+                 betrag("fracht_ist_eur", "Fracht Ist", prioritaet="secondary"),
+                 betrag("deckungsbeitrag_nach_fracht", "DB nach Fracht"),
+                 menge("rest_menge", "Rest-Menge", prioritaet="secondary"),
+                 betrag("rest_wert", "Rest-Wert", prioritaet="secondary"), janein("negativ", "Marge negativ", "primary"),
+                 text("beladestelle", "Beladestelle", "tertiary"), text("entladestelle", "Entladestelle", "tertiary"),
+                 text("spedition", "Spedition", "tertiary")],
+        actions=[_EXPORT], row_actions=[festlegen], row_route=None,
+        purpose="Streckengeschaefte mit EK, VK, Deckungsbeitrag, Rest und Fracht Soll/Ist ueberwachen.",
+        prompts=["Welche Strecken haben eine negative Marge?", "Zeige die Strecke zu Auftrag SO-1001."],
+        no_workflow="Akte zur Belegkette; Stand und Betraege kommen aus den Belegen, die Akte aendert keinen Beleg.",
+    )
+
+
+def build_strecke_geschaefte() -> dict[str, Any]:
+    return _streckengeschaefte("strecke/geschaefte", "Streckengeschäfte",
+                               "Einkaufs- und Verkaufsseite je Strecke mit Deckungsbeitrag",
+                               "/api/v1/strecke/geschaefte")
+
+
+def build_strecke_vorlaeufig() -> dict[str, Any]:
+    """Bis 26.12.2026 zeigte die Maske Touren (fachfremd); jetzt die noch nicht endgueltig abgerechneten Strecken."""
+    return _streckengeschaefte("strecke/vorlaeufig", "Vorläufige Streckengeschäfte",
+                               "Strecken, deren Einkaufs- oder Verkaufsseite noch nicht endgueltig berechnet ist",
+                               "/api/v1/strecke/geschaefte?stand=offen")
+
+
 def build_produktion_mahlbuchung() -> dict[str, Any]:
     """PM-08 (25.12.2026): Mahlbuchung - eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute buchen.
 
@@ -316,6 +369,8 @@ CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "kontrakte/kontraktklassen": build_kontrakte_kontraktklassen,
     "logistik/frachtbriefe": build_logistik_frachtbriefe,
     "logistik/spediteur-rechnungen": build_logistik_spediteur_rechnungen,
+    "strecke/geschaefte": build_strecke_geschaefte,
+    "strecke/vorlaeufig": build_strecke_vorlaeufig,
     "logistik/frachttabellen-zuordnungen": build_logistik_frachttabellen_zuordnungen,
     "logistik/frachttarife": build_logistik_frachttarife,
     "produktion/mahlbuchung": build_produktion_mahlbuchung,
