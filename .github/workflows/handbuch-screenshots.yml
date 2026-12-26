@@ -1,0 +1,257 @@
+name: Handbuch-Screenshots
+
+# Erzeugt fehlende/veraltete Benutzerhandbuch-Screenshots per Playwright
+# (packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts) und legt
+# Bilder + Manifest + Review-HTML als Artefakt ab. Optional als Pull Request.
+# Manueller Start: Actions -> Handbuch-Screenshots -> Run workflow.
+# Nur bestimmte Masken: slugs als Kommaliste, z. B. "planung__kalender,workspace__lager"
+# (die beiden aktuell pending-Eintraege im screenshot-manifest.json).
+
+on:
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "Nur diese Slugs aufnehmen (Kommaliste, leer = alle Routen)"
+        required: false
+        type: string
+        default: ""
+      limit:
+        description: "Max. Anzahl Routen (leer = alle, ~840)"
+        required: false
+        type: string
+        default: ""
+      skip_existing:
+        description: "Vorhandene WebP-Bilder ueberspringen (nur Fehlende aufnehmen)"
+        required: false
+        type: boolean
+        default: true
+      create_pr:
+        description: "Ergebnis als Pull Request einreichen statt nur als Artefakt"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    # Monatlich am 1. um 03:17 UTC: neue Routen ohne Screenshot nachziehen
+    - cron: "17 3 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: handbuch-screenshots
+  cancel-in-progress: false
+
+jobs:
+  screenshots:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04 # wie e2e-smoke: Playwright 1.60
+    timeout-minutes: 180
+    env:
+      DATABASE_URL: postgresql://valeo_dev:valeo_dev@localhost:5432/valeo_neuro_erp
+      MUSE_CAPTURE: "1"
+      REDIS_URL: redis://localhost:6379/0
+      EVENT_BUS_ENABLED: "false"
+      EVENT_BUS_PROVIDER: memory
+      OUTBOX_WORKER_ENABLED: "false"
+      FRONTEND_BASE_URL: http://127.0.0.1:3001
+      PLAYWRIGHT_SKIP_WEBSERVER: "1"
+      HANDBUCH_SKIP_EXISTING: ${{ github.event_name == 'workflow_dispatch' && !inputs.skip_existing && '0' || '1' }}
+      HANDBUCH_SLUGS: ${{ inputs.slugs }}
+      HANDBUCH_SCREENSHOT_LIMIT: ${{ inputs.limit }}
+    services:
+      redis:
+        image: mirror.gcr.io/library/redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      postgres:
+        image: mirror.gcr.io/library/postgres:15
+        env:
+          POSTGRES_DB: valeo_neuro_erp
+          POSTGRES_USER: valeo_dev
+          POSTGRES_PASSWORD: valeo_dev
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U valeo_dev -d valeo_neuro_erp"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @valero-neuroerp/frontend-web exec playwright install --with-deps chromium
+
+      - name: Setup Test Environment
+        run: |
+          if [ -f .env.uat ]; then cp .env.uat .env;
+          elif [ -f .env.example ]; then cp .env.example .env;
+          else touch .env; fi
+
+      - name: Start Test-Keycloak und Testkennungen
+        run: bash scripts/ci/e2e_keycloak.sh
+
+      - name: Migrate Test Database
+        run: MIGRATION_DATABASE_URL="$DATABASE_URL" python scripts/init_db.py
+        env:
+          MIGRATION_DATABASE_URL: postgresql://valeo_dev:valeo_dev@localhost:5432/valeo_neuro_erp
+
+      - name: Start Backend (Background)
+        run: |
+          python -m uvicorn main:app --host 127.0.0.1 --port 8000 > backend.log 2>&1 &
+          timeout 120 bash -c 'until curl -fsS http://127.0.0.1:8000/healthz; do sleep 2; done'
+
+      - name: Start Frontend Dev (Background, Universal-Mask-Flags)
+        working-directory: packages/frontend-web
+        env:
+          VITE_ENABLE_UNIVERSAL_MASK_ROLLOUTS: "true"
+          VITE_ENABLE_UNIVERSAL_MASK_CUSTOMER: "true"
+          VITE_ENABLE_UNIVERSAL_MASK_SALES_ORDER: "true"
+          VITE_ENABLE_UNIVERSAL_MASK_AGRAR_KONTRAKT: "true"
+        run: |
+          pnpm exec vite --strictPort --host 127.0.0.1 --port 3001 > ../../frontend.log 2>&1 &
+          timeout 180 bash -c 'until curl -fsS http://127.0.0.1:3001 >/dev/null; do sleep 2; done'
+
+      - name: Screenshots aufnehmen
+        working-directory: packages/frontend-web
+        id: capture
+        run: pnpm run handbuch:screenshots --retries=0 --trace=off
+
+      - name: Validate and compress only this batch
+        if: ${{ !cancelled() && steps.capture.outcome != 'skipped' }}
+        run: |
+          python -m pip install Pillow
+          mkdir -p muse-output/scripts muse-output/docs/benutzerhandbuch/img
+          cp scripts/{handbuch_screenshot_qc,compress_screenshots}.py muse-output/scripts/
+          cd muse-output
+          test -s docs/benutzerhandbuch/screenshot-manifest.json
+          python scripts/handbuch_screenshot_qc.py process
+          python scripts/compress_screenshots.py docs/benutzerhandbuch/img
+          python scripts/handbuch_screenshot_qc.py review-html
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('docs/benutzerhandbuch')
+          entries = json.loads((root / 'screenshot-manifest.json').read_text())['entries']
+          print(len(entries), 'Masken im Teilmanifest')
+          if any(e['status'] != 'ok' or not (root / 'img' / (e['slug'] + '.webp')).is_file() for e in entries):
+              raise SystemExit('Unvollständige Aufnahme oder Bild-QC fehlgeschlagen')
+          PY
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, collections, pathlib
+          p = pathlib.Path("muse-output/docs/benutzerhandbuch/screenshot-manifest.json")
+          if p.exists():
+              m = json.loads(p.read_text())
+              e = m.get("entries", [])
+              print("## Handbuch-Screenshots")
+              print(f"- Routen: {m.get('routeCount')}, Eintraege: {len(e)}")
+              print(f"- Status: {dict(collections.Counter(x.get('status') for x in e))}")
+              print(f"- Freigabe: {dict(collections.Counter(x.get('approval') for x in e))}")
+              offen = [x['slug'] for x in e if x.get('approval') != 'approved']
+              if offen:
+                  print(f"- Nicht freigegeben ({len(offen)}): {', '.join(offen[:30])}")
+          PY
+          if test -d muse-output/docs/benutzerhandbuch; then cp "$GITHUB_STEP_SUMMARY" muse-output/docs/benutzerhandbuch/laufbericht.txt; fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && hashFiles('muse-output/docs/benutzerhandbuch/screenshot-review.html') != '' }}
+        with:
+          name: muse-handbuch-${{ github.run_id }}
+          path: |
+            muse-output/docs/benutzerhandbuch/img/*.webp
+            muse-output/docs/benutzerhandbuch/screenshot-manifest.json
+            muse-output/docs/benutzerhandbuch/screenshot-review.html
+            muse-output/docs/benutzerhandbuch/laufbericht.txt
+          retention-days: 7
+          if-no-files-found: error
+
+  propose:
+    needs: screenshots
+    if: github.event_name == 'workflow_dispatch' && inputs.create_pr && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: muse-handbuch-${{ github.run_id }}
+          path: batch
+      - name: Nur freigegebene Bilder zusammenführen
+        run: |
+          python - <<'PY'
+          import json, pathlib, re, shutil
+          root = pathlib.Path('docs/benutzerhandbuch')
+          target = root / 'screenshot-manifest.json'
+          data = json.loads(target.read_text())
+          entries = {e['slug']: e for e in data['entries']}
+          changed = False
+          for e in json.loads(pathlib.Path('batch/screenshot-manifest.json').read_text())['entries']:
+              slug = e['slug']
+              if not re.fullmatch('[a-z0-9_-]+', slug):
+                  raise ValueError('Ungültiger Slug')
+              if e['approval'] != 'approved' or e['status'] != 'ok':
+                  continue
+              source = pathlib.Path('batch/img', slug + '.webp')
+              dest = root / 'img' / source.name
+              if dest.exists() and dest.read_bytes() == source.read_bytes() and entries.get(slug, {}).get('approval') == 'approved':
+                  continue
+              shutil.copyfile(source, dest)
+              entries[slug] = e
+              changed = True
+          if changed:
+              data['entries'] = sorted(entries.values(), key=lambda e: e['path'])
+              data['routeCount'] = json.loads(pathlib.Path('batch/screenshot-manifest.json').read_text())['routeCount']
+              target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+          PY
+      - name: Pull Request erstellen (optional)
+        if: inputs.create_pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="docs/handbuch-screenshots-${{ github.run_id }}"
+          git checkout -b "$BRANCH"
+          git add docs/benutzerhandbuch/img docs/benutzerhandbuch/screenshot-manifest.json
+          if git diff --cached --quiet; then
+            echo "Keine Aenderungen - kein PR noetig."
+            exit 0
+          fi
+          git commit -m "docs(handbuch): Screenshots per GitHub Action aktualisiert"
+          git push origin "$BRANCH"
+          gh pr create --draft --title "docs(handbuch): Screenshots aktualisiert" \
+            --body "Automatisch erzeugt durch den Workflow Handbuch-Screenshots (Run ${{ github.run_id }}). Sichtkontrolle im Run-Artefakt screenshot-review.html. Nur approval=approved wird ins Handbuch eingebunden." \
+            --base "${{ github.ref_name }}" --head "$BRANCH"
