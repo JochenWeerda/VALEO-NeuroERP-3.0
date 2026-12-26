@@ -2,15 +2,15 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 62,
+  "tabellen": 71,
   "nach_klasse": {
    "A": 35,
    "B": 19,
-   "C": 8
+   "C": 17
   },
   "nach_ursache": {
    "dienst": 16,
-   "position": 6,
+   "position": 15,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
    "standardmandant": 7,
@@ -61,6 +61,9 @@
    },
    "portal": {
     "position": 1
+   },
+   "public": {
+    "position": 9
    },
    "shared": {
     "abnahme_ausstehend": 1,
@@ -2663,6 +2666,7 @@
     "app/api/v1/endpoints/logistics_tours.py",
     "app/api/v1/endpoints/logistik_frachtbriefe.py",
     "app/api/v1/endpoints/pick_lists.py",
+    "app/api/v1/endpoints/strecke_geschaefte.py",
     "app/core/flow_spine_registry.py",
     "app/core/frachtbrief_druck.py",
     "app/core/lieferavis_abgleich.py",
@@ -2678,6 +2682,7 @@
     "app/services/logistics_disposition_service.py",
     "app/services/logistics_epod_service.py",
     "app/services/mcp_execution_service.py",
+    "app/services/streckengeschaeft.py",
     "app/services/webfleet_connect.py",
     "services/ki-usability/app/services/action_registry.py"
    ],
@@ -2692,7 +2697,7 @@
     "dienst": 1,
     "kopfzeile": 1,
     "nutzlast": 1,
-    "token": 6
+    "token": 7
    },
    "standardmandant_stellen": [],
    "null_stellen": [
@@ -3077,6 +3082,285 @@
     "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
    ],
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_portal.customer_orders"
+  },
+  {
+   "table": "public.kunden_adressen",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [
+    "app/services/business_partner_service.py"
+   ],
+   "schreiber": [
+    "app/services/kunden_backfill.py"
+   ],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_aggregates",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [],
+   "schreiber": [
+    "app/services/kunden_backfill.py"
+   ],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_allgemein_erweitert",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [
+    "app/verkauf/models.py"
+   ],
+   "leser": [
+    "app/verkauf/models.py"
+   ],
+   "schreiber": [],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_ansprechpartner",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [
+    "app/verkauf/models.py"
+   ],
+   "leser": [
+    "app/api/v1/endpoints/crm_360_reads.py",
+    "app/verkauf/models.py"
+   ],
+   "schreiber": [
+    "app/api/v1/endpoints/crm_kim.py",
+    "app/services/crm_contact_ext_service.py",
+    "app/verkauf/router.py"
+   ],
+   "worker": [],
+   "identitaet": {
+    "token": 2
+   },
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_crm360",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [],
+   "schreiber": [
+    "app/api/v1/endpoints/crm_kim.py",
+    "app/services/crm_ownership_service.py"
+   ],
+   "worker": [],
+   "identitaet": {
+    "token": 1
+   },
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_external_refs",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [
+    "app/services/business_partner_service.py"
+   ],
+   "schreiber": [
+    "app/services/kunden_backfill.py"
+   ],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_geo",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [
+    "app/domains/logistik/strecke.py",
+    "app/services/crm_kunden_map_service.py",
+    "app/services/customer_service.py",
+    "app/services/kunden_leads_standort.py",
+    "app/services/milchvieh_crosssell_service.py"
+   ],
+   "schreiber": [
+    "app/services/kunden_geocode_service.py"
+   ],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_milchvieh_profil",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [
+    "app/services/bedarfsdeckung_service.py",
+    "app/services/milchvieh_crosssell_service.py"
+   ],
+   "schreiber": [],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
+  },
+  {
+   "table": "public.kunden_zahlung",
+   "domain": "public",
+   "class": "C",
+   "tenant_type": null,
+   "eltern": [
+    "public.kunden"
+   ],
+   "ursache": "position",
+   "gruende": [
+    "position"
+   ],
+   "modell": [],
+   "leser": [
+    "app/services/business_partner_service.py"
+   ],
+   "schreiber": [
+    "app/services/kunden_backfill.py"
+   ],
+   "worker": [],
+   "identitaet": {},
+   "standardmandant_stellen": [],
+   "null_stellen": [],
+   "gemeinsam_stellen": [],
+   "daten": null,
+   "bereinigung": [
+    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
+   ],
+   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
   },
   {
    "table": "domain_shared.admin_api_keys",

@@ -94,8 +94,8 @@ class CrmMergeService:
                     moved[table] = int(res.rowcount)
             self.db.execute(
                 text("UPDATE public.kunden SET geloescht = true, merged_into = :m, geaendert_am = now() "
-                     "WHERE kunden_nr = :d"),
-                {"m": master_nr, "d": duplicate_nr},
+                     "WHERE kunden_nr = :d AND tenant_id = :t"),
+                {"m": master_nr, "d": duplicate_nr, "t": self.tenant_id},
             )
             self.db.execute(
                 text("INSERT INTO public.crm_merge_log (id, tenant_id, master_nr, duplicate_nr, moved, bediener) "

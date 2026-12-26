@@ -473,6 +473,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `steuernachweise` | Steuerliche Nachweise (Gelangens-/Ausfuhrnachweis): offene Liste, Erfassung (Steuer-Wave C2). |
 | `steuerzuordnungen` | Zuordnung Steuerkategorie -> Konten, UStVA, DATEV-BU: lesen, Entwurf pflegen, fachlich freigeben (Wave D1). |
 | `stmd_duplikat` | STMD-DUP-001: Cross-Domain-Dublettenprüfung für Stammdaten. |
+| `strecke_geschaefte` | KS-14/KS-17: Streckengeschaefte - Akte mit Streckennummer, Be-/Entladestelle, Spedition und Margenueberwachung. |
 | `strecke_speditionen` | Strecke – Speditionen / Frachttarife nach PLZ |
 | `studio_drafts` | ScreenDefinition Studio API — catalog, validate, propose, drafts. |
 | `studio_native_import` | Authenticated native-mask baselines; no activation or release shortcut. |

@@ -786,7 +786,7 @@ def test_agrarkontrakt_haengt_am_partner_nicht_nur_an_der_kunden_id(client, kund
 
 def test_jahresumsatz_zaehlt_die_geschriebenen_auftragsstatus(client, kunde) -> None:
     """Offene Auftraege zaehlen nicht. completed und geliefert zaehlen."""
-    from sqlalchemy import create_engine, text
+    from sqlalchemy import create_engine
 
     abgeschlossen = str(uuid.uuid4())
     geliefert = str(uuid.uuid4())
@@ -827,10 +827,10 @@ def test_postfach_und_geo_kommen_aus_dem_migrierten_stamm(client, kunde) -> None
     with engine.begin() as verbindung:
         verbindung.execute(
             text(
-                "INSERT INTO public.kunden (kunden_nr, name1, postfach, postfach_plz, postfach_ort) "
-                "VALUES (:nr, 'Testhof Sonnenacker', '12', '28195', 'Bremen')"
+                "INSERT INTO public.kunden (kunden_nr, name1, postfach, postfach_plz, postfach_ort, tenant_id) "
+                "VALUES (:nr, 'Testhof Sonnenacker', '12', '28195', 'Bremen', :t)"
             ),
-            {"nr": kunde["kunden_nr"]},
+            {"nr": kunde["kunden_nr"], "t": kunde["mandant"]},
         )
         verbindung.execute(
             text(
@@ -863,18 +863,21 @@ def test_postfach_und_geo_kommen_aus_dem_migrierten_stamm(client, kunde) -> None
 
 
 def test_ein_reiner_bestandskunde_ohne_mandant_ist_404(client, kunde) -> None:
-    """public.kunden ohne Partner-/Customers-Bezug gehoert keinem Mandanten (M4-CR-P0)."""
+    """public.kunden eines anderen Mandanten ohne Partner-/Customers-Bezug ist hier 404 (M4-CR-P0; seit CR-01
+    traegt jede Zeile ihren Mandanten - "ohne Mandant" gibt es nicht mehr)."""
     from sqlalchemy import create_engine, text
 
     nummer = f"KD-{uuid.uuid4().hex[:6].upper()}"
+    fremd = f"fremd-{uuid.uuid4().hex[:8]}"
     engine = create_engine(DB_URL, connect_args={"connect_timeout": 5})
     with engine.begin() as verbindung:
+        verbindung.execute(text("INSERT INTO domain_shared.tenants (id, name) VALUES (:id, :id)"), {"id": fremd})
         verbindung.execute(
             text(
-                "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel) "
-                "VALUES (:nr, 'Hof Altbestand', 'Dorfstr. 4', '29439', 'Luechow', 'DE', '05841-100')"
+                "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel, tenant_id) "
+                "VALUES (:nr, 'Hof Altbestand', 'Dorfstr. 4', '29439', 'Luechow', 'DE', '05841-100', :t)"
             ),
-            {"nr": nummer},
+            {"nr": nummer, "t": fremd},
         )
     try:
         stamm = client.get(
@@ -887,6 +890,7 @@ def test_ein_reiner_bestandskunde_ohne_mandant_ist_404(client, kunde) -> None:
                 text("DELETE FROM public.kunden WHERE kunden_nr = :nr"),
                 {"nr": nummer},
             )
+            verbindung.execute(text("DELETE FROM domain_shared.tenants WHERE id = :id"), {"id": fremd})
 
 
 def test_adresse_und_branche_kommen_aus_dem_kundenstamm(client, kunde) -> None:

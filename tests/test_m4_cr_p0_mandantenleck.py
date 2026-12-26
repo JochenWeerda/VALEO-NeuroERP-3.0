@@ -133,10 +133,10 @@ def zwei_mandanten(engine):
             )
             v.execute(
                 text(
-                    "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel, business_partner_id) "
-                    "VALUES (:nr, :name, 'Weg 1', '12345', 'Ort', 'DE', '040-1', :pid)"
+                    "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel, business_partner_id, "
+                    "tenant_id) VALUES (:nr, :name, 'Weg 1', '12345', 'Ort', 'DE', '040-1', :pid, :tid)"
                 ),
-                {"nr": nr, "name": name, "pid": partner_id},
+                {"nr": nr, "name": name, "pid": partner_id, "tid": haus},
             )
             v.execute(
                 text(
@@ -248,13 +248,15 @@ def test_merge_fremder_mandant_scheitert(engine, zwei_mandanten):
 def test_unverbundener_bestandskunde_ist_404(client, engine):
     """public.kunden ohne Partner/Customers-Bezug ist kein Mandantenobjekt mehr."""
     nummer = f"ORPH-{uuid.uuid4().hex[:6].upper()}"
+    fremd = f"m4cr-f-{uuid.uuid4().hex[:6]}"
     with engine.begin() as v:
+        v.execute(text("INSERT INTO domain_shared.tenants (id, name) VALUES (:id, :id)"), {"id": fremd})
         v.execute(
             text(
-                "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel) "
-                "VALUES (:nr, 'Waise', 'Dorf 1', '11111', 'X', 'DE', '000')"
+                "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel, tenant_id) "
+                "VALUES (:nr, 'Waise', 'Dorf 1', '11111', 'X', 'DE', '000', :t)"
             ),
-            {"nr": nummer},
+            {"nr": nummer, "t": fremd},  # CR-01: jede Zeile hat einen Mandanten - hier einen anderen
         )
     try:
         antwort = client.get(f"/api/v1/crm/customers/{nummer}", headers=_kopf(HAUS_A))
@@ -262,3 +264,41 @@ def test_unverbundener_bestandskunde_ist_404(client, engine):
     finally:
         with engine.begin() as v:
             v.execute(text("DELETE FROM public.kunden WHERE kunden_nr = :n"), {"n": nummer})
+            v.execute(text("DELETE FROM domain_shared.tenants WHERE id = :id"), {"id": fremd})
+
+
+def test_verkauf_kundenstamm_ist_an_den_mandanten_gebunden(client, engine, zwei_mandanten):
+    """CR-01: /verkauf/kunden (L3-Kundenstamm public.kunden) listete, las, aenderte und loeschte mandantenuebergreifend."""
+    nr_a, nr_b = zwei_mandanten["nr_a"], zwei_mandanten["nr_b"]
+    liste = client.get("/api/v1/verkauf/kunden?limit=1000", headers=_kopf(HAUS_A))
+    assert liste.status_code == 200, liste.text
+    nummern = {k["kunden_nr"] for k in liste.json()}
+    assert nr_a in nummern and nr_b not in nummern
+
+    assert client.get(f"/api/v1/verkauf/kunden/{nr_a}", headers=_kopf(HAUS_A)).status_code == 200
+    for methode, pfad, koerper in (("get", f"/api/v1/verkauf/kunden/{nr_b}", None),
+                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/full", None),
+                                   ("put", f"/api/v1/verkauf/kunden/{nr_b}", {"ort": "Fremdort"}),
+                                   ("delete", f"/api/v1/verkauf/kunden/{nr_b}", None),
+                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/ansprechpartner", None),
+                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/profil", None)):
+        antwort = getattr(client, methode)(pfad, headers=_kopf(HAUS_A), **({"json": koerper} if koerper else {}))
+        assert antwort.status_code == 404, (methode, pfad, antwort.text)
+    with engine.connect() as v:
+        ort, geloescht = v.execute(text("SELECT ort, COALESCE(geloescht, false) FROM public.kunden WHERE kunden_nr = :n"),
+                                   {"n": nr_b}).one()
+    assert (ort, geloescht) == ("Ort", False), "der fremde Kunde ist unveraendert"
+
+    # Anlage: der Kunde gehoert dem Mandanten aus dem Token; eine vergebene Nummer ist 409 ohne Hinweis auf den Besitzer.
+    neu = f"VK-{uuid.uuid4().hex[:6].upper()}"
+    try:
+        angelegt = client.post("/api/v1/verkauf/kunden", headers=_kopf(HAUS_A), json={"kunden_nr": neu, "name1": "Neuhof"})
+        assert angelegt.status_code == 200, angelegt.text
+        with engine.connect() as v:
+            assert v.execute(text("SELECT tenant_id FROM public.kunden WHERE kunden_nr = :n"), {"n": neu}).scalar() == HAUS_A
+        vergeben = client.post("/api/v1/verkauf/kunden", headers=_kopf(HAUS_A), json={"kunden_nr": nr_b, "name1": "X"})
+        assert vergeben.status_code == 409, vergeben.text
+        assert client.get(f"/api/v1/verkauf/kunden/{neu}", headers=_kopf(HAUS_B)).status_code == 404
+    finally:
+        with engine.begin() as v:
+            v.execute(text("DELETE FROM public.kunden WHERE kunden_nr = :n"), {"n": neu})

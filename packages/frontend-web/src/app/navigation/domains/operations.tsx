@@ -1328,6 +1328,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
             mcp: { businessDomain: 'logistics', scope: 'logistics:write' },
           },
           {
+            id: 'strecke-geschaefte',
+            label: 'Streckengeschaefte',
+            icon: FileText,
+            module: '@/pages/strecke/streckengeschaefte',
+            preferredPath: 'strecke/streckengeschaefte',
+            mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
+          },
+          {
             id: 'strecke-vorlaeufig',
             label: 'Vorlaeufige Streckengeschaefte',
             icon: FileText,

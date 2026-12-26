@@ -36,7 +36,6 @@ from app.core.stamm_object_page_parent import (
 )
 from app.core.screen_definitions_capture import (
     build_strecke_disposition_screen_definition,
-    build_strecke_vorlaeufig_screen_definition,
     build_fuhrpark_fahrzeuge_screen_definition,
     build_fuhrpark_uebersicht_screen_definition,
     build_errors_not_found_screen_definition,
@@ -5222,7 +5221,6 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
     "crm/opportunity": build_crm_opportunity_screen_definition,
     "lager/article-stock": build_lager_article_stock_screen_definition,
     "versand/versand-avis": build_versand_avis_screen_definition,
-    "strecke/vorlaeufig": build_strecke_vorlaeufig_screen_definition,
     "strecke/disposition": build_strecke_disposition_screen_definition,
     "verkauf/betriebsauftrag": build_verkauf_betriebsauftrag_screen_definition,
     "strecke/nawaro-lieferungen": build_strecke_nawaro_lieferungen_screen_definition,
@@ -5795,7 +5793,8 @@ _AGENT_SYNONYMS: dict[str, list[str]] = {
     "beleg-liste/sales-invoice": ["rechnungen", "ausgangsrechnungen", "faktura liste", "offene rechnungen", "rechnungsuebersicht",
                                   "rechnung", "ausgangsrechnung", "faktura", "sammelrechnung"],
     "versand/versand-avis": ["versand avis", "avis drucken", "versandbenachrichtigung"],
-    "strecke/vorlaeufig": ["vorlaeufige streckengeschaefte", "geplante tour", "offene strecke"],
+    "strecke/vorlaeufig": ["vorlaeufige streckengeschaefte", "offene strecke", "strecke nicht abgerechnet"],
+    "strecke/geschaefte": ["streckengeschaefte", "strecke marge", "deckungsbeitrag strecke"],
     "strecke/disposition": ["strecken disposition", "tour anlegen", "disposition strecke"],
     "verkauf/betriebsauftrag": ["betriebsauftrag", "betriebsauftrag drucken"],
     "strecke/nawaro-lieferungen": ["nawaro lieferungen", "nawaro tour", "lieferungen nachwachsende rohstoffe"],
@@ -5942,6 +5941,7 @@ _SCREEN_LIST_ROUTE: dict[str, str] = {
     "beleg-liste/sales-delivery": "/sales/lieferungen",
     "versand/versand-avis": "/versand/versand-avis",
     "strecke/vorlaeufig": "/strecke/vorlaeufige-streckengeschaefte",
+    "strecke/geschaefte": "/strecke/streckengeschaefte",
     "strecke/disposition": "/strecke/disposition",
     "verkauf/betriebsauftrag": "/verkauf/betriebs-auftraege",
     "strecke/nawaro-lieferungen": "/strecke/nawaro-lieferungen",

@@ -283,21 +283,23 @@ prozesse:
   - id: KS-14
     name: Streckengeschaeft erfassen (Einkaufs- und Verkaufsseite)
     l3: ERFASSUNG > Strecke (Strg+E, Kontrakte Lieferanten/Kunden - Strecke); Reiter STRECKE, LIEFERANTEN/KUNDEN, KONTRAKTE, BE-/ENTLADESTELLE, PARTIE/NLS
-    routen: [einkauf/bestellungen, einkauf/wareneingang, strecke/menu]
+    routen: [einkauf/bestellungen, einkauf/wareneingang, strecke/menu, strecke/streckengeschaefte]
     rolle: LOGISTIK (Schreibrecht); Nummer STR-JJJJ-NNNN je Mandant
     nachweise: [tests/test_we_re_strecke.py::test_e2e_strecke_mit_kontierung_und_vier_augen_freigabe]
+    nachweise:
+      - tests/test_streckengeschaeft_pruefstand.py::test_strecke_traegt_eine_nummer_ueber_die_ganze_kette_und_ueberwacht_die_marge
+      - tests/test_streckengeschaeft_pruefstand.py::test_zweite_streckenbestellung_bleibt_in_derselben_akte_neuer_auftrag_neue_nummer
+      - tests/test_streckengeschaeft_pruefstand.py::test_falsche_angaben_und_fremder_mandant
     status: teilweise
     befund: >-
       Seit Z2d (08.12.2026) ist das Streckengeschaeft die Docflow-Kette mit Bestellfall Direktlieferung: Bestellung,
       Wareneingang als Liefernachweis, Eingangsrechnung; verkaufsseitig Auftrag/Rechnung mit Versandart direkt. Die
       Sondertabelle streckengeschaefte (nur Lieferantenseite) ist entfernt. Offen bleibt die durchgaengige Streckenreferenz
       zwischen Einkaufs- und Verkaufsbelegen sowie Be-/Entladestelle und Spedition je Strecke.
+      Stand 26.12.2026 (KS-14): Die Strecke hat eine eigene Akte domain_logistics.streckengeschaefte je Verkaufsauftrag (Migration streckengeschaefte_20261226, Zeilensicherheit). Sie entsteht mit der Streckenbestellung (Umwandlung order_to_drop_ship) und traegt die Kundenseite neben dem Lieferanten: Kunde und VK-Menge/-Preis aus dem Auftrag, Belade- und Entladestelle, Spedition (Lieferant des Mandanten), Tour und Fracht Soll; Festlegen ueber die Zeilenaktion der Maske strecke/geschaefte (POST /strecke/geschaefte/{id}/festlegen). Einen Verkaufskontrakt fuehrt die Auftragsposition (contract_ref).
+      Stand 26.12.2026 (KS-14): Nummer STR-JJJJ-NNNN je Mandant (Nummernkreis unter Sperre, eindeutig); jeder Beleg der Kette - Auftrag, Streckenbestellung, Wareneingang als Liefernachweis, Kundenlieferschein, Ausgangs- und Eingangsrechnung - findet seine Strecke (GET /strecke/geschaefte/zu-beleg/{id}), die Liste sucht ueber jede Belegnummer der Kette. Eine zweite Teilbestellung bleibt in derselben Akte. Wiegescheine sind keine Docflow-Belege und haengen nicht an der Kette.
     luecken:
-      - text: Kundenseite des Streckengeschaefts fehlt (Kunde, Verkaufskontrakt, VK-Menge und -Preis, Be-/Entladestelle, Spedition); das Modell kennt nur den Lieferanten
-        prio: P1
-      - text: Durchgaengige Streckenreferenz zwischen Einkaufs- und Verkaufsbelegen (eine Strecke-Nr. ueber Bestellung, Auftrag, Lieferung, Wiegeschein, Rechnung) fehlt
-        prio: P1
-      - text: Anlage mit Nummernvergabe und Mandantentrennung als Integrationstest gegen PostgreSQL fehlt
+      - text: Browserabnahme Strecke festlegen (Be-/Entladestelle, Spedition, Fracht Soll) gegen echtes Backend fehlt
         prio: P2
   - id: KS-15
     name: Streckenliste und Selektion
@@ -335,17 +337,26 @@ prozesse:
   - id: KS-17
     name: Margenueberwachung der Strecke (Deckungsbeitrag, Rest, Fracht Soll/Ist)
     l3: Liste Streckengeschaefte, Summenzeile EK-Betrag, VK-Betrag, Fracht Soll/Ist, DB (Deckungsbeitrag), kalk. VK, Rest-Menge, Rest-Wert, geplante Menge EK/VK
-    routen: []
+    routen: [strecke/streckengeschaefte, strecke/vorlaeufige-streckengeschaefte]
     rolle: LOGISTIK/CONTROLLING lesen
-    nachweise: []
-    status: fehlt
+    nachweise:
+      - tests/test_streckengeschaeft_pruefstand.py::test_strecke_traegt_eine_nummer_ueber_die_ganze_kette_und_ueberwacht_die_marge
+      - tests/test_streckengeschaeft_pruefstand.py::test_fracht_ist_aus_den_spediteur_belegen_der_tour
+    status: teilweise
     befund: >-
       Keine Route, kein Endpunkt, keine Spalte: Streckengeschaeft kennt keine Verkaufsseite, daher gibt es keinen
       Deckungsbeitrag, keine Rest-Menge und keinen Rest-Wert, keine kalkulatorische Gegenueberstellung und keine Fracht Soll/Ist. L3
       rechnet Einkaufs- und Verkaufsseite parallel und zeigt die Marge live. Der Spread EK/VK der Kontraktposition (KS-02) ersetzt das nicht.
+      Stand 26.12.2026 (KS-17): Masken strecke/geschaefte (Streckengeschaefte) und strecke/vorlaeufig (nicht endgueltig
+      abgerechnet; zeigte bis dahin Touren). Je Strecke EK- und VK-Betrag, Deckungsbeitrag aus dem Rohertrag je Vorgang
+      (erwartet, vorlaeufig, endgueltig), Rest-Menge und Rest-Wert der Verkaufsseite, Fracht Soll (Akte) gegen Fracht Ist
+      (Spediteur-Belege der Tour aus LO-10, ohne Stornos), Deckungsbeitrag nach Fracht und Warnungen bei negativem
+      Deckungsbeitrag nach Fracht, Fracht Ist ueber Soll und offener Klaerung; Filter nur_negativ, Summenzeile.
     luecken:
-      - text: Margenueberwachung je Strecke (EK gegen VK, Deckungsbeitrag, Rest-Menge/-Wert, Fracht Soll/Ist, Warnung bei negativer Marge) fehlt vollstaendig
-        prio: P1
+      - text: Browserabnahme der Streckenliste mit Summenzeile und Warnung gegen echtes Backend fehlt
+        prio: P2
+      - text: Kalkulatorischer VK und geplante Menge EK/VK als eigene Spalten wie in L3 fehlen (Plan steckt im Auftrag)
+        prio: P2
   - id: KS-18
     name: Streckendisposition und vorlaeufige Streckengeschaefte
     l3: Disposition der Strecken (Lkw, Verladedatum, Be-/Entladestelle)

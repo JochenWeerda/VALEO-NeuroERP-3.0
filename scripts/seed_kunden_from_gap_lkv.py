@@ -104,7 +104,7 @@ def fetch_dairy_top(db: Session, pct: float) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def seed(db: Session, pct: float = 0.10, apply: bool = False) -> dict:
+def seed(db: Session, pct: float = 0.10, apply: bool = False, tenant_id: str | None = None) -> dict:
     gap = fetch_gap_top(db, pct)
     dairy = fetch_dairy_top(db, pct)
 
@@ -122,13 +122,16 @@ def seed(db: Session, pct: float = 0.10, apply: bool = False) -> dict:
     }
     if not apply:
         return result
+    if not tenant_id:  # CR-01: public.kunden traegt den Mandanten; kein Rueckfall auf einen Standardmandanten
+        raise SystemExit("--tenant=<Mandant> ist fuer --apply Pflicht")
 
     # Idempotenz: zuvor geseedete Datensätze entfernen (nie K0000x).
-    db.execute(text("DELETE FROM public.kunden WHERE kunden_nr LIKE 'GAP%' OR kunden_nr LIKE 'MV%'"))
+    db.execute(text("DELETE FROM public.kunden WHERE tenant_id = :t AND (kunden_nr LIKE 'GAP%' OR kunden_nr LIKE 'MV%')"),
+               {"t": tenant_id})
 
     ins = text(
-        "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, geloescht, erstellt_am) "
-        "VALUES (:kn, :name, :strasse, :plz, :ort, 'DE', FALSE, now())"
+        "INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, geloescht, erstellt_am, tenant_id) "
+        "VALUES (:kn, :name, :strasse, :plz, :ort, 'DE', FALSE, now(), :t)"
     )
     for i, g in enumerate(gap, start=1):
         db.execute(ins, {
@@ -137,6 +140,7 @@ def seed(db: Session, pct: float = 0.10, apply: bool = False) -> dict:
             "strasse": (g.get("strasse") or None),
             "plz": g["plz"],
             "ort": (g.get("ort") or None),
+            "t": tenant_id,
         })
     for i, d in enumerate(dairy_new, start=1):
         db.execute(ins, {
@@ -145,6 +149,7 @@ def seed(db: Session, pct: float = 0.10, apply: bool = False) -> dict:
             "strasse": None,
             "plz": d["plz"],
             "ort": (d.get("ort") or None),
+            "t": tenant_id,
         })
     db.commit()
 
@@ -163,13 +168,16 @@ def main() -> None:
 
     apply = "--apply" in sys.argv
     pct = 0.10
+    tenant_id = None
     for a in sys.argv:
         if a.startswith("--pct="):
             pct = float(a.split("=", 1)[1]) / 100.0
+        if a.startswith("--tenant="):
+            tenant_id = a.split("=", 1)[1]
 
     db = SessionLocal()
     try:
-        res = seed(db, pct=pct, apply=apply)
+        res = seed(db, pct=pct, apply=apply, tenant_id=tenant_id)
         mode = "APPLY" if apply else "DRY-RUN"
         print(f"# Seed Kunden aus GAP+LKV ({mode}, top {pct*100:.0f}%) — Kreise Aurich/Emden/Leer/Wittmund/Friesland")
         for k, v in res.items():

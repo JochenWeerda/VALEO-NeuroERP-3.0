@@ -8211,8 +8211,19 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "strecke/geschaefte": {
+      "definition_hash": "cf36248ce0bb1a1e4145dfa2d56aca30ecbf242c66c119167b9946ac6ef0fc4f",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "strecke/menu": {
-      "definition_hash": "e7ab749ebdf0baa9a3442d6473884a0abed7b0a02b477199e57abc7d3afce253",
+      "definition_hash": "57a15d90047ec328ec767d31873fc286a2561e3f9447947409ac394c7182f043",
       "gates_passed": [
         "A",
         "B",
@@ -8300,7 +8311,7 @@
       "version": "1.0.0"
     },
     "strecke/vorlaeufig": {
-      "definition_hash": "dba075a8d5c88745517cc0956984c8d665510ec28e8597f25f584a728057a744",
+      "definition_hash": "bcf6eff3e476f98e228ca752804ca760e1aa1a2335c7f9bcd107942fbff8af00",
       "gates_passed": [
         "A",
         "B",
