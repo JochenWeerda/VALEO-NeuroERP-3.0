@@ -1,7 +1,8 @@
-"""Mandantengrenze fuer ``public.kunden`` und Satelliten ohne eigene ``tenant_id``.
+"""Mandantengrenze fuer ``public.kunden`` und seine Satelliten.
 
-Seit CR-01 (26.12.2026) traegt ``public.kunden`` den Mandanten selbst; die Satelliten erreichen ihn ueber die
-Kundennummer und ``public.kunden``. Der folgende Absatz beschreibt den Stand davor.
+Seit CR-01 (26.12.2026) traegt ``public.kunden`` den Mandanten selbst, seit ``kunden_satelliten_mandant_20261226``
+auch die neun Satelliten (Schluessel ``(kunden_nr, tenant_id)``, Zeilensicherheit). Der folgende Absatz beschreibt den
+Stand davor.
 
 Die L3-Kompatibilitaetstabellen (``public.kunden``, ``kunden_lookup``,
 ``kunden_crm360``, ``kunden_ansprechpartner``, …) tragen keinen Mandanten.
