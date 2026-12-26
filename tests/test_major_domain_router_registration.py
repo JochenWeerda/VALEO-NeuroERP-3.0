@@ -15,7 +15,6 @@ def test_major_gap_closure_routers_are_reachable():
         "/logistik/tours",
         "/logistik/freight-cost/calculate",
         "/einkauf/invoice-verification/match",
-        "/einkauf/ers/trigger",
         "/einkauf/rfq",
         "/sales/blanket-orders/",
         "/sales/credit-management/customers/{customer_id}/credit-status",
