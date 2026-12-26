@@ -19,6 +19,12 @@ from sqlalchemy.orm import Session
 from app.services.procurement_match_service import match_position
 
 
+def _menge(wert) -> str:
+    """Menge im Hinweistext deutsch: 6 statt 6.0, 2,5 statt 2.5 (EK-07-Abnahme 26.12.2026)."""
+    zahl = format(Decimal(str(wert)).normalize(), "f")
+    return zahl.replace(".", ",")
+
+
 
 def _f(v):
     return float(v) if isinstance(v, Decimal) else v
@@ -121,10 +127,10 @@ class SalesMatchService:
                                 "text": f"Position {it['line_number']} ({anr}) nicht geliefert."})
             elif m["status"] == "teilgeliefert":
                 luecken.append({"pos_nr": it["line_number"], "schwere": "warnung",
-                                "text": f"Position {it['line_number']} nur teilgeliefert ({m['geliefert']}/{m['bestellt']})."})
+                                "text": f"Position {it['line_number']} nur teilgeliefert ({_menge(m['geliefert'])}/{_menge(m['bestellt'])})."})
             elif m["status"] == "ueberliefert":
                 luecken.append({"pos_nr": it["line_number"], "schwere": "warnung",
-                                "text": f"Position {it['line_number']} überliefert ({m['geliefert']}/{m['bestellt']})."})
+                                "text": f"Position {it['line_number']} überliefert ({_menge(m['geliefert'])}/{_menge(m['bestellt'])})."})
 
         deliveries = self._deliveries(oid)
         summary = match_summary(zeilen)

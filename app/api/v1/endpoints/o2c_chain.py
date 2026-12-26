@@ -173,6 +173,50 @@ def invoice_selection(
         raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
 
 
+class InvoiceRunIn(InvoiceSelection):
+    idempotency_key: str = Field(min_length=8, max_length=120)
+
+
+class InvoiceRunOut(BaseModel):
+    invoice_id: str
+    doc_number: str | None = None
+    status: str | None = None
+    deliveries: list[str]
+    idempotent_hit: bool = False
+
+
+@router.post(
+    "/o2c/invoice-run",
+    response_model=InvoiceRunOut,
+    summary="Sammellauf: aus der geprueften Auswahl eine ungebuchte Rechnung erzeugen",
+)
+def invoice_run(
+    selection: InvoiceRunIn,
+    tenant_id: str = Depends(get_tenant_id),
+    user: Any = _invoice_editor,
+    db: Session = _db_session,
+) -> dict[str, Any]:
+    """Prueft die Auswahl erneut und erzeugt genau eine ungebuchte Rechnung. Derselbe Schluessel: dieselbe Rechnung."""
+    from app.core.akteur import gepruefter_akteur
+    from app.core.exceptions import EntityNotFoundError, ValidationFailedError
+
+    values = selection.model_dump()
+    deliveries = values.pop("deliveries")
+    schluessel = values.pop("idempotency_key")
+    try:
+        return O2CChainService(db, tenant_id).invoice_run(
+            user=user, akteur=gepruefter_akteur(user), idempotency_key=schluessel, deliveries=deliveries, **values)
+    except ConflictError as exc:
+        db.rollback()
+        raise HTTPException(409, "Auswahl ist nicht mehr aktuell - bitte Mengen erneut pruefen") from exc
+    except (EntityNotFoundError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(422, exc.detail) from exc
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
+
+
 @router.post(
     "/o2c/invoice-control.pdf",
     response_class=Response,

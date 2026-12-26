@@ -38,6 +38,8 @@ export function ReadViewDialog({ screenId, action, row, identity, allowed, onClo
   try { endpoint = readViewEndpoint(action, row) } catch { /* Fail closed before any request. */ }
   const authorized = Boolean(identity && identity === currentIdentity && allowed && endpoint)
   const tableKey = `readView-${action.key}`
+  // EK-07-Abnahme 26.12.2026: neun Spalten passten nicht in 1024 px; Werte und Hinweis lagen ausserhalb des Blicks.
+  const breit = (action.readView?.columns?.length ?? 0) > 6
   const definition = useMemo<ScreenDefinition>(() => ({
     schemaVersion: 1, id: screenId, domain: 'platform', mode: 'list', title: action.label,
     adapter: { type: 'native', sourceId: screenId, temporary: false },
@@ -48,7 +50,7 @@ export function ReadViewDialog({ screenId, action, row, identity, allowed, onClo
   }), [screenId, action, endpoint, tableKey])
   const runtime = useUniversalMaskRuntime({ screenId, schema: definition, enabled: authorized, tenantId: currentIdentity, tabEndpoints: { [tableKey]: endpoint }, entityId: String(row.id ?? '') })
   return <Dialog open onOpenChange={open => { if (!open) onClose() }}>
-    <DialogContent className="max-h-[90vh] overflow-auto sm:max-w-5xl">
+    <DialogContent className={`max-h-[90vh] overflow-auto ${breit ? 'sm:max-w-7xl' : 'sm:max-w-5xl'}`}>
       <DialogHeader><DialogTitle>{action.label}</DialogTitle>
         <DialogDescription>Lesende Ansicht zum ausgewählten Eintrag.</DialogDescription>
       </DialogHeader>

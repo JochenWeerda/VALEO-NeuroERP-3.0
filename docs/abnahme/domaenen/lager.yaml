@@ -140,9 +140,11 @@ prozesse:
       Transfers. Der Gesamtartikelbestand bleibt bei einem Transfer unverändert.
       Die Studio-Liste lager/umlagerung erlaubt die Anlage eines Entwurfs mit Artikelsuche, zeigt die gespeicherten
       Positionen vor der Buchung und bietet die bestätigte Buchung für Entwürfe an.
+      Browserabnahme 26.12.2026 (Skill run-valeo-abnahme, Rolle LAGER_BEARBEITEN, Pruefstand): Umlagerung angelegt
+      (Hauptlager Aurich -> Aussenlager Leer, KAS-27 ueber die Artikelsuche, 4000 kg, Charge CH-2026-11) und gebucht;
+      201/200, je eine Ab- und Zubuchung mit Charge und Bediener. Gefunden und behoben: Liste und Detail zeigten die
+      Lager als UUID, die Positionen die Artikel-ID - jetzt Lagernamen, Artikelnummer und Bezeichnung.
     luecken:
-      - text: Browserabnahme der Umlagerung mit zwei Lagerorten, Artikelauswahl und Charge
-        prio: P1
       - text: Gleichzeitigen Zugriff über andere bestandsbuchende Wege und Mengenreservierungen je Lager in einer gemeinsamen Abnahme prüfen
         prio: P1
       - text: L3-Felder Lkw-Nr., Bediener, Lagerfach, Summe Gefahrgutpunkte und Nachh. Biomasse im Transferbeleg fehlen

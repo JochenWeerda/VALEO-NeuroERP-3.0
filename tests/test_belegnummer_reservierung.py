@@ -109,6 +109,23 @@ def test_geloeschter_entwurf_und_abgelaufene_reservierung_gehen_in_den_pool(k):
     assert [z[0] for z in _zustand(k)] == [1, 2]  # lueckenlos, kein neuer Zaehlerstand
 
 
+def test_nummer_eines_geloeschten_entwurfs_ist_wieder_anlegbar(k):
+    """EK-07-Browserabnahme 26.12.2026: der geloeschte Kopf hielt seine Nummer unter uq_docflow_header_number fest;
+    die naechste Anlage bekam sie aus dem Pool und scheiterte mit 500."""
+    from app.services.docflow_service import DocflowService
+
+    erster = _anlegen(k, "anna")
+    nummer = _kopf(k, erster)["doc_number"]
+    DocflowService(k["db"], k["t"], "anna").delete_draft_document(erster)
+    zweiter = _anlegen(k, "bernd")
+    assert _kopf(k, zweiter)["doc_number"] == nummer
+    assert _kopf(k, erster)["doc_number"] == f"GELOESCHT-{erster}"
+    protokoll = k["db"].execute(sa.text(
+        "SELECT payload->>'doc_number' FROM domain_docflow.document_command_log WHERE tenant_id = :t "
+        "AND header_id = :d AND command = 'delete_draft'"), {"t": k["t"], "d": erster}).scalar()
+    assert protokoll == nummer  # die alte Nummer bleibt nachvollziehbar
+
+
 def test_umwandlung_vergibt_die_nummer_des_folgebelegs_aus_dem_pool(k):
     from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
     from app.services.beleg_nummernreservierung import reservieren
