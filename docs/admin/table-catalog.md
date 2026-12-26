@@ -279,7 +279,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_einkauf.lieferanten_abgleichstoleranzen` | `app/services/procurement_match_service.py` | `app/services/procurement_match_service.py` | — |
 | `domain_einkauf.paletten_konto_buchungen` | `app/infrastructure/models/einkauf_models.py` | — | — |
 | `domain_einkauf.pfand_konto_buchungen` | `app/infrastructure/models/einkauf_models.py` | — | — |
-| `domain_einkauf.procurement_ers_credits` | `app/services/procurement_match_service.py` | `app/services/procurement_match_service.py` | — |
 | `domain_einkauf.procurement_follow_up` | `app/services/procurement_match_service.py` | `app/services/procurement_match_service.py` | — |
 | `domain_einkauf.rfq_quotes` | `app/services/rfq_service.py` | `app/services/rfq_service.py` | — |
 | `domain_einkauf.rfq_requests` | `app/services/rfq_service.py` | `app/services/rfq_service.py` | — |

@@ -20434,12 +20434,6 @@
           "placement": "native",
           "primary_key": [
             "id"
-          ],
-          "read_by": [
-            "app/services/procurement_match_service.py"
-          ],
-          "written_by": [
-            "app/services/procurement_match_service.py"
           ]
         },
         "procurement_follow_up": {
