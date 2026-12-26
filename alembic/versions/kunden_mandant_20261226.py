@@ -75,6 +75,8 @@ def upgrade() -> None:
             raise RuntimeError(f"{rest} Kunden ohne ableitbaren Mandanten und Mandant {ALTBESTAND_MANDANT} fehlt")
         bind.execute(text("UPDATE public.kunden SET tenant_id = :t WHERE tenant_id IS NULL"),
                      {"t": ALTBESTAND_MANDANT})
+    # destruktiv: SET NOT NULL - die Spalte ist eben angelegt und oben fuer jede Zeile gefuellt (Partner, Kundennummer,
+    # sonst Altbestand -> Default Tenant nach Entscheidung 28.10.2026); ein Kunde ohne Mandanten soll es nicht mehr geben.
     op.execute("""
         ALTER TABLE public.kunden
             ALTER COLUMN tenant_id SET NOT NULL,
