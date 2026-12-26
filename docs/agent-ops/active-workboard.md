@@ -11,6 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## DOC-520-20261226 — reserviert, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 (520 Commits).
+**Dateibesitz:** README, CHANGELOG, docs/README, Portal, Handbuch-Einstiege und Release Notes, Entwickler- und Admin-Index, Runtime-Status.
+**Abnahme:** Links, belegte Prozessänderungen und Trennung von Lieferstand und Abnahme prüfen.
+
 ## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
