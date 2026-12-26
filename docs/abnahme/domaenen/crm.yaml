@@ -74,6 +74,10 @@ prozesse:
     luecken:
       - text: Browserkette Kunde anlegen > Liste > Akte oeffnen > Feld aendern gegen echtes Backend fehlt
         prio: P2
+      - text: "Satelliten von public.kunden (adressen, aggregates, allgemein_erweitert, ansprechpartner, crm360, external_refs,
+          geo, milchvieh_profil, zahlung) ohne eigene tenant_id und ohne Zeilensicherheit; Grenze nur ueber die Verbindung
+          zu public.kunden (rls-exceptions: position). Ziel: tenant_id aus public.kunden uebernehmen, dann RLS"
+        prio: P2
   - id: CR-02
     name: Lieferant anlegen und im Stamm pflegen
     l3: Stammdaten > Kunden/Lieferanten > Lieferanten — gleiche Stammmaske mit Lieferantenreitern (Zahlung, Skonto, Bank)

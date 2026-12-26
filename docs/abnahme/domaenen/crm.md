@@ -45,6 +45,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`crm.yaml`](crm.yaml); nic
 | Prio | Prozess | Luecke | Eintrag |
 |---|---|---|---|
 | P2 | CR-01 | Browserkette Kunde anlegen > Liste > Akte oeffnen > Feld aendern gegen echtes Backend fehlt | — |
+| P2 | CR-01 | Satelliten von public.kunden (adressen, aggregates, allgemein_erweitert, ansprechpartner, crm360, external_refs, geo, milchvieh_profil, zahlung) ohne eigene tenant_id und ohne Zeilensicherheit; Grenze nur ueber die Verbindung zu public.kunden (rls-exceptions: position). Ziel: tenant_id aus public.kunden uebernehmen, dann RLS | — |
 | P2 | CR-02 | Lieferantenliste crm/lieferanten-liste (/crm/suppliers) ohne Datenbanktest — Mandantenbindung und Spaltenvertrag nicht belegt | — |
 | P2 | CR-02 | Zwei parallele Lieferantenmasken (crm/lieferant, einkauf/supplier) mit getrennten Routen — fachlich eine Stammmaske noetig | — |
 | P2 | CR-02 | Browserkette Lieferant anlegen > finden > Bank pflegen fehlt | — |
