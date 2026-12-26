@@ -835,6 +835,13 @@ _TONE_LABEL = {
 }
 
 
+def _eigene_firma(db: Session, tenant_id: str) -> str:
+    """Firmenname des Mandanten (wie auf den Drucken) statt fest eingetragenem Namen (26.12.2026)."""
+    from app.services.futtermittel_etikett import firmenangaben
+
+    return firmenangaben(db, tenant_id)["name"]
+
+
 @router.post("/draft-email", response_model=DraftEmailOut, summary="NeuroComms E-Mail-Entwurf", dependencies=SCHREIBEN["CRM"])
 def draft_email(
     body: DraftEmailIn,
@@ -859,7 +866,8 @@ def draft_email(
         except Exception:
             pass
     # Deterministischer Fallback-Entwurf
-    subject = "Ihre Geschäftsbeziehung mit der Hinrich Folkerts Landhandel GmbH"
+    firma = _eigene_firma(db, tenant_id)
+    subject = f"Ihre Geschäftsbeziehung mit {firma}" if firma else "Ihre Geschäftsbeziehung mit uns"
     anrede = "Sehr geehrte Damen und Herren,"
     body_txt = (
         f"{anrede}\n\nwir möchten uns für die gute Zusammenarbeit bedanken und stehen Ihnen "

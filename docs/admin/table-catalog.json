@@ -16563,7 +16563,6 @@
             "app/api/v1/endpoints/gobd_archiv.py",
             "app/api/v1/endpoints/logistics_tours.py",
             "app/api/v1/endpoints/pick_lists.py",
-            "app/api/v1/endpoints/purchase_invoice_verification.py",
             "app/api/v1/endpoints/sales_reports.py",
             "app/api/v1/endpoints/sustainability.py",
             "app/core/chargen_kette.py",
@@ -19576,13 +19575,6 @@
           "placement": "native",
           "primary_key": [
             "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/einkauf_kpis.py",
-            "app/api/v1/endpoints/purchase_invoice_verification.py"
-          ],
-          "written_by": [
-            "app/api/v1/endpoints/purchase_invoice_verification.py"
           ]
         },
         "kontrakt_positionen": {
@@ -24563,7 +24555,6 @@
             "app/api/v1/endpoints/erechnung_import.py",
             "app/api/v1/endpoints/payment_matching.py",
             "app/api/v1/endpoints/payment_runs.py",
-            "app/api/v1/endpoints/purchase_invoice_verification.py",
             "app/api/v1/endpoints/rohware_sammelabrechnung.py",
             "app/api/v1/endpoints/zinsabrechnung.py",
             "app/finance/aufrechnung.py",
@@ -51580,6 +51571,7 @@
             "id"
           ],
           "read_by": [
+            "app/api/v1/endpoints/einkauf_kpis.py",
             "app/api/v1/endpoints/procurement_match.py",
             "app/api/v1/schemas/procurement_match_schemas.py"
           ],
@@ -66757,6 +66749,7 @@
             "app/services/futtermittel_etikett.py",
             "app/services/llm_gateway.py",
             "app/services/mandantenantrag.py",
+            "app/services/nawaro_ernte.py",
             "app/services/portal_tenant_directory.py",
             "app/services/pos_verkauf.py",
             "app/services/studio_entity_commands.py",

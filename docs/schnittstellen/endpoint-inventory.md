@@ -421,7 +421,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `psm_fristen` | Pflanzenschutz-Fristen: Erfassung aus Bescheid, Arbeitsliste, Pruefung eines Verkaufsbelegs. |
 | `psm_sachkunde` | PSM-Abgabe mit Sachkundepruefung: Register je Kunde und Pruefung je Beleg (Paragraf 23 Abs. 1 PflSchG; P1). |
 | `psm_stamm` | Regulatorischer PSM-Stamm: Datenstaende, Zulassung zum Stichtag, wirkstoffgleiche Mittel, Import |
-| `purchase_invoice_verification` | Einkauf — 3-Wege-Match (Purchase Order / Goods Receipt / Invoice Receipt) |
 | `quadriga_connector` | Quadriga-Connector API – Konfiguration und Sync für Quadriga-Anbindung. |
 | `quality_evidence` | INTEGRATION-EVIDENCE-BOARD-001 — GET /admin/quality-evidence/ aggregiert Qualitätsnachweise. |
 | `quality_lot_binding` | Quality Lot Binding Endpoints — FEED-CHAIN-003. |
