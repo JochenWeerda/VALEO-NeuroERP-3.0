@@ -5039,14 +5039,14 @@
       "version": "1.0.0"
     },
     "einkauf/wareneingangsabgleich": {
-      "definition_hash": "188d3df5d8dd7195b957163f905c82d9d4fee7e9f8660f1bb1abeca2a831382a",
+      "definition_hash": "c59228912df90e6ac7d1af73c5995c01d428e1a17df398fd211cf82718f75012",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": true,
+      "studio_draft_clean": false,
       "version": "1.0.0"
     },
     "einkauf/warengruppen": {

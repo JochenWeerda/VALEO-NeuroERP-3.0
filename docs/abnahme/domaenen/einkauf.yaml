@@ -210,9 +210,10 @@ prozesse:
       Schwere stand als interner Schluessel ("warnung") im Bezug - jetzt Hinweis/Warnung/Sperre. Ausserdem: ein
       geloeschter Entwurf gab seine Nummer in den Pool, hielt sie aber unter uq_docflow_header_number fest; die naechste
       Anlage scheiterte mit 500 - der geloeschte Kopf gibt die Nummer jetzt frei, die alte steht im Protokoll.
+      Nachgezogen 26.12.2026: Leseansichten mit mehr als sechs Spalten oeffnen breit (1280 px), die Pruefdetails tragen
+      Spaltenbreiten - bei 1440 x 900 stehen alle neun Spalten bis Hinweis ohne seitliches Rollen im Blick. Mengen im
+      Abweichungshinweis deutsch (6/10 statt 6.0/10.0), auch im Verkaufsabgleich.
     luecken:
-      - text: Pruefdetails-Dialog zeigt Nettowert, Abweichung und Hinweis erst nach seitlichem Rollen
-        prio: P2
       - text: Wertvergleich bei fehlendem Positionsbezug sowie bei abweichenden Einheiten oder Waehrungen fachlich klaeren
         prio: P2
       - text: ERS (Gutschriftsverfahren) und Toleranzen je Lieferant nur mit Mock-Tests, kein Integrationstest
