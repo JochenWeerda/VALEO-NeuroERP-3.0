@@ -341,3 +341,60 @@ def test_sammellauf_erzeugt_eine_rechnung_und_ist_idempotent(k):
         "SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t AND doc_type = 'sales_invoice' "
         "AND deleted_at IS NULL"), {"t": k["t"]}).scalar()
     assert rechnungen == 1
+
+
+def test_fakturierungslauf_ueber_alle_kunden_einer_niederlassung(k, monkeypatch):
+    """VK-05 Fakturierungslauf (L3 F8, 26.12.2026): aufbereiten ueber alle Kunden, je Kunde eine ungebuchte Rechnung;
+    ein abgelehnter Kunde haelt die anderen nicht auf, derselbe Laufschluessel erzeugt nichts doppelt."""
+    from datetime import date
+
+    from stammsaetze import lege_kunden_an
+
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.services.o2c_chain_service import O2CChainService
+
+    # Abgelehnte Gruppen rollen im Betrieb nur ihre eigene, noch offene Arbeit zurueck; hier bliebe sonst die ganze
+    # Testtransaktion auf der Strecke (commit ist flush). Die Ablehnung faellt vor jedem Schreiben.
+    monkeypatch.setattr(k["db"], "rollback", lambda: None)
+    nutzer = {"roles": ["SALES_BEARBEITEN"]}
+    heute = date.today()
+    zeitraum = {"branch_number": 0, "start": heute.replace(day=1), "end": heute}
+    dienst = O2CChainService(k["db"], k["t"])
+    zweiter = str(uuid.uuid4())
+    lege_kunden_an(k["db"], k["t"], zweiter)
+    for kunde in (k["customer"], zweiter):
+        auftrag, _ = _auftrag({**k, "customer": kunde})
+        ls = _wandle(k, auftrag, "sales_delivery")
+        _svc(k).post_document(ls, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}"))
+
+    uebersicht = dienst.invoice_run_overview(user=nutzer, **zeitraum)
+    assert {g["customer_id"] for g in uebersicht} == {k["customer"], zweiter}
+    assert all(len(g["deliveries"]) == 1 and g["positions"] == 1 for g in uebersicht)
+    erste = next(g for g in uebersicht if g["customer_id"] == k["customer"])
+    veraltet = next(g for g in uebersicht if g["customer_id"] == zweiter)
+    veraltet = {**veraltet, "deliveries": [{**veraltet["deliveries"][0],
+                                            "expected_version": veraltet["deliveries"][0]["expected_version"] + 1}]}
+
+    lauf = dienst.invoice_run_all(user=nutzer, akteur="verkauf-1", idempotency_key="fl-lauf-0001",
+                                  groups=[erste, veraltet], **zeitraum)
+    assert (lauf["erzeugt"], lauf["abgelehnt"]) == (1, 1)
+    abgelehnt = next(e for e in lauf["ergebnisse"] if e["status"] == "abgelehnt")
+    assert (abgelehnt["customer_id"], abgelehnt["grund"]) == (zweiter, "Auswahl ist nicht mehr aktuell")
+    rechnung = next(e for e in lauf["ergebnisse"] if e["status"] == "erzeugt")["invoice_id"]
+
+    # Neu aufbereiten: nur noch der zweite Kunde ist offen. Derselbe Schluessel liefert fuer den ersten dieselbe Rechnung.
+    [rest] = dienst.invoice_run_overview(user=nutzer, **zeitraum)
+    assert rest["customer_id"] == zweiter
+    wieder = dienst.invoice_run_all(user=nutzer, akteur="verkauf-1", idempotency_key="fl-lauf-0001",
+                                    groups=[erste, rest], **zeitraum)
+    assert (wieder["erzeugt"], wieder["abgelehnt"]) == (2, 0)
+    assert next(e for e in wieder["ergebnisse"] if e["customer_id"] == k["customer"])["invoice_id"] == rechnung
+    rechnungen = k["db"].execute(sa.text(
+        "SELECT customer_id FROM domain_docflow.document_headers WHERE tenant_id = :t AND doc_type = 'sales_invoice' "
+        "AND deleted_at IS NULL"), {"t": k["t"]}).scalars().all()
+    assert sorted(rechnungen) == sorted([k["customer"], zweiter])
+    assert dienst.invoice_run_overview(user=nutzer, **zeitraum) == []
+
+    with pytest.raises(ValueError):
+        dienst.invoice_run_all(user=nutzer, akteur="verkauf-1", idempotency_key="fl-lauf-0002",
+                               groups=[erste, erste], **zeitraum)
