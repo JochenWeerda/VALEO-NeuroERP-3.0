@@ -75685,6 +75685,13 @@
             "title": "Futtermittel Registriernummer",
             "type": "string"
           },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "description": "System, unter dem nachhaltige Biomasse in Verkehr gebracht wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
+            "type": "string"
+          },
           "rechnungskontakt": {
             "$ref": "#/components/schemas/Rechnungskontakt",
             "default": {
@@ -75736,6 +75743,13 @@
           "name": {
             "default": "",
             "title": "Name",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "description": "System, unter dem nachhaltige Biomasse in Verkehr gebracht wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
             "type": "string"
           },
           "rechnungskontakt": {

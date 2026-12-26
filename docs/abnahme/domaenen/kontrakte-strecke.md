@@ -95,7 +95,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](
 | P2 | KS-19 | Frachttarif-Maske als Platzhalter (keine PLZ, kein Spediteur, kein Preis); Fracht Soll aus dem Tarif und Fracht Ist je Strecke fehlen | — |
 | P2 | KS-20 | Browserabnahme der drei Druckaktionen gegen echtes Backend fehlt | — |
 | P2 | KS-21 | Vertrags- und Flaechenblaetter lassen sich in der Oberflaeche nicht anlegen oder pruefen; Wege ohne Integrationstest | — |
-| P2 | KS-22 | Mandanteneinstellung nawaro.zertifizierungssystem hat noch keine Maske (heute nur ueber tenants.settings); den Wortlaut des gewaehlten Systems (REDcert-DE, ISCC EU) legt der Mandant mit seinem Zertifizierer fest | — |
+| P2 | KS-22 | Zertifizierungssystem pflegbar ueber PUT /mandant/firmenangaben (nawaro_zertifizierungssystem, Rolle admin), aber ohne Maske - die Firmenangaben haben keine; setup/firma speichert getrennt in system_properties (firma.stammdaten), beide Quellen zusammenfuehren. Den Wortlaut des gewaehlten Systems (REDcert-DE, ISCC EU) legt der Mandant mit seinem Zertifizierer fest | — |
 | P2 | KS-22 | Browserabnahme der NaWaRo-Masken und Drucke gegen echtes Backend fehlt | — |
 | P2 | KS-23 | Raps-Profil anlegen und aus Betriebsdaten ableiten (derive-from-ops) mit Pruefung der Anteilssumme ohne Integrationstest; Maske nur Liste mit Export | — |
 | P3 | KS-10 | Loeschnummer/Loeschprotokoll wie im L3-Menue nicht vorhanden oder nicht belegt | — |

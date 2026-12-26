@@ -1,4 +1,5 @@
-"""Firmenangaben des Mandanten: Name, Anschrift, USt-IdNr., Rechnungskontakt, Futtermittel-Registriernummer.
+"""Firmenangaben des Mandanten: Name, Anschrift, USt-IdNr., Rechnungskontakt, Futtermittel-Registriernummer und
+Zertifizierungssystem fuer nachhaltige Biomasse (KS-22, 26.12.2026: steht auf der NaWaRo-Selbsterklaerung).
 
 Eine Quelle fuer Angaben, die Belege und Etiketten als Pflichtangabe tragen: die XRechnung (Verkaeufer, BR-DE-2/5/6/7)
 und das Futtermitteletikett (PM-13, VO (EG) 767/2009 Art. 17 Abs. 1 Buchst. c). Gespeichert in
@@ -41,6 +42,9 @@ class FirmenangabenIn(BaseModel):
     rechnungskontakt: Rechnungskontakt = Rechnungskontakt()
     futtermittel_registriernummer: str = Field("", max_length=40,
                                                description="Registrier-/Zulassungsnummer nach VO (EG) 183/2005")
+    nawaro_zertifizierungssystem: str = Field("", max_length=80,
+                                              description="System, unter dem nachhaltige Biomasse in Verkehr gebracht "
+                                                          "wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22")
 
 
 class FirmenangabenOut(FirmenangabenIn):
@@ -56,7 +60,8 @@ def _aus(name: str, s: dict[str, Any]) -> FirmenangabenOut:
     return FirmenangabenOut(name=name, firmenname=s.get("firmenname"), anschrift=Anschrift(**(s.get("anschrift") or {})),
                             ust_id=s.get("ust_id") or "",
                             rechnungskontakt=Rechnungskontakt(**(s.get("rechnungskontakt") or {})),
-                            futtermittel_registriernummer=(s.get("futtermittel") or {}).get("registriernummer") or "")
+                            futtermittel_registriernummer=(s.get("futtermittel") or {}).get("registriernummer") or "",
+                            nawaro_zertifizierungssystem=(s.get("nawaro") or {}).get("zertifizierungssystem") or "")
 
 
 @router.get("/firmenangaben", response_model=FirmenangabenOut, summary="Firmenangaben des Mandanten")
@@ -72,7 +77,9 @@ def pflege_firmenangaben(payload: FirmenangabenIn, tenant_id: str = Depends(get_
     s.update({"firmenname": payload.firmenname, "anschrift": payload.anschrift.model_dump(),
               "ust_id": payload.ust_id, "rechnungskontakt": payload.rechnungskontakt.model_dump(),
               "futtermittel": {**(s.get("futtermittel") or {}),
-                               "registriernummer": payload.futtermittel_registriernummer}})
+                               "registriernummer": payload.futtermittel_registriernummer},
+              "nawaro": {**(s.get("nawaro") or {}),
+                         "zertifizierungssystem": payload.nawaro_zertifizierungssystem.strip()}})
     db.execute(text("UPDATE domain_shared.tenants SET settings = CAST(:s AS jsonb), updated_at = NOW() WHERE id = :t"),
                {"s": json.dumps(s), "t": tenant_id})
     db.commit()

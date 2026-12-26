@@ -454,7 +454,7 @@ prozesse:
       Aufkaeufers aus der Mandanteneinstellung nawaro.zertifizierungssystem; dessen Wortlaut geht vor. Ohne Eintrag sagt
       der Druck "im Mandanten nicht hinterlegt". Alle drei NaWaRo-Drucke schreiben Umlaute.
     luecken:
-      - text: Mandanteneinstellung nawaro.zertifizierungssystem hat noch keine Maske (heute nur ueber tenants.settings); den Wortlaut des gewaehlten Systems (REDcert-DE, ISCC EU) legt der Mandant mit seinem Zertifizierer fest
+      - text: Zertifizierungssystem pflegbar ueber PUT /mandant/firmenangaben (nawaro_zertifizierungssystem, Rolle admin), aber ohne Maske - die Firmenangaben haben keine; setup/firma speichert getrennt in system_properties (firma.stammdaten), beide Quellen zusammenfuehren. Den Wortlaut des gewaehlten Systems (REDcert-DE, ISCC EU) legt der Mandant mit seinem Zertifizierer fest
         prio: P2
       - text: Browserabnahme der NaWaRo-Masken und Drucke gegen echtes Backend fehlt
         prio: P2
