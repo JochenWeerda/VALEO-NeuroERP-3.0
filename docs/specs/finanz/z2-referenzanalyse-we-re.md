@@ -219,6 +219,9 @@ Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
    `purchase_invoice_verification.py` (Weg `/einkauf/invoice-verification`, legte bei der Freigabe einen Kreditoren-OP
    ohne Buchung an; kein Leser in Masken oder Frontend) entfernt - `OFFEN_Z2C` ist leer. Die Tabelle
    `domain_einkauf.invoice_verification` bleibt bis zur Folgemigration mit den ERS-Alttabellen.
+   Folgemigration `ers_alttabellen_entfernen_20261226`: `procurement_ers_credits`, `ers_invoices`, `ers_suppliers` und
+   `invoice_verification` entfernt (Abbruch, wenn ein Mandant mit Produktivmarke darin Zeilen hat). Z2c ist damit
+   abgeschlossen.
 
 ## 9. Generisches Mengen- und Qualitätsabrechnungsmodell (Analyse 08.12.2026, Plan)
 
