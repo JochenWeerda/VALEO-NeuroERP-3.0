@@ -599,10 +599,20 @@ class TestEtikettDerCharge:
         firma = self.client.put("/api/v1/mandant/firmenangaben", headers=HEADERS, json={
             "firmenname": "IT Mischfutterwerk eG", "anschrift": {"strasse": "Muehlenweg 1", "plz": "26789",
                                                                  "ort": "Leer"},
-            "futtermittel_registriernummer": "DE-NI-0001-IT"})
+            "futtermittel_registriernummer": "DE-NI-0001-IT", "nawaro_zertifizierungssystem": " REDcert-DE "})
         assert firma.status_code == 200, firma.text
-        assert self.client.get("/api/v1/mandant/firmenangaben", headers=HEADERS).json()[
-            "futtermittel_registriernummer"] == "DE-NI-0001-IT"
+        gelesen = self.client.get("/api/v1/mandant/firmenangaben", headers=HEADERS).json()
+        assert gelesen["futtermittel_registriernummer"] == "DE-NI-0001-IT"
+        # KS-22: das Zertifizierungssystem steht dort, wo die NaWaRo-Selbsterklaerung es liest.
+        assert gelesen["nawaro_zertifizierungssystem"] == "REDcert-DE"
+        from feed_identity_fixture import scoped_session
+
+        from app.services.nawaro_ernte import zertifizierungssystem
+        sitzung = scoped_session()
+        try:
+            assert zertifizierungssystem(sitzung, TENANT_ID) == "REDcert-DE"
+        finally:
+            sitzung.close()
         self._sql("UPDATE domain_shared.futtermittel_rezepte SET futtermittelart = 'Ergaenzungsfuttermittel', "
                   "haltbarkeit_tage = 120, gebrauchsanweisung = 'Bis 4 kg je Tier und Tag zum Grundfutter' "
                   "WHERE id = :r", r=feed_seed["rezept"])

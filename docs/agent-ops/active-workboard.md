@@ -103,6 +103,12 @@ Zustellung (`/avise/{avis}/abgleichen`, `app/core/lieferavis_abgleich.py`); Mask
 gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag ermittelt Fracht nach Spediteurtarif
 (`/frachtauftraege/{id}/fracht-ermitteln`). Offen LO-09: Staffelzeilen der Frachttabelle im Browser.
 
+## M4-NAWARO-ZERTIFIZIERUNGSSYSTEM-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
+  die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
+  `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 
 LG-06 (P1): Empfangsschein der Fremdeinlagerung in `lager/fremdware` erfassen (`EmpfangsscheinDialog`); Server prueft
