@@ -248,13 +248,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         for p in veraltet:
             pruefung.melde(f"{p.relative_to(ROOT).as_posix()} veraltet — python scripts/domaenen_abnahme.py")
-    else:
-        for p in veraltet:
-            p.write_text(ausgaben[p], encoding="utf-8", newline="\n")
     for fehler in pruefung.fehler:
         print(f"FEHLER {fehler}")
     if pruefung.fehler:
         return 1
+    if not args.check:
+        for p in veraltet:
+            p.write_text(ausgaben[p], encoding="utf-8", newline="\n")
     print(f"Domaenenabnahme OK: {len(kennzahlen)} Blaetter" + ("" if args.check else f", {len(veraltet)} geschrieben"))
     return 0
 
