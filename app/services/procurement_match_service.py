@@ -24,6 +24,12 @@ from typing import Any, Mapping, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+
+def _menge(wert) -> str:
+    """Menge im Hinweistext deutsch: 6 statt 6.0, 2,5 statt 2.5 (EK-07-Abnahme 26.12.2026)."""
+    zahl = format(Decimal(str(wert)).normalize(), "f")
+    return zahl.replace(".", ",")
+
 # Mengen-Toleranz (%) bevor Über-/Unterlieferung als Abweichung gilt.
 _MENGE_TOLERANZ_PCT = Decimal("1.0")
 # Wert-Toleranz (%) für Rechnungsabgleich gegen gelieferten Wert.
@@ -253,10 +259,10 @@ class ProcurementMatchService:
                                 "text": f"Position {p['pos_nr']} ohne Wareneingang."})
             elif m["status"] == "teilgeliefert":
                 luecken.append({"pos_nr": p["pos_nr"], "schwere": "warnung",
-                                "text": f"Position {p['pos_nr']} nur teilgeliefert ({m['geliefert']}/{m['bestellt']})."})
+                                "text": f"Position {p['pos_nr']} nur teilgeliefert ({_menge(m['geliefert'])}/{_menge(m['bestellt'])})."})
             elif m["status"] == "ueberliefert":
                 luecken.append({"pos_nr": p["pos_nr"], "schwere": "warnung",
-                                "text": f"Position {p['pos_nr']} überliefert ({m['geliefert']}/{m['bestellt']})."})
+                                "text": f"Position {p['pos_nr']} überliefert ({_menge(m['geliefert'])}/{_menge(m['bestellt'])})."})
 
         wareneingaenge = self._goods_receipts(str(po["id"]))
         vollstaendig = bool(zeilen) and all(z["status"] in ("vollstaendig", "ueberliefert") for z in zeilen)

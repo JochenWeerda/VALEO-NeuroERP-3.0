@@ -7,6 +7,7 @@ Gegen echtes Schema, zurueckgerollt.
 """
 from __future__ import annotations
 
+import re
 import uuid
 
 import pytest
@@ -189,6 +190,8 @@ def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):
     # Schwere als Wort, nicht als interner Schluessel (EK-07-Browserabnahme 26.12.2026)
     assert {entry.bezug for entry in review if entry.art == "Abweichung"} <= {"Hinweis", "Warnung", "Sperre"}
     assert any(entry.art == "Abweichung" and entry.bezug == "Warnung" for entry in review)
+    # Mengen im Hinweis deutsch geschrieben (keine 6.0/10.0 aus Python-Dezimalzahlen)
+    assert not any(re.search(r"\d\.\d", entry.hinweis or "") for entry in review if entry.art == "Abweichung")
     with pytest.raises(HTTPException) as foreign:
         review_order_match(row["id"], db, "fremder-mandant")
     assert foreign.value.status_code == 404
