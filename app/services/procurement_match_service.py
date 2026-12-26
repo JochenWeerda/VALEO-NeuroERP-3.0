@@ -381,6 +381,53 @@ class ProcurementMatchService:
             for r in rows
         ]
 
+    def _positionswert(self, row: Mapping[str, Any]) -> dict[str, Any]:
+        """Eine Rechnungsposition gegen ihre Bestellposition, auch ueber Einheit und Waehrung (EK-07, 26.12.2026).
+
+        Fachliche Festlegung: Masseeinheiten (kg, dt, t) und Volumen werden ueber die festen Faktoren umgerechnet,
+        Zaehleinheiten nie. Eine fremde Waehrung wird kaufmaennisch zum EZB-Kurs des Rechnungsdatums in die
+        Bestellwaehrung umgerechnet (Handelskurs - der steuerliche BMF-Monatskurs gilt nur fuer die Steuer). Was sich
+        nicht umrechnen laesst, bleibt "nicht pruefbar" - mit Grund, nie stillschweigend als abgeglichen.
+        """
+        from app.core.agrar_units import globaler_faktor, normalisiere
+        from app.services.waehrungskurse import umrechnen
+
+        def offen(grund: str) -> dict[str, Any]:
+            return {"status": "nicht_pruefbar", "abweichung": False, "grund": grund}
+
+        if row["bestellposition"] is None:
+            return offen("Rechnungsposition ohne Bezug zu einer Bestellposition - Position aus Bestellung oder "
+                         "Wareneingang uebernehmen")
+        if not row["bestellmenge"] or row["bestellwert"] is None or row["rechnungswert"] is None \
+                or not row["rechnungsmenge"] or row["rechnungsmenge"] <= 0:
+            return offen("Menge oder Wert fehlt")
+        hinweise: list[str] = []
+        menge = Decimal(str(row["rechnungsmenge"]))
+        von, nach = str(row["rechnungseinheit"] or ""), str(row["bestelleinheit"] or "")
+        if normalisiere(von) != normalisiere(nach):
+            faktor = globaler_faktor(von, nach)
+            if faktor is None:
+                return offen(f"Einheit {von or '-'} der Rechnung laesst sich nicht in {nach or '-'} der Bestellung "
+                             "umrechnen")
+            menge = menge * faktor
+            hinweise.append(f"Menge {_menge(row['rechnungsmenge'])} {von} = {_menge(menge)} {nach}")
+        wert = Decimal(str(row["rechnungswert"]))
+        w_von, w_nach = str(row["rechnungswaehrung"] or "EUR"), str(row["bestellwaehrung"] or "EUR")
+        if w_von.upper() != w_nach.upper():
+            datum = row["rechnungsdatum"]
+            stichtag = datum.date() if hasattr(datum, "date") else datum
+            umgerechnet = umrechnen(self.db, self.tenant_id, wert, w_von, w_nach, stichtag) if stichtag else None
+            if umgerechnet is None:
+                return offen(f"Kein EZB-Kurs {w_von}/{w_nach} zum Rechnungsdatum - Wert nicht vergleichbar")
+            wert = umgerechnet[0]
+            hinweise.append(f"Wert in {w_nach} umgerechnet ({umgerechnet[1]})" if umgerechnet[1]
+                            else f"Wert in {w_nach} umgerechnet")
+        bezug = Decimal(str(row["bestellwert"])) * menge / Decimal(str(row["bestellmenge"]))
+        ergebnis = match_three_way_value(bezug, wert)
+        if hinweise:
+            ergebnis["umrechnung"] = "; ".join(hinweise)
+        return ergebnis
+
     def _invoice_line_values(self, po_id: str, invoices: list[dict]) -> list[dict]:
         """Positionsbezug ausschließlich über die DocFlow-Umwandlungen auflösen."""
         invoice_ids = [invoice["id"] for invoice in invoices if invoice["quelle"] == "docflow"]
@@ -408,7 +455,8 @@ class ProcurementMatchService:
             SELECT h.id AS rechnung_id, h.doc_number AS rechnung, i.line_number AS rechnungsposition,
                    p.line_number AS bestellposition, p.quantity AS bestellmenge, p.line_total_net AS bestellwert,
                    i.quantity AS rechnungsmenge, i.line_total_net AS rechnungswert,
-                   (p.unit = i.unit AND h.currency = b.currency) AS vergleichbar
+                   p.unit AS bestelleinheit, i.unit AS rechnungseinheit, b.currency AS bestellwaehrung,
+                   h.currency AS rechnungswaehrung, h.document_date AS rechnungsdatum
             FROM domain_docflow.document_items i
             JOIN domain_docflow.document_headers h ON h.id = i.header_id AND h.tenant_id = i.tenant_id
             JOIN domain_docflow.document_headers b ON b.id = :po AND b.tenant_id = i.tenant_id
@@ -420,15 +468,12 @@ class ProcurementMatchService:
         """), {"tenant": self.tenant_id, "po": po_id, "invoices": invoice_ids}).mappings().all() if invoice_ids else []
         values = []
         for row in rows:
-            compared = bool(row["vergleichbar"] and row["bestellmenge"] and row["bestellwert"] is not None
-                            and row["rechnungsmenge"] > 0 and row["rechnungswert"] is not None)
-            value = match_three_way_value(
-                row["bestellwert"] * row["rechnungsmenge"] / row["bestellmenge"], row["rechnungswert"],
-            ) if compared else {"status": "nicht_pruefbar", "abweichung": False}
+            value = self._positionswert(row)
             values.append({**value, "rechnung": row["rechnung"], "rechnungsposition": row["rechnungsposition"],
                            "bestellposition": row["bestellposition"]})
         seen = {str(row["rechnung_id"]) for row in rows}
-        values.extend({"rechnung": invoice["rechnungsnummer"], "status": "nicht_pruefbar", "abweichung": False}
+        values.extend({"rechnung": invoice["rechnungsnummer"], "status": "nicht_pruefbar", "abweichung": False,
+                       "grund": "Rechnung ohne Positionen im Belegfluss (E-Rechnungs-Eingang) - Kopfwert geprueft"}
                       for invoice in invoices
                       if invoice["quelle"] != "docflow" or invoice["id"] not in seen)
         return values
@@ -474,7 +519,7 @@ class ProcurementMatchService:
             bezug = f"Rechnung {zeile['rechnung']}, Position {zeile.get('rechnungsposition') or 'ohne Bezug'}"
             if zeile["status"] == "nicht_pruefbar":
                 ausnahmen.append({"schwere": "warnung", "code": "positionswert_nicht_pruefbar",
-                                  "text": f"{bezug}: Position nicht vergleichbar."})
+                                  "text": f"{bezug}: nicht vergleichbar - {zeile.get('grund') or 'Grund unbekannt'}."})
             elif zeile["abweichung"]:
                 ausnahmen.append({"schwere": "blocker", "code": "rechnungspositionswert_abweichung",
                                   "text": f"{bezug}: Wertabweichung {zeile['abweichung_pct']} %."})

@@ -113,7 +113,8 @@ def review_order_match(
         art="Rechnungsposition", bezug=f"{row['rechnung']} / {row.get('rechnungsposition') or '—'}",
         netto=row.get("fakturiert"), abweichung_pct=row.get("abweichung_pct"),
         hinweis=(f"Bestellposition {row['bestellposition']}, erwarteter Nettowert {row['bezug']}"
-                 if row.get("bezug") is not None else "Positionswert nicht prüfbar"),
+                 + (f" ({row['umrechnung']})" if row.get("umrechnung") else "")
+                 if row.get("bezug") is not None else f"Nicht prüfbar: {row.get('grund') or 'Grund unbekannt'}"),
     ) for row in result["positionswerte"])
     # EK-07-Browserabnahme 26.12.2026: die Maske zeigte den internen Schluessel ("warnung") als Bezug.
     rows.extend(MatchReviewRow(art="Abweichung", bezug=_SCHWERE.get(str(item.get("schwere")), "Hinweis"),
