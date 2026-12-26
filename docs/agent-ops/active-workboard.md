@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## DOC-520-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 und MUSE #552. **Dateibesitz:** READMEs, Changelog, Portal, Handbuch, Entwickler-, Admin- und Runtime-Übersicht. **Stand:** 13 Fachkapitel und Testanmeldung aktualisiert. **Nächster Schritt:** Docs Build und MUSE-Pilot mit 20 Masken prüfen.
+
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,

@@ -71,6 +71,10 @@ Bestandsführung und freigegebener Eingangsrechnung.
 - **Rechnung blockiert:** Mengen-/Preisabweichung im 3-Wege-Match prüfen.
 - **Bestellvorschlag leer:** Mindestbestände/Bedarfe an den Artikeln prüfen.
 
+## Rückforderungen im Rechnungsabgleich
+
+Vergleichen Sie Bestellung, Wareneingang und Rechnung je Position. Prüfen Sie Einheit, Währung und Lieferantentoleranz. Bei einer Mehrberechnung dient eine Eingangsgutschrift zur jeweiligen Rechnung als Folgebeleg. Bei gemischten Einheiten klären Sie die Summe vorab manuell. Beispielsweise ergeben 5 dt und 1 t zusammen 1,5 t.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **82** App-Routen

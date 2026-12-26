@@ -23,6 +23,10 @@ bis zu Speichern, Freigabe und Folgebelegen.
 - Modul für diesen Fachbereich ist installiert (siehe Administration → Module).
 - Ihre Rolle hat Lese- bzw. Schreibberechtigung für die jeweilige Maske.
 
+## Lizenzabrechnung für Z-Saatgut
+
+Vergleichen Sie die aus den Belegen erstellten Aufzeichnungen mit den gelieferten Partien. Wählen Sie Sorte und Wirtschaftsjahr für die Lizenzabrechnung. Klären Sie Mengendifferenzen anhand der einzelnen Belege.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **91** App-Routen
