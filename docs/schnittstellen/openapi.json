@@ -96073,6 +96073,106 @@
         "title": "InvoicePositionValueOut",
         "type": "object"
       },
+      "InvoiceRunIn": {
+        "additionalProperties": false,
+        "properties": {
+          "branch_number": {
+            "maximum": 19.0,
+            "minimum": 0.0,
+            "title": "Branch Number",
+            "type": "integer"
+          },
+          "customer_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceSelectionRef"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deliveries",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "branch_number",
+          "start",
+          "end",
+          "deliveries",
+          "idempotency_key"
+        ],
+        "title": "InvoiceRunIn",
+        "type": "object"
+      },
+      "InvoiceRunOut": {
+        "properties": {
+          "deliveries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Deliveries",
+            "type": "array"
+          },
+          "doc_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Number"
+          },
+          "idempotent_hit": {
+            "default": false,
+            "title": "Idempotent Hit",
+            "type": "boolean"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "deliveries"
+        ],
+        "title": "InvoiceRunOut",
+        "type": "object"
+      },
       "InvoiceSelection": {
         "additionalProperties": false,
         "properties": {
@@ -420074,6 +420174,56 @@
           }
         ],
         "summary": "Offene Lieferpositionen für die Sammelfakturierung prüfen",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/invoice-run": {
+      "post": {
+        "description": "Prueft die Auswahl erneut und erzeugt genau eine ungebuchte Rechnung. Derselbe Schluessel: dieselbe Rechnung.",
+        "operationId": "invoice_run_api_v1_sales_o2c_invoice_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRunIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sammellauf: aus der geprueften Auswahl eine ungebuchte Rechnung erzeugen",
         "tags": [
           "sales",
           "o2c",

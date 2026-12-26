@@ -12,4 +12,4 @@ Erzeugt mit `python scripts/domaenen_abnahme.py`; Quelle je Domaene ist die YAML
 | [Logistik und Fuhrpark (Tour bis Frachtabrechnung)](logistik.md) | D07 | 13 | 0 | 12 | 1 | P2 | 4 | 0 |
 | [Produktion und Muehle (Rezeptur bis Chargenfreigabe)](produktion-muehle.md) | D13 | 15 | 0 | 13 | 2 | P2 | 9 | 0 |
 | [Artikelstamm, Varianten und Katalogquellen](stammdaten-artikel.md) | — | 12 | 0 | 12 | 0 | P2 | 0 | 0 |
-| [Verkauf (Angebot bis Rechnung)](verkauf.md) | D01 | 10 | 0 | 10 | 0 | P1 | 7 | 0 |
+| [Verkauf (Angebot bis Rechnung)](verkauf.md) | D01 | 10 | 0 | 10 | 0 | P2 | 7 | 0 |

@@ -204,6 +204,69 @@ class O2CChainService:
             raise ConflictError("Ausgewaehlte Lieferscheine haben verschiedene Waehrungen")
         return next(iter(groups.values()))
 
+    def invoice_run(
+        self, *, user: Any, akteur: str, idempotency_key: str, customer_id: str, branch_number: int,
+        start: date, end: date, deliveries: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """VK-05 Sammellauf (26.12.2026): aus der geprueften Auswahl genau eine ungebuchte Rechnung.
+
+        Prueft die Auswahl erneut (Versionen, offene Mengen, eine Waehrung) und baut die Rechnung aus den Docflow-
+        Bausteinen: Umwandlung des ersten Lieferscheins, die weiteren per Uebernahme in denselben Entwurf - je mit den
+        offenen Mengen. Gebucht wird nichts; die Rechnung geht durch Freigabe und Druck wie jede andere.
+
+        Idempotent: derselbe Schluessel mit derselben Auswahl liefert dieselbe Rechnung (auch nach einem Abbruch
+        mittendrin - jeder Schritt traegt einen aus dem Laufschluessel abgeleiteten eigenen Schluessel).
+        """
+        import hashlib
+
+        from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+        from app.services.docflow_service import DocflowService
+
+        self._require_invoice_control(user)
+        svc = DocflowService(self.db, self.tenant_id, akteur)
+        inhalt = {"kunde": customer_id, "niederlassung": branch_number,
+                  "lieferscheine": sorted(str(d.get("delivery_id")) for d in deliveries)}
+        fertig = svc.load_idempotent_response("sammellauf", customer_id, idempotency_key, inhalt)
+        if fertig:
+            return {**fertig, "idempotent_hit": True}
+
+        def schritt(quelle: str) -> str:
+            return "lauf-" + hashlib.sha256(f"{idempotency_key}|{quelle}".encode()).hexdigest()[:48]
+
+        rechnung: str | None = None
+        erster = None
+        for d in deliveries:
+            kandidat = svc.load_idempotent_response("convert", str(d.get("delivery_id")), schritt(str(d.get("delivery_id"))))
+            if kandidat and kandidat.get("target_doc_id"):
+                rechnung, erster = str(kandidat["target_doc_id"]), str(d.get("delivery_id"))
+                break
+        if rechnung is None:
+            gruppe = self.invoice_selection(user=user, customer_id=customer_id, branch_number=branch_number,
+                                            start=start, end=end, deliveries=deliveries)
+            mengen: dict[str, dict[str, str]] = {}
+            for item in gruppe["items"]:
+                mengen.setdefault(str(item["delivery_id"]), {})[str(item["item_id"])] = str(item["open_quantity"])
+        else:
+            # Wiederaufnahme nach Abbruch: der erste Schritt ist gelaufen, die uebrigen tragen ihre eigenen Schluessel.
+            mengen = {str(d.get("delivery_id")): {} for d in deliveries}
+        reihenfolge = list(mengen)
+        if rechnung is None:
+            erster = reihenfolge[0]
+            ergebnis = svc.convert(erster, DocflowConvertRequest(
+                target_doc_type="sales_invoice", idempotency_key=schritt(erster),
+                quantities_by_source_item_id=mengen[erster]))
+            rechnung = str(ergebnis["target_doc_id"])
+        for quelle in reihenfolge:
+            if quelle == erster:
+                continue
+            svc.quelle_uebernehmen(rechnung, quelle, mengen[quelle] or None, schritt(quelle))
+        kopf = svc.fetch_header(rechnung) or {}
+        antwort = {"invoice_id": rechnung, "doc_number": kopf.get("doc_number"), "status": kopf.get("status"),
+                   "deliveries": reihenfolge, "idempotent_hit": False}
+        svc.store_idempotent_response("sammellauf", customer_id, idempotency_key, antwort, inhalt)
+        self.db.commit()
+        return antwort
+
     def _order(self, ref: str) -> dict | None:
         r = self.db.execute(
             text(

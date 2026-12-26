@@ -31,6 +31,11 @@ LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrech
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
 gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+VK-05 Sammellauf (26.12.2026, Claude): `POST /api/v1/sales/o2c/invoice-run` erzeugt aus der geprueften
+Auswahl genau eine ungebuchte Rechnung (convert + quelle_uebernehmen, idempotent je Laufschluessel, 409 bei
+veralteter Auswahl); Knopf "Rechnung erzeugen" im Sammelfakturierungsdialog mit Link zur Rechnung. Offen P2: ein
+Lauf ueber alle Kunden einer Niederlassung.
+
 Browserabnahmen LG-05/EK-07/VK-05 (26.12.2026, Claude): vier Fehler behoben - Sammelfakturierung nimmt gebuchte
 Lieferscheine (`app/services/o2c_chain_service.py`), geloeschter Entwurf gibt seine Nummer frei
 (`app/services/docflow_service.py`), Umlagerung mit Lagernamen und Artikelnummer (`warehouse_transfers.py`,

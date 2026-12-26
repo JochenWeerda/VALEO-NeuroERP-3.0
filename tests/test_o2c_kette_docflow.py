@@ -291,3 +291,53 @@ def test_sammelfakturierung_nimmt_gebuchte_und_abgeschlossene_lieferscheine(k):
     _wandle(k, lieferschein, "sales_invoice")
     assert vorschau() == []  # berechnet: nichts mehr offen
 
+
+
+def test_sammellauf_erzeugt_eine_rechnung_und_ist_idempotent(k):
+    """VK-05 Sammellauf (26.12.2026): zwei gebuchte Teillieferungen -> eine ungebuchte Rechnung; derselbe Schluessel
+    liefert dieselbe Rechnung, eine veraltete Auswahl wird abgelehnt."""
+    from datetime import date
+
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.core.exceptions import ConflictError
+    from app.services.o2c_chain_service import O2CChainService
+
+    nutzer = {"roles": ["SALES_BEARBEITEN"]}
+    heute = date.today()
+    filter_ = {"customer_id": k["customer"], "branch_number": 0, "start": heute.replace(day=1), "end": heute}
+    dienst = O2CChainService(k["db"], k["t"])
+
+    auftrag, _ = _auftrag(k)
+    zeile = k["db"].execute(sa.text("SELECT id FROM domain_docflow.document_items WHERE header_id = :id"),
+                            {"id": auftrag}).scalar()
+    teile = [_wandle(k, auftrag, "sales_delivery", mengen={str(zeile): menge}) for menge in (4, 6)]
+    for ls in teile:
+        _svc(k).post_document(ls, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}"))
+    [gruppe] = dienst.invoice_preview(user=nutzer, **filter_)
+    versionen = {i["delivery_id"]: i["version"] for i in gruppe["items"]}
+    auswahl = [{"delivery_id": d, "expected_version": versionen[d]} for d in teile]
+
+    # veraltete Version: abgelehnt, nichts erzeugt
+    with pytest.raises(ConflictError):
+        dienst.invoice_run(user=nutzer, akteur="verkauf-1", idempotency_key="lauf-alt-0001",
+                           deliveries=[{**auswahl[0], "expected_version": auswahl[0]["expected_version"] + 1}, auswahl[1]],
+                           **filter_)
+
+    lauf = dienst.invoice_run(user=nutzer, akteur="verkauf-1", idempotency_key="lauf-0001", deliveries=auswahl, **filter_)
+    assert lauf["idempotent_hit"] is False and lauf["deliveries"] == teile
+    menge = k["db"].execute(sa.text("SELECT SUM(quantity) FROM domain_docflow.document_items WHERE header_id = :id"),
+                            {"id": lauf["invoice_id"]}).scalar()
+    assert float(menge) == 10.0
+    quellen = k["db"].execute(sa.text(
+        "SELECT count(*) FROM domain_docflow.document_header_links WHERE tenant_id = :t AND to_header_id = :r "
+        "AND relation_type = 'delivery_to_invoice'"), {"t": k["t"], "r": lauf["invoice_id"]}).scalar()
+    assert quellen == 2
+    assert dienst.invoice_preview(user=nutzer, **filter_) == []  # alles berechnet
+
+    wieder = dienst.invoice_run(user=nutzer, akteur="verkauf-1", idempotency_key="lauf-0001", deliveries=auswahl,
+                                **filter_)
+    assert (wieder["invoice_id"], wieder["idempotent_hit"]) == (lauf["invoice_id"], True)
+    rechnungen = k["db"].execute(sa.text(
+        "SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t AND doc_type = 'sales_invoice' "
+        "AND deleted_at IS NULL"), {"t": k["t"]}).scalar()
+    assert rechnungen == 1
