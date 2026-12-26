@@ -92,7 +92,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 4:
 - `transporte/fahrer/neu` — Fahrer liste
 - `verladung/lkw-beladung` — Lkw beladung
 
-Aktionen der Domaenenmasken: 86, davon serverwirksam 43; ohne CLI 2; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 90, davon serverwirksam 43; ohne CLI 2; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

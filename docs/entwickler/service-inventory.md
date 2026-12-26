@@ -289,6 +289,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `milchvieh_crosssell_service` | Cross-Sell-Auswertung Milchvieh: Hygiene-Bedarf + Kraftfutter-Potenzial. |
 | `mobile_sync_service` | MOB-SYNC-001: Mobile Offline-Sync Service. |
 | `nats_event_handlers` | NC-G3 -- Core NATS event handlers. |
+| `nawaro_ernte` | KS-22: NaWaRo-Lieferungen, Uebersicht, Ernteerklaerung und Druckmitteilung aus den Ernteannahmen. |
 | `neuro_decision_protocol` | Neuro Decision Protocol — NC-D3 |
 | `neuro_simulation_engine` | Neuro Simulation Engine — NC-005 |
 | `neuro_tool_broker` | Neuro Tool Broker - NC-A6 / NC-A7 |
@@ -388,6 +389,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `spiegel_uebernahme` | Spiegelbetrieb L3 -> VALEO: Uebernahme freigegebener Adapter-Batches in die Fachtabellen (M6, 25.11.2026). |
 | `standardartikel` | Standardrollen: Dienstleistungsartikel, ueber die die Fachlogik Systemfunktionen aufloest (Vorgabe 10.12.2026). |
 | `streckengeschaeft` | Streckengeschaeft als Akte ueber Einkaufs- und Verkaufsseite (M4 KS-14/KS-17, 26.12.2026). |
+| `streckengeschaeft_druck` | KS-20: Streckendokumente aus der Streckenakte drucken - Lieferung, Rechnung, Frachtauftrag. |
 | `stt_client` | Speech-to-Text-Client (anbieterunabhängig, OpenAI-kompatibel). |
 | `studio_catalog_contracts` | Bounded metadata for the registered Flow Spine catalog cockpit. |
 | `studio_draft_store` | Studio drafts with tenant isolation, four-eyes publish, and optional Postgres. |

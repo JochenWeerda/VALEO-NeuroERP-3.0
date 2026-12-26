@@ -54,7 +54,6 @@
     "nachhaltigkeit/biodiversitaet.tsx": "nachhaltigkeit/biodiversitaet",
     "nachhaltigkeit/co2-bilanz.tsx": "nachhaltigkeit/co2-bilanz",
     "nachhaltigkeit/esg-report.tsx": "nachhaltigkeit/esg-report",
-    "nawaro/mitteilung-drucken.tsx": "nawaro/mitteilung-drucken",
     "policy-manager.tsx": "policies",
     "portal/index.tsx": "portal/portal",
     "public/verify.tsx": "public/verify",

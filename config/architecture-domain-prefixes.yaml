@@ -237,6 +237,7 @@ domains:
       - qs_charge_
       - geo_pipeline
       - webshop_integration_
+      - nawaro_
     endpoint_prefixes:
       - agrar
       - agri
