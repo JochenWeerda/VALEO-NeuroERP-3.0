@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
+  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
+  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
+  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
+
 ## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
 
 - **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
