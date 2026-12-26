@@ -37,6 +37,8 @@ Lieferscheine (`app/services/o2c_chain_service.py`), geloeschter Entwurf gibt se
 `screen_definitions_listen.py`), Pruefdetails mit Schwere als Wort (`procurement_match.py`).
 KS-14/KS-17 (P1): Streckenakte `domain_logistics.streckengeschaefte` (STR-JJJJ-NNNN ueber die ganze Kette,
 Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `strecke/geschaefte` + `strecke/vorlaeufig`.
+KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
+Uebersicht, Ernteerklaerung und Druckmitteilung aus den nachhaltigen Ernteannahmen (`app/services/nawaro_ernte.py`).
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 

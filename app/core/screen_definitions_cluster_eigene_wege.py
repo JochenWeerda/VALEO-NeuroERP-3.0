@@ -229,7 +229,15 @@ def build_logistik_frachttarife() -> dict[str, Any]:
     )
 
 
-def _streckengeschaefte(screen_id: str, title: str, subtitle: str, endpoint: str) -> dict[str, Any]:
+def _streckendruck(dokument: str, label: str) -> dict[str, Any]:
+    return {"key": f"drucken_{dokument}", "label": label, "dangerLevel": "safe", "permission": "logistics:read",
+            "localEffect": "download",
+            "download": {"endpoint": f"/api/v1/strecke/geschaefte/{{entity_id}}/druck/{dokument}", "contentField": "pdf",
+                         "filenameField": "dateiname", "mediaType": "application/pdf", "contentEncoding": "base64"}}
+
+
+def _streckengeschaefte(screen_id: str, title: str, subtitle: str, endpoint: str,
+                        row_actions: list[dict[str, Any]] | None = None, purpose: str | None = None) -> dict[str, Any]:
     """KS-14/KS-17 (26.12.2026): Streckengeschaefte mit Nummer ueber die ganze Kette und Margenueberwachung.
 
     Die Akte entsteht mit der Streckenbestellung zum Verkaufsauftrag. EK, VK und Deckungsbeitrag rechnet der Rohertrag
@@ -262,8 +270,8 @@ def _streckengeschaefte(screen_id: str, title: str, subtitle: str, endpoint: str
                  betrag("rest_wert", "Rest-Wert", prioritaet="secondary"), janein("negativ", "Marge negativ", "primary"),
                  text("beladestelle", "Beladestelle", "tertiary"), text("entladestelle", "Entladestelle", "tertiary"),
                  text("spedition", "Spedition", "tertiary")],
-        actions=[_EXPORT], row_actions=[festlegen], row_route=None,
-        purpose="Streckengeschaefte mit EK, VK, Deckungsbeitrag, Rest und Fracht Soll/Ist ueberwachen.",
+        actions=[_EXPORT], row_actions=row_actions if row_actions is not None else [festlegen], row_route=None,
+        purpose=purpose or "Streckengeschaefte mit EK, VK, Deckungsbeitrag, Rest und Fracht Soll/Ist ueberwachen.",
         prompts=["Welche Strecken haben eine negative Marge?", "Zeige die Strecke zu Auftrag SO-1001."],
         no_workflow="Akte zur Belegkette; Stand und Betraege kommen aus den Belegen, die Akte aendert keinen Beleg.",
     )
@@ -275,11 +283,112 @@ def build_strecke_geschaefte() -> dict[str, Any]:
                                "/api/v1/strecke/geschaefte")
 
 
+def build_strecke_dokumente_drucken() -> dict[str, Any]:
+    """KS-20 (26.12.2026): Streckenbelege drucken - Kundenlieferschein und Ausgangsrechnung der Kette durch den
+    Belegdruck, Frachtauftrag an die Spedition aus der Akte. War bis dahin ein Kachel-Cockpit ohne Druck."""
+    return _streckengeschaefte(
+        "strecke/dokumente-drucken", "Strecken-Dokumente drucken",
+        "Lieferung, Rechnung und Frachtauftrag je Strecke", "/api/v1/strecke/geschaefte",
+        row_actions=[_streckendruck("lieferung", "Lieferschein drucken"),
+                     _streckendruck("rechnung", "Rechnung drucken"),
+                     _streckendruck("frachtauftrag", "Frachtauftrag drucken")],
+        purpose="Je Strecke Lieferschein, Rechnung und Frachtauftrag an die Spedition als PDF erzeugen.")
+
+
 def build_strecke_vorlaeufig() -> dict[str, Any]:
     """Bis 26.12.2026 zeigte die Maske Touren (fachfremd); jetzt die noch nicht endgueltig abgerechneten Strecken."""
     return _streckengeschaefte("strecke/vorlaeufig", "Vorläufige Streckengeschäfte",
                                "Strecken, deren Einkaufs- oder Verkaufsseite noch nicht endgueltig berechnet ist",
                                "/api/v1/strecke/geschaefte?stand=offen")
+
+
+def _pdf_download(endpoint: str) -> dict[str, Any]:
+    return {"endpoint": endpoint, "contentField": "pdf", "filenameField": "dateiname", "mediaType": "application/pdf",
+            "contentEncoding": "base64"}
+
+
+_NAWARO = "/api/v1/agrar/nawaro"
+_ERNTEJAHR = {"key": "erntejahr", "label": "Erntejahr", "type": "number"}
+
+
+def _nawaro_uebersicht(screen_id: str, title: str, subtitle: str, *, actions: list[dict[str, Any]],
+                       row_actions: list[dict[str, Any]], purpose: str) -> dict[str, Any]:
+    return build_stamm_list_screen(
+        screen_id=screen_id, domain="agrar", bundle="agrar", title=title, subtitle=subtitle,
+        endpoint=f"{_NAWARO}/uebersicht",
+        columns=[text("erzeuger_nr", "Erzeuger-Nr.", "primary"), text("erzeuger", "Erzeuger", "primary"),
+                 zahl("erntejahr", "Erntejahr", "primary"), text("artikel", "Artikel", "secondary"),
+                 text("artikel_name", "Bezeichnung", "tertiary"), zahl("lieferungen", "Lieferungen", "secondary"),
+                 menge("menge_dt", "Menge dt", summe=True, prioritaet="primary"),
+                 text("herkuenfte", "Herkunft NUTS-2", "secondary")],
+        actions=actions, row_actions=row_actions, row_route=None, purpose=purpose,
+        prompts=["Wie viel nachhaltigen Raps hat Erzeuger 10001 2026 geliefert?"],
+        no_workflow="Auswertung der Ernteannahmen mit Kennzeichen nachhaltige Biomasse; schreibt nichts.",
+    )
+
+
+def build_strecke_nawaro_uebersicht() -> dict[str, Any]:
+    """KS-22 (26.12.2026): Uebersicht je Erzeuger, Erntejahr und Artikel - war ein Kachel-Cockpit ohne Daten."""
+    return _nawaro_uebersicht("strecke/nawaro-uebersicht", "NaWaRo", "Nachhaltige Biomasse je Erzeuger und Erntejahr",
+                              actions=[_EXPORT], row_actions=[],
+                              purpose="Nachhaltig angenommene NaWaRo-Mengen je Erzeuger, Erntejahr und Artikel sehen.")
+
+
+def build_strecke_nawaro_uebersicht_drucken() -> dict[str, Any]:
+    """KS-22 (26.12.2026): Uebersicht als PDF - las bis dahin die Frachttarife."""
+    drucken = {"key": "drucken", "label": "Übersicht drucken", "kind": "primary", "dangerLevel": "safe",
+               "zone": "header", "permission": "agrar.read", "localEffect": "download",
+               "download": _pdf_download(f"{_NAWARO}/uebersicht/druck"), "inputFields": [_ERNTEJAHR]}
+    return _nawaro_uebersicht("strecke/nawaro-uebersicht-drucken", "NaWaRo-Übersicht drucken",
+                              "Mengen je Erzeuger und Erntejahr als PDF", actions=[drucken, _EXPORT], row_actions=[],
+                              purpose="Die NaWaRo-Uebersicht eines Erntejahres als PDF drucken.")
+
+
+def build_strecke_nawaro_ernteerklaerung_drucken() -> dict[str, Any]:
+    """KS-22 (26.12.2026): Ernteerklaerung je Erzeuger und Erntejahr als PDF - war ein leeres Cockpit."""
+    drucken = {"key": "drucken", "label": "Ernteerklärung drucken", "dangerLevel": "safe", "permission": "agrar.read",
+               "localEffect": "download", "download": _pdf_download(f"{_NAWARO}/ernteerklaerung/{{entity_id}}/druck")}
+    return _nawaro_uebersicht("strecke/nawaro-ernterklaerung-drucken", "NaWaRo-Ernteerklärung drucken",
+                              "Vorlage zur Selbsterklaerung des Erzeugers mit seinen Lieferungen",
+                              actions=[_EXPORT], row_actions=[drucken],
+                              purpose="Je Erzeuger und Erntejahr die Ernteerklaerung zur nachhaltigen Biomasse drucken.")
+
+
+def build_strecke_nawaro_lieferungen() -> dict[str, Any]:
+    """KS-22 (26.12.2026): nachhaltige Ernteannahmen je Lieferung - las bis dahin die Touren."""
+    return build_stamm_list_screen(
+        screen_id="strecke/nawaro-lieferungen", domain="agrar", bundle="agrar", title="NaWaRo-Lieferungen",
+        subtitle="Ernteannahmen mit Kennzeichen nachhaltige Biomasse", endpoint=f"{_NAWARO}/lieferungen",
+        columns=[text("annahme_nr", "Annahme", "primary"), datum("datum", "Datum", "primary"),
+                 zahl("erntejahr", "Erntejahr", "secondary"), text("erzeuger_nr", "Erzeuger-Nr.", "secondary"),
+                 text("erzeuger", "Erzeuger", "primary"), text("artikel", "Artikel", "secondary"),
+                 menge("menge_dt", "Menge dt", summe=True, prioritaet="primary"),
+                 text("nuts2", "NUTS-2", "secondary"), text("herkunft_ort", "Herkunft", "tertiary"),
+                 text("status", "Stand", "tertiary")],
+        actions=[_EXPORT], row_actions=[], row_route=None,
+        purpose="Nachhaltig angenommene NaWaRo-Lieferungen mit Herkunft und Nettogewicht finden.",
+        prompts=["Welche nachhaltigen Rapslieferungen kamen 2026 aus DE94?"],
+        no_workflow="Liste der Ernteannahmen; erfasst und abgerechnet wird in der Ernteannahme.",
+    )
+
+
+def build_nawaro_mitteilung_drucken() -> dict[str, Any]:
+    """KS-22 (26.12.2026): gespeicherte Druckmitteilungen ausfuehren - je Erzeuger eine Erntemitteilung als PDF.
+    Hatte bis dahin keine eigene Maskendefinition."""
+    drucken = {"key": "drucken", "label": "Mitteilung drucken", "dangerLevel": "safe", "permission": "agrar.read",
+               "localEffect": "download",
+               "download": _pdf_download(f"{_NAWARO}/print-notifications/{{entity_id}}/druck")}
+    return build_stamm_list_screen(
+        screen_id="nawaro/mitteilung-drucken", domain="agrar", bundle="agrar", title="NaWaRo-Mitteilung drucken",
+        subtitle="Druckauftraege: Erntejahr, Artikel, Debitorenbereich", endpoint=f"{_NAWARO}/print-notifications",
+        columns=[text("document_name", "Dokument", "primary"), text("harvest_year", "Erntejahr", "primary"),
+                 text("article_number", "Artikel", "secondary"), text("debtor_from", "Debitor von", "secondary"),
+                 text("debtor_to", "Debitor bis", "secondary"), zahl("copies", "Kopien", "tertiary")],
+        actions=[_EXPORT], row_actions=[drucken], row_route=None,
+        purpose="Die Erntemitteilung je Erzeuger aus einem gespeicherten Druckauftrag erzeugen.",
+        prompts=["Drucke die Raps-Mitteilung 2026 fuer die Debitoren 10000 bis 19999."],
+        no_workflow="Druckauftraege werden in der NaWaRo-Erntemeldung gepflegt; hier nur gedruckt.",
+    )
 
 
 def build_produktion_mahlbuchung() -> dict[str, Any]:
@@ -371,6 +480,12 @@ CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "logistik/spediteur-rechnungen": build_logistik_spediteur_rechnungen,
     "strecke/geschaefte": build_strecke_geschaefte,
     "strecke/vorlaeufig": build_strecke_vorlaeufig,
+    "strecke/dokumente-drucken": build_strecke_dokumente_drucken,
+    "strecke/nawaro-uebersicht": build_strecke_nawaro_uebersicht,
+    "strecke/nawaro-uebersicht-drucken": build_strecke_nawaro_uebersicht_drucken,
+    "strecke/nawaro-ernterklaerung-drucken": build_strecke_nawaro_ernteerklaerung_drucken,
+    "strecke/nawaro-lieferungen": build_strecke_nawaro_lieferungen,
+    "nawaro/mitteilung-drucken": build_nawaro_mitteilung_drucken,
     "logistik/frachttabellen-zuordnungen": build_logistik_frachttabellen_zuordnungen,
     "logistik/frachttarife": build_logistik_frachttarife,
     "produktion/mahlbuchung": build_produktion_mahlbuchung,
