@@ -4490,109 +4490,282 @@
    "title": "Strecken-Disposition"
   },
   "strecke/dokumente-drucken": {
+   "actions": [
+    {
+     "command": "list.exportCsv",
+     "dangerLevel": "safe",
+     "key": "export",
+     "kind": "secondary",
+     "label": "CSV-Export",
+     "localEffect": "download",
+     "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung.",
+     "zone": "header"
+    }
+   ],
    "adapter": {
     "sourceId": "strecke/dokumente-drucken",
     "temporary": false,
     "type": "native"
    },
+   "dataSources": [
+    {
+     "endpoint": "/api/v1/strecke/geschaefte",
+     "key": "list",
+     "pageSize": 100
+    }
+   ],
    "domain": "logistics",
    "id": "strecke/dokumente-drucken",
    "layout": {
-    "columnNavigation": "single",
-    "contextRail": "workflow",
-    "density": "expertDense",
-    "floorplan": "cockpit",
+    "contextRail": "none",
+    "density": "compact",
+    "floorplan": "worklist",
     "mobileMode": "mobileStack",
     "preferredMode": "desktopDense",
+    "tableProfile": "financial",
     "touchTargetPx": 44
    },
-   "mode": "cockpit",
-   "noWorkflowReason": "Die Auswahl druckt nicht selbst. Jede Kachel oeffnet die bestehende Druckmaske.",
+   "mode": "list",
+   "noWorkflowReason": "Akte zur Belegkette; Stand und Betraege kommen aus den Belegen, die Akte aendert keinen Beleg.",
+   "performance": {
+    "bundleGroup": "logistik",
+    "initialPayloadBudgetKb": 60,
+    "lookupMinChars": 2,
+    "requiresLazyTabs": false,
+    "requiresVirtualTables": true
+   },
    "schemaVersion": 1,
-   "subtitle": "Druckauswahl",
-   "tiles": [
+   "subtitle": "Lieferung, Rechnung und Frachtauftrag je Strecke",
+   "tables": [
     {
-     "key": "fracht",
-     "label": "Frachtdokumente",
-     "targetRoute": "/versand/frachtdokumente",
-     "targetScreenId": "fracht",
-     "tone": "neutral"
-    },
-    {
-     "key": "paket",
-     "label": "Paket-Etiketten",
-     "targetRoute": "/versand/paket-etikett",
-     "targetScreenId": "paket",
-     "tone": "neutral"
-    },
-    {
-     "key": "avis",
-     "label": "Versand-Avis",
-     "targetRoute": "/versand/versand-avis",
-     "targetScreenId": "avis",
-     "tone": "neutral"
-    },
-    {
-     "key": "produktion",
-     "label": "Produktions-Dokumente",
-     "targetRoute": "/produktion/produktions-dokumente-drucken",
-     "targetScreenId": "produktion",
-     "tone": "neutral"
+     "columns": [
+      {
+       "filterable": true,
+       "key": "nummer",
+       "label": "Strecke-Nr.",
+       "priority": "primary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "auftrag_nr",
+       "label": "Auftrag",
+       "priority": "primary",
+       "sortable": true
+      },
+      {
+       "key": "auftrag_datum",
+       "label": "Datum",
+       "priority": "secondary",
+       "renderKind": "date",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "kunde",
+       "label": "Kunde",
+       "priority": "secondary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "lieferant",
+       "label": "Lieferant",
+       "priority": "secondary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "stand",
+       "label": "Stand",
+       "priority": "primary",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "vk_betrag",
+       "label": "VK-Betrag",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "ek_betrag",
+       "label": "EK-Betrag",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "deckungsbeitrag",
+       "label": "DB",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "fracht_soll_eur",
+       "label": "Fracht Soll",
+       "numeric": true,
+       "priority": "secondary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "fracht_ist_eur",
+       "label": "Fracht Ist",
+       "numeric": true,
+       "priority": "secondary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "deckungsbeitrag_nach_fracht",
+       "label": "DB nach Fracht",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "key": "rest_menge",
+       "label": "Rest-Menge",
+       "numeric": true,
+       "priority": "secondary",
+       "renderKind": "quantity",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "rest_wert",
+       "label": "Rest-Wert",
+       "numeric": true,
+       "priority": "secondary",
+       "renderKind": "currency",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "negativ",
+       "label": "Marge negativ",
+       "priority": "primary",
+       "renderKind": "boolean"
+      },
+      {
+       "filterable": true,
+       "key": "beladestelle",
+       "label": "Beladestelle",
+       "priority": "tertiary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "entladestelle",
+       "label": "Entladestelle",
+       "priority": "tertiary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "spedition",
+       "label": "Spedition",
+       "priority": "tertiary",
+       "sortable": true
+      }
+     ],
+     "dataSourceKey": "list",
+     "key": "list",
+     "label": "Strecken-Dokumente drucken",
+     "pageSize": 50,
+     "rowActions": [
+      {
+       "dangerLevel": "safe",
+       "download": {
+        "contentEncoding": "base64",
+        "contentField": "pdf",
+        "endpoint": "/api/v1/strecke/geschaefte/{entity_id}/druck/lieferung",
+        "filenameField": "dateiname",
+        "mediaType": "application/pdf"
+       },
+       "key": "drucken_lieferung",
+       "label": "Lieferschein drucken",
+       "localEffect": "download",
+       "permission": "logistics:read"
+      },
+      {
+       "dangerLevel": "safe",
+       "download": {
+        "contentEncoding": "base64",
+        "contentField": "pdf",
+        "endpoint": "/api/v1/strecke/geschaefte/{entity_id}/druck/rechnung",
+        "filenameField": "dateiname",
+        "mediaType": "application/pdf"
+       },
+       "key": "drucken_rechnung",
+       "label": "Rechnung drucken",
+       "localEffect": "download",
+       "permission": "logistics:read"
+      },
+      {
+       "dangerLevel": "safe",
+       "download": {
+        "contentEncoding": "base64",
+        "contentField": "pdf",
+        "endpoint": "/api/v1/strecke/geschaefte/{entity_id}/druck/frachtauftrag",
+        "filenameField": "dateiname",
+        "mediaType": "application/pdf"
+       },
+       "key": "drucken_frachtauftrag",
+       "label": "Frachtauftrag drucken",
+       "localEffect": "download",
+       "permission": "logistics:read"
+      }
+     ],
+     "rowHeight": 40,
+     "serverPagination": false,
+     "virtualized": true
     }
    ],
    "title": "Strecken-Dokumente drucken"
   },
   "strecke/nawaro-ernterklaerung-drucken": {
+   "actions": [
+    {
+     "command": "list.exportCsv",
+     "dangerLevel": "safe",
+     "key": "export",
+     "kind": "secondary",
+     "label": "CSV-Export",
+     "localEffect": "download",
+     "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung.",
+     "zone": "header"
+    }
+   ],
    "adapter": {
     "sourceId": "strecke/nawaro-ernterklaerung-drucken",
     "temporary": false,
     "type": "native"
    },
-   "domain": "agrar",
-   "id": "strecke/nawaro-ernterklaerung-drucken",
-   "layout": {
-    "columnNavigation": "single",
-    "contextRail": "workflow",
-    "density": "expertDense",
-    "floorplan": "cockpit",
-    "mobileMode": "mobileStack",
-    "preferredMode": "desktopDense",
-    "touchTargetPx": 44
-   },
-   "mode": "cockpit",
-   "noWorkflowReason": "Der Druck haengt an der Mitteilung. Diese Maske oeffnet nur den bestehenden Druck.",
-   "schemaVersion": 1,
-   "subtitle": "Mitteilungsdruck",
-   "tiles": [
-    {
-     "key": "mitteilung",
-     "label": "NaWaRo-Mitteilung drucken",
-     "targetRoute": "/nawaro/mitteilung-drucken",
-     "targetScreenId": "mitteilung",
-     "tone": "neutral"
-    }
-   ],
-   "title": "NaWaRo-Ernterklärung drucken"
-  },
-  "strecke/nawaro-lieferungen": {
-   "adapter": {
-    "sourceId": "strecke/nawaro-lieferungen",
-    "temporary": false,
-    "type": "native"
-   },
    "dataSources": [
     {
-     "endpoint": "/api/v1/tours",
+     "endpoint": "/api/v1/agrar/nawaro/uebersicht",
      "key": "list",
      "pageSize": 100
     }
    ],
    "domain": "agrar",
-   "id": "strecke/nawaro-lieferungen",
+   "id": "strecke/nawaro-ernterklaerung-drucken",
    "layout": {
-    "columnNavigation": "listDetail",
     "contextRail": "none",
-    "density": "expertDense",
+    "density": "compact",
     "floorplan": "worklist",
     "mobileMode": "mobileStack",
     "preferredMode": "desktopDense",
@@ -4600,55 +4773,237 @@
     "touchTargetPx": 44
    },
    "mode": "list",
-   "noWorkflowReason": "Die Liste zeigt Lieferungen als Touren. Ein eigener NaWaRo-Belegstatus haengt nicht daran.",
+   "noWorkflowReason": "Auswertung der Ernteannahmen mit Kennzeichen nachhaltige Biomasse; schreibt nichts.",
    "performance": {
     "bundleGroup": "agrar",
-    "initialPayloadBudgetKb": 32,
+    "initialPayloadBudgetKb": 60,
     "lookupMinChars": 2,
     "requiresLazyTabs": false,
     "requiresVirtualTables": true
    },
    "schemaVersion": 1,
-   "subtitle": "Touren",
+   "subtitle": "Vorlage zur Selbsterklaerung des Erzeugers mit seinen Lieferungen",
    "tables": [
     {
      "columns": [
       {
        "filterable": true,
-       "key": "tour_no",
-       "label": "Strecke-Nr.",
-       "sortable": true,
-       "width": 140
+       "key": "erzeuger_nr",
+       "label": "Erzeuger-Nr.",
+       "priority": "primary",
+       "sortable": true
       },
       {
-       "key": "date",
+       "filterable": true,
+       "key": "erzeuger",
+       "label": "Erzeuger",
+       "priority": "primary",
+       "sortable": true
+      },
+      {
+       "key": "erntejahr",
+       "label": "Erntejahr",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "number",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "artikel",
+       "label": "Artikel",
+       "priority": "secondary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "artikel_name",
+       "label": "Bezeichnung",
+       "priority": "tertiary",
+       "sortable": true
+      },
+      {
+       "key": "lieferungen",
+       "label": "Lieferungen",
+       "numeric": true,
+       "priority": "secondary",
+       "renderKind": "number",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "menge_dt",
+       "label": "Menge dt",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "quantity",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "herkuenfte",
+       "label": "Herkunft NUTS-2",
+       "priority": "secondary",
+       "sortable": true
+      }
+     ],
+     "dataSourceKey": "list",
+     "key": "list",
+     "label": "NaWaRo-Ernteerklärung drucken",
+     "pageSize": 50,
+     "rowActions": [
+      {
+       "dangerLevel": "safe",
+       "download": {
+        "contentEncoding": "base64",
+        "contentField": "pdf",
+        "endpoint": "/api/v1/agrar/nawaro/ernteerklaerung/{entity_id}/druck",
+        "filenameField": "dateiname",
+        "mediaType": "application/pdf"
+       },
+       "key": "drucken",
+       "label": "Ernteerklärung drucken",
+       "localEffect": "download",
+       "permission": "agrar.read"
+      }
+     ],
+     "rowHeight": 40,
+     "serverPagination": false,
+     "virtualized": true
+    }
+   ],
+   "title": "NaWaRo-Ernteerklärung drucken"
+  },
+  "strecke/nawaro-lieferungen": {
+   "actions": [
+    {
+     "command": "list.exportCsv",
+     "dangerLevel": "safe",
+     "key": "export",
+     "kind": "secondary",
+     "label": "CSV-Export",
+     "localEffect": "download",
+     "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung.",
+     "zone": "header"
+    }
+   ],
+   "adapter": {
+    "sourceId": "strecke/nawaro-lieferungen",
+    "temporary": false,
+    "type": "native"
+   },
+   "dataSources": [
+    {
+     "endpoint": "/api/v1/agrar/nawaro/lieferungen",
+     "key": "list",
+     "pageSize": 100
+    }
+   ],
+   "domain": "agrar",
+   "id": "strecke/nawaro-lieferungen",
+   "layout": {
+    "contextRail": "none",
+    "density": "compact",
+    "floorplan": "worklist",
+    "mobileMode": "mobileStack",
+    "preferredMode": "desktopDense",
+    "tableProfile": "standard",
+    "touchTargetPx": 44
+   },
+   "mode": "list",
+   "noWorkflowReason": "Liste der Ernteannahmen; erfasst und abgerechnet wird in der Ernteannahme.",
+   "performance": {
+    "bundleGroup": "agrar",
+    "initialPayloadBudgetKb": 60,
+    "lookupMinChars": 2,
+    "requiresLazyTabs": false,
+    "requiresVirtualTables": true
+   },
+   "schemaVersion": 1,
+   "subtitle": "Ernteannahmen mit Kennzeichen nachhaltige Biomasse",
+   "tables": [
+    {
+     "columns": [
+      {
+       "filterable": true,
+       "key": "annahme_nr",
+       "label": "Annahme",
+       "priority": "primary",
+       "sortable": true
+      },
+      {
+       "key": "datum",
        "label": "Datum",
+       "priority": "primary",
        "renderKind": "date",
-       "sortable": true,
-       "width": 120
+       "sortable": true
       },
       {
-       "key": "type",
-       "label": "Typ",
-       "width": 120
+       "key": "erntejahr",
+       "label": "Erntejahr",
+       "numeric": true,
+       "priority": "secondary",
+       "renderKind": "number",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "erzeuger_nr",
+       "label": "Erzeuger-Nr.",
+       "priority": "secondary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "erzeuger",
+       "label": "Erzeuger",
+       "priority": "primary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "artikel",
+       "label": "Artikel",
+       "priority": "secondary",
+       "sortable": true
+      },
+      {
+       "aggregate": "sum",
+       "key": "menge_dt",
+       "label": "Menge dt",
+       "numeric": true,
+       "priority": "primary",
+       "renderKind": "quantity",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "nuts2",
+       "label": "NUTS-2",
+       "priority": "secondary",
+       "sortable": true
+      },
+      {
+       "filterable": true,
+       "key": "herkunft_ort",
+       "label": "Herkunft",
+       "priority": "tertiary",
+       "sortable": true
       },
       {
        "filterable": true,
        "key": "status",
-       "label": "Status",
-       "renderKind": "status",
-       "width": 120
-      },
-      {
-       "key": "notes",
-       "label": "Notiz"
+       "label": "Stand",
+       "priority": "tertiary",
+       "sortable": true
       }
      ],
      "dataSourceKey": "list",
      "key": "list",
      "label": "NaWaRo-Lieferungen",
-     "pageSize": 100,
-     "rowHeight": 36,
+     "pageSize": 50,
+     "rowActions": [],
+     "rowHeight": 40,
      "serverPagination": false,
      "virtualized": true
     }

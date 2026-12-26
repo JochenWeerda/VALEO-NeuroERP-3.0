@@ -7980,6 +7980,40 @@
       ]
     },
     {
+      "mask_id": "nawaro/mitteilung-drucken",
+      "title": "NaWaRo-Mitteilung drucken",
+      "domain": "agrar",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/nawaro__mitteilung-drucken/:entityId",
+      "agent_contract_url": "/api/v1/masks/nawaro/mitteilung-drucken/agent-contract",
+      "screen_definition_url": "/api/v1/masks/nawaro/mitteilung-drucken/screen-definition",
+      "readiness_url": "/api/v1/masks/nawaro/mitteilung-drucken/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "agrar.contract.get",
+        "agrar.weighing_ticket.list",
+        "agrar.ration.transition",
+        "agrar.feeding.supply_handoff",
+        "agrar.feeding.actual_measure",
+        "agrar.feeding.configure_threshold",
+        "agrar.feed_analysis.transition"
+      ]
+    },
+    {
       "mask_id": "nawaro/raps-profil",
       "title": "Raps-Profile",
       "domain": "agrar",
@@ -8086,7 +8120,7 @@
     },
     {
       "mask_id": "strecke/nawaro-ernterklaerung-drucken",
-      "title": "NaWaRo-Ernterklärung drucken",
+      "title": "NaWaRo-Ernteerklärung drucken",
       "domain": "agrar",
       "process_keys": [],
       "rollout_route": "/mask-rollout/strecke__nawaro-ernterklaerung-drucken/:entityId",
@@ -8094,7 +8128,19 @@
       "screen_definition_url": "/api/v1/masks/strecke/nawaro-ernterklaerung-drucken/screen-definition",
       "readiness_url": "/api/v1/masks/strecke/nawaro-ernterklaerung-drucken/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -8116,7 +8162,19 @@
       "screen_definition_url": "/api/v1/masks/strecke/nawaro-lieferungen/screen-definition",
       "readiness_url": "/api/v1/masks/strecke/nawaro-lieferungen/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -8138,7 +8196,64 @@
       "screen_definition_url": "/api/v1/masks/strecke/nawaro-uebersicht/screen-definition",
       "readiness_url": "/api/v1/masks/strecke/nawaro-uebersicht/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "agrar.contract.get",
+        "agrar.weighing_ticket.list",
+        "agrar.ration.transition",
+        "agrar.feeding.supply_handoff",
+        "agrar.feeding.actual_measure",
+        "agrar.feeding.configure_threshold",
+        "agrar.feed_analysis.transition"
+      ]
+    },
+    {
+      "mask_id": "strecke/nawaro-uebersicht-drucken",
+      "title": "NaWaRo-Übersicht drucken",
+      "domain": "agrar",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/strecke__nawaro-uebersicht-drucken/:entityId",
+      "agent_contract_url": "/api/v1/masks/strecke/nawaro-uebersicht-drucken/agent-contract",
+      "screen_definition_url": "/api/v1/masks/strecke/nawaro-uebersicht-drucken/screen-definition",
+      "readiness_url": "/api/v1/masks/strecke/nawaro-uebersicht-drucken/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "drucken",
+          "label": "Übersicht drucken",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "agrar.read",
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -23764,7 +23879,19 @@
       "screen_definition_url": "/api/v1/masks/strecke/dokumente-drucken/screen-definition",
       "readiness_url": "/api/v1/masks/strecke/dokumente-drucken/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",
@@ -28467,32 +28594,6 @@
       "readiness_url": "/api/v1/masks/stammdaten/mengeneinheiten/readiness",
       "risk_summary": "low",
       "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": []
-    },
-    {
-      "mask_id": "strecke/nawaro-uebersicht-drucken",
-      "title": "Nawaro uebersicht drucken",
-      "domain": "strecke",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/strecke__nawaro-uebersicht-drucken/:entityId",
-      "agent_contract_url": "/api/v1/masks/strecke/nawaro-uebersicht-drucken/agent-contract",
-      "screen_definition_url": "/api/v1/masks/strecke/nawaro-uebersicht-drucken/screen-definition",
-      "readiness_url": "/api/v1/masks/strecke/nawaro-uebersicht-drucken/readiness",
-      "risk_summary": "low",
-      "actions": [
-        {
-          "key": "refresh",
-          "label": "Aktualisieren",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "strecke.read",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },

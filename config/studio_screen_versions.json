@@ -7070,6 +7070,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "nawaro/mitteilung-drucken": {
+      "definition_hash": "bb3fdebea699124fe6cdd5281010f7b12c74c9e25a5155bb8f140f0a790e768e",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "nawaro/raps-profil": {
       "definition_hash": "72390e60547ddb44f539e804f248fffee505e1389ae110209b25b0974a7146b6",
       "gates_passed": [
@@ -8201,7 +8212,7 @@
       "version": "1.0.0"
     },
     "strecke/dokumente-drucken": {
-      "definition_hash": "8ca351783f27936873a0b33764321ad3da3f4318c8197ca62173c50ff18cd1d9",
+      "definition_hash": "157acd1008472a3b2b6ebaf498e79b7e0cce5326978829e640ed3fd527592b91",
       "gates_passed": [
         "A",
         "B",
@@ -8234,7 +8245,7 @@
       "version": "1.0.0"
     },
     "strecke/nawaro-ernterklaerung-drucken": {
-      "definition_hash": "c8c7c22cab717fc9d094c7f452326a935bef1e3161515fa7b98eb70578d39d78",
+      "definition_hash": "39c40c0ccbd80dc2e5feeda25aea4c88d4ce72063ce6bfe05faa64c5fbedb232",
       "gates_passed": [
         "A",
         "B",
@@ -8245,7 +8256,7 @@
       "version": "1.0.0"
     },
     "strecke/nawaro-lieferungen": {
-      "definition_hash": "aaab63ee529dc243debaf1e79f0df28a2cda0a08edef7f8304a5177f39489f4f",
+      "definition_hash": "01e6fc33b3386092c6fd2b9d05e880223a80fad887904b55ad3f380631c56da2",
       "gates_passed": [
         "A",
         "B",
@@ -8256,7 +8267,7 @@
       "version": "1.0.0"
     },
     "strecke/nawaro-uebersicht": {
-      "definition_hash": "f9a549268c447624cf5404161c1e30a0dc6b2bd2754d1793cd330b7c45372e0c",
+      "definition_hash": "0438a57416304e924cd002a1d40564ef4a62aab7b5a3603ebd9c11c32025dd36",
       "gates_passed": [
         "A",
         "B",
@@ -8267,7 +8278,7 @@
       "version": "1.0.0"
     },
     "strecke/nawaro-uebersicht-drucken": {
-      "definition_hash": "f03cb7fd6ec863d0509a8b02ea94de7f56fe0e8bd0ee8880316174ec74604dea",
+      "definition_hash": "8bd9b88ee2929169379b9fae6ff1eb73878d0ab34ed9b2f2c8294a763906605e",
       "gates_passed": [
         "A",
         "B",

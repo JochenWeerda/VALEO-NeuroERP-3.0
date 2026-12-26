@@ -338,6 +338,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `mobile_sync` | MOB-SYNC-001: Mobile Offline-Sync Endpoints. |
 | `modules` | Runtime module visibility endpoints. |
 | `nawaro` | NaWaRo CRUD endpoints for print notifications, contracts, and cultivation areas. |
+| `nawaro_ernte` | KS-22: NaWaRo-Lieferungen, Uebersicht und Drucke (Ernteerklaerung, Erntemitteilung, Uebersicht). |
 | `nawaro_raps` | NaWaRo Raps profile API: usage split, sustainability certificates, coproduct balances. |
 | `neuro_audit` | Audit Hardening + Decision Protocol — REST API (NC-D). |
 | `neuro_compensation` | Compensation Engine — REST API (NC-006). |
