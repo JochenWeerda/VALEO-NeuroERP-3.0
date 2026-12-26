@@ -2738,7 +2738,7 @@ def build_einkauf_katalogquellen_liste() -> dict[str, Any]:
                      ("speicherung", "Speicherung"), ("verarbeitung", "Verarbeitung (auch KI)"),
                      ("veraenderung", "Veraenderung"), ("weitergabe", "Weitergabe"))),
                  {"key": "datenlizenz_kennung", "label": "Datenlizenz (Kennung)", "type": "text"},
-                 {"key": "begruendung", "label": "Begruendung (Nachweis, Fundstelle)", "type": "textarea",
+                 {"key": "begruendung", "label": "Begründung (Nachweis, Fundstelle)", "type": "textarea",
                   "required": True}]},
         ],
         purpose="Sehen, welche externe Quelle mit welchen Rechten genutzt werden darf, sie freischalten und "
@@ -4627,7 +4627,7 @@ def build_crm_lieferanten_liste() -> dict[str, Any]:
              "inputFields": [
                  {"key": "menge_pct", "label": "Mengentoleranz in %", "type": "number", "required": True},
                  {"key": "wert_pct", "label": "Werttoleranz in %", "type": "number", "required": True},
-                 {"key": "begruendung", "label": "Begruendung", "type": "text", "required": True},
+                 {"key": "begruendung", "label": "Begründung", "type": "text", "required": True},
              ]},
         ],
         purpose="Lieferanten finden, Stammdaten oeffnen und die Abgleichstoleranz je Lieferant festlegen.",

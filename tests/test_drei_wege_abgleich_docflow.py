@@ -271,6 +271,7 @@ def test_abgleich_nimmt_die_toleranz_des_lieferanten(e):
     vorgabe = put_supplier_tolerance("L-1", LieferantenToleranzIn(
         menge_pct=45, wert_pct=1.5, begruendung="Teillieferungen ueblich (Abrufkontrakt)"), request, db, tenant)
     assert (vorgabe["quelle"], vorgabe["menge_pct"], vorgabe["geaendert_von"]) == ("lieferant", 45.0, "einkauf-token")
+    assert vorgabe["summary"] == "Abgleichstoleranz gespeichert: Menge 45 %, Wert 1,5 %"
     assert get_supplier_tolerance("L-1", db, tenant)["wert_pct"] == 1.5
     assert get_supplier_tolerance("L-1", db, "fremder-mandant")["quelle"] == "standard"
 
@@ -368,7 +369,11 @@ def test_rueckforderung_wird_eingangsgutschrift_zur_rechnung(e):
     protokoll = [p for p in svc.fetch_command_log(beleg["id"]) if p["command"] == "rueckforderung"]
     assert protokoll and protokoll[0]["payload"]["grund"] == "2 dt nicht geliefert"
     assert protokoll[0]["actor"] == "einkauf-token"
-    (gutschrift_zeile,) = [r for r in review_order_match(str(order), db, tenant) if r.art == "Eingangsgutschrift"]
+    pruefdetails = review_order_match(str(order), db, tenant)
+    # Betraege und Prozente deutsch geschrieben (Browserabnahme: "Rechnungswert (240.0)") - Tausenderpunkte erlaubt.
+    assert not [r.hinweis for r in pruefdetails if re.search(r"\d\.\d{1,2}(?!\d)", r.hinweis or "")]
+    assert any("Rechnungswert (240,00)" in (r.hinweis or "") for r in pruefdetails)
+    (gutschrift_zeile,) = [r for r in pruefdetails if r.art == "Eingangsgutschrift"]
     assert (gutschrift_zeile.bezug, gutschrift_zeile.netto) == (beleg["belegnummer"], 60.0)
     assert gutschrift_zeile.hinweis.startswith(f"zu {_nummer(e, invoice)}, ")
 

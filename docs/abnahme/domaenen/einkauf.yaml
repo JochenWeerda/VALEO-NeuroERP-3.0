@@ -199,7 +199,7 @@ prozesse:
       - tests/test_drei_wege_abgleich_docflow.py::test_lieferantenliste_liest_den_partnerstamm_des_mandanten
       - tests/test_drei_wege_abgleich_docflow.py::test_rueckforderung_wird_eingangsgutschrift_zur_rechnung
       - tests/test_procurement_rueckforderung.py
-    status: teilweise
+    status: abgenommen
     befund: >-
       Der Abgleich rechnet gegen PostgreSQL aus den DocFlow-Belegen: Menge je Position aus der Umwandlung
       (teilgeliefert 4 von 10), Rechnungswert gegen den gelieferten Wert, Abweichung (33 statt 30 EUR) als
@@ -241,6 +241,14 @@ prozesse:
       Belegprotokoll; ungebucht, Buchung ueber den Beleg). Zweiter Klick: dieselbe Gutschrift; anderer Betrag: Konflikt.
       Abweichende Einheit, Waehrung oder Preiseinheit, Menge und Preis zugleich und Postfach-Rechnungen: Hinweis statt
       Automatik. Die Pruefdetails zeigen Rueckforderung und vorhandene Eingangsgutschriften.
+      Browserabnahme 26.12.2026 (Rollen EINKAUF_BEARBEITEN/CRM_BEARBEITEN, Pruefstand, 1440 x 900): Bestellung
+      POR-2026-000002 10 dt zu 30, Wareneingang 6 dt, Rechnung 8 dt. "Rueckforderung als Eingangsgutschrift erfassen"
+      mit Begruendung -> "Eingangsgutschrift PCM-2026-000001 erfasst (noch nicht gebucht)", 60 EUR; zweiter Klick ->
+      "besteht bereits", keine zweite; Pruefdetails zeigen Rueckforderung (2 dt mehr berechnet als erhalten) und
+      Gutschrift. crm/lieferanten-liste: "Abgleichstoleranz festlegen" 5 % / 1,5 % mit Begruendung -> gespeichert,
+      Abgleich nimmt sie als Quelle "lieferant". Gefunden und behoben: Feldname "Begruendung" ohne Umlaut (auch in
+      einer zweiten Maske), Meldung "Ausgefuehrt." statt der gespeicherten Werte, Betraege im Hinweis als 240.0 statt
+      240,00. Keine API-Fehler.
     luecken: []
   - id: EK-08
     name: Auftragsbestaetigung des Lieferanten (AB/ORDRSP) gegen die Bestellung abgleichen

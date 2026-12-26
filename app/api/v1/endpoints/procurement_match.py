@@ -30,7 +30,7 @@ from app.api.v1.schemas.procurement_match_schemas import (
     ThreeWayMatchOut,
     WareneingangOut,
 )
-from app.services.procurement_match_service import ProcurementMatchService
+from app.services.procurement_match_service import ProcurementMatchService, betrag_text
 from app.api.v1.schemas.base import TypedObjectOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.core.akteur import gepruefter_akteur_aus_request  # Bearbeiter aus dem Token
@@ -111,7 +111,7 @@ def review_order_match(
     rows.extend(MatchReviewRow(
         art="Rechnungsposition", bezug=f"{row['rechnung']} / {row.get('rechnungsposition') or '—'}",
         netto=row.get("fakturiert"), abweichung_pct=row.get("abweichung_pct"),
-        hinweis=(f"Bestellposition {row['bestellposition']}, erwarteter Nettowert {row['bezug']}"
+        hinweis=(f"Bestellposition {row['bestellposition']}, erwarteter Nettowert {betrag_text(row['bezug'])}"
                  + (f" ({row['umrechnung']})" if row.get("umrechnung") else "")
                  if row.get("bezug") is not None else f"Nicht prüfbar: {row.get('grund') or 'Grund unbekannt'}"),
     ) for row in result["positionswerte"])
@@ -353,6 +353,7 @@ class LieferantenToleranzIn(BaseModel):
 
 
 class LieferantenToleranzOut(BaseModel):
+    summary: Optional[str] = None
     partner_id: Optional[str] = None
     menge_pct: float
     wert_pct: float
@@ -385,12 +386,18 @@ def put_supplier_tolerance(
 ) -> dict[str, Any]:
     from app.services.procurement_match_service import setze_abgleichstoleranz
 
+    from app.services.procurement_match_service import _menge
+
     try:
-        return setze_abgleichstoleranz(db, tenant_id, partner_id, menge_pct=Decimal(str(body.menge_pct)),
-                                       wert_pct=Decimal(str(body.wert_pct)), begruendung=body.begruendung,
-                                       akteur=gepruefter_akteur_aus_request(request))
+        ergebnis = setze_abgleichstoleranz(db, tenant_id, partner_id, menge_pct=Decimal(str(body.menge_pct)),
+                                           wert_pct=Decimal(str(body.wert_pct)), begruendung=body.begruendung,
+                                           akteur=gepruefter_akteur_aus_request(request))
     except ValueError as exc:  # geprueft vor jedem Schreiben - nichts zurueckzurollen
         raise HTTPException(404, str(exc)) from exc
+    # Browserabnahme 26.12.2026: statt "Ausgefuehrt." sagt die Meldung, was jetzt gilt.
+    ergebnis["summary"] = (f"Abgleichstoleranz gespeichert: Menge {_menge(ergebnis['menge_pct'])} %, "
+                           f"Wert {_menge(ergebnis['wert_pct'])} %")
+    return ergebnis
 
 
 @router.get("/match/results", response_model=MatchResultListOut, summary="Gespeicherte Match-Ergebnisse abrufen")

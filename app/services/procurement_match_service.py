@@ -30,6 +30,13 @@ def _menge(wert) -> str:
     zahl = format(Decimal(str(wert)).normalize(), "f")
     return zahl.replace(".", ",")
 
+
+def betrag_text(wert) -> str:
+    """Geldbetrag im Hinweistext deutsch: 1.234,50 statt 1234.5 (EK-07-Browserabnahme 26.12.2026)."""
+    zahl = format(Decimal(str(wert or 0)).quantize(Decimal("0.01")), ",.2f")
+    return zahl.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
 #: Standard des 3-Wege-Abgleichs ohne Vorgabe je Lieferant (Menge %, Wert %).
 STANDARD_ABGLEICHSTOLERANZ = (Decimal("2.0"), Decimal("1.0"))
 
@@ -570,8 +577,8 @@ class ProcurementMatchService:
                 "schwere": "blocker",
                 "code": "rechnungswert_abweichung",
                 "text": (
-                    f"Rechnungswert ({wert_match['fakturiert']}) weicht vom gelieferten "
-                    f"Wert ({wert_match['bezug']}) um {wert_match['abweichung_pct']} % ab."
+                    f"Rechnungswert ({betrag_text(wert_match['fakturiert'])}) weicht vom gelieferten "
+                    f"Wert ({betrag_text(wert_match['bezug'])}) um {_menge(wert_match['abweichung_pct'])} % ab."
                 ),
             })
 
@@ -582,7 +589,7 @@ class ProcurementMatchService:
                                   "text": f"{bezug}: nicht vergleichbar - {zeile.get('grund') or 'Grund unbekannt'}."})
             elif zeile["abweichung"]:
                 ausnahmen.append({"schwere": "blocker", "code": "rechnungspositionswert_abweichung",
-                                  "text": f"{bezug}: Wertabweichung {zeile['abweichung_pct']} %."})
+                                  "text": f"{bezug}: Wertabweichung {_menge(zeile['abweichung_pct'])} %."})
         rueckforderung = rueckforderung_berechnen(positionen, positionswerte)
         if wert_match["abweichung"] and any(r.get("quelle") != "docflow" for r in rechnungen):
             rueckforderung["hinweise"].append(

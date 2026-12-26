@@ -4083,7 +4083,7 @@
       "version": "1.0.0"
     },
     "crm/lieferanten-liste": {
-      "definition_hash": "99aea2db520c2671bc327380e74aa2750710863e7c7b2150daca979ef6d768d1",
+      "definition_hash": "e21652606ea3b2b115eb8a6bf861e931a15c2fdbe70818784a993cd0ec799cae",
       "gates_passed": [
         "A",
         "B",
@@ -4863,7 +4863,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalogquellen": {
-      "definition_hash": "11168b9ab9ccfbd38c30c25588c02a09a4e2b5e9489619fa6d953f10657f9ab0",
+      "definition_hash": "298b87f5d519b540fec61f531f44b3990ed8918b02f8cd40dd9c0ded3387fa5b",
       "gates_passed": [
         "A",
         "B",

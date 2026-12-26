@@ -110995,6 +110995,17 @@
             "title": "Quelle",
             "type": "string"
           },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
           "wert_pct": {
             "title": "Wert Pct",
             "type": "number"
