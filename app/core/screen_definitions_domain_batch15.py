@@ -109,8 +109,10 @@ def build_einkauf_wareneingangsabgleich_screen_definition() -> dict[str, Any]:
              "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
              "forbiddenForAgents": True, "commandEndpoint": endpoint + "/{entity_id}/record", "method": "POST",
              "inputFields": [
-                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (Standard 2)", "type": "number"},
-                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (Standard 1)", "type": "number"},
+                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (leer: Vorgabe des Lieferanten, sonst 2)",
+                  "type": "number"},
+                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (leer: Vorgabe des Lieferanten, sonst 1)",
+                  "type": "number"},
              ]},
         ],
         purpose="Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.",

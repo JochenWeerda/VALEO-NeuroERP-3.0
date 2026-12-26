@@ -4618,8 +4618,19 @@ def build_crm_lieferanten_liste() -> dict[str, Any]:
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
         ],
         actions=[_neu("Neuer Lieferant", "/crm/lieferanten/stamm/new"), _EXPORT],
-        row_actions=[],
-        purpose="Lieferanten finden und Stammdaten oeffnen.",
+        row_actions=[
+            # EK-07 26.12.2026: Vorgabe fuer den 3-Wege-Abgleich; ohne Vorgabe gilt Menge 2 %, Wert 1 %.
+            {"key": "abgleichstoleranz", "label": "Abgleichstoleranz festlegen", "dangerLevel": "moderate",
+             "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
+             "forbiddenForAgents": True,
+             "commandEndpoint": "/api/v1/procurement/match/suppliers/{entity_id}/tolerance", "method": "PUT",
+             "inputFields": [
+                 {"key": "menge_pct", "label": "Mengentoleranz in %", "type": "number", "required": True},
+                 {"key": "wert_pct", "label": "Werttoleranz in %", "type": "number", "required": True},
+                 {"key": "begruendung", "label": "Begruendung", "type": "text", "required": True},
+             ]},
+        ],
+        purpose="Lieferanten finden, Stammdaten oeffnen und die Abgleichstoleranz je Lieferant festlegen.",
         prompts=["Welche Lieferanten sind aktiv?", "Zeige Lieferanten mit Skonto."],
         no_workflow="Stammdatenliste ohne eigenen Ablauf.",
     )

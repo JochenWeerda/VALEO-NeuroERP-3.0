@@ -19999,18 +19999,30 @@
             "title": "Po Id"
           },
           "price_tolerance_pct": {
-            "default": 1.0,
-            "maximum": 50.0,
-            "minimum": 0.0,
-            "title": "Price Tolerance Pct",
-            "type": "number"
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Tolerance Pct"
           },
           "qty_tolerance_pct": {
-            "default": 2.0,
-            "maximum": 50.0,
-            "minimum": 0.0,
-            "title": "Qty Tolerance Pct",
-            "type": "number"
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Tolerance Pct"
           }
         },
         "required": [
@@ -111198,6 +111210,102 @@
         "title": "LieferantUpdate",
         "type": "object"
       },
+      "LieferantenToleranzIn": {
+        "properties": {
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "menge_pct": {
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Menge Pct",
+            "type": "number"
+          },
+          "wert_pct": {
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Wert Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "menge_pct",
+          "wert_pct",
+          "begruendung"
+        ],
+        "title": "LieferantenToleranzIn",
+        "type": "object"
+      },
+      "LieferantenToleranzOut": {
+        "properties": {
+          "begruendung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Begruendung"
+          },
+          "geaendert_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Am"
+          },
+          "geaendert_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Von"
+          },
+          "menge_pct": {
+            "title": "Menge Pct",
+            "type": "number"
+          },
+          "partner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Id"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "wert_pct": {
+            "title": "Wert Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "menge_pct",
+          "wert_pct",
+          "quelle"
+        ],
+        "title": "LieferantenToleranzOut",
+        "type": "object"
+      },
       "LieferavisCreate": {
         "properties": {
           "artikel_nr": {
@@ -117569,18 +117677,30 @@
       "MatchToleranceIn": {
         "properties": {
           "price_tolerance_pct": {
-            "default": 1.0,
-            "maximum": 50.0,
-            "minimum": 0.0,
-            "title": "Price Tolerance Pct",
-            "type": "number"
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Tolerance Pct"
           },
           "qty_tolerance_pct": {
-            "default": 2.0,
-            "maximum": 50.0,
-            "minimum": 0.0,
-            "title": "Qty Tolerance Pct",
-            "type": "number"
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Tolerance Pct"
           }
         },
         "title": "MatchToleranceIn",
@@ -179017,6 +179137,17 @@
               }
             ],
             "title": "Qty Tolerance Pct"
+          },
+          "tolerance_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance Source"
           },
           "value_delta_pct": {
             "anyOf": [
@@ -291658,6 +291789,7 @@
     },
     "/api/v1/crm/suppliers": {
       "get": {
+        "description": "Lieferanten des Mandanten aus dem Geschaeftspartnerstamm (Liste ``crm/lieferanten-liste``).\n\n26.12.2026: las bisher ``einkauf_lieferanten`` - eine Tabelle, die keine Migration anlegt, ohne Mandantenfilter -\nund lieferte nach zwei verschluckten Fehlern stets eine leere Liste. Die Zeile oeffnet ``crm/lieferanten/{id}``\n(Geschaeftspartner), also ist die Kennung die ``partner_id``. Ausgegeben werden die Spalten der Liste und die\nbisherigen Schluessel (``name``, ``city`` ...).",
         "operationId": "crm_suppliers_api_v1_crm_suppliers_get",
         "parameters": [
           {
@@ -410036,6 +410168,114 @@
           }
         ],
         "summary": "Gespeicherte Match-Ergebnisse abrufen",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      }
+    },
+    "/api/v1/procurement/match/suppliers/{partner_id}/tolerance": {
+      "get": {
+        "operationId": "get_supplier_tolerance_api_v1_procurement_match_suppliers__partner_id__tolerance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "title": "Partner Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LieferantenToleranzOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abgleichstoleranz des Lieferanten (oder Standard)",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      },
+      "put": {
+        "operationId": "put_supplier_tolerance_api_v1_procurement_match_suppliers__partner_id__tolerance_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "title": "Partner Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LieferantenToleranzIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LieferantenToleranzOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abgleichstoleranz des Lieferanten festlegen",
         "tags": [
           "procurement",
           "einkauf",

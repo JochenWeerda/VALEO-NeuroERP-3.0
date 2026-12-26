@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1154,
+    "actions": 1155,
     "screens_with_actions": 517,
     "domains": 53
   },
@@ -10387,6 +10387,32 @@
         "command": null,
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/lieferanten-liste:abgleichstoleranz",
+      "label": "Abgleichstoleranz festlegen",
+      "description": "Abgleichstoleranz festlegen (crm/lieferanten-liste)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/lieferanten-liste",
+      "intent_phrases": [
+        "Abgleichstoleranz festlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/lieferanten-liste",
+        "actionKey": "abgleichstoleranz",
+        "commandEndpoint": "/api/v1/procurement/match/suppliers/{entity_id}/tolerance",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "einkauf.drei_wege_abgleich.schreiben",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

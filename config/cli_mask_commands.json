@@ -359,6 +359,7 @@
   "mask:crm/kunden-cockpit:unterlage_entfernen",
   "mask:crm/lead:bearbeiten",
   "mask:crm/lead:qualifizieren",
+  "mask:crm/lieferanten-liste:abgleichstoleranz",
   "mask:crm/mail-arbeitsplatz:assign",
   "mask:crm/mail-arbeitsplatz:draft",
   "mask:crm/mail-arbeitsplatz:queue",

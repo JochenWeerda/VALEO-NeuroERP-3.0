@@ -30,6 +30,44 @@ def _menge(wert) -> str:
     zahl = format(Decimal(str(wert)).normalize(), "f")
     return zahl.replace(".", ",")
 
+#: Standard des 3-Wege-Abgleichs ohne Vorgabe je Lieferant (Menge %, Wert %).
+STANDARD_ABGLEICHSTOLERANZ = (Decimal("2.0"), Decimal("1.0"))
+
+
+def abgleichstoleranz(db: Session, tenant_id: str, partner_id: Optional[str]) -> dict[str, Any]:
+    """Toleranz des Lieferanten (EK-07, 26.12.2026) - oder der Standard, wenn keine Vorgabe besteht."""
+    zeile = db.execute(text(
+        "SELECT menge_pct, wert_pct, begruendung, geaendert_von, geaendert_am "
+        "FROM domain_einkauf.lieferanten_abgleichstoleranzen WHERE tenant_id = :t AND partner_id = :p"),
+        {"t": tenant_id, "p": partner_id}).mappings().first() if partner_id else None
+    if not zeile:
+        menge, wert = STANDARD_ABGLEICHSTOLERANZ
+        return {"partner_id": partner_id, "menge_pct": float(menge), "wert_pct": float(wert), "quelle": "standard",
+                "begruendung": None, "geaendert_von": None, "geaendert_am": None}
+    return {"partner_id": partner_id, "menge_pct": float(zeile["menge_pct"]), "wert_pct": float(zeile["wert_pct"]),
+            "quelle": "lieferant", "begruendung": zeile["begruendung"], "geaendert_von": zeile["geaendert_von"],
+            "geaendert_am": zeile["geaendert_am"].isoformat() if zeile["geaendert_am"] else None}
+
+
+def setze_abgleichstoleranz(db: Session, tenant_id: str, partner_id: str, *, menge_pct: Decimal, wert_pct: Decimal,
+                            begruendung: str, akteur: str) -> dict[str, Any]:
+    """Vorgabe je Lieferant anlegen oder aendern; nur fuer einen Lieferanten des Mandanten. Schreibt fest."""
+    ist_lieferant = db.execute(text(
+        "SELECT is_supplier FROM domain_crm.business_partners WHERE tenant_id = :t AND partner_id = :p"),
+        {"t": tenant_id, "p": partner_id}).scalar()
+    if not ist_lieferant:
+        raise ValueError("Kein Lieferant dieses Mandanten.")
+    db.execute(text(
+        "INSERT INTO domain_einkauf.lieferanten_abgleichstoleranzen "
+        "(tenant_id, partner_id, menge_pct, wert_pct, begruendung, geaendert_von) "
+        "VALUES (:t, :p, :m, :w, :b, :a) ON CONFLICT (tenant_id, partner_id) DO UPDATE SET "
+        "menge_pct = EXCLUDED.menge_pct, wert_pct = EXCLUDED.wert_pct, begruendung = EXCLUDED.begruendung, "
+        "geaendert_von = EXCLUDED.geaendert_von, geaendert_am = now()"),
+        {"t": tenant_id, "p": partner_id, "m": menge_pct, "w": wert_pct, "b": begruendung.strip(), "a": akteur})
+    db.commit()
+    return abgleichstoleranz(db, tenant_id, partner_id)
+
+
 # Mengen-Toleranz (%) bevor Über-/Unterlieferung als Abweichung gilt.
 _MENGE_TOLERANZ_PCT = Decimal("1.0")
 # Wert-Toleranz (%) für Rechnungsabgleich gegen gelieferten Wert.

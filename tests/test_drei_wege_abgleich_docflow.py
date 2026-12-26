@@ -249,3 +249,82 @@ def test_gegenlaeufige_positionspreise_sind_trotz_gleicher_summe_eine_abweichung
     saved = record_order_match(str(order), MatchToleranceIn(), request, db, tenant)
     assert saved.match_status == "MISMATCH"
     assert saved.tolerance_check.value_delta_pct == 10
+
+
+def test_abgleich_nimmt_die_toleranz_des_lieferanten(e):
+    """EK-07 26.12.2026: ohne Eingabe gilt die Vorgabe des Lieferanten, sonst der Standard; eine Eingabe gewinnt."""
+    from fastapi import HTTPException, Request
+    from stammsaetze import lege_lieferanten_an
+
+    from app.api.v1.endpoints.procurement_match import (
+        LieferantenToleranzIn,
+        MatchToleranceIn,
+        get_supplier_tolerance,
+        put_supplier_tolerance,
+        record_order_match,
+    )
+
+    db, tenant = e["db"], e["t"]
+    lege_lieferanten_an(db, tenant, "L-1")
+    order, _, item = _bestellung(e)
+    receipt = _wandle(e, order, "goods_receipt", {item: 6})
+    _wandle(e, receipt, "purchase_invoice")
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+
+    standard = record_order_match(str(order), MatchToleranceIn(), request, db, tenant)
+    assert (standard.match_status, standard.tolerance_check.qty_tolerance_pct,
+            standard.tolerance_check.tolerance_source) == ("MISMATCH", 2.0, "standard")
+
+    with pytest.raises(HTTPException) as kein_lieferant:
+        put_supplier_tolerance("L-unbekannt", LieferantenToleranzIn(menge_pct=5, wert_pct=1, begruendung="Probe ohne"),
+                               request, db, tenant)
+    assert kein_lieferant.value.status_code == 404
+    vorgabe = put_supplier_tolerance("L-1", LieferantenToleranzIn(
+        menge_pct=45, wert_pct=1.5, begruendung="Teillieferungen ueblich (Abrufkontrakt)"), request, db, tenant)
+    assert (vorgabe["quelle"], vorgabe["menge_pct"], vorgabe["geaendert_von"]) == ("lieferant", 45.0, "einkauf-token")
+    assert get_supplier_tolerance("L-1", db, tenant)["wert_pct"] == 1.5
+    assert get_supplier_tolerance("L-1", db, "fremder-mandant")["quelle"] == "standard"
+
+    lieferant = record_order_match(str(order), MatchToleranceIn(), request, db, tenant)
+    assert (lieferant.match_status, lieferant.tolerance_check.qty_tolerance_pct,
+            lieferant.tolerance_check.tolerance_source) == ("MATCH_OK", 45.0, "lieferant")
+    gespeichert = db.execute(sa.text("SELECT qty_tolerance_pct, price_tolerance_pct FROM "
+                                     "domain_procurement.procurement_match_results WHERE id = :id"),
+                             {"id": lieferant.match_id}).one()
+    assert (float(gespeichert[0]), float(gespeichert[1])) == (45.0, 1.5)
+
+    eingabe = record_order_match(str(order), MatchToleranceIn(qty_tolerance_pct=2), request, db, tenant)
+    assert (eingabe.match_status, eingabe.tolerance_check.tolerance_source) == ("MISMATCH", "eingabe")
+
+
+def test_lieferantenliste_liest_den_partnerstamm_des_mandanten(e):
+    """crm/lieferanten-liste (26.12.2026): las eine nie angelegte Tabelle ohne Mandantenfilter und war stets leer."""
+    import asyncio
+
+    from stammsaetze import lege_kunden_an, lege_lieferanten_an
+
+    from app.api.v1.endpoints.compat import crm_suppliers
+    from app.core.screen_definitions_listen import build_crm_lieferanten_liste
+
+    db, tenant = e["db"], e["t"]
+    lieferant = f"L-{uuid.uuid4().hex[:8]}"
+    lege_lieferanten_an(db, tenant, lieferant)
+    lege_kunden_an(db, tenant, f"K-{uuid.uuid4().hex[:8]}")
+    db.execute(sa.text("UPDATE domain_crm.business_partners SET city = 'Aurich', postal_code = '26603', "
+                       "payment_target_days = 30, cash_discount_percent = 2, cash_discount_days = 10 "
+                       "WHERE partner_id = :p"), {"p": lieferant})
+
+    def liste(mandant, **filter_):
+        return asyncio.run(crm_suppliers(search=filter_.get("search"), is_active=filter_.get("is_active"), limit=100,
+                                         skip=0, tenant_id=mandant, db=db))
+
+    ergebnis = liste(tenant)
+    assert ergebnis["total"] == 1
+    (zeile,) = ergebnis["items"]
+    spalten = {c["key"] for c in build_crm_lieferanten_liste()["tables"][0]["columns"]}
+    assert spalten <= set(zeile)  # jede Spalte der Liste hat ihren Wert
+    assert (zeile["id"], zeile["ort"], zeile["plz"], zeile["status"]) == (lieferant, "Aurich", "26603", "active")
+    assert zeile["zahlungsbedingungen"] == "30 Tage netto, 2.00 % Skonto in 10 Tagen"
+    assert liste(tenant, search="Aurich")["total"] == 1 and liste(tenant, search="Leer")["total"] == 0
+    assert liste(tenant, is_active=False)["total"] == 0
+    assert liste("fremder-mandant")["items"] == []

@@ -180,8 +180,9 @@ def list_ers_credits(
 
 
 class MatchToleranceIn(BaseModel):
-    qty_tolerance_pct: float = Field(default=2.0, ge=0, le=50)
-    price_tolerance_pct: float = Field(default=1.0, ge=0, le=50)
+    # Ohne Angabe gilt die Vorgabe des Lieferanten, sonst der Standard (Menge 2 %, Wert 1 %) - EK-07 26.12.2026.
+    qty_tolerance_pct: Optional[float] = Field(default=None, ge=0, le=50)
+    price_tolerance_pct: Optional[float] = Field(default=None, ge=0, le=50)
 
 
 class AutoMatchIn(MatchToleranceIn):
@@ -244,8 +245,15 @@ def auto_match_and_persist(
     value_delta_pct = max(
         _decimal_from(three_way.get("abweichung_pct")).copy_abs(), _max_abs_position_delta_pct(positionswerte),
     )
-    qty_tolerance_pct = _decimal_from(body.qty_tolerance_pct)
-    price_tolerance_pct = _decimal_from(body.price_tolerance_pct)
+    from app.services.procurement_match_service import abgleichstoleranz
+
+    vorgabe = abgleichstoleranz(db, tenant_id, result.get("lieferant_id"))
+    toleranz_menge = body.qty_tolerance_pct if body.qty_tolerance_pct is not None else vorgabe["menge_pct"]
+    toleranz_wert = body.price_tolerance_pct if body.price_tolerance_pct is not None else vorgabe["wert_pct"]
+    toleranzquelle = "eingabe" if body.qty_tolerance_pct is not None or body.price_tolerance_pct is not None \
+        else vorgabe["quelle"]
+    qty_tolerance_pct = _decimal_from(toleranz_menge)
+    price_tolerance_pct = _decimal_from(toleranz_wert)
 
     missing_context: list[str] = []
     if not goods_receipts:
@@ -301,8 +309,8 @@ def auto_match_and_persist(
                 "qty_ap": None,
                 "price_po": three_way.get("bestellt_wert"),
                 "price_ap": three_way.get("fakturiert_netto"),
-                "qty_tol": body.qty_tolerance_pct,
-                "price_tol": body.price_tolerance_pct,
+                "qty_tol": toleranz_menge,
+                "price_tol": toleranz_wert,
                 "discr": discrepancy, "by": actor,
             },
         ).scalar_one()
@@ -320,10 +328,11 @@ def auto_match_and_persist(
         "discrepancy_reason": discrepancy,
         "tolerance_check": {
             "qty_delta_pct": float(qty_delta_pct),
-            "qty_tolerance_pct": body.qty_tolerance_pct,
+            "qty_tolerance_pct": toleranz_menge,
             "qty_ok": qty_ok,
             "value_delta_pct": float(value_delta_pct),
-            "price_tolerance_pct": body.price_tolerance_pct,
+            "price_tolerance_pct": toleranz_wert,
+            "tolerance_source": toleranzquelle,
             "value_ok": value_ok,
             "missing_context": missing_context,
         },
@@ -345,6 +354,53 @@ def record_order_match(
     ), request, db, tenant_id)
     labels = {"MATCH_OK": "Abgeglichen", "MISMATCH": "Abweichung festgestellt", "PENDING": "Belege fehlen"}
     return MatchRecordOut(**result, summary=labels[result["match_status"]])
+
+
+class LieferantenToleranzIn(BaseModel):
+    menge_pct: float = Field(ge=0, le=50)
+    wert_pct: float = Field(ge=0, le=50)
+    begruendung: str = Field(min_length=5, max_length=500)
+
+
+class LieferantenToleranzOut(BaseModel):
+    partner_id: Optional[str] = None
+    menge_pct: float
+    wert_pct: float
+    quelle: str
+    begruendung: Optional[str] = None
+    geaendert_von: Optional[str] = None
+    geaendert_am: Optional[str] = None
+
+
+@router.get("/match/suppliers/{partner_id}/tolerance", response_model=LieferantenToleranzOut,
+            summary="Abgleichstoleranz des Lieferanten (oder Standard)")
+def get_supplier_tolerance(
+    partner_id: str,
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> dict[str, Any]:
+    from app.services.procurement_match_service import abgleichstoleranz
+
+    return abgleichstoleranz(db, tenant_id, partner_id)
+
+
+@router.put("/match/suppliers/{partner_id}/tolerance", response_model=LieferantenToleranzOut,
+            summary="Abgleichstoleranz des Lieferanten festlegen", dependencies=SCHREIBEN["EINKAUF"])
+def put_supplier_tolerance(
+    partner_id: str,
+    body: LieferantenToleranzIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> dict[str, Any]:
+    from app.services.procurement_match_service import setze_abgleichstoleranz
+
+    try:
+        return setze_abgleichstoleranz(db, tenant_id, partner_id, menge_pct=Decimal(str(body.menge_pct)),
+                                       wert_pct=Decimal(str(body.wert_pct)), begruendung=body.begruendung,
+                                       akteur=gepruefter_akteur_aus_request(request))
+    except ValueError as exc:  # geprueft vor jedem Schreiben - nichts zurueckzurollen
+        raise HTTPException(404, str(exc)) from exc
 
 
 @router.get("/match/results", response_model=MatchResultListOut, summary="Gespeicherte Match-Ergebnisse abrufen")

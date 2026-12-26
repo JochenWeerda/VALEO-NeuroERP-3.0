@@ -12720,6 +12720,7 @@
           "read_by": [
             "app/api/v1/endpoints/ap_invoices.py",
             "app/api/v1/endpoints/beleg_versand.py",
+            "app/api/v1/endpoints/compat.py",
             "app/api/v1/endpoints/crm_360.py",
             "app/api/v1/endpoints/crm_360_sql.py",
             "app/api/v1/endpoints/crm_partner_klaerfaelle.py",
@@ -12751,6 +12752,7 @@
             "app/services/katalog/lieferantenpreise.py",
             "app/services/kunden_merge.py",
             "app/services/mcp_execution_service.py",
+            "app/services/procurement_match_service.py",
             "app/services/rfq_service.py",
             "app/services/saatgut_aufzeichnungen.py",
             "app/services/spiegel_op_abgleich.py",
@@ -20096,6 +20098,68 @@
           "written_by": [
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/services/spiegel_uebernahme.py"
+          ]
+        },
+        "lieferanten_abgleichstoleranzen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "partner_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "menge_pct",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "wert_pct",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "begruendung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geaendert_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "partner_id",
+              "references": "domain_crm.business_partners.partner_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.business_partners.tenant_id"
+            }
+          ],
+          "owner_domain": "procurement",
+          "ownership_reason": "Custodian domain_einkauf / Domain procurement.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "partner_id"
+          ],
+          "read_by": [
+            "app/services/procurement_match_service.py"
+          ],
+          "written_by": [
+            "app/services/procurement_match_service.py"
           ]
         },
         "paletten_konto_buchungen": {

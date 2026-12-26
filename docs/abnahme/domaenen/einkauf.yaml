@@ -195,6 +195,8 @@ prozesse:
       - tests/test_drei_wege_abgleich_docflow.py::test_gegenlaeufige_positionspreise_sind_trotz_gleicher_summe_eine_abweichung
       - tests/test_freigabe.py::test_abweichung_von_der_bestellung_sperrt_die_frei_erfasste_rechnung_nicht
       - tests/test_bestell_leser_docflow.py::test_ordrsp_und_rechnungspruefung_lesen_die_docflow_belege
+      - tests/test_drei_wege_abgleich_docflow.py::test_abgleich_nimmt_die_toleranz_des_lieferanten
+      - tests/test_drei_wege_abgleich_docflow.py::test_lieferantenliste_liest_den_partnerstamm_des_mandanten
     status: teilweise
     befund: >-
       Der Abgleich rechnet gegen PostgreSQL aus den DocFlow-Belegen: Menge je Position aus der Umwandlung
@@ -222,13 +224,17 @@ prozesse:
       Urheber); ein zweiter Klick schreibt dieselbe Abweichung nicht doppelt gut (Sperre je Bestellung, vorhandene
       Gutschrift zurueck), nach Storno folgt die naechste Nummer. Der Altweg /einkauf/ers (Wareneingang aus
       Alttabellen, Kreditoren-OP ohne Buchung, Mock-Tests) ist entfernt.
+      Toleranz je Lieferant 26.12.2026: Vorgabe Menge/Wert in % mit Begruendung und Urheber
+      (domain_einkauf.lieferanten_abgleichstoleranzen, Satellit zum Geschaeftspartner, RLS); festgelegt in
+      crm/lieferanten-liste ("Abgleichstoleranz festlegen"). Der Abgleich nimmt ohne Eingabe die Vorgabe des
+      Lieferanten, sonst Menge 2 %, Wert 1 %; eine Eingabe im Abgleich gewinnt. Gespeichert wird die tatsaechlich
+      angewandte Toleranz samt Quelle (eingabe/lieferant/standard). Dabei behoben: crm/lieferanten-liste las eine
+      nie angelegte Tabelle ohne Mandantenfilter und war immer leer - sie liest jetzt den Partnerstamm des Mandanten.
     luecken:
       - text: >-
           ERS-Gutschrift aus dem Abgleich ist ein Entwurf in procurement_ers_credits, kein Beleg; Ziel Z2
           (docs/specs/finanz/z2-referenzanalyse-we-re.md): Gutschriftsverfahren als Docflow-Eingangsrechnung am
           Wareneingang, gebucht ueber buche_eingangsrechnung
-        prio: P2
-      - text: Toleranzen gelten je Abgleich (Standard Menge 2 %, Wert 1 %); eine Vorgabe je Lieferant fehlt
         prio: P2
   - id: EK-08
     name: Auftragsbestaetigung des Lieferanten (AB/ORDRSP) gegen die Bestellung abgleichen

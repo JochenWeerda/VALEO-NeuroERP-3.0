@@ -259,6 +259,8 @@ class ToleranceCheckOut(BaseSchema):
     value_delta_pct: Optional[float] = None
     price_tolerance_pct: Optional[float] = None
     value_ok: Optional[bool] = None
+    #: Woher die Toleranz kam: eingabe (Abgleich), lieferant (Vorgabe) oder standard.
+    tolerance_source: Optional[str] = None
     missing_context: list[str] = Field(
         default_factory=list,
         description="Fehlende Belegstufen, z. B. Wareneingang / Eingangsrechnung",

@@ -12124,7 +12124,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `crm/lieferanten-liste` — Lieferanten
 
-**Zweck:** Lieferanten finden und Stammdaten oeffnen.
+**Zweck:** Lieferanten finden, Stammdaten oeffnen und die Abgleichstoleranz je Lieferant festlegen.
 
 | | |
 |---|---|

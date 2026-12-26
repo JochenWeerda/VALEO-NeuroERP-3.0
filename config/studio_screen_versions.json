@@ -4083,7 +4083,7 @@
       "version": "1.0.0"
     },
     "crm/lieferanten-liste": {
-      "definition_hash": "0f7feb1d51e32d7532c9b5853bd29ab7dce109d3da35a403456d82f8cdfb55d1",
+      "definition_hash": "99aea2db520c2671bc327380e74aa2750710863e7c7b2150daca979ef6d768d1",
       "gates_passed": [
         "A",
         "B",
@@ -5039,7 +5039,7 @@
       "version": "1.0.0"
     },
     "einkauf/wareneingangsabgleich": {
-      "definition_hash": "c59228912df90e6ac7d1af73c5995c01d428e1a17df398fd211cf82718f75012",
+      "definition_hash": "2451ced2794cabea2fd2195304e359453e6dc11b7f96b8000472f3e33c1ff90e",
       "gates_passed": [
         "A",
         "B",

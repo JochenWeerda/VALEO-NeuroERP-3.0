@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 853,
+  "tables": 854,
   "by_class": {
-   "A": 784,
+   "A": 785,
    "B": 22,
    "C": 17,
    "D": 30
   },
-  "rls_enabled": 752,
+  "rls_enabled": 753,
   "tenant_types": {
    "character varying": 334,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 137,
+   "character varying(64)": 138,
    "character varying(80)": 24,
    "text": 123,
    "uuid": 4
@@ -1858,6 +1858,14 @@
    "table": "domain_einkauf.lieferanten",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_einkauf.lieferanten_abgleichstoleranzen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4

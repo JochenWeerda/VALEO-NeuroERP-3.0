@@ -1492,6 +1492,15 @@
         ]
       ]
     },
+    "crm/lieferanten-liste": {
+      "einkauf.drei_wege_abgleich.schreiben": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "crm/mail-arbeitsplatz": {
       "crm.mail.write": [
         [
