@@ -6820,250 +6820,257 @@ const appRoute0957 = createRoute({
 
 const appRoute0958 = createRoute({
   getParentRoute: () => appLayoutRoute,
+  path: "produktion/mahlbuchung",
+  component: () => renderPage("@/pages/produktion/mahlbuchung"),
+  staticData: {"breadcrumb":"Mahlbuchung","module":"@/pages/produktion/mahlbuchung","legacyPath":"/produktion/mahlbuchung"},
+})
+
+const appRoute0959 = createRoute({
+  getParentRoute: () => appLayoutRoute,
   path: "produktion/mischfutter",
   component: () => renderPage("@/pages/produktion/mischfutter-produktion"),
   staticData: {"breadcrumb":"Mischfutter","module":"@/pages/produktion/mischfutter-produktion","legacyPath":"/produktion/mischfutter"},
 })
 
-const appRoute0959 = createRoute({
+const appRoute0960 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "produktion/mischfutter-produktion",
   component: () => renderPage("@/pages/produktion/mischfutter-produktion"),
   staticData: {"breadcrumb":"Mischfutter Produktion","module":"@/pages/produktion/mischfutter-produktion","legacyPath":"/produktion/mischfutter-produktion"},
 })
 
-const appRoute0960 = createRoute({
+const appRoute0961 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "produktion/produktions-dokumente-drucken",
   component: () => renderPage("@/pages/produktion/produktions-dokumente-drucken"),
   staticData: {"breadcrumb":"Produktions Dokumente Drucken","module":"@/pages/produktion/produktions-dokumente-drucken","legacyPath":"/produktion/produktions-dokumente-drucken"},
 })
 
-const appRoute0961 = createRoute({
+const appRoute0962 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "produktion/produktionsleitstand",
   component: () => renderPage("@/pages/produktion/produktionsleitstand"),
   staticData: {"breadcrumb":"Produktionsleitstand","module":"@/pages/produktion/produktionsleitstand","legacyPath":"/produktion/produktionsleitstand"},
 })
 
-const appRoute0962 = createRoute({
+const appRoute0963 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "produktion/rezepturgruppen",
   component: () => renderPage("@/pages/produktion/rezepturgruppen"),
   staticData: {"breadcrumb":"Rezepturgruppen","module":"@/pages/produktion/rezepturgruppen","legacyPath":"/produktion/rezepturgruppen"},
 })
 
-const appRoute0963 = createRoute({
+const appRoute0964 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "projekte",
   component: () => renderPage("@/pages/projekte/liste"),
   staticData: {"breadcrumb":"Projekte","module":"@/pages/projekte/liste","legacyPath":"/projekte"},
 })
 
-const appRoute0964 = createRoute({
+const appRoute0965 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "projekte/$id",
   component: () => renderPage("@/pages/projekte/liste"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/projekte/liste","legacyPath":"/projekte/:id"},
 })
 
-const appRoute0965 = createRoute({
+const appRoute0966 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "projekte/liste",
   component: () => renderPage("@/pages/projekte/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/projekte/liste","legacyPath":"/projekte/liste"},
 })
 
-const appRoute0966 = createRoute({
+const appRoute0967 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "prospecting/LeadExplorer",
   component: () => renderPage("@/pages/prospecting/LeadExplorer"),
   staticData: {"breadcrumb":"LeadExplorer","module":"@/pages/prospecting/LeadExplorer","legacyPath":"/prospecting/LeadExplorer"},
 })
 
-const appRoute0967 = createRoute({
+const appRoute0968 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "prospecting/leads",
   component: () => renderPage("@/pages/prospecting/LeadExplorer"),
   staticData: {"breadcrumb":"Leads","module":"@/pages/prospecting/LeadExplorer","legacyPath":"/prospecting/leads"},
 })
 
-const appRoute0968 = createRoute({
+const appRoute0969 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "public/verify",
   component: () => renderPage("@/pages/public/verify"),
   staticData: {"breadcrumb":"Verify","module":"@/pages/public/verify","legacyPath":"/public/verify"},
 })
 
-const appRoute0969 = createRoute({
+const appRoute0970 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/ausnahme-neu",
   component: () => renderPage("@/pages/qualitaet/ausnahmen"),
   staticData: {"breadcrumb":"Ausnahme Neu","module":"@/pages/qualitaet/ausnahmen","legacyPath":"/qualitaet/ausnahme-neu"},
 })
 
-const appRoute0970 = createRoute({
+const appRoute0971 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/ausnahmen",
   component: () => renderPage("@/pages/qualitaet/ausnahmen"),
   staticData: {"breadcrumb":"Ausnahmen","module":"@/pages/qualitaet/ausnahmen","legacyPath":"/qualitaet/ausnahmen"},
 })
 
-const appRoute0971 = createRoute({
+const appRoute0972 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/labor",
   component: () => renderPage("@/pages/qualitaet/labor-liste"),
   staticData: {"breadcrumb":"Labor","module":"@/pages/qualitaet/labor-liste","legacyPath":"/qualitaet/labor"},
 })
 
-const appRoute0972 = createRoute({
+const appRoute0973 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/labor-auftrag",
   component: () => renderPage("@/pages/qualitaet/labor-auftrag"),
   staticData: {"breadcrumb":"Labor Auftrag","module":"@/pages/qualitaet/labor-auftrag","legacyPath":"/qualitaet/labor-auftrag"},
 })
 
-const appRoute0973 = createRoute({
+const appRoute0974 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/labor-detail",
   component: () => renderPage("@/pages/qualitaet/labor-detail"),
   staticData: {"breadcrumb":"Labor Detail","module":"@/pages/qualitaet/labor-detail","legacyPath":"/qualitaet/labor-detail"},
 })
 
-const appRoute0974 = createRoute({
+const appRoute0975 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/labor-liste",
   component: () => renderPage("@/pages/qualitaet/labor-liste"),
   staticData: {"breadcrumb":"Labor Liste","module":"@/pages/qualitaet/labor-liste","legacyPath":"/qualitaet/labor-liste"},
 })
 
-const appRoute0975 = createRoute({
+const appRoute0976 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/labor/$id",
   component: () => renderPage("@/pages/qualitaet/labor-detail"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/qualitaet/labor-detail","legacyPath":"/qualitaet/labor/:id"},
 })
 
-const appRoute0976 = createRoute({
+const appRoute0977 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/reklamation-detail",
   component: () => renderPage("@/pages/qualitaet/reklamation-detail"),
   staticData: {"breadcrumb":"Reklamation Detail","module":"@/pages/qualitaet/reklamation-detail","legacyPath":"/qualitaet/reklamation-detail"},
 })
 
-const appRoute0977 = createRoute({
+const appRoute0978 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/reklamation/$id",
   component: () => renderPage("@/pages/qualitaet/reklamation-native"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/qualitaet/reklamation-native","legacyPath":"/qualitaet/reklamation/:id"},
 })
 
-const appRoute0978 = createRoute({
+const appRoute0979 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "qualitaet/reklamationen",
   component: () => renderPage("@/pages/qualitaet/reklamationen"),
   staticData: {"breadcrumb":"Reklamationen","module":"@/pages/qualitaet/reklamationen","legacyPath":"/qualitaet/reklamationen"},
 })
 
-const appRoute0979 = createRoute({
+const appRoute0980 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reports",
   component: () => renderPage("@/pages/reports"),
   staticData: {"breadcrumb":"Reports","module":"@/pages/reports","legacyPath":"/reports"},
 })
 
-const appRoute0980 = createRoute({
+const appRoute0981 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reports/deckungsbeitrag",
   component: () => renderPage("@/pages/reports/deckungsbeitrag"),
   staticData: {"breadcrumb":"Deckungsbeitrag","module":"@/pages/reports/deckungsbeitrag","legacyPath":"/reports/deckungsbeitrag"},
 })
 
-const appRoute0981 = createRoute({
+const appRoute0982 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reports/lagerbestand",
   component: () => renderPage("@/pages/reports/lagerbestand"),
   staticData: {"breadcrumb":"Lagerbestand","module":"@/pages/reports/lagerbestand","legacyPath":"/reports/lagerbestand"},
 })
 
-const appRoute0982 = createRoute({
+const appRoute0983 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reports/ReportsDashboardCharts",
   component: () => renderPage("@/pages/reports/ReportsDashboardCharts"),
   staticData: {"breadcrumb":"ReportsDashboardCharts","module":"@/pages/reports/ReportsDashboardCharts","legacyPath":"/reports/ReportsDashboardCharts"},
 })
 
-const appRoute0983 = createRoute({
+const appRoute0984 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "reports/umsatz",
   component: () => renderPage("@/pages/reports/umsatz"),
   staticData: {"breadcrumb":"Umsatz","module":"@/pages/reports/umsatz","legacyPath":"/reports/umsatz"},
 })
 
-const appRoute0984 = createRoute({
+const appRoute0985 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "rezepte/editor",
   component: () => renderPage("@/pages/rezepte/editor"),
   staticData: {"breadcrumb":"Editor","module":"@/pages/rezepte/editor","legacyPath":"/rezepte/editor"},
 })
 
-const appRoute0985 = createRoute({
+const appRoute0986 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales",
   component: () => renderPage("@/pages/sales/auftraege-liste"),
   staticData: {"breadcrumb":"Sales","module":"@/pages/sales/auftraege-liste","legacyPath":"/sales"},
 })
 
-const appRoute0986 = createRoute({
+const appRoute0987 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/angebot-erstellen",
   component: () => renderPage("@/pages/sales/angebot-erstellen"),
   staticData: {"breadcrumb":"Angebot Erstellen","module":"@/pages/sales/angebot-erstellen","legacyPath":"/sales/angebot-erstellen"},
 })
 
-const appRoute0987 = createRoute({
+const appRoute0988 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/angebot/$id",
   component: () => renderPage("@/pages/sales/angebot-erstellen"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/sales/angebot-erstellen","legacyPath":"/sales/angebot/:id"},
 })
 
-const appRoute0988 = createRoute({
+const appRoute0989 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/angebot/neu",
   component: () => renderPage("@/pages/sales/angebot-erstellen"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/sales/angebot-erstellen","legacyPath":"/sales/angebot/neu"},
 })
 
-const appRoute0989 = createRoute({
+const appRoute0990 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/angebote",
   component: () => renderPage("@/pages/sales/angebote-liste"),
   staticData: {"breadcrumb":"Angebote","module":"@/pages/sales/angebote-liste","legacyPath":"/sales/angebote"},
 })
 
-const appRoute0990 = createRoute({
+const appRoute0991 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/angebote-liste",
   component: () => renderPage("@/pages/sales/angebote-liste"),
   staticData: {"breadcrumb":"Angebote Liste","module":"@/pages/sales/angebote-liste","legacyPath":"/sales/angebote-liste"},
 })
 
-const appRoute0991 = createRoute({
+const appRoute0992 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/angebote/neu",
   component: () => renderPage("@/pages/sales/angebot-erstellen"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/sales/angebot-erstellen","legacyPath":"/sales/angebote/neu"},
 })
 
-const appRoute0992 = createRoute({
+const appRoute0993 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/auftraege",
   component: () => renderPage("@/pages/sales/auftraege-liste"),
   staticData: {"breadcrumb":"Auftraege","module":"@/pages/sales/auftraege-liste","legacyPath":"/sales/auftraege"},
 })
 
-const appRoute0993 = createRoute({
+const appRoute0994 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/auftraege-liste",
   beforeLoad: ({ params }) => {
@@ -7073,140 +7080,140 @@ const appRoute0993 = createRoute({
   staticData: {"breadcrumb":"Auftraege Liste","module":"@/pages/sales/auftraege-liste","legacyPath":"/sales/auftraege-liste"},
 })
 
-const appRoute0994 = createRoute({
+const appRoute0995 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/auftraege/neu",
   component: () => renderPage("@/pages/sales/order-editor"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/sales/order-editor","legacyPath":"/sales/auftraege/neu"},
 })
 
-const appRoute0995 = createRoute({
+const appRoute0996 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/auftrag-lieferschein-abgleich",
   component: () => renderPage("@/pages/sales/auftrag-lieferschein-abgleich"),
   staticData: {"breadcrumb":"Auftrag Lieferschein Abgleich","module":"@/pages/sales/auftrag-lieferschein-abgleich","legacyPath":"/sales/auftrag-lieferschein-abgleich"},
 })
 
-const appRoute0996 = createRoute({
+const appRoute0997 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/auftragskette",
   component: () => renderPage("@/pages/sales/auftragskette"),
   staticData: {"breadcrumb":"Auftragskette","module":"@/pages/sales/auftragskette","legacyPath":"/sales/auftragskette"},
 })
 
-const appRoute0997 = createRoute({
+const appRoute0998 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/credit-note-editor",
   component: () => renderPage("@/pages/sales/credit-note-editor"),
   staticData: {"breadcrumb":"Credit Note Editor","module":"@/pages/sales/credit-note-editor","legacyPath":"/sales/credit-note-editor"},
 })
 
-const appRoute0998 = createRoute({
+const appRoute0999 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/credit-notes",
   component: () => renderPage("@/pages/sales/credit-note-editor"),
   staticData: {"breadcrumb":"Credit Notes","module":"@/pages/sales/credit-note-editor","legacyPath":"/sales/credit-notes"},
 })
 
-const appRoute0999 = createRoute({
+const appRoute1000 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/deliveries/new",
   component: () => renderPage("@/pages/verkauf/lieferschein-erfassung"),
   staticData: {"breadcrumb":"New","module":"@/pages/verkauf/lieferschein-erfassung","legacyPath":"/sales/deliveries/new"},
 })
 
-const appRoute1000 = createRoute({
+const appRoute1001 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/delivery",
   component: () => renderPage("@/pages/verkauf/lieferschein-erfassung"),
   staticData: {"breadcrumb":"Delivery","module":"@/pages/verkauf/lieferschein-erfassung","legacyPath":"/sales/delivery"},
 })
 
-const appRoute1001 = createRoute({
+const appRoute1002 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/delivery-editor",
   component: () => renderPage("@/pages/sales/delivery-editor"),
   staticData: {"breadcrumb":"Delivery Editor","module":"@/pages/sales/delivery-editor","legacyPath":"/sales/delivery-editor"},
 })
 
-const appRoute1002 = createRoute({
+const appRoute1003 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/delivery-editor-new",
   component: () => renderPage("@/pages/sales/delivery-editor-new"),
   staticData: {"breadcrumb":"Delivery Editor New","module":"@/pages/sales/delivery-editor-new","legacyPath":"/sales/delivery-editor-new"},
 })
 
-const appRoute1003 = createRoute({
+const appRoute1004 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/delivery-note/$id",
   component: () => renderPage("@/pages/verkauf/lieferschein-native"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/lieferschein-native","legacyPath":"/sales/delivery-note/:id"},
 })
 
-const appRoute1004 = createRoute({
+const appRoute1005 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/invoice",
   component: () => renderPage("@/pages/sales/invoice-editor"),
   staticData: {"breadcrumb":"Invoice","module":"@/pages/sales/invoice-editor","legacyPath":"/sales/invoice"},
 })
 
-const appRoute1005 = createRoute({
+const appRoute1006 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/invoice-editor",
   component: () => renderPage("@/pages/sales/invoice-editor"),
   staticData: {"breadcrumb":"Invoice Editor","module":"@/pages/sales/invoice-editor","legacyPath":"/sales/invoice-editor"},
 })
 
-const appRoute1006 = createRoute({
+const appRoute1007 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/invoice/$id",
   component: () => renderPage("@/pages/sales/invoice-editor"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/sales/invoice-editor","legacyPath":"/sales/invoice/:id"},
 })
 
-const appRoute1007 = createRoute({
+const appRoute1008 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/invoices/new",
   component: () => renderPage("@/pages/sales/invoice-editor"),
   staticData: {"breadcrumb":"New","module":"@/pages/sales/invoice-editor","legacyPath":"/sales/invoices/new"},
 })
 
-const appRoute1008 = createRoute({
+const appRoute1009 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/kalkulationen/neu",
   component: () => renderPage("@/pages/preise/kalkulation"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/preise/kalkulation","legacyPath":"/sales/kalkulationen/neu"},
 })
 
-const appRoute1009 = createRoute({
+const appRoute1010 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/kreditlimit-pruefung",
   component: () => renderPage("@/pages/sales/kreditlimit-pruefung"),
   staticData: {"breadcrumb":"Kreditlimit Pruefung","module":"@/pages/sales/kreditlimit-pruefung","legacyPath":"/sales/kreditlimit-pruefung"},
 })
 
-const appRoute1010 = createRoute({
+const appRoute1011 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/lieferung-storno",
   component: () => renderPage("@/pages/sales/lieferung-storno"),
   staticData: {"breadcrumb":"Lieferung Storno","module":"@/pages/sales/lieferung-storno","legacyPath":"/sales/lieferung-storno"},
 })
 
-const appRoute1011 = createRoute({
+const appRoute1012 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/lieferungen",
   component: () => renderPage("@/pages/sales/lieferungen-liste"),
   staticData: {"breadcrumb":"Lieferungen","module":"@/pages/sales/lieferungen-liste","legacyPath":"/sales/lieferungen"},
 })
 
-const appRoute1012 = createRoute({
+const appRoute1013 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/lieferungen-liste",
   component: () => renderPage("@/pages/sales/lieferungen-liste"),
   staticData: {"breadcrumb":"Lieferungen Liste","module":"@/pages/sales/lieferungen-liste","legacyPath":"/sales/lieferungen-liste"},
 })
 
-const appRoute1013 = createRoute({
+const appRoute1014 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/lieferungen/neu",
   beforeLoad: ({ params }) => {
@@ -7216,553 +7223,553 @@ const appRoute1013 = createRoute({
   staticData: {"breadcrumb":"Neu","module":"@/pages/sales/lieferung-neu","legacyPath":"/sales/lieferungen/neu"},
 })
 
-const appRoute1014 = createRoute({
+const appRoute1015 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/order",
   component: () => renderPage("@/pages/sales/order-editor"),
   staticData: {"breadcrumb":"Order","module":"@/pages/sales/order-editor","legacyPath":"/sales/order"},
 })
 
-const appRoute1015 = createRoute({
+const appRoute1016 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/order-editor",
   component: () => renderPage("@/pages/sales/order-editor"),
   staticData: {"breadcrumb":"Order Editor","module":"@/pages/sales/order-editor","legacyPath":"/sales/order-editor"},
 })
 
-const appRoute1016 = createRoute({
+const appRoute1017 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/order-editor/$id",
   component: () => renderPage("@/pages/sales/order-editor"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/sales/order-editor","legacyPath":"/sales/order-editor/:id"},
 })
 
-const appRoute1017 = createRoute({
+const appRoute1018 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/orders-modern",
   component: () => renderPage("@/pages/sales/orders-modern"),
   staticData: {"breadcrumb":"Orders Modern","module":"@/pages/sales/orders-modern","legacyPath":"/sales/orders-modern"},
 })
 
-const appRoute1018 = createRoute({
+const appRoute1019 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/orders/new",
   component: () => renderPage("@/pages/sales/order-editor"),
   staticData: {"breadcrumb":"New","module":"@/pages/sales/order-editor","legacyPath":"/sales/orders/new"},
 })
 
-const appRoute1019 = createRoute({
+const appRoute1020 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/rechnungen",
   component: () => renderPage("@/pages/verkauf/rechnungen-worklist"),
   staticData: {"breadcrumb":"Rechnungen","module":"@/pages/verkauf/rechnungen-worklist","legacyPath":"/sales/rechnungen"},
 })
 
-const appRoute1020 = createRoute({
+const appRoute1021 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/rechnungen-liste",
   component: () => renderPage("@/pages/sales/rechnungen-liste"),
   staticData: {"breadcrumb":"Rechnungen Liste","module":"@/pages/sales/rechnungen-liste","legacyPath":"/sales/rechnungen-liste"},
 })
 
-const appRoute1021 = createRoute({
+const appRoute1022 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "sales/sales-order/$id",
   component: () => renderPage("@/pages/sales/sales-order-native"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/sales/sales-order-native","legacyPath":"/sales/sales-order/:id"},
 })
 
-const appRoute1022 = createRoute({
+const appRoute1023 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schaeden",
   component: () => renderPage("@/pages/schaeden/liste"),
   staticData: {"breadcrumb":"Schaeden","module":"@/pages/schaeden/liste","legacyPath":"/schaeden"},
 })
 
-const appRoute1023 = createRoute({
+const appRoute1024 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schaeden/$id",
   component: () => renderPage("@/pages/schaeden/meldung"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/schaeden/meldung","legacyPath":"/schaeden/:id"},
 })
 
-const appRoute1024 = createRoute({
+const appRoute1025 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schaeden/liste",
   component: () => renderPage("@/pages/schaeden/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/schaeden/liste","legacyPath":"/schaeden/liste"},
 })
 
-const appRoute1025 = createRoute({
+const appRoute1026 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schaeden/meldung",
   component: () => renderPage("@/pages/schaeden/meldung"),
   staticData: {"breadcrumb":"Meldung","module":"@/pages/schaeden/meldung","legacyPath":"/schaeden/meldung"},
 })
 
-const appRoute1026 = createRoute({
+const appRoute1027 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schichtplan",
   component: () => renderPage("@/pages/schichtplan/liste"),
   staticData: {"breadcrumb":"Schichtplan","module":"@/pages/schichtplan/liste","legacyPath":"/schichtplan"},
 })
 
-const appRoute1027 = createRoute({
+const appRoute1028 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schichtplan/liste",
   component: () => renderPage("@/pages/schichtplan/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/schichtplan/liste","legacyPath":"/schichtplan/liste"},
 })
 
-const appRoute1028 = createRoute({
+const appRoute1029 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schnittstelle/legacy-adapter-monitor",
   component: () => renderPage("@/pages/schnittstelle/legacy-adapter-monitor"),
   staticData: {"breadcrumb":"Legacy Adapter Monitor","module":"@/pages/schnittstelle/legacy-adapter-monitor","legacyPath":"/schnittstelle/legacy-adapter-monitor"},
 })
 
-const appRoute1029 = createRoute({
+const appRoute1030 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "schnittstelle/mde-inbox",
   component: () => renderPage("@/pages/schnittstelle/mde-inbox"),
   staticData: {"breadcrumb":"Mde Inbox","module":"@/pages/schnittstelle/mde-inbox","legacyPath":"/schnittstelle/mde-inbox"},
 })
 
-const appRoute1030 = createRoute({
+const appRoute1031 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/abschluss",
   component: () => renderPage("@/pages/service/abschluss"),
   staticData: {"breadcrumb":"Abschluss","module":"@/pages/service/abschluss","legacyPath":"/service/abschluss"},
 })
 
-const appRoute1031 = createRoute({
+const appRoute1032 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/anfrage-detail",
   component: () => renderPage("@/pages/service/anfrage-detail"),
   staticData: {"breadcrumb":"Anfrage Detail","module":"@/pages/service/anfrage-detail","legacyPath":"/service/anfrage-detail"},
 })
 
-const appRoute1032 = createRoute({
+const appRoute1033 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/anfrage-neu",
   component: () => renderPage("@/pages/service/anfrage-neu"),
   staticData: {"breadcrumb":"Anfrage Neu","module":"@/pages/service/anfrage-neu","legacyPath":"/service/anfrage-neu"},
 })
 
-const appRoute1033 = createRoute({
+const appRoute1034 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/anfrage/$id",
   component: () => renderPage("@/pages/service/anfrage-detail"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/service/anfrage-detail","legacyPath":"/service/anfrage/:id"},
 })
 
-const appRoute1034 = createRoute({
+const appRoute1035 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/anfrage/neu",
   component: () => renderPage("@/pages/service/anfrage-neu"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/service/anfrage-neu","legacyPath":"/service/anfrage/neu"},
 })
 
-const appRoute1035 = createRoute({
+const appRoute1036 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/anfragen",
   component: () => renderPage("@/pages/service/anfragen"),
   staticData: {"breadcrumb":"Anfragen","module":"@/pages/service/anfragen","legacyPath":"/service/anfragen"},
 })
 
-const appRoute1036 = createRoute({
+const appRoute1037 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "service/rueckmeldung",
   component: () => renderPage("@/pages/service/rueckmeldung"),
   staticData: {"breadcrumb":"Rueckmeldung","module":"@/pages/service/rueckmeldung","legacyPath":"/service/rueckmeldung"},
 })
 
-const appRoute1037 = createRoute({
+const appRoute1038 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "setup/firma",
   component: () => renderPage("@/pages/setup/firma"),
   staticData: {"breadcrumb":"Firma","module":"@/pages/setup/firma","legacyPath":"/setup/firma"},
 })
 
-const appRoute1038 = createRoute({
+const appRoute1039 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "silo",
   component: () => renderPage("@/pages/silo/kapazitaeten"),
   staticData: {"breadcrumb":"Silo","module":"@/pages/silo/kapazitaeten","legacyPath":"/silo"},
 })
 
-const appRoute1039 = createRoute({
+const appRoute1040 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "silo/kapazitaeten",
   component: () => renderPage("@/pages/silo/kapazitaeten"),
   staticData: {"breadcrumb":"Kapazitaeten","module":"@/pages/silo/kapazitaeten","legacyPath":"/silo/kapazitaeten"},
 })
 
-const appRoute1040 = createRoute({
+const appRoute1041 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stammdaten/artikel-stoffstrom",
   component: () => renderPage("@/pages/stammdaten/artikel-stoffstrom"),
   staticData: {"breadcrumb":"Artikel Stoffstrom","module":"@/pages/stammdaten/artikel-stoffstrom","legacyPath":"/stammdaten/artikel-stoffstrom"},
 })
 
-const appRoute1041 = createRoute({
+const appRoute1042 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stammdaten/artikelbestandteile",
   component: () => renderPage("@/pages/stammdaten/artikelbestandteile"),
   staticData: {"breadcrumb":"Artikelbestandteile","module":"@/pages/stammdaten/artikelbestandteile","legacyPath":"/stammdaten/artikelbestandteile"},
 })
 
-const appRoute1042 = createRoute({
+const appRoute1043 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stammdaten/betriebsstaetten",
   component: () => renderPage("@/pages/stammdaten/betriebsstaetten"),
   staticData: {"breadcrumb":"Betriebsstaetten","module":"@/pages/stammdaten/betriebsstaetten","legacyPath":"/stammdaten/betriebsstaetten"},
 })
 
-const appRoute1043 = createRoute({
+const appRoute1044 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stammdaten/hausbanken",
   component: () => renderPage("@/pages/stammdaten/hausbanken"),
   staticData: {"breadcrumb":"Hausbanken","module":"@/pages/stammdaten/hausbanken","legacyPath":"/stammdaten/hausbanken"},
 })
 
-const appRoute1044 = createRoute({
+const appRoute1045 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stammdaten/individuelle-artikelnummern",
   component: () => renderPage("@/pages/stammdaten/individuelle-artikelnummern"),
   staticData: {"breadcrumb":"Individuelle Artikelnummern","module":"@/pages/stammdaten/individuelle-artikelnummern","legacyPath":"/stammdaten/individuelle-artikelnummern"},
 })
 
-const appRoute1045 = createRoute({
+const appRoute1046 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stammdaten/mengeneinheiten",
   component: () => renderPage("@/pages/stammdaten/mengeneinheiten"),
   staticData: {"breadcrumb":"Mengeneinheiten","module":"@/pages/stammdaten/mengeneinheiten","legacyPath":"/stammdaten/mengeneinheiten"},
 })
 
-const appRoute1046 = createRoute({
+const appRoute1047 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "start-dashboard",
   component: () => renderPage("@/pages/start-dashboard"),
   staticData: {"breadcrumb":"Start Dashboard","module":"@/pages/start-dashboard","legacyPath":"/start-dashboard"},
 })
 
-const appRoute1047 = createRoute({
+const appRoute1048 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "statistik/bewegungen",
   component: () => renderPage("@/pages/statistik/bewegungen"),
   staticData: {"breadcrumb":"Bewegungen","module":"@/pages/statistik/bewegungen","legacyPath":"/statistik/bewegungen"},
 })
 
-const appRoute1048 = createRoute({
+const appRoute1049 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "stock-management",
   component: () => renderPage("@/pages/stock-management"),
   staticData: {"breadcrumb":"Stock Management","module":"@/pages/stock-management","legacyPath":"/stock-management"},
 })
 
-const appRoute1049 = createRoute({
+const appRoute1050 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/disposition",
   component: () => renderPage("@/pages/strecke/disposition"),
   staticData: {"breadcrumb":"Disposition","module":"@/pages/strecke/disposition","legacyPath":"/strecke/disposition"},
 })
 
-const appRoute1050 = createRoute({
+const appRoute1051 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/dokumente-drucken",
   component: () => renderPage("@/pages/strecke/dokumente-drucken"),
   staticData: {"breadcrumb":"Dokumente Drucken","module":"@/pages/strecke/dokumente-drucken","legacyPath":"/strecke/dokumente-drucken"},
 })
 
-const appRoute1051 = createRoute({
+const appRoute1052 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/menu",
   component: () => renderPage("@/pages/strecke/menu"),
   staticData: {"breadcrumb":"Menu","module":"@/pages/strecke/menu","legacyPath":"/strecke/menu"},
 })
 
-const appRoute1052 = createRoute({
+const appRoute1053 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/nawaro-ernterklaerung-drucken",
   component: () => renderPage("@/pages/strecke/nawaro-ernterklaerung-drucken"),
   staticData: {"breadcrumb":"Nawaro Ernterklaerung Drucken","module":"@/pages/strecke/nawaro-ernterklaerung-drucken","legacyPath":"/strecke/nawaro-ernterklaerung-drucken"},
 })
 
-const appRoute1053 = createRoute({
+const appRoute1054 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/nawaro-lieferungen",
   component: () => renderPage("@/pages/strecke/nawaro-lieferungen"),
   staticData: {"breadcrumb":"Nawaro Lieferungen","module":"@/pages/strecke/nawaro-lieferungen","legacyPath":"/strecke/nawaro-lieferungen"},
 })
 
-const appRoute1054 = createRoute({
+const appRoute1055 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/nawaro-uebersicht",
   component: () => renderPage("@/pages/strecke/nawaro-uebersicht"),
   staticData: {"breadcrumb":"Nawaro Uebersicht","module":"@/pages/strecke/nawaro-uebersicht","legacyPath":"/strecke/nawaro-uebersicht"},
 })
 
-const appRoute1055 = createRoute({
+const appRoute1056 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/nawaro-uebersicht-drucken",
   component: () => renderPage("@/pages/strecke/nawaro-uebersicht-drucken"),
   staticData: {"breadcrumb":"Nawaro Uebersicht Drucken","module":"@/pages/strecke/nawaro-uebersicht-drucken","legacyPath":"/strecke/nawaro-uebersicht-drucken"},
 })
 
-const appRoute1056 = createRoute({
+const appRoute1057 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/nawaro-vertraege-pruefen",
   component: () => renderPage("@/pages/strecke/nawaro-vertraege-pruefen"),
   staticData: {"breadcrumb":"Nawaro Vertraege Pruefen","module":"@/pages/strecke/nawaro-vertraege-pruefen","legacyPath":"/strecke/nawaro-vertraege-pruefen"},
 })
 
-const appRoute1057 = createRoute({
+const appRoute1058 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/qualitaets-abweichung",
   component: () => renderPage("@/pages/strecke/qualitaets-abweichung"),
   staticData: {"breadcrumb":"Qualitaets Abweichung","module":"@/pages/strecke/qualitaets-abweichung","legacyPath":"/strecke/qualitaets-abweichung"},
 })
 
-const appRoute1058 = createRoute({
+const appRoute1059 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/speditionen-fracht-preise",
   component: () => renderPage("@/pages/strecke/speditionen-fracht-preise"),
   staticData: {"breadcrumb":"Speditionen Fracht Preise","module":"@/pages/strecke/speditionen-fracht-preise","legacyPath":"/strecke/speditionen-fracht-preise"},
 })
 
-const appRoute1059 = createRoute({
+const appRoute1060 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "strecke/vorlaeufige-streckengeschaefte",
   component: () => renderPage("@/pages/strecke/vorlaeufige-streckengeschaefte"),
   staticData: {"breadcrumb":"Vorlaeufige Streckengeschaefte","module":"@/pages/strecke/vorlaeufige-streckengeschaefte","legacyPath":"/strecke/vorlaeufige-streckengeschaefte"},
 })
 
-const appRoute1060 = createRoute({
+const appRoute1061 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "studio/run/$screenId",
   component: () => renderPage("@/pages/admin/studio-run"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/admin/studio-run","legacyPath":"/studio/run/:screenId"},
 })
 
-const appRoute1061 = createRoute({
+const appRoute1062 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "studio/workspace-composition-preview",
   component: () => renderPage("@/pages/studio/workspace-composition-preview"),
   staticData: {"breadcrumb":"Workspace Composition Preview","module":"@/pages/studio/workspace-composition-preview","legacyPath":"/studio/workspace-composition-preview"},
 })
 
-const appRoute1062 = createRoute({
+const appRoute1063 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "subventionen/dashboard",
   component: () => renderPage("@/pages/subventionen/dashboard"),
   staticData: {"breadcrumb":"Dashboard","module":"@/pages/subventionen/dashboard","legacyPath":"/subventionen/dashboard"},
 })
 
-const appRoute1063 = createRoute({
+const appRoute1064 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "system/live-monitor",
   component: () => renderPage("@/pages/system/live-monitor"),
   staticData: {"breadcrumb":"Live Monitor","module":"@/pages/system/live-monitor","legacyPath":"/system/live-monitor"},
 })
 
-const appRoute1064 = createRoute({
+const appRoute1065 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "tankstelle",
   component: () => renderPage("@/pages/tankstelle/zapfungen"),
   staticData: {"breadcrumb":"Tankstelle","module":"@/pages/tankstelle/zapfungen","legacyPath":"/tankstelle"},
 })
 
-const appRoute1065 = createRoute({
+const appRoute1066 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "tankstelle/adapter-inbox",
   component: () => renderPage("@/pages/tankstelle/adapter-inbox"),
   staticData: {"breadcrumb":"Adapter Inbox","module":"@/pages/tankstelle/adapter-inbox","legacyPath":"/tankstelle/adapter-inbox"},
 })
 
-const appRoute1066 = createRoute({
+const appRoute1067 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "tankstelle/zapfungen",
   component: () => renderPage("@/pages/tankstelle/zapfungen"),
   staticData: {"breadcrumb":"Zapfungen","module":"@/pages/tankstelle/zapfungen","legacyPath":"/tankstelle/zapfungen"},
 })
 
-const appRoute1067 = createRoute({
+const appRoute1068 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "termine/kalender",
   component: () => renderPage("@/pages/termine/kalender"),
   staticData: {"breadcrumb":"Kalender","module":"@/pages/termine/kalender","legacyPath":"/termine/kalender"},
 })
 
-const appRoute1068 = createRoute({
+const appRoute1069 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "transporte/fahrer",
   component: () => renderPage("@/pages/transporte/fahrer-liste"),
   staticData: {"breadcrumb":"Fahrer","module":"@/pages/transporte/fahrer-liste","legacyPath":"/transporte/fahrer"},
 })
 
-const appRoute1069 = createRoute({
+const appRoute1070 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "transporte/fahrer-liste",
   component: () => renderPage("@/pages/transporte/fahrer-liste"),
   staticData: {"breadcrumb":"Fahrer Liste","module":"@/pages/transporte/fahrer-liste","legacyPath":"/transporte/fahrer-liste"},
 })
 
-const appRoute1070 = createRoute({
+const appRoute1071 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "transporte/fahrer/$id",
   component: () => renderPage("@/pages/transporte/fahrer-liste"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/transporte/fahrer-liste","legacyPath":"/transporte/fahrer/:id"},
 })
 
-const appRoute1071 = createRoute({
+const appRoute1072 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "transporte/fahrer/neu",
   component: () => renderPage("@/pages/transporte/fahrer-liste"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/transporte/fahrer-liste","legacyPath":"/transporte/fahrer/neu"},
 })
 
-const appRoute1072 = createRoute({
+const appRoute1073 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf",
   component: () => renderPage("@/pages/verkauf/lieferschein-erfassung"),
   staticData: {"breadcrumb":"Verkauf","module":"@/pages/verkauf/lieferschein-erfassung","legacyPath":"/verkauf"},
 })
 
-const appRoute1073 = createRoute({
+const appRoute1074 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/auftraege",
   component: () => renderPage("@/pages/sales/auftraege-liste"),
   staticData: {"breadcrumb":"Auftraege","module":"@/pages/sales/auftraege-liste","legacyPath":"/verkauf/auftraege"},
 })
 
-const appRoute1074 = createRoute({
+const appRoute1075 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/auftraege/neu",
   component: () => renderPage("@/pages/sales/order-editor"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/sales/order-editor","legacyPath":"/verkauf/auftraege/neu"},
 })
 
-const appRoute1075 = createRoute({
+const appRoute1076 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/betriebs-auftraege",
   component: () => renderPage("@/pages/verkauf/betriebs-auftraege"),
   staticData: {"breadcrumb":"Betriebs Auftraege","module":"@/pages/verkauf/betriebs-auftraege","legacyPath":"/verkauf/betriebs-auftraege"},
 })
 
-const appRoute1076 = createRoute({
+const appRoute1077 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/dauerauftraege",
   component: () => renderPage("@/pages/verkauf/dauerauftraege"),
   staticData: {"breadcrumb":"Dauerauftraege","module":"@/pages/verkauf/dauerauftraege","legacyPath":"/verkauf/dauerauftraege"},
 })
 
-const appRoute1077 = createRoute({
+const appRoute1078 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/dauerauftraege-liste",
   component: () => renderPage("@/pages/verkauf/dauerauftraege-liste"),
   staticData: {"breadcrumb":"Dauerauftraege Liste","module":"@/pages/verkauf/dauerauftraege-liste","legacyPath":"/verkauf/dauerauftraege-liste"},
 })
 
-const appRoute1078 = createRoute({
+const appRoute1079 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/dauerauftraege/$id",
   component: () => renderPage("@/pages/verkauf/dauerauftraege"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/dauerauftraege","legacyPath":"/verkauf/dauerauftraege/:id"},
 })
 
-const appRoute1079 = createRoute({
+const appRoute1080 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/gutschrift-buchungsvorschlaege",
   component: () => renderPage("@/pages/verkauf/gutschrift-buchungsvorschlaege"),
   staticData: {"breadcrumb":"Gutschrift Buchungsvorschlaege","module":"@/pages/verkauf/gutschrift-buchungsvorschlaege","legacyPath":"/verkauf/gutschrift-buchungsvorschlaege"},
 })
 
-const appRoute1080 = createRoute({
+const appRoute1081 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kommissions-auftraege",
   component: () => renderPage("@/pages/verkauf/kommissions-auftraege"),
   staticData: {"breadcrumb":"Kommissions Auftraege","module":"@/pages/verkauf/kommissions-auftraege","legacyPath":"/verkauf/kommissions-auftraege"},
 })
 
-const appRoute1081 = createRoute({
+const appRoute1082 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunde-neu",
   component: () => renderPage("@/pages/verkauf/kunde-neu"),
   staticData: {"breadcrumb":"Kunde Neu","module":"@/pages/verkauf/kunde-neu","legacyPath":"/verkauf/kunde-neu"},
 })
 
-const appRoute1082 = createRoute({
+const appRoute1083 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunde/$id",
   component: () => renderPage("@/pages/verkauf/kunden-stamm"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/kunden-stamm","legacyPath":"/verkauf/kunde/:id"},
 })
 
-const appRoute1083 = createRoute({
+const appRoute1084 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunde/neu",
   component: () => renderPage("@/pages/verkauf/kunden-stamm"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/verkauf/kunden-stamm","legacyPath":"/verkauf/kunde/neu"},
 })
 
-const appRoute1084 = createRoute({
+const appRoute1085 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunden-liste",
   component: () => renderPage("@/pages/verkauf/kunden-liste"),
   staticData: {"breadcrumb":"Kunden Liste","module":"@/pages/verkauf/kunden-liste","legacyPath":"/verkauf/kunden-liste"},
 })
 
-const appRoute1085 = createRoute({
+const appRoute1086 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunden-stamm",
   component: () => renderPage("@/pages/verkauf/kunden-stamm"),
   staticData: {"breadcrumb":"Kunden Stamm","module":"@/pages/verkauf/kunden-stamm","legacyPath":"/verkauf/kunden-stamm"},
 })
 
-const appRoute1086 = createRoute({
+const appRoute1087 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunden-stamm-enhanced",
   component: () => renderPage("@/pages/verkauf/kunden-stamm-enhanced"),
   staticData: {"breadcrumb":"Kunden Stamm Enhanced","module":"@/pages/verkauf/kunden-stamm-enhanced","legacyPath":"/verkauf/kunden-stamm-enhanced"},
 })
 
-const appRoute1087 = createRoute({
+const appRoute1088 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunden-stamm-enhanced/$id",
   component: () => renderPage("@/pages/verkauf/kunden-stamm-enhanced"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/kunden-stamm-enhanced","legacyPath":"/verkauf/kunden-stamm-enhanced/:id"},
 })
 
-const appRoute1088 = createRoute({
+const appRoute1089 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/kunden-stamm/$id",
   component: () => renderPage("@/pages/verkauf/kunden-stamm"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/kunden-stamm","legacyPath":"/verkauf/kunden-stamm/:id"},
 })
 
-const appRoute1089 = createRoute({
+const appRoute1090 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/lieferschein-erfassung",
   component: () => renderPage("@/pages/verkauf/lieferschein-erfassung"),
   staticData: {"breadcrumb":"Lieferschein Erfassung","module":"@/pages/verkauf/lieferschein-erfassung","legacyPath":"/verkauf/lieferschein-erfassung"},
 })
 
-const appRoute1090 = createRoute({
+const appRoute1091 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/lieferschein-erfassung/$id",
   component: () => renderPage("@/pages/verkauf/lieferschein-erfassung"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/lieferschein-erfassung","legacyPath":"/verkauf/lieferschein-erfassung/:id"},
 })
 
-const appRoute1091 = createRoute({
+const appRoute1092 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/rechnung/$id",
   component: () => renderPage("@/pages/verkauf/rechnung"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/verkauf/rechnung","legacyPath":"/verkauf/rechnung/:id"},
 })
 
-const appRoute1092 = createRoute({
+const appRoute1093 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/rechnungen",
   beforeLoad: ({ params }) => {
@@ -7772,98 +7779,98 @@ const appRoute1092 = createRoute({
   staticData: {"breadcrumb":"Rechnungen","module":"@/pages/verkauf/rechnungen-worklist","legacyPath":"/verkauf/rechnungen"},
 })
 
-const appRoute1093 = createRoute({
+const appRoute1094 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/rechnungen/$id",
   component: () => renderPage("@/pages/sales/invoice-editor"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/sales/invoice-editor","legacyPath":"/verkauf/rechnungen/:id"},
 })
 
-const appRoute1094 = createRoute({
+const appRoute1095 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/rechnungen/neu",
   component: () => renderPage("@/pages/sales/invoice-editor"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/sales/invoice-editor","legacyPath":"/verkauf/rechnungen/neu"},
 })
 
-const appRoute1095 = createRoute({
+const appRoute1096 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verkauf/unerledigte-auftrags-positionen",
   component: () => renderPage("@/pages/verkauf/unerledigte-auftrags-positionen"),
   staticData: {"breadcrumb":"Unerledigte Auftrags Positionen","module":"@/pages/verkauf/unerledigte-auftrags-positionen","legacyPath":"/verkauf/unerledigte-auftrags-positionen"},
 })
 
-const appRoute1096 = createRoute({
+const appRoute1097 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verladung",
   component: () => renderPage("@/pages/verladung/liste"),
   staticData: {"breadcrumb":"Verladung","module":"@/pages/verladung/liste","legacyPath":"/verladung"},
 })
 
-const appRoute1097 = createRoute({
+const appRoute1098 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verladung/liste",
   component: () => renderPage("@/pages/verladung/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/verladung/liste","legacyPath":"/verladung/liste"},
 })
 
-const appRoute1098 = createRoute({
+const appRoute1099 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "verladung/lkw-beladung",
   component: () => renderPage("@/pages/verladung/lkw-beladung"),
   staticData: {"breadcrumb":"Lkw Beladung","module":"@/pages/verladung/lkw-beladung","legacyPath":"/verladung/lkw-beladung"},
 })
 
-const appRoute1099 = createRoute({
+const appRoute1100 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versand",
   component: () => renderPage("@/pages/versand/frachtdokumente"),
   staticData: {"breadcrumb":"Versand","module":"@/pages/versand/frachtdokumente","legacyPath":"/versand"},
 })
 
-const appRoute1100 = createRoute({
+const appRoute1101 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versand/frachtdokumente",
   component: () => renderPage("@/pages/versand/frachtdokumente"),
   staticData: {"breadcrumb":"Frachtdokumente","module":"@/pages/versand/frachtdokumente","legacyPath":"/versand/frachtdokumente"},
 })
 
-const appRoute1101 = createRoute({
+const appRoute1102 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versand/paket-etikett",
   component: () => renderPage("@/pages/versand/paket-etikett"),
   staticData: {"breadcrumb":"Paket Etikett","module":"@/pages/versand/paket-etikett","legacyPath":"/versand/paket-etikett"},
 })
 
-const appRoute1102 = createRoute({
+const appRoute1103 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versand/versand-avis",
   component: () => renderPage("@/pages/versand/versand-avis"),
   staticData: {"breadcrumb":"Versand Avis","module":"@/pages/versand/versand-avis","legacyPath":"/versand/versand-avis"},
 })
 
-const appRoute1103 = createRoute({
+const appRoute1104 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versicherungen",
   component: () => renderPage("@/pages/versicherungen/liste"),
   staticData: {"breadcrumb":"Versicherungen","module":"@/pages/versicherungen/liste","legacyPath":"/versicherungen"},
 })
 
-const appRoute1104 = createRoute({
+const appRoute1105 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versicherungen/$id",
   component: () => renderPage("@/pages/versicherungen/liste"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/versicherungen/liste","legacyPath":"/versicherungen/:id"},
 })
 
-const appRoute1105 = createRoute({
+const appRoute1106 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "versicherungen/liste",
   component: () => renderPage("@/pages/versicherungen/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/versicherungen/liste","legacyPath":"/versicherungen/liste"},
 })
 
-const appRoute1106 = createRoute({
+const appRoute1107 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "vertrag/$id",
   beforeLoad: ({ params }) => {
@@ -7873,252 +7880,252 @@ const appRoute1106 = createRoute({
   staticData: {"breadcrumb":"Detail","module":"@/pages/kontrakte/FrmKontraktDetail","legacyPath":"/vertrag/:id"},
 })
 
-const appRoute1107 = createRoute({
+const appRoute1108 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "vertrag/neu",
   component: () => renderPage("@/pages/kontrakte/FrmKontraktDetail"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/kontrakte/FrmKontraktDetail","legacyPath":"/vertrag/neu"},
 })
 
-const appRoute1108 = createRoute({
+const appRoute1109 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "vertrag/rahmenvertraege",
   component: () => renderPage("@/pages/vertrag/rahmenvertraege"),
   staticData: {"breadcrumb":"Rahmenvertraege","module":"@/pages/vertrag/rahmenvertraege","legacyPath":"/vertrag/rahmenvertraege"},
 })
 
-const appRoute1109 = createRoute({
+const appRoute1110 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "vertrieb/kundenumsatz",
   component: () => renderPage("@/pages/vertrieb/kundenumsatz"),
   staticData: {"breadcrumb":"Kundenumsatz","module":"@/pages/vertrieb/kundenumsatz","legacyPath":"/vertrieb/kundenumsatz"},
 })
 
-const appRoute1110 = createRoute({
+const appRoute1111 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage",
   component: () => renderPage("@/pages/waage/liste"),
   staticData: {"breadcrumb":"Waage","module":"@/pages/waage/liste","legacyPath":"/waage"},
 })
 
-const appRoute1111 = createRoute({
+const appRoute1112 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/hofliste",
   component: () => renderPage("@/pages/waage/hofliste"),
   staticData: {"breadcrumb":"Hofliste","module":"@/pages/waage/hofliste","legacyPath":"/waage/hofliste"},
 })
 
-const appRoute1112 = createRoute({
+const appRoute1113 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/liste",
   component: () => renderPage("@/pages/waage/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/waage/liste","legacyPath":"/waage/liste"},
 })
 
-const appRoute1113 = createRoute({
+const appRoute1114 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/neu",
   component: () => renderPage("@/pages/waage/neu"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/waage/neu","legacyPath":"/waage/neu"},
 })
 
-const appRoute1114 = createRoute({
+const appRoute1115 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/vorlagen",
   component: () => renderPage("@/pages/waage/vorlagen"),
   staticData: {"breadcrumb":"Vorlagen","module":"@/pages/waage/vorlagen","legacyPath":"/waage/vorlagen"},
 })
 
-const appRoute1115 = createRoute({
+const appRoute1116 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/wiegeschein-detail",
   component: () => renderPage("@/pages/waage/wiegeschein-detail"),
   staticData: {"breadcrumb":"Wiegeschein Detail","module":"@/pages/waage/wiegeschein-detail","legacyPath":"/waage/wiegeschein-detail"},
 })
 
-const appRoute1116 = createRoute({
+const appRoute1117 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/wiegeschein/$id",
   component: () => renderPage("@/pages/waage/wiegeschein-detail"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/waage/wiegeschein-detail","legacyPath":"/waage/wiegeschein/:id"},
 })
 
-const appRoute1117 = createRoute({
+const appRoute1118 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "waage/wiegungen",
   component: () => renderPage("@/pages/waage/wiegungen"),
   staticData: {"breadcrumb":"Wiegungen","module":"@/pages/waage/wiegungen","legacyPath":"/waage/wiegungen"},
 })
 
-const appRoute1118 = createRoute({
+const appRoute1119 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "wartung/anlage/$id",
   component: () => renderPage("@/pages/wartung/anlagen-liste"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/wartung/anlagen-liste","legacyPath":"/wartung/anlage/:id"},
 })
 
-const appRoute1119 = createRoute({
+const appRoute1120 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "wartung/anlage/neu",
   component: () => renderPage("@/pages/wartung/anlagen-liste"),
   staticData: {"breadcrumb":"Neu","module":"@/pages/wartung/anlagen-liste","legacyPath":"/wartung/anlage/neu"},
 })
 
-const appRoute1120 = createRoute({
+const appRoute1121 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "wartung/anlagen",
   component: () => renderPage("@/pages/wartung/anlagen-liste"),
   staticData: {"breadcrumb":"Anlagen","module":"@/pages/wartung/anlagen-liste","legacyPath":"/wartung/anlagen"},
 })
 
-const appRoute1121 = createRoute({
+const appRoute1122 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "wartung/anlagen-liste",
   component: () => renderPage("@/pages/wartung/anlagen-liste"),
   staticData: {"breadcrumb":"Anlagen Liste","module":"@/pages/wartung/anlagen-liste","legacyPath":"/wartung/anlagen-liste"},
 })
 
-const appRoute1122 = createRoute({
+const appRoute1123 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "weighing",
   component: () => renderPage("@/pages/weighing"),
   staticData: {"breadcrumb":"Weighing","module":"@/pages/weighing","legacyPath":"/weighing"},
 })
 
-const appRoute1123 = createRoute({
+const appRoute1124 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "wissen/wissensbasis",
   component: () => renderPage("@/pages/wissen/wissensbasis"),
   staticData: {"breadcrumb":"Wissensbasis","module":"@/pages/wissen/wissensbasis","legacyPath":"/wissen/wissensbasis"},
 })
 
-const appRoute1124 = createRoute({
+const appRoute1125 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-complaint-to-resolution",
   component: () => renderPage("@/pages/workflow/flow-spine-complaint-to-resolution"),
   staticData: {"breadcrumb":"Flow Spine Complaint To Resolution","module":"@/pages/workflow/flow-spine-complaint-to-resolution","legacyPath":"/workflow/flow-spine-complaint-to-resolution"},
 })
 
-const appRoute1125 = createRoute({
+const appRoute1126 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-compliance-to-report",
   component: () => renderPage("@/pages/workflow/flow-spine-compliance-to-report"),
   staticData: {"breadcrumb":"Flow Spine Compliance To Report","module":"@/pages/workflow/flow-spine-compliance-to-report","legacyPath":"/workflow/flow-spine-compliance-to-report"},
 })
 
-const appRoute1126 = createRoute({
+const appRoute1127 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-contract-to-settlement",
   component: () => renderPage("@/pages/workflow/flow-spine-contract-to-settlement"),
   staticData: {"breadcrumb":"Flow Spine Contract To Settlement","module":"@/pages/workflow/flow-spine-contract-to-settlement","legacyPath":"/workflow/flow-spine-contract-to-settlement"},
 })
 
-const appRoute1127 = createRoute({
+const appRoute1128 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-finance-to-close",
   component: () => renderPage("@/pages/workflow/flow-spine-finance-to-close"),
   staticData: {"breadcrumb":"Flow Spine Finance To Close","module":"@/pages/workflow/flow-spine-finance-to-close","legacyPath":"/workflow/flow-spine-finance-to-close"},
 })
 
-const appRoute1128 = createRoute({
+const appRoute1129 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-harvest-to-settlement",
   component: () => renderPage("@/pages/workflow/flow-spine-harvest-to-settlement"),
   staticData: {"breadcrumb":"Flow Spine Harvest To Settlement","module":"@/pages/workflow/flow-spine-harvest-to-settlement","legacyPath":"/workflow/flow-spine-harvest-to-settlement"},
 })
 
-const appRoute1129 = createRoute({
+const appRoute1130 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-inventory-to-settlement",
   component: () => renderPage("@/pages/workflow/flow-spine-inventory-to-settlement"),
   staticData: {"breadcrumb":"Flow Spine Inventory To Settlement","module":"@/pages/workflow/flow-spine-inventory-to-settlement","legacyPath":"/workflow/flow-spine-inventory-to-settlement"},
 })
 
-const appRoute1130 = createRoute({
+const appRoute1131 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-order-to-cash",
   component: () => renderPage("@/pages/workflow/flow-spine-order-to-cash"),
   staticData: {"breadcrumb":"Flow Spine Order To Cash","module":"@/pages/workflow/flow-spine-order-to-cash","legacyPath":"/workflow/flow-spine-order-to-cash"},
 })
 
-const appRoute1131 = createRoute({
+const appRoute1132 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-procure-to-pay",
   component: () => renderPage("@/pages/workflow/flow-spine-procure-to-pay"),
   staticData: {"breadcrumb":"Flow Spine Procure To Pay","module":"@/pages/workflow/flow-spine-procure-to-pay","legacyPath":"/workflow/flow-spine-procure-to-pay"},
 })
 
-const appRoute1132 = createRoute({
+const appRoute1133 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-service-to-customer",
   component: () => renderPage("@/pages/workflow/flow-spine-service-to-customer"),
   staticData: {"breadcrumb":"Flow Spine Service To Customer","module":"@/pages/workflow/flow-spine-service-to-customer","legacyPath":"/workflow/flow-spine-service-to-customer"},
 })
 
-const appRoute1133 = createRoute({
+const appRoute1134 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/flow-spine-studio",
   component: () => renderPage("@/pages/workflow/flow-spine-studio"),
   staticData: {"breadcrumb":"Flow Spine Studio","module":"@/pages/workflow/flow-spine-studio","legacyPath":"/workflow/flow-spine-studio"},
 })
 
-const appRoute1134 = createRoute({
+const appRoute1135 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/leitstand",
   component: () => renderPage("@/pages/workflow/leitstand"),
   staticData: {"breadcrumb":"Leitstand","module":"@/pages/workflow/leitstand","legacyPath":"/workflow/leitstand"},
 })
 
-const appRoute1135 = createRoute({
+const appRoute1136 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/process-mining-analytics",
   component: () => renderPage("@/pages/workflow/process-mining-analytics"),
   staticData: {"breadcrumb":"Process Mining Analytics","module":"@/pages/workflow/process-mining-analytics","legacyPath":"/workflow/process-mining-analytics"},
 })
 
-const appRoute1136 = createRoute({
+const appRoute1137 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/workflow-monitoring",
   component: () => renderPage("@/pages/workflow/workflow-monitoring"),
   staticData: {"breadcrumb":"Workflow Monitoring","module":"@/pages/workflow/workflow-monitoring","legacyPath":"/workflow/workflow-monitoring"},
 })
 
-const appRoute1137 = createRoute({
+const appRoute1138 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/workflow-regeln",
   component: () => renderPage("@/pages/workflow/workflow-regeln"),
   staticData: {"breadcrumb":"Workflow Regeln","module":"@/pages/workflow/workflow-regeln","legacyPath":"/workflow/workflow-regeln"},
 })
 
-const appRoute1138 = createRoute({
+const appRoute1139 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflow/workflow-sandbox",
   component: () => renderPage("@/pages/workflow/workflow-sandbox"),
   staticData: {"breadcrumb":"Workflow Sandbox","module":"@/pages/workflow/workflow-sandbox","legacyPath":"/workflow/workflow-sandbox"},
 })
 
-const appRoute1139 = createRoute({
+const appRoute1140 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflows",
   component: () => renderPage("@/pages/workflow/workflow-monitoring"),
   staticData: {"breadcrumb":"Workflows","module":"@/pages/workflow/workflow-monitoring","legacyPath":"/workflows"},
 })
 
-const appRoute1140 = createRoute({
+const appRoute1141 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflows/approval",
   component: () => renderPage("@/pages/workflows/approval"),
   staticData: {"breadcrumb":"Approval","module":"@/pages/workflows/approval","legacyPath":"/workflows/approval"},
 })
 
-const appRoute1141 = createRoute({
+const appRoute1142 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflows/approval/$workflowId",
   component: () => renderPage("@/pages/workflows/approval"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/workflows/approval","legacyPath":"/workflows/approval/:workflowId"},
 })
 
-const appRoute1142 = createRoute({
+const appRoute1143 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflows/history",
   beforeLoad: ({ params }) => {
@@ -8128,84 +8135,84 @@ const appRoute1142 = createRoute({
   staticData: {"breadcrumb":"History","module":"@/pages/workflow/workflow-monitoring","legacyPath":"/workflows/history"},
 })
 
-const appRoute1143 = createRoute({
+const appRoute1144 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflows/supervisor",
   component: () => renderPage("@/pages/workflows/supervisor"),
   staticData: {"breadcrumb":"Supervisor","module":"@/pages/workflows/supervisor","legacyPath":"/workflows/supervisor"},
 })
 
-const appRoute1144 = createRoute({
+const appRoute1145 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workflows/trigger",
   component: () => renderPage("@/pages/workflows/trigger"),
   staticData: {"breadcrumb":"Trigger","module":"@/pages/workflows/trigger","legacyPath":"/workflows/trigger"},
 })
 
-const appRoute1145 = createRoute({
+const appRoute1146 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workspace/einkauf",
   component: () => renderPage("@/pages/workspace/einkauf"),
   staticData: {"breadcrumb":"Einkauf","module":"@/pages/workspace/einkauf","legacyPath":"/workspace/einkauf"},
 })
 
-const appRoute1146 = createRoute({
+const appRoute1147 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workspace/fibu",
   component: () => renderPage("@/pages/workspace/fibu"),
   staticData: {"breadcrumb":"Fibu","module":"@/pages/workspace/fibu","legacyPath":"/workspace/fibu"},
 })
 
-const appRoute1147 = createRoute({
+const appRoute1148 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workspace/lager",
   component: () => renderPage("@/pages/workspace/lager"),
   staticData: {"breadcrumb":"Lager","module":"@/pages/workspace/lager","legacyPath":"/workspace/lager"},
 })
 
-const appRoute1148 = createRoute({
+const appRoute1149 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workspace/leitung",
   component: () => renderPage("@/pages/workspace/leitung"),
   staticData: {"breadcrumb":"Leitung","module":"@/pages/workspace/leitung","legacyPath":"/workspace/leitung"},
 })
 
-const appRoute1149 = createRoute({
+const appRoute1150 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workspace/letzte-dokumente",
   component: () => renderPage("@/pages/workspace/letzte-dokumente"),
   staticData: {"breadcrumb":"Letzte Dokumente","module":"@/pages/workspace/letzte-dokumente","legacyPath":"/workspace/letzte-dokumente"},
 })
 
-const appRoute1150 = createRoute({
+const appRoute1151 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "workspace/verkauf",
   component: () => renderPage("@/pages/workspace/verkauf"),
   staticData: {"breadcrumb":"Verkauf","module":"@/pages/workspace/verkauf","legacyPath":"/workspace/verkauf"},
 })
 
-const appRoute1151 = createRoute({
+const appRoute1152 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "zertifikate",
   component: () => renderPage("@/pages/zertifikate/liste"),
   staticData: {"breadcrumb":"Zertifikate","module":"@/pages/zertifikate/liste","legacyPath":"/zertifikate"},
 })
 
-const appRoute1152 = createRoute({
+const appRoute1153 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "zertifikate/$id",
   component: () => renderPage("@/pages/zertifikate/liste"),
   staticData: {"breadcrumb":"Detail","module":"@/pages/zertifikate/liste","legacyPath":"/zertifikate/:id"},
 })
 
-const appRoute1153 = createRoute({
+const appRoute1154 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "zertifikate/liste",
   component: () => renderPage("@/pages/zertifikate/liste"),
   staticData: {"breadcrumb":"Liste","module":"@/pages/zertifikate/liste","legacyPath":"/zertifikate/liste"},
 })
 
-const appRoute1154 = createRoute({
+const appRoute1155 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "zertifikate/neu",
   component: () => renderPage("@/pages/zertifikate/liste"),
@@ -9536,7 +9543,8 @@ export const routeTree = rootRoute.addChildren([
     appRoute1151,
     appRoute1152,
     appRoute1153,
-    appRoute1154
+    appRoute1154,
+    appRoute1155
   ]),
   portalLayoutRoute.addChildren([
     portalRoute0000,
@@ -14465,6 +14473,11 @@ export const generatedRouteInventory = [
   {
     "module": "@/pages/produktion/produktions-dokumente-drucken",
     "path": "produktion/dokumente",
+    "source": "alias"
+  },
+  {
+    "module": "@/pages/produktion/mahlbuchung",
+    "path": "produktion/mahlbuchung",
     "source": "alias"
   },
   {

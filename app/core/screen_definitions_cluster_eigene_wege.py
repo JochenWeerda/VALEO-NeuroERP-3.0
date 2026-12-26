@@ -205,6 +205,59 @@ def build_logistik_frachttarife() -> dict[str, Any]:
     )
 
 
+def build_produktion_mahlbuchung() -> dict[str, Any]:
+    """PM-08 (25.12.2026): Mahlbuchung - eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute buchen.
+
+    Der Server bucht Rohware (Charge oder FIFO), Erzeugnisse mit eigener Fertigcharge und Verpackung in einer
+    Transaktion, prueft die Massenbilanz und bewertet die Erzeugnisse zum Durchschnittswert der Einsaetze.
+    """
+    endpoint = "/api/v1/produktion/mahlbuchungen"
+    posten = [{"key": "artikel", "label": "Artikel (Artikel-Nr.)", "type": "text", "required": True},
+              {"key": "menge", "label": "Menge", "type": "number", "required": True}]
+    buchen = {
+        "key": "buchen", "label": "Mahlung buchen", "kind": "primary", "dangerLevel": "moderate", "zone": "header",
+        "permission": "produktion.mahlbuchung.create", "commandEndpoint": endpoint, "method": "POST",
+        "requiresConfirmation": True,
+        "inputFields": [
+            {"key": "lager", "label": "Lager (Code)", "type": "text", "required": True},
+            {"key": "rohware_artikel", "label": "Verarbeiteter Artikel (Artikel-Nr.)", "type": "text",
+             "required": True},
+            {"key": "rohware_menge", "label": "Menge Rohware", "type": "number", "required": True},
+            {"key": "einheit", "label": "Einheit", "type": "select", "required": True, "options": [
+                {"value": "t", "label": "t"}, {"value": "dt", "label": "dt"}, {"value": "kg", "label": "kg"}]},
+            {"key": "rohware_charge", "label": "Charge der Rohware", "type": "text",
+             "helpText": "Leer: aelteste Chargen mit Bestand zuerst."},
+            {"key": "erzeugnisse", "label": "Erzeugnisse (Mehl, Kleie, Nachmehl)", "type": "table", "required": True,
+             "helpText": "Menge in der Einheit der Rohware; zusammen hoechstens die Rohware, der Rest ist Schwund.",
+             "rowFields": posten, "tableEditing": {"allowAdd": True, "allowDelete": True, "maxRows": 20}},
+            {"key": "verpackung", "label": "Verpackung", "type": "table",
+             "rowFields": [*posten, {"key": "einheit", "label": "Einheit", "type": "text"}],
+             "tableEditing": {"allowAdd": True, "allowDelete": True, "maxRows": 20}},
+            {"key": "buchungsdatum", "label": "Buchungsdatum", "type": "date"},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+        ],
+    }
+    stornieren = {
+        "key": "stornieren", "label": "Mahlung stornieren", "kind": "danger", "dangerLevel": "critical",
+        "zone": "row", "permission": "produktion.mahlbuchung.create", "commandEndpoint": endpoint + "/{entity_id}/storno",
+        "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
+    }
+    return build_stamm_list_screen(
+        screen_id="produktion/mahlbuchung", domain="produktion", bundle="produktion", table_profile="inventory",
+        title="Mahlbuchung", subtitle="Rohwarencharge vermahlen: Erzeugnisse mit Ausbeute, Verpackung, Schwund",
+        endpoint=endpoint,
+        columns=[text("nummer", "Mahlbuchung", "primary"), datum("buchungsdatum", "Datum"),
+                 menge("rohware_menge", "Rohware", prioritaet="primary"), text("einheit", "Einheit", "secondary"),
+                 zahl("erzeugnisse", "Erzeugnisse", "secondary"),
+                 zahl("ausbeute_prozent", "Ausbeute %", "primary"),
+                 menge("schwund_menge", "Schwund", prioritaet="secondary"), status()],
+        actions=[buchen, _EXPORT], row_actions=[stornieren], row_route=None,
+        purpose="Mahlungen buchen: verarbeitete Charge ab, Mehl, Kleie und Nachmehl mit Ausbeute zu, Verpackung ab.",
+        prompts=["Wie hoch war die Ausbeute der letzten Mahlungen?", "Buche eine Mahlung von 10 t Weizen."],
+        no_workflow="Ein Vorgang ist gebucht oder storniert; der Storno bucht alle Bewegungen zurueck.",
+    )
+
+
 def build_schaeden_meldungen() -> dict[str, Any]:
     return _liste(
         screen_id="schaeden/meldung", domain="qualitaet", bundle="schaeden", title="Schadensmeldungen",
@@ -241,6 +294,7 @@ CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "logistik/spediteur-rechnungen": build_logistik_spediteur_rechnungen,
     "logistik/frachttabellen-zuordnungen": build_logistik_frachttabellen_zuordnungen,
     "logistik/frachttarife": build_logistik_frachttarife,
+    "produktion/mahlbuchung": build_produktion_mahlbuchung,
     "schaeden/meldung": build_schaeden_meldungen,
     "workflows/supervisor": build_workflows_supervisor,
 }

@@ -457,6 +457,10 @@
       "path": "produktion/rezepturgruppen"
     },
     {
+      "module": "@/pages/produktion/mahlbuchung",
+      "path": "produktion/mahlbuchung"
+    },
+    {
       "module": "@/pages/produktion/produktions-dokumente-drucken",
       "path": "produktion/dokumente"
     },

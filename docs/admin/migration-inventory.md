@@ -314,6 +314,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `fuhrpark_tenant_ce_20261009` | Fuhrpark: additive tenant_id fuer Masken-CRUD (CE+MCP Isolation). |
 | `fuhrpark_vertiefung_20260616` | Fuhrpark Vertiefung: Statushistorie, Schaeden, Bussgeld |
 | `funktionale_gruppen_20261215` | Funktionale Gruppen des Artikels, zuerst die Kontenfindungsgruppe (Plan 15.12.2026, Paket 2.2). |
+| `futter_etikett_pflichtangaben_20261225` | Pflichtangaben des Futtermitteletiketts am Produktionsrezept (M4 PM-13, 25.12.2026). |
 | `futtermittel_sorten_produktion_20260410` | Futtermittel-Stammdaten, Rezepte, Produktionsaufträge und Sortenregister |
 | `gdpr_request_processing_20261031` | Explicit CRM subject type and processing receipts; no guessed legacy identity. |
 | `gebinde_stamm_beleg_20261124` | Gebinde-Mengeneinheit am Stamm, Gebindefaktoren je Artikel, versionierte Berechnungsabbilder (24.11.2026). |
@@ -404,6 +405,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `log_freight_tariff_storno_20260613` | Fracht-Tarif: Storno-Spalten (soft, auditierbar). |
 | `log_logistics_core_20260612` | Logistik Kern-Tabellen (domain_logistics) — Alembic statt Runtime-DDL. |
 | `log_touren_initial` | Verladung Domain Models Migration |
+| `mahlbuchung_20261225` | Mahlbuchung: eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute zubuchen (M4 PM-08, 25.12.2026). |
 | `mahnstufen_verlauf_entfernen_20261123` | Der eigene Mahnstufen-Verlauf entfaellt - der Verlauf sind die Mahnungen (M3, ein Mahnweg). |
 | `mail_workspace_20260821` | Role based ERP mail workspace. |
 | `mailkonto_mandant_20261008` | Postfaecher je Mandant: ausgehende E-Mails ueber den Dienst des Mandanten. |

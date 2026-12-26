@@ -6,6 +6,10 @@ export const entries: AliasGroupRouteEntry[] = [
     "path": "mischfutter"
   },
   {
+    "module": "@/pages/produktion/mahlbuchung",
+    "path": "mahlbuchung"
+  },
+  {
     "module": "@/pages/produktion/rezepturgruppen",
     "path": "rezepturgruppen"
   }

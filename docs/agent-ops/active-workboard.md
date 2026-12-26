@@ -21,6 +21,12 @@ aus der Maske wirkte nicht), Lookup nur aktive Tabellen, Betrag dezimal auf Cent
 PM-14 (P1): bewertete Produktion - Verbrauch zum gleitenden Durchschnitt bei der Freigabe, Erzeugnis zum Herstellwert je t,
 Buchungsentwurf Bestand Erzeugnis an Bestand Rohstoff (`app/services/produktionsbewertung.py`), fail-closed.
 EW-07 (P1): Abrechnungssteuerung als Fachroute `/agrar/abrechnungssteuerung`, aus der Ernte-Abrechnung mit Annahme erreichbar.
+PM-12 (P1): Rohwarenchargen FIFO in der Abbuchung der Freigabe, Verknuepfung Rohware -> Fertigcharge (`charge_lineage_links`),
+Trace mit `rohwarenchargen` und `verwendung` (`app/services/produktion_rohwarenchargen.py`).
+PM-13 (P1): Etikett der Charge `GET /produktion/mischfutter/auftraege/{charge}/etikett` (VO (EG) 767/2009) aus Snapshot,
+Produktionsrezept und Firmenangaben (`/mandant/firmenangaben`); fehlende Pflichtangabe = 422 mit Liste.
+PM-08 (P1): Mahlbuchung `POST /produktion/mahlbuchungen` - Rohware (Charge/FIFO) ab, Erzeugnisse mit Fertigcharge und
+Ausbeute zu, Verpackung ab, Schwund, Bewertung, Chargenkette, Storno; Maske `produktion/mahlbuchung`.
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 

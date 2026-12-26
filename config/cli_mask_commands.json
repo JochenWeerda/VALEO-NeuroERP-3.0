@@ -626,6 +626,8 @@
   "mask:pos/terminal:kassenbewegung_buchen",
   "mask:pos/terminal:kassentag_abschliessen",
   "mask:produktion/chargen-bearbeiten:edit_metadata",
+  "mask:produktion/mahlbuchung:buchen",
+  "mask:produktion/mahlbuchung:stornieren",
   "mask:produktion/mischfutter-produktion:anlegen",
   "mask:produktion/mischfutter-produktion:fertig",
   "mask:produktion/mischfutter-produktion:freigeben",
@@ -683,7 +685,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 782,
+  "kein_endpunkt": 783,
   "pfadparameter": 16
  }
 }

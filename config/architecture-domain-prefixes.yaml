@@ -300,6 +300,9 @@ domains:
       - gebinde_
       - bestandsbewertung
       - produktionsbewertung
+      - produktion_rohwarenchargen
+      - futtermittel_etikett
+      - mahlbuchung
       - lagergeld_
       - articles_
       - article_
@@ -535,6 +538,7 @@ domains:
       - studio_validation
     endpoint_prefixes:
       - admin_
+      - mandant_firmenangaben
       - agents
       - agent_
       - ai_

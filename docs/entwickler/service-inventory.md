@@ -194,6 +194,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `frachtbrief_service` | Frachtbrief als Transportbeleg der Sendung, nicht als Lieferschein. |
 | `freigabe_engine` | Die zentrale Approval Engine (APPROVAL-001). |
 | `funktionale_gruppen` | Funktionale Gruppen des Artikels (ADR artikelmodell-20261210 Punkt 3; Plan 15.12.2026, Paket 2.2). |
+| `futtermittel_etikett` | PM-13: Etikett einer produzierten Mischfuttercharge nach VO (EG) 767/2009 (Art. 11, 15-17, Anhaenge I, IV, VI, VII). |
 | `gap_analytics` | GAP-Analytik: Trend-/Wachstumsabschätzung aus mehreren Jahrgängen. |
 | `gap_pipeline` | GAP (Gemeinsame Agrarpolitik) ETL-Engine. |
 | `gap_pipeline_service` | Service layer for the GAP (Gemeinsame Agrarpolitik) ETL pipeline endpoints. |
@@ -263,6 +264,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `logistics_epod_service` | DOM-LOG-004.3 — ePOD-Lifecycle-Service (Ablieferungsbeleg → Settlement). |
 | `lohn_service` | Payroll calculation and closeout contracts. |
 | `made_by_studio_gates` | Made-by-Studio Qualitätsgates A–C und E für registrierte ScreenDefinitions. |
+| `mahlbuchung` | PM-08: Mahlbuchung - eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute und Verpackung buchen. |
 | `mail_ingest_service` | Server-seitiger IMAP-Mail-Ingest (per Tenant konfiguriert). |
 | `mail_versand` | E-Mail-Versand ueber SMTP — wirklich, oder mit klarer Absage. |
 | `mail_workspace_service` | Role-scoped ERP mail workspace on top of the canonical IMAP ingest. |
@@ -335,6 +337,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `procurement_match_service` | Beschaffungs-Abgleich / 3-Wege-Match (DOM-PROC-004). |
 | `procurement_service` | Service layer for Einkauf/Procurement domain. |
 | `production_control_service` | Tenant-scoped production control projection over canonical ERP sources. |
+| `produktion_rohwarenchargen` | PM-12: Rohwarenchargen der Produktion - welche Wareneingangscharge ist ins Erzeugnis gegangen. |
 | `produktionsbewertung` | PM-14: Bewertete Produktion - Rohstoffe zum gleitenden Durchschnitt, Erzeugnis zum Rohstoffwert. |
 | `prompt_pack_registry` | Prompt Pack Registry -- NC-G5 |
 | `psm_fristen` | Pflanzenschutz-Fristen und ihre Wirkung im Verkaufsbeleg (ADR artikelvarianten-katalogquellen-20261215, 23; K2). |

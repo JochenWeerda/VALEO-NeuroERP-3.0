@@ -56,7 +56,7 @@ def _verkaeufer(db: Session, tenant_id: str) -> dict[str, Any]:
     adresse = einstellungen.get("anschrift") or einstellungen.get("standort") or {}
     kontakt = einstellungen.get("rechnungskontakt") or {}
     email = kontakt.get("email") or einstellungen.get("email", "")
-    return {"name": (zeile[0] if zeile else None) or tenant_id, "street": adresse.get("strasse", ""),
+    return {"name": einstellungen.get("firmenname") or (zeile[0] if zeile else None) or tenant_id, "street": adresse.get("strasse", ""),
             "postal_code": adresse.get("plz", ""), "city": adresse.get("ort", ""), "country_code": "DE",
             "vat_id": einstellungen.get("ust_id", ""), "email": email,
             "endpoint": kontakt.get("elektronische_adresse") or email, "contact_name": kontakt.get("name", ""),

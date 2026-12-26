@@ -34290,11 +34290,14 @@
           ],
           "read_by": [
             "app/core/chargen_kette.py",
-            "app/domains/inventory/api/charge_lineage.py"
+            "app/domains/inventory/api/charge_lineage.py",
+            "app/services/produktion_rohwarenchargen.py"
           ],
           "written_by": [
             "app/domains/inventory/api/charge_lineage.py",
-            "app/domains/inventory/api/stock_movements.py"
+            "app/domains/inventory/api/stock_movements.py",
+            "app/services/mahlbuchung.py",
+            "app/services/produktion_rohwarenchargen.py"
           ]
         },
         "consignment_storage_fee_charges": {
@@ -36421,6 +36424,7 @@
             "app/services/inventory_stock_balance.py",
             "app/services/mcp_execution_service.py",
             "app/services/procurement_service.py",
+            "app/services/produktion_rohwarenchargen.py",
             "app/services/spiegel_uebernahme.py"
           ],
           "written_by": [
@@ -36589,6 +36593,112 @@
           ],
           "read_by": [
             "app/services/eudr_register_service.py"
+          ]
+        },
+        "mahlbuchungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "nummer",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "warehouse_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rohware_artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rohware_menge",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "einheit",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schwund_menge",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "positionen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "buchungsdatum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "gebucht_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "storniert_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "storniert_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "rohware_artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/mahlbuchung.py"
+          ],
+          "written_by": [
+            "app/services/mahlbuchung.py"
           ]
         },
         "material_flow_edges": {
@@ -58038,6 +58148,26 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "zusatzstoff_kennnummer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "zusatzstoff_funktion",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "zusatzstoff_gehalt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "zusatzstoff_einheit",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -58144,6 +58274,21 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "futtermittelart",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "haltbarkeit_tage",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "gebrauchsanweisung",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -66343,6 +66488,7 @@
             "app/api/v1/endpoints/admin_suite.py",
             "app/api/v1/endpoints/agrar_wetter.py",
             "app/api/v1/endpoints/health.py",
+            "app/api/v1/endpoints/mandant_firmenangaben.py",
             "app/api/v1/endpoints/vat_return_export.py",
             "app/core/geheimnis.py",
             "app/core/policy_overrides.py",
@@ -66371,6 +66517,7 @@
             "app/services/finance_read_model_service.py",
             "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/fiscalization/meldung.py",
+            "app/services/futtermittel_etikett.py",
             "app/services/llm_gateway.py",
             "app/services/mandantenantrag.py",
             "app/services/portal_tenant_directory.py",
@@ -66385,6 +66532,7 @@
           "written_by": [
             "app/api/v1/endpoints/admin_monitoring.py",
             "app/api/v1/endpoints/admin_suite.py",
+            "app/api/v1/endpoints/mandant_firmenangaben.py",
             "app/api/v1/endpoints/waehrung.py",
             "app/core/workflow_template_marketplace.py",
             "app/seeds/inventory_seed.py",
