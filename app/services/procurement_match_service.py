@@ -666,6 +666,10 @@ class ProcurementMatchService:
         grund: Optional[str] = None,
         created_by: Optional[str] = None,
     ) -> dict:
+        # EK-07 26.12.2026: je Bestellung nur ein Erzeuger zugleich - sonst vergaeben zwei Klicks dieselbe Nummer
+        # und schrieben dieselbe Abweichung zweimal gut.
+        self.db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
+                        {"k": f"ers-gutschrift|{self.tenant_id}|{bestellnummer}"})
         match = self.match_three_way(bestellnummer)
         if not match.get("found"):
             raise ValueError(match.get("detail") or "Bestellung nicht gefunden.")
@@ -673,6 +677,23 @@ class ProcurementMatchService:
         preview = calculate_ers_credit(match.get("positionen") or [], match.get("three_way"))
         if not preview["berechtigt"]:
             raise ValueError("Keine ERS-Gutschrift berechtigt (keine Überlieferung/Rechnungsüberzahlung).")
+
+        # Dieselbe Abweichung ist schon gutgeschrieben (Entwurf oder weiter): dieselbe Gutschrift zurueckgeben,
+        # keine zweite. Eine stornierte Gutschrift zaehlt nicht.
+        pos_json = json.dumps(preview["positionen"], ensure_ascii=False)
+        vorhanden = self.db.execute(
+            text(
+                "SELECT id FROM domain_einkauf.procurement_ers_credits "
+                "WHERE tenant_id = :t AND bestellnummer = :po AND status NOT IN ('storniert', 'cancelled') "
+                "AND betrag_netto = :betrag AND positionen_json = CAST(:pos AS JSONB) ORDER BY created_at LIMIT 1"
+            ),
+            {"t": self.tenant_id, "po": bestellnummer, "betrag": preview["betrag_netto"], "pos": pos_json},
+        ).scalar()
+        if vorhanden:
+            self.db.commit()  # nichts geschrieben - gibt nur die Sperre frei
+            treffer = [g for g in self.list_ers_credits(bestellnummer, limit=100) if g["id"] == str(vorhanden)]
+            if treffer:
+                return {**treffer[0], "bereits_erfasst": True}
 
         reason = (grund or "").strip()
         if not reason:
@@ -696,7 +717,6 @@ class ProcurementMatchService:
 
         entry_id = str(uuid.uuid4())
         gs_nr = f"ERS-{bestellnummer}-{count + 1:03d}"
-        pos_json = json.dumps(preview["positionen"], ensure_ascii=False)
 
         self.db.execute(
             text(
@@ -718,7 +738,8 @@ class ProcurementMatchService:
             },
         )
         self.db.commit()
-        items = self.list_ers_credits(bestellnummer, limit=1)
+        # Die eben geschriebene Gutschrift ueber ihre Kennung - "die neueste" ist bei gleicher Zeit nicht eindeutig.
+        items = [g for g in self.list_ers_credits(bestellnummer, limit=100) if g["id"] == entry_id]
         return items[0] if items else {
             "id": entry_id,
             "gutschrift_nummer": gs_nr,

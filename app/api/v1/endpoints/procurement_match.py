@@ -6,6 +6,7 @@ Wertabweichung und Lücken je Bestellung sichtbar machen.
 
 from __future__ import annotations
 
+import logging
 from decimal import Decimal
 from typing import Any, Optional
 
@@ -35,6 +36,7 @@ from app.api.v1.schemas.base import TypedObjectOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.core.akteur import gepruefter_akteur_aus_request  # Bearbeiter aus dem Token
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/procurement", tags=["procurement", "einkauf"])
 
 
@@ -388,7 +390,9 @@ def create_ers_credit(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status_code=503, detail=f"ERS-Gutschrift konnte nicht erzeugt werden: {exc}") from exc
+        # Keine Ausnahmetexte nach aussen (SQL, Tabellennamen); der Grund steht im Serverprotokoll.
+        logger.exception("ERS-Gutschrift fuer %s fehlgeschlagen", body.bestellnummer)
+        raise HTTPException(status_code=503, detail="ERS-Gutschrift konnte nicht erzeugt werden.") from exc
 
 
 # ---------------------------------------------------------------------------

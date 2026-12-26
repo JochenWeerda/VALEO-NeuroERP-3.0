@@ -1,14 +1,13 @@
 """
 Tests für Einkauf-Features:
   - 3-Wege-Match (PO/GR/IR)
-  - ERS (Evaluated Receipt Settlement)
   - RFQ (Request for Quotation)
   - Einkaufs-KPIs
 """
 from __future__ import annotations
 
 import pytest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -87,77 +86,8 @@ class TestThreeWayMatch:
         assert status == "OFFEN"
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# ERS — Unit Tests (mit Mock-DB)
-# ─────────────────────────────────────────────────────────────────────────────
-
-class TestErs:
-    def _make_mock_db(self):
-        db = MagicMock()
-        db.execute.return_value.fetchone.return_value = None
-        db.execute.return_value.fetchall.return_value = []
-        db.execute.return_value.scalar.return_value = None
-        return db
-
-    def test_ers_creates_invoice_for_qualified_supplier(self):
-        """ERS erzeugt Rechnung wenn Lieferant qualifiziert ist."""
-        from app.api.v1.endpoints.ers_settlement import trigger_ers, ErsRunRequest
-
-        db = self._make_mock_db()
-        # Supplier-Query: qualifiziert
-        supplier_row = MagicMock()
-        supplier_row.__getitem__ = lambda self, i: [1, True, 2.0][i]
-        supplier_row.__bool__ = lambda self: True
-
-        inv_row = MagicMock()
-        inv_row.__getitem__ = lambda self, i: [42, None][i]
-
-        execute_results = []
-
-        def side_effect(query, params=None):
-            result = MagicMock()
-            sql = str(query) if hasattr(query, '__str__') else ""
-            if "ers_suppliers" in sql and "INSERT" not in sql and "UPDATE" not in sql:
-                result.fetchone.return_value = (1, True, 2.0)
-            elif "ers_invoices" in sql and "INSERT" in sql:
-                result.fetchone.return_value = (42, None)
-            else:
-                result.fetchone.return_value = None
-                result.fetchall.return_value = []
-            return result
-
-        db.execute.side_effect = side_effect
-
-        body = ErsRunRequest(gr_id="gr-001", supplier_id="sup-001")
-
-        with patch(
-            "app.api.v1.endpoints.ers_settlement._fetch_gr_amount", return_value=950.0
-        ):
-            result = trigger_ers(body=body, db=db, tenant_id="tenant-1")
-
-        assert result["success"] is True
-        assert result["event"] == "invoice_auto_created"
-
-    def test_ers_skips_non_qualified_supplier(self):
-        """ERS überspringt nicht-qualifizierte Lieferanten."""
-        from app.api.v1.endpoints.ers_settlement import trigger_ers, ErsRunRequest
-
-        db = self._make_mock_db()
-
-        def side_effect(query, params=None):
-            result = MagicMock()
-            result.fetchone.return_value = None  # Lieferant nicht gefunden → nicht qualifiziert
-            return result
-
-        db.execute.side_effect = side_effect
-
-        body = ErsRunRequest(gr_id="gr-002", supplier_id="sup-999")
-
-        result = trigger_ers(body=body, db=db, tenant_id="tenant-1")
-
-        assert result["success"] is False
-        assert "nicht ERS-qualifiziert" in result["reason"]
-
+# ERS: der Altweg /einkauf/ers (Kreditoren-OP ohne Buchung, Wareneingang aus Alttabellen) ist entfernt
+# (26.12.2026). Die ERS-Gutschrift aus dem 3-Wege-Abgleich prueft tests/test_drei_wege_abgleich_docflow.py.
 
 # RFQ-Persistenz: tests/test_rfq_integration.py (echte DB, keine Mocks)
 

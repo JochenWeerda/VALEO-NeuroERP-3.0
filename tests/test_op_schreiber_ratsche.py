@@ -31,7 +31,6 @@ BUCHUNGSDIENSTE = {
 }
 # Altlast Z2c: legen Kreditoren-OPs ohne Buchung an - nur entfernen, nie ergaenzen. (Strecke: mit Z2d-3b entfernt.)
 OFFEN_Z2C = {
-    "app/api/v1/endpoints/ers_settlement.py",
     "app/api/v1/endpoints/purchase_invoice_verification.py",
 }
 

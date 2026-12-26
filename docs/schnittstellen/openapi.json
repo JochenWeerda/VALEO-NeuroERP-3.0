@@ -68542,6 +68542,11 @@
             ],
             "title": "Ausnahme Code"
           },
+          "bereits_erfasst": {
+            "default": false,
+            "title": "Bereits Erfasst",
+            "type": "boolean"
+          },
           "betrag_netto": {
             "anyOf": [
               {
@@ -68769,31 +68774,6 @@
           }
         },
         "title": "ErsPreviewOut",
-        "type": "object"
-      },
-      "ErsRunRequest": {
-        "properties": {
-          "gr_id": {
-            "title": "Gr Id",
-            "type": "string"
-          },
-          "supplier_id": {
-            "title": "Supplier Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "gr_id",
-          "supplier_id"
-        ],
-        "title": "ErsRunRequest",
-        "type": "object"
-      },
-      "ErsSettlementOut": {
-        "additionalProperties": true,
-        "description": "Response schema for ers settlement endpoints.",
-        "properties": {},
-        "title": "ErsSettlementOut",
         "type": "object"
       },
       "EscalateRequest": {
@@ -148818,17 +148798,6 @@
           }
         },
         "title": "QuadrigaSyncRequest",
-        "type": "object"
-      },
-      "QualifyRequest": {
-        "properties": {
-          "ers_tolerance_percent": {
-            "default": 2.0,
-            "title": "Ers Tolerance Percent",
-            "type": "number"
-          }
-        },
-        "title": "QualifyRequest",
         "type": "object"
       },
       "QualityBatchIn": {
@@ -303773,185 +303742,6 @@
         "summary": "Edi message ack",
         "tags": [
           "compat"
-        ]
-      }
-    },
-    "/api/v1/einkauf/ers/invoices": {
-      "get": {
-        "description": "Liste aller ERS-erzeugten Rechnungen.",
-        "operationId": "list_ers_invoices_api_v1_einkauf_ers_invoices_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ErsSettlementOut"
-                  },
-                  "title": "Response List Ers Invoices Api V1 Einkauf Ers Invoices Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Ers invoices auflisten",
-        "tags": [
-          "einkauf",
-          "ers",
-          "einkauf",
-          "ers"
-        ]
-      }
-    },
-    "/api/v1/einkauf/ers/suppliers": {
-      "get": {
-        "description": "ERS-qualifizierte Lieferanten auflisten.",
-        "operationId": "list_ers_suppliers_api_v1_einkauf_ers_suppliers_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/ErsSettlementOut"
-                  },
-                  "title": "Response List Ers Suppliers Api V1 Einkauf Ers Suppliers Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Ers suppliers auflisten",
-        "tags": [
-          "einkauf",
-          "ers",
-          "einkauf",
-          "ers"
-        ]
-      }
-    },
-    "/api/v1/einkauf/ers/suppliers/{supplier_id}/qualify": {
-      "post": {
-        "description": "Lieferant als ERS-fähig markieren (INSERT OR UPDATE).",
-        "operationId": "qualify_supplier_api_v1_einkauf_ers_suppliers__supplier_id__qualify_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "supplier_id",
-            "required": true,
-            "schema": {
-              "title": "Supplier Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QualifyRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErsSettlementOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Supplier qualify",
-        "tags": [
-          "einkauf",
-          "ers",
-          "einkauf",
-          "ers"
-        ]
-      }
-    },
-    "/api/v1/einkauf/ers/trigger": {
-      "post": {
-        "description": "ERS-Lauf für Wareneingang auslösen.\n\nPrüft ob Lieferant ERS-qualifiziert ist und erzeugt automatisch eine ap_invoice.",
-        "operationId": "trigger_ers_api_v1_einkauf_ers_trigger_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ErsRunRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErsSettlementOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Ers auslösen",
-        "tags": [
-          "einkauf",
-          "ers",
-          "einkauf",
-          "ers"
         ]
       }
     },

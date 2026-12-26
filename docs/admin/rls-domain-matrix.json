@@ -1724,7 +1724,6 @@
    ],
    "schreiber": [
     "app/api/v1/endpoints/erechnung_import.py",
-    "app/api/v1/endpoints/ers_settlement.py",
     "app/api/v1/endpoints/payment_matching.py",
     "app/api/v1/endpoints/payment_runs.py",
     "app/api/v1/endpoints/purchase_invoice_verification.py",
@@ -1746,7 +1745,7 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 1,
-    "token": 17
+    "token": 16
    },
    "standardmandant_stellen": [
     "app/finance/router.py:396",

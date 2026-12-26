@@ -16,6 +16,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.
 
 
+
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
 LG-07 (P1): `lager/inventur` liest die Zaehlbelege (`/inventory/counts`), legt eine Inventur je Lager an (Zaehler aus
@@ -36,6 +37,9 @@ LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrech
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
 gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+EK-07 ERS (26.12.2026, Claude): Gutschrift aus dem Abgleich idempotent (Sperre je Bestellung, keine doppelte
+Gutschrift), Pruefstandtest; Altweg `/einkauf/ers` entfernt (Z2c-Ratsche: nur noch purchase_invoice_verification).
+
 EK-07 Positionswert (26.12.2026, Claude): Rechnungs- gegen Bestellposition auch ueber Einheit (Masse/Volumen,
 feste Faktoren) und Waehrung (EZB-Kurs des Rechnungsdatums); sonst "nicht pruefbar" mit Grund.
 
