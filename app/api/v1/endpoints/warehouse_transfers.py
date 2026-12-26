@@ -202,7 +202,7 @@ async def list_transfers(
     pages = max((total + limit - 1) // limit, 1)
     lager_ids = {i.from_warehouse_id for i in items} | {i.to_warehouse_id for i in items}
     namen = dict(db.query(Warehouse.id, Warehouse.name).filter(
-        Warehouse.tenant_id == tenant_id, Warehouse.id.in_(lager_ids)).all()) if lager_ids else {}
+        Warehouse.tenant_id == tenant_id, Warehouse.id.in_(lager_ids)).limit(len(lager_ids)).all()) if lager_ids else {}
     return PaginatedResponse[TransferOut](
         items=[TransferOut.model_validate(i).model_copy(update={
             "from_warehouse_name": namen.get(i.from_warehouse_id), "to_warehouse_name": namen.get(i.to_warehouse_id),
@@ -227,8 +227,9 @@ async def get_transfer_lines(
         WarehouseTransferLine.transfer_id == transfer_id,
         WarehouseTransferLine.tenant_id == tenant_id,
     ).all()
+    artikel_ids = {line.article_id for line in lines}
     artikel = {a.id: a for a in db.query(Article).filter(
-        Article.tenant_id == tenant_id, Article.id.in_({line.article_id for line in lines})).all()} if lines else {}
+        Article.tenant_id == tenant_id, Article.id.in_(artikel_ids)).limit(len(artikel_ids)).all()} if lines else {}
     return [TransferLineOut.model_validate(line_item).model_copy(update={
         "article_number": getattr(artikel.get(line_item.article_id), "article_number", None),
         "article_name": getattr(artikel.get(line_item.article_id), "name", None),
