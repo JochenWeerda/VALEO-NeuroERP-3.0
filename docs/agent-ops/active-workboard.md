@@ -24,6 +24,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
+**Dateibesitz:** handbuch-screenshots.yml, Handbuch-Playwright-Spec, eigene MUSE-Hilfen, Tests und Doku.
+**Abnahme:** Teilmenge erhält Manifest, nur Demo-Artefakte, Pilot bis 20. **Stand:** YAML, Shell und Bild-QC geprüft. **Nächster Schritt:** Workflow-Rechte, CI und Pilot auf main prüfen.
+
 ## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
 
 - **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
