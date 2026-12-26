@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 775 Tabellen, 10104 Spalten.**
+**31 Schemas, 771 Tabellen, 10065 Spalten.**
 
 ## Schemas
 
@@ -32,7 +32,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 30 | 388 |
 | `domain_docs` | `platform` | 2 | 25 |
-| `domain_einkauf` | `procurement` | 20 | 298 |
+| `domain_einkauf` | `procurement` | 16 | 259 |
 | `domain_erp` | `finance` | 67 | 870 |
 | `domain_finance` | `finance` | 20 | 205 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
@@ -1062,11 +1062,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `bestellung_kommunikation` | `procurement` | native | `id` | id, tenant_id, bestellung_id, kanal, empfaenger, versendet_am, status, betreff, nachricht, erfasst_am, erfasst_von |
 | `bestellvorschlaege` | `procurement` | native | `id` | id, tenant_id, vorschlag_typ, bezeichnung, datum, niederlassung_id, parameter, status, erstellt_von, freigegeben_von, freigegeben_am, notiz, created_at, updated_at |
 | `bestellvorschlag_positionen` | `procurement` | native | `id` | id, vorschlag_id, pos_nr, article_id, artikel_nr, artikel_bezeichnung, artikel_gruppe, einheit, ist_bestand, offene_auftraege, bedarf, vorschlag_menge, bestell_menge, lieferant_id, lieferant_name, kontrakt_id, letzter_preis, preis_einheit, letzter_kauf_datum, status, tenant_id |
-| `ers_invoices` | `procurement` | native | `id` | id, gr_id, supplier_id, amount, status, auto_created_at, tenant_id |
-| `ers_suppliers` | `procurement` | native | `id` | id, supplier_id, is_ers_qualified, ers_tolerance_percent, tenant_id |
 | `foreign_goods_audit` | `procurement` | native | `id` | id, tenant_id, foreign_goods_id, action, old_status, new_status, old_warehouse_id, new_warehouse_id, old_location, new_location, old_quantity, new_quantity, actor, reason, created_at |
 | `fremdwaren_einlagerung` | `procurement` | native | `id` | id, tenant_id, einlagerungs_nr, eigentuemer_id, eigentuemer_name, niederlassung_id, warehouse_id, lagerort, article_id, artikel_nr, artikel_bezeichnung, charge, einlagerungstyp, menge_eingelagert, menge_aktuell, einheit, einlagerungsdatum, auslagerungsdatum, geplante_auslagerung, gebuehr_pro_tag, gebuehr_einheit, letzte_abrechnung, status, notiz, created_at, updated_at, created_by |
-| `invoice_verification` | `procurement` | native | `id` | id, po_id, gr_id, invoice_id, match_status, po_amount, gr_amount, invoice_amount, variance_amount, variance_percent, tolerance_percent, tenant_id, created_at, verified_at, verified_by, comment |
 | `kontrakt_positionen` | `procurement` | native | `id` | id, kontrakt_id, pos_nr, article_id, artikel_bezeichnung, menge, offene_menge, einheit, preis, preis_einheit, preisbindung, gueltig_von, gueltig_bis, notiz, tenant_id |
 | `kontrakte` | `procurement` | legacy | `id` | id, tenant_id, kontraktnummer, lieferant_id, bezeichnung, gueltig_von, gueltig_bis, status, kontrakt_typ, waehrung, gesamtwert, gesamtmenge, offene_menge, niederlassung_id, notiz, anhang_ids, created_at, updated_at, created_by |
 | `lager_kontenzuordnung` | `procurement` | native | `id` | id, tenant_id, artikelgruppe, niederlassung_id, bestandskonto, gegenkonto_zugang, gegenkonto_abgang, paletten_konto, pfand_konto, fremdwaren_konto, einlagerung_konto, chargen_konto, ust_schluessel, aktiv, notiz, created_at, updated_at, updated_by |
@@ -1074,7 +1071,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `lieferanten_abgleichstoleranzen` | `procurement` | native | `tenant_id`, `partner_id` | tenant_id, partner_id, menge_pct, wert_pct, begruendung, geaendert_von, geaendert_am |
 | `paletten_konto_buchungen` | `procurement` | native | `id` | id, tenant_id, partner_id, partner_typ, niederlassung_id, buchungsdatum, buchungsart, paletten_typ, menge, saldo_vorher, saldo_nachher, referenz_typ, referenz_id, referenz_nr, notiz, created_at, created_by |
 | `pfand_konto_buchungen` | `procurement` | native | `id` | id, tenant_id, partner_id, partner_typ, niederlassung_id, buchungsdatum, buchungsart, gebinde_typ, menge, pfandwert_je_einheit, gesamtpfandwert, saldo_menge, saldo_wert, referenz_typ, referenz_id, referenz_nr, notiz, created_at, created_by |
-| `procurement_ers_credits` | `procurement` | native | `id` | id, tenant_id, bestellnummer, gutschrift_nummer, betrag_netto, grund, ausnahme_code, status, positionen_json, created_at, created_by |
 | `procurement_follow_up` | `procurement` | native | `id` | id, tenant_id, bestellnummer, action_type, ausnahme_code, grund, eskalationsstufe, created_at, created_by |
 | `rfq_quotes` | `procurement` | native | `id` | id, rfq_id, supplier_id, unit_price, delivery_days, notes, status, received_at, tenant_id |
 | `rfq_requests` | `procurement` | native | `id` | id, article_id, quantity, needed_by_date, notes, status, tenant_id, created_at |
