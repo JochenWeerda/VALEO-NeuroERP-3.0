@@ -85,6 +85,11 @@ function zielRoute(vorlage: string, row: Row): string {
  * Kommando-Wege mit deklarierten Eingaben, Bestaetigung und Pflichtgrund. Kein seitenspezifischer Code; dieselben
  * Kommando-Wege rufen CLI und MCP. Je Zeile und Aktion laeuft hoechstens ein Auftrag.
  */
+function zeilenKennung(row: Row): string | undefined {
+  const id = row.id
+  return typeof id === 'string' || typeof id === 'number' ? String(id) : undefined
+}
+
 export function NativeListPage({ screenId, testId }: { screenId: string; testId?: string }): JSX.Element {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -109,12 +114,16 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
   const initialInputs = useMemo(() => ({ ...vorbelegung(auftrag?.aktion ?? { key: '', label: '' }, auftrag?.row ?? {}),
     ...auftrag?.werte }), [auftrag])
 
-  async function herunterladen(aktion: Aktion, values: Row): Promise<void> {
+  // Zeilendownload (z. B. Ernteerklaerung je Zeile): die Kennung der Zeile fuellt {entity_id}. Binaere Dateien (PDF)
+  // werden direkt gespeichert; die Textvorschau gilt nur fuer Textinhalte (Abnahme KS-22, 27.12.2026).
+  async function herunterladen(aktion: Aktion, values: Row, zeilenId?: string): Promise<void> {
     if (laufend.current.has('read-download')) return
     laufend.current.add('read-download')
     setSendet(true)
     try {
-      setDownloadResult(await readDownload(aktion as ScreenActionDefinition, values))
+      const ergebnis = await readDownload(aktion as ScreenActionDefinition, values, zeilenId)
+      if (ergebnis.encoding === 'base64') saveReadDownload(ergebnis)
+      else setDownloadResult(ergebnis)
       schliessen()
     } catch (error) {
       toast({ title: 'Export fehlgeschlagen', description: getAxiosErrorMessage(error), variant: 'destructive' })
@@ -230,6 +239,8 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
       return
     }
     if (aktion.download) {
+      // Ohne Eingaben kein leerer Dialog: der Download startet sofort.
+      if (!aktion.inputFields?.length) { void herunterladen(aktion, {}, zeilenKennung(payload)); return }
       setAuftrag({ aktion, row: payload, werte: {} })
       setStufe('eingabe')
       return
@@ -292,7 +303,7 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
           submitLabel={sendet ? 'Wird erstellt…' : aktion.download ? aktion.label : 'Weiter'}
           onSubmit={(werte) => {
             setAuftrag({ ...auftrag, werte })
-            if (aktion.download) { void herunterladen(aktion, werte); return }
+            if (aktion.download) { void herunterladen(aktion, werte, zeilenKennung(auftrag.row)); return }
             setStufe('bestaetigung')
           }}
         />

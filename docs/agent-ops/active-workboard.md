@@ -143,6 +143,12 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   ueber `/mandant/firmenangaben` (tenants.settings - Quelle von Etikett, NaWaRo-Selbsterklaerung, Streckendruck, CRM)
   mit "Bearbeiten" ueber `POST /mandant/firmenangaben/actions/pflegen` (flache Felder, gleiche Schreibfunktion wie PUT);
   der Kopf zeigt, was fuer Rechnungen fehlt. Test `tests/test_mandant_firmenangaben_maske.py`.
+- KS-22 im Browser abgenommen (27.12.): Zeilendownload in `NativeListPage` reicht die Zeilenkennung durch und speichert
+  PDF direkt (vorher leerer Dialog ohne Abruf); Jahresspalten ohne Tausenderpunkt (`jahr()`); Navigationslabels mit
+  Umlauten. Beim Suchen: 133 Cockpit-Knoepfe "Aktualisieren" trugen `localEffect: "refetch"` (Frontend kennt nur
+  `refresh`) und luden nie neu; neun Seiten renderten das nackte Cockpit ohne Aktionsbehandlung, Kopfaktionen liefen
+  ins Leere (u. a. TSE-Konfiguration, KI-Anbieter, Konnektoren, Kurse abrufen, Kalender projizieren) - jetzt
+  `NativeListPage`. Wache `tests/test_maskenaktion_erreicht_seite.py`.
 
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 

@@ -30,7 +30,7 @@ def cockpit_refresh_action(*, permission: str, label: str = "Aktualisieren") -> 
         "zone": "header",
         "dangerLevel": "safe",
         "permission": permission,
-        "localEffect": "refetch",
+        "localEffect": "refresh",
     }
 
 

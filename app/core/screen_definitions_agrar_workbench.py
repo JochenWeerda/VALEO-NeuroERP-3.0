@@ -155,7 +155,7 @@ def build_agrar_milchvieh_karte() -> dict[str, Any]:
                 "zone": "header",
                 "dangerLevel": "safe",
                 "permission": "agrar.milchvieh.read",
-                "localEffect": "refetch",
+                "localEffect": "refresh",
             },
         ],
         "specialized": {"type": "agrar_workbench", "id": "agrar/milchvieh-karte"},

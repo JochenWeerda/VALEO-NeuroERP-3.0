@@ -1,9 +1,9 @@
-import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
+import { NativeListPage } from '@/components/mask-builder/NativeListPage'
 
-/** Native Cockpit: ScreenDefinition admin-suite/migration */
+/** ScreenDefinition admin-suite/migration - NativeListPage fuehrt die Kopfaktionen ueber ihre Kommandowege aus. */
 export default function AdminSuiteMigrationPage(): JSX.Element {
   return (
-    <UniversalNativeCockpitPage
+    <NativeListPage
       screenId="admin-suite/migration"
       testId="screen-admin-suite/migration"
     />

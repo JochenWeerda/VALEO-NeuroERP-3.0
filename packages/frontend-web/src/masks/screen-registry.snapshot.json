@@ -4801,11 +4801,10 @@
        "sortable": true
       },
       {
+       "filterable": true,
        "key": "erntejahr",
        "label": "Erntejahr",
-       "numeric": true,
        "priority": "primary",
-       "renderKind": "number",
        "sortable": true
       },
       {
@@ -4939,11 +4938,10 @@
        "sortable": true
       },
       {
+       "filterable": true,
        "key": "erntejahr",
        "label": "Erntejahr",
-       "numeric": true,
        "priority": "secondary",
-       "renderKind": "number",
        "sortable": true
       },
       {
