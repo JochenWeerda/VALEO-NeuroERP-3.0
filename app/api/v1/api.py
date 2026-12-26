@@ -1734,6 +1734,8 @@ api_router.include_router(
 api_router.include_router(
     strecke_speditionen.router
 )
+from app.api.v1.endpoints import strecke_geschaefte  # noqa: E402
+api_router.include_router(strecke_geschaefte.router)  # KS-14/KS-17 Streckenakte und Margenueberwachung
 
 
 # Produktion – Mischfutter

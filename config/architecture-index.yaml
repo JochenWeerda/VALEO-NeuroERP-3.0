@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-26
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-26T00:48:08Z'
+generated_at: '2026-12-26T01:53:13Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1940,6 +1940,7 @@ domains:
     - /strecke/nawaro-vertraege-pruefen
     - /strecke/qualitaets-abweichung
     - /strecke/speditionen-fracht-preise
+    - /strecke/streckengeschaefte
     - /strecke/vorlaeufige-streckengeschaefte
     - /transporte/fahrer
     - /transporte/fahrer-liste
@@ -1958,6 +1959,7 @@ domains:
     - lkv_pipeline
     - logistics_disposition_service
     - logistics_epod_service
+    - streckengeschaeft
     - versandprofil_commands
     - webfleet_connect
     backend_endpoints:
@@ -1968,6 +1970,7 @@ domains:
     - logistik_frachtabrechnung
     - logistik_frachtbriefe
     - logistik_frachttabellen
+    - strecke_geschaefte
     - strecke_speditionen
     - tours
     - transporte
@@ -2560,12 +2563,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1180
-  frontend_routes_mapped: 1180
-  backend_services_total: 416
-  backend_services_mapped: 416
-  backend_endpoints_total: 518
-  backend_endpoints_mapped: 518
+  frontend_routes_total: 1181
+  frontend_routes_mapped: 1181
+  backend_services_total: 417
+  backend_services_mapped: 417
+  backend_endpoints_total: 519
+  backend_endpoints_mapped: 519
 unmapped:
   frontend_routes: []
   backend_services: []

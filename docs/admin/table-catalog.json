@@ -16390,7 +16390,8 @@
             "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/sales_credit_service.py",
-            "app/services/sales_match_service.py"
+            "app/services/sales_match_service.py",
+            "app/services/streckengeschaeft.py"
           ],
           "written_by": [
             "app/services/docflow_service.py",
@@ -16623,6 +16624,7 @@
             "app/services/self_billing_docflow.py",
             "app/services/settlement_document_archive_service.py",
             "app/services/spiegel_beleg_abgleich.py",
+            "app/services/streckengeschaeft.py",
             "app/services/studio_process_simulation.py",
             "app/services/warehouse_service.py",
             "app/services/wareneingang_avis_service.py"
@@ -20096,7 +20098,8 @@
             "app/services/mcp_execution_service.py",
             "app/services/rfq_service.py",
             "app/services/saatgut_aufzeichnungen.py",
-            "app/services/spiegel_uebernahme.py"
+            "app/services/spiegel_uebernahme.py",
+            "app/services/streckengeschaeft.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
@@ -41024,7 +41027,8 @@
             "id"
           ],
           "read_by": [
-            "app/services/frachtabrechnung.py"
+            "app/services/frachtabrechnung.py",
+            "app/services/streckengeschaeft.py"
           ],
           "written_by": [
             "app/services/frachtabrechnung.py"
@@ -41131,7 +41135,8 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/logistics_freight.py",
-            "app/services/frachtabrechnung.py"
+            "app/services/frachtabrechnung.py",
+            "app/services/streckengeschaeft.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/logistics_freight.py",
@@ -41381,6 +41386,110 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/logistics_freight.py"
+          ]
+        },
+        "streckengeschaefte": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "nummer",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "auftrag_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beladestelle",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "entladestelle",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "spedition",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "tour_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "fracht_soll_eur",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "created_by",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "updated_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "updated_by",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "auftrag_id",
+              "references": "domain_docflow.document_headers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_docflow.document_headers.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_logistics.tours.tenant_id"
+            },
+            {
+              "column": "tour_id",
+              "references": "domain_logistics.tours.id"
+            }
+          ],
+          "owner_domain": "logistics",
+          "ownership_reason": "Custodian domain_logistics / Domain logistics.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/streckengeschaeft.py"
+          ],
+          "written_by": [
+            "app/services/streckengeschaeft.py"
           ]
         },
         "tour_disposition_checks": {
@@ -41699,7 +41808,8 @@
             "app/core/tour_aendern.py",
             "app/core/tour_status.py",
             "app/services/frachtabrechnung.py",
-            "app/services/logistics_disposition_service.py"
+            "app/services/logistics_disposition_service.py",
+            "app/services/streckengeschaeft.py"
           ],
           "written_by": [
             "app/api/v1/command_handlers/logistics.py",

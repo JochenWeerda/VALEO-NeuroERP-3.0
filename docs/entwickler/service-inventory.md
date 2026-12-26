@@ -387,6 +387,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `spiegel_saldenabgleich` | Spiegelbetrieb L3 -> VALEO: monatlicher Saldenabgleich je Personenkonto (M6, 26.11.2026) - liest nur. |
 | `spiegel_uebernahme` | Spiegelbetrieb L3 -> VALEO: Uebernahme freigegebener Adapter-Batches in die Fachtabellen (M6, 25.11.2026). |
 | `standardartikel` | Standardrollen: Dienstleistungsartikel, ueber die die Fachlogik Systemfunktionen aufloest (Vorgabe 10.12.2026). |
+| `streckengeschaeft` | Streckengeschaeft als Akte ueber Einkaufs- und Verkaufsseite (M4 KS-14/KS-17, 26.12.2026). |
 | `stt_client` | Speech-to-Text-Client (anbieterunabhängig, OpenAI-kompatibel). |
 | `studio_catalog_contracts` | Bounded metadata for the registered Flow Spine catalog cockpit. |
 | `studio_draft_store` | Studio drafts with tenant isolation, four-eyes publish, and optional Postgres. |

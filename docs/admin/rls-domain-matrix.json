@@ -2666,6 +2666,7 @@
     "app/api/v1/endpoints/logistics_tours.py",
     "app/api/v1/endpoints/logistik_frachtbriefe.py",
     "app/api/v1/endpoints/pick_lists.py",
+    "app/api/v1/endpoints/strecke_geschaefte.py",
     "app/core/flow_spine_registry.py",
     "app/core/frachtbrief_druck.py",
     "app/core/lieferavis_abgleich.py",
@@ -2681,6 +2682,7 @@
     "app/services/logistics_disposition_service.py",
     "app/services/logistics_epod_service.py",
     "app/services/mcp_execution_service.py",
+    "app/services/streckengeschaeft.py",
     "app/services/webfleet_connect.py",
     "services/ki-usability/app/services/action_registry.py"
    ],
@@ -2695,7 +2697,7 @@
     "dienst": 1,
     "kopfzeile": 1,
     "nutzlast": 1,
-    "token": 6
+    "token": 7
    },
    "standardmandant_stellen": [],
    "null_stellen": [

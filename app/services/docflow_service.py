@@ -1666,6 +1666,10 @@ class DocflowService:
             """),
             {"id": str(uuid4()), "tenant_id": self.tenant_id, "from_header_id": doc_id, "to_header_id": target_id, "relation_type": relation_type},
         )
+        if strecke:  # KS-14: die Akte des Auftrags mit Streckennummer (eine je Auftrag)
+            from app.services.streckengeschaeft import zum_auftrag
+
+            zum_auftrag(self.db, self.tenant_id, doc_id, self._wer(payload.created_by))
         for line_no, entry in enumerate(selected_items, start=1):
             src = entry["item"]
             qty = entry["target_qty"]

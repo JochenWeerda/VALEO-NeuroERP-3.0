@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 852,
+  "tables": 853,
   "by_class": {
-   "A": 783,
+   "A": 784,
    "B": 22,
    "C": 17,
    "D": 30
   },
-  "rls_enabled": 751,
+  "rls_enabled": 752,
   "tenant_types": {
-   "character varying": 333,
+   "character varying": 334,
    "character varying(100)": 9,
    "character varying(120)": 62,
    "character varying(128)": 1,
@@ -3739,6 +3739,14 @@
    "table": "domain_logistics.freight_tariffs",
    "class": "A",
    "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_logistics.streckengeschaefte",
+   "class": "A",
+   "tenant_type": "character varying",
    "rls": true,
    "force_rls": false,
    "policies": 4

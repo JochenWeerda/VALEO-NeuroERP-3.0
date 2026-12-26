@@ -29,7 +29,9 @@ from rls_domain_support import A, B, SYSTEM
 LOG = "domain_logistics"
 TOURS, STOPS = f"{LOG}.tours", f"{LOG}.tour_stops"
 ISOLATED = (TOURS, STOPS, f"{LOG}.tour_events", f"{LOG}.tour_disposition_checks", f"{LOG}.epod_settlements",
-            f"{LOG}.freight_tariffs", f"{LOG}.carrier_invoices", f"{LOG}.carrier_invoice_tours")
+            f"{LOG}.freight_tariffs", f"{LOG}.carrier_invoices", f"{LOG}.carrier_invoice_tours",
+            f"{LOG}.streckengeschaefte")
+HEADERS = "domain_docflow.document_headers"
 LINKS = (
     (STOPS, "tour_id", TOURS),
     (f"{LOG}.tour_events", "tour_id", TOURS),
@@ -38,6 +40,8 @@ LINKS = (
     (f"{LOG}.epod_settlements", "stop_id", STOPS),
     (f"{LOG}.carrier_invoices", "tour_id", TOURS),
     (f"{LOG}.carrier_invoice_tours", "tour_id", TOURS),
+    (f"{LOG}.streckengeschaefte", "tour_id", TOURS),
+    (f"{LOG}.streckengeschaefte", "auftrag_id", HEADERS),  # KS-14: Akte nur zu einem Auftrag des Mandanten
 )
 PARENTS = (TOURS, STOPS)
 CHILDREN = tuple(dict.fromkeys(child for child, _, _ in LINKS))
@@ -62,6 +66,7 @@ def probe():
                 rows[table, tenant] = str(full["id"])
         rows["spare", TOURS] = str(support.seed_row(conn, TOURS, B)["id"])
         rows["spare", STOPS] = str(support.seed_row(conn, STOPS, B, tour_id=rows["spare", TOURS])["id"])
+        rows["spare", HEADERS] = str(support.seed_row(conn, HEADERS, B)["id"])
         support.as_app(conn)
         yield conn, rows
 
@@ -103,6 +108,8 @@ def test_kein_verweis_auf_fremden_eltern(db, child, column, parent):
         andere = _other_references(conn, rows, child, column)
         if "stop_id" in andere:  # eine Abrechnung je Stopp: fuer den Tour-Fall ein frischer eigener Stopp
             andere["stop_id"] = support.insert_row(conn, STOPS, A, tour_id=rows[TOURS, A])
+        if "auftrag_id" in andere:  # eine Akte je Auftrag: fuer den Tour-Fall ein frischer eigener Auftrag
+            andere["auftrag_id"] = support.insert_row(conn, HEADERS, A)
         message = support.rejected_insert_with(conn, child, A, "id", **{column: foreign}, **andere)
         assert constraint in message, message
         message = support.rejected(conn, f"UPDATE {child} SET {column} = :p WHERE id = :i",
