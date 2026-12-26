@@ -11,13 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
 
-- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
-  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
-  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
-  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
-
+- Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
+  Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
+  Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
+- `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
 ## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
 
 - **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
@@ -79,6 +78,13 @@ KS-14/KS-17 (P1): Streckenakte `domain_logistics.streckengeschaefte` (STR-JJJJ-N
 Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `strecke/geschaefte` + `strecke/vorlaeufig`.
 KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
 Uebersicht, Ernteerklaerung und Druckmitteilung aus den nachhaltigen Ernteannahmen (`app/services/nawaro_ernte.py`).
+
+## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
+  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
+  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
+  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 
