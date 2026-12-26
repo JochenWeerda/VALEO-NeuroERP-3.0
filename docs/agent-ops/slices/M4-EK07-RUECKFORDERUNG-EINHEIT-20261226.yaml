@@ -1,0 +1,24 @@
+slice_id: M4-EK07-RUECKFORDERUNG-EINHEIT-20261226
+title: EK-07 Rückforderung bei gemischten Mengeneinheiten absichern
+owner: Codex
+status: zur CI-Abnahme
+goal: Keine automatische Rückforderung für Bestellpositionen mit gemischten Mengeneinheiten.
+file_ownership:
+  - app/services/procurement_match_service.py
+  - tests/test_procurement_rueckforderung_einheiten.py
+acceptance:
+  - Gemischte Einheiten betreffen nur die jeweilige Position und erzeugen einen Prüfhinweis.
+tests:
+  - Regression mit 5 dt und 1 t bei 2 t Wareneingang, in beiden Reihenfolgen.
+risks:
+  - Die automatische Berechnung bleibt bei gemischten Einheiten bewusst ausgesetzt.
+external_gates:
+  - PR-CI und erforderliche Freigaben.
+ai_harness:
+  fachlicher_vertrag: Keine Verteilung inkompatibler Rohmengen.
+  architektur_vertrag: Bestehende Berechnungsfunktion und UI-Hinweise verwenden.
+  daten_vertrag: Keine Schemaänderung.
+  test_vertrag: Reihenfolge und unabhängige Bestellposition prüfen.
+  security_vertrag: Bestehende Rechte bleiben wirksam.
+  betriebs_vertrag: Keine Konfigurationsänderung.
+  dokumentations_vertrag: Slice, Workboard und Handoff nachgezogen.
