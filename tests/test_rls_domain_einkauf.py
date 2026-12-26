@@ -24,7 +24,7 @@ DELIVERY_NOTES, PAYMENT_RUNS = "public.einkauf_lieferscheine", "public.einkauf_z
 PROC_ORDERS = "domain_procurement.proc_purchase_orders"
 
 ISOLATED = (
-    SUPPLIERS, f"{EK}.ers_invoices", f"{EK}.ers_suppliers", f"{EK}.invoice_verification",
+    SUPPLIERS,
     PROC_ORDERS, DELIVERY_NOTES, "public.zahlungslauf_kreditoren",
     f"{EK}.bestellvorschlag_positionen", CONTRACT_POSITIONS,
     "public.einkauf_anfragen_positionen", "public.einkauf_angebote_positionen",

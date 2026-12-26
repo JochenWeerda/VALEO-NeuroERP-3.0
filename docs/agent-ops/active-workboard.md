@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
+  `ers_invoices`, `ers_suppliers`, `invoice_verification` entfernt - Wege entfernt mit #543/#546/#547, kein Leser mehr;
+  Abbruch bei Produktivmarke (geprueft mit nachgestellter Tabelle in zurueckgerollter Transaktion). Rueckweg legt sie
+  leer mit RLS wieder an. Tabellenkatalog, RLS-Inventar, Schemaregeln, RLS-Test Einkauf nachgezogen.
+
 ## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
