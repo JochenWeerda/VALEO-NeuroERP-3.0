@@ -4083,7 +4083,7 @@
       "version": "1.0.0"
     },
     "crm/lieferanten-liste": {
-      "definition_hash": "0f7feb1d51e32d7532c9b5853bd29ab7dce109d3da35a403456d82f8cdfb55d1",
+      "definition_hash": "e21652606ea3b2b115eb8a6bf861e931a15c2fdbe70818784a993cd0ec799cae",
       "gates_passed": [
         "A",
         "B",
@@ -4863,7 +4863,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalogquellen": {
-      "definition_hash": "11168b9ab9ccfbd38c30c25588c02a09a4e2b5e9489619fa6d953f10657f9ab0",
+      "definition_hash": "298b87f5d519b540fec61f531f44b3990ed8918b02f8cd40dd9c0ded3387fa5b",
       "gates_passed": [
         "A",
         "B",
@@ -5039,7 +5039,7 @@
       "version": "1.0.0"
     },
     "einkauf/wareneingangsabgleich": {
-      "definition_hash": "c59228912df90e6ac7d1af73c5995c01d428e1a17df398fd211cf82718f75012",
+      "definition_hash": "aa6872a4fc5a0fa43e37dc6e275266412ac197d9804aa0f85befc91fb92c4e78",
       "gates_passed": [
         "A",
         "B",

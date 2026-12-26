@@ -7729,6 +7729,46 @@
     ]
    ]
   },
+  "domain_einkauf.lieferanten_abgleichstoleranzen": {
+   "regeln": [
+    [
+     "check",
+     "lieferanten_abgleichstoleranzen_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 5))"
+    ],
+    [
+     "check",
+     "lieferanten_abgleichstoleranzen_geaendert_von_check",
+     "CHECK ((TRIM(BOTH FROM geaendert_von) <> ''::text))"
+    ],
+    [
+     "check",
+     "lieferanten_abgleichstoleranzen_menge_pct_check",
+     "CHECK (((menge_pct >= (0)::numeric) AND (menge_pct <= (50)::numeric)))"
+    ],
+    [
+     "check",
+     "lieferanten_abgleichstoleranzen_wert_pct_check",
+     "CHECK (((wert_pct >= (0)::numeric) AND (wert_pct <= (50)::numeric)))"
+    ],
+    [
+     "fremdschluessel",
+     "lieferanten_abgleichstoleranzen_partner_id_tenant_id_fkey",
+     "FOREIGN KEY (partner_id, tenant_id) REFERENCES domain_crm.business_partners(partner_id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "lieferanten_abgleichstoleranzen_pkey",
+     "PRIMARY KEY (tenant_id, partner_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "lieferanten_abgleichstoleranzen_pkey",
+     "CREATE UNIQUE INDEX lieferanten_abgleichstoleranzen_pkey ON domain_einkauf.lieferanten_abgleichstoleranzen USING btree (tenant_id, partner_id)"
+    ]
+   ]
+  },
   "domain_einkauf.paletten_konto_buchungen": {
    "regeln": [
     [

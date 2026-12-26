@@ -109,11 +109,20 @@ def build_einkauf_wareneingangsabgleich_screen_definition() -> dict[str, Any]:
              "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
              "forbiddenForAgents": True, "commandEndpoint": endpoint + "/{entity_id}/record", "method": "POST",
              "inputFields": [
-                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (Standard 2)", "type": "number"},
-                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (Standard 1)", "type": "number"},
+                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (leer: Vorgabe des Lieferanten, sonst 2)",
+                  "type": "number"},
+                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (leer: Vorgabe des Lieferanten, sonst 1)",
+                  "type": "number"},
              ]},
+            # EK-07 26.12.2026: zu viel Berechnetes als Eingangsgutschrift-Entwurf zur Rechnung (statt ERS-Gutschrift).
+            {"key": "rueckforderung_erfassen", "label": "Rückforderung als Eingangsgutschrift erfassen",
+             "dangerLevel": "moderate", "permission": "einkauf.drei_wege_abgleich.schreiben",
+             "requiresConfirmation": True, "forbiddenForAgents": True,
+             "commandEndpoint": endpoint + "/{entity_id}/rueckforderung", "method": "POST",
+             "inputFields": [{"key": "grund", "label": "Begründung", "type": "text", "required": True}]},
         ],
-        purpose="Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.",
+        purpose="Prüfdetails zu Mengen und Wert lesen, Abgleichergebnis speichern und zu viel Berechnetes "
+                "als Eingangsgutschrift zurückfordern.",
         prompts=["Zeige die Prüfdetails zu einer Bestellung.", _FILTER_LIST_PROMPT],
         bundle="einkauf",
         no_workflow="Der Abgleich speichert ein Prüfergebnis. Die verknüpften Belege behalten ihren Status.",
