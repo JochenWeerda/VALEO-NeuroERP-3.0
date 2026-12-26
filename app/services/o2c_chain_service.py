@@ -197,14 +197,16 @@ class O2CChainService:
         from app.core.exceptions import DomainError
 
         self._require_invoice_control(user)
-        gesehen: set[tuple[str, str]] = set()
-        ergebnisse: list[dict[str, Any]] = []
+        gruppen: dict[tuple[str, str], dict[str, Any]] = {}
         for gruppe in groups:
             kunde = str(gruppe.get("customer_id") or "").strip()
             waehrung = str(gruppe.get("currency") or "").strip()
-            if not kunde or not waehrung or (kunde, waehrung) in gesehen:
+            if not kunde or not waehrung or (kunde, waehrung) in gruppen:
                 raise ValueError("Ungueltige oder doppelte Kundengruppe")
-            gesehen.add((kunde, waehrung))
+            gruppen[kunde, waehrung] = gruppe
+
+        ergebnisse: list[dict[str, Any]] = []
+        for (kunde, waehrung), gruppe in gruppen.items():
             schluessel = "fl-" + hashlib.sha256(f"{idempotency_key}|{kunde}|{waehrung}".encode()).hexdigest()[:48]
             try:
                 lauf = self.invoice_run(user=user, akteur=akteur, idempotency_key=schluessel, customer_id=kunde,
