@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from '@/app/routing/typed-router'
+import { toast } from 'sonner'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LookupField } from '@/components/mask-builder/renderers/LookupField'
 import { Button } from '@/components/ui/button'
@@ -128,8 +130,11 @@ function ControlForm(): JSX.Element {
   })
   const [groups, setGroups] = useState<Group[] | null>(null)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
-  const [busy, setBusy] = useState<'preview' | 'selection' | 'pdf' | null>(null)
+  const [busy, setBusy] = useState<'preview' | 'selection' | 'pdf' | 'run' | null>(null)
   const [selectionChecked, setSelectionChecked] = useState(false)
+  // Sammellauf: ein Schluessel je geprüfter Auswahl - derselbe Klick nochmal liefert dieselbe Rechnung.
+  const runKey = useRef<string | null>(null)
+  const [invoice, setInvoice] = useState<{ invoice_id: string, doc_number: string | null } | null>(null)
   const [error, setError] = useState('')
   const active = useRef<AbortController | null>(null)
   useEffect(() => () => active.current?.abort(), [])
@@ -141,6 +146,8 @@ function ControlForm(): JSX.Element {
     setGroups(null)
     setSelected(new Set())
     setSelectionChecked(false)
+    setInvoice(null)
+    runKey.current = null
     setError('')
     setFilter(current => ({ ...current, [field]: value }))
   }
@@ -148,9 +155,9 @@ function ControlForm(): JSX.Element {
   const valid = filter.customer_id.trim() && filter.start && filter.end && filter.start <= filter.end
     && /^(?:[0-9]|1[0-9])$/.test(filter.branch_number)
 
-  async function load(kind: 'preview' | 'selection' | 'pdf'): Promise<void> {
-    if (!valid || active.current || ((kind === 'pdf' || kind === 'selection') && !groups?.length)
-      || (kind === 'selection' && !selected.size)) return
+  async function load(kind: 'preview' | 'selection' | 'pdf' | 'run'): Promise<void> {
+    if (!valid || active.current || ((kind === 'pdf' || kind === 'selection' || kind === 'run') && !groups?.length)
+      || ((kind === 'selection' || kind === 'run') && !selected.size) || (kind === 'run' && !selectionChecked)) return
     const controller = new AbortController()
     active.current = controller
     const { signal } = controller
@@ -162,16 +169,30 @@ function ControlForm(): JSX.Element {
         setGroups(null)
         setSelected(new Set())
         setSelectionChecked(false)
+        setInvoice(null)
+        runKey.current = null
         const { data } = await apiClient.post<Group[]>(`${endpoint  }invoice-preview`, body, { signal })
         if (signal.aborted) return
         if (!Array.isArray(data) || data.some(g => g.customer_id !== body.customer_id || g.branch_number !== body.branch_number)) {
           throw new Error('Auswahl stimmt nicht überein')
         }
         setGroups(data)
-      } else if (kind === 'selection') {
+      } else if (kind === 'selection' || kind === 'run') {
         const deliveries = [...new Map((groups ?? []).flatMap(group => group.items)
           .filter(item => selected.has(item.delivery_id))
           .map(item => [item.delivery_id, { delivery_id: item.delivery_id, expected_version: item.version }])).values()]
+        if (kind === 'run') {
+          runKey.current ??= crypto.randomUUID()
+          const { data } = await apiClient.post<{ invoice_id: string, doc_number: string | null }>(
+            `${endpoint  }invoice-run`, { ...body, deliveries, idempotency_key: runKey.current }, { signal })
+          if (signal.aborted) return
+          setInvoice(data)
+          setGroups(null)
+          setSelected(new Set())
+          setSelectionChecked(false)
+          toast.success(`Rechnung ${data.doc_number ?? ''} erzeugt (noch nicht gebucht)`.replace('  ', ' '))
+          return
+        }
         const { data } = await apiClient.post<Group>(`${endpoint  }invoice-selection`, { ...body, deliveries }, { signal })
         if (signal.aborted) return
         const returned = new Set(data.items.map(item => item.delivery_id))
@@ -179,6 +200,7 @@ function ControlForm(): JSX.Element {
           || returned.size !== selected.size || [...selected].some(id => !returned.has(id))) {
           throw new Error('Auswahl stimmt nicht ueberein')
         }
+        runKey.current = crypto.randomUUID()
         setSelectionChecked(true)
       } else {
         const { data } = await apiClient.post<Blob>(`${endpoint  }invoice-control.pdf`, body, { responseType: 'blob', signal })
@@ -196,12 +218,21 @@ function ControlForm(): JSX.Element {
           window.setTimeout(() => URL.revokeObjectURL(url), 1000)
         }
       }
-    } catch {
+    } catch (cause) {
       if (!signal.aborted) {
         setGroups(null)
         setSelected(new Set())
         setSelectionChecked(false)
-        setError('Mengenkontrolle nicht verfügbar. Bitte Auswahl und Berechtigung prüfen.')
+        if (kind === 'run') {
+          const status = (cause as { response?: { status?: number } })?.response?.status
+          const text = status === 409
+            ? 'Auswahl ist nicht mehr aktuell. Bitte Mengen erneut prüfen.'
+            : 'Rechnung konnte nicht erzeugt werden. Bitte Auswahl und Berechtigung prüfen.'
+          setError(text)
+          toast.error(text)
+        } else {
+          setError('Mengenkontrolle nicht verfügbar. Bitte Auswahl und Berechtigung prüfen.')
+        }
       }
     } finally {
       if (active.current === controller) {
@@ -242,7 +273,13 @@ function ControlForm(): JSX.Element {
           onClick={() => void load('selection')}>
           {busy === 'selection' ? 'Prüft…' : 'Auswahl erneut prüfen'}
         </Button>
+        <Button type="button" disabled={!selectionChecked || !selected.size || !!busy}
+          onClick={() => void load('run')}>
+          {busy === 'run' ? 'Rechnung wird erzeugt…' : 'Rechnung erzeugen'}
+        </Button>
       </div>
+      {invoice && <p role="status">Rechnung {invoice.doc_number ?? ''} erzeugt (noch nicht gebucht) ·{' '}
+        <Link className="underline" to={`/verkauf/rechnung/${invoice.invoice_id}`}>Rechnung öffnen</Link></p>}
       {error && <p role="alert">{error}</p>}
       {groups?.length === 0 && <p role="status">Keine offenen Lieferpositionen für diese Auswahl.</p>}
       {selectionChecked && <p role="status">Auswahl aktuell geprüft. Vor der Übernahme wird erneut geprüft.</p>}

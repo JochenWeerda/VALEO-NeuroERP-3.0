@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1155,
+    "actions": 1154,
     "screens_with_actions": 517,
     "domains": 53
   },
@@ -13590,75 +13590,6 @@
       }
     },
     {
-      "id": "mask:einkauf/wareneingangsabgleich:pruefdetails",
-      "label": "Prüfdetails anzeigen",
-      "description": "Prüfdetails anzeigen (einkauf/wareneingangsabgleich)",
-      "category": "mask-action",
-      "domain": "einkauf",
-      "mask": "einkauf/wareneingangsabgleich",
-      "intent_phrases": [
-        "Prüfdetails anzeigen"
-      ],
-      "required_data": [
-        "entity_id"
-      ],
-      "source": {
-        "screenId": "einkauf/wareneingangsabgleich",
-        "actionKey": "pruefdetails",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": null,
-        "method": "GET",
-        "readView": {
-          "endpoint": "/api/v1/procurement/match/orders/{entity_id}/review",
-          "columns": [
-            {
-              "key": "art",
-              "label": "Belegstufe"
-            },
-            {
-              "key": "bezug",
-              "label": "Bezug"
-            },
-            {
-              "key": "bestellt",
-              "label": "Bestellt",
-              "renderKind": "number"
-            },
-            {
-              "key": "geliefert",
-              "label": "Geliefert",
-              "renderKind": "number"
-            },
-            {
-              "key": "offen",
-              "label": "Offen",
-              "renderKind": "number"
-            },
-            {
-              "key": "einheit",
-              "label": "Einheit"
-            },
-            {
-              "key": "netto",
-              "label": "Nettowert",
-              "renderKind": "number"
-            },
-            {
-              "key": "abweichung_pct",
-              "label": "Abweichung (%)",
-              "renderKind": "number"
-            },
-            {
-              "key": "hinweis",
-              "label": "Hinweis"
-            }
-          ]
-        },
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:einkauf/warengruppen:bearbeiten",
       "label": "Bearbeiten",
       "description": "Bearbeiten (einkauf/warengruppen)",
@@ -21334,8 +21265,12 @@
           "endpoint": "/api/v1/warehouses/transfers/{entity_id}/lines",
           "columns": [
             {
-              "key": "article_id",
-              "label": "Artikel-ID"
+              "key": "article_number",
+              "label": "Artikel"
+            },
+            {
+              "key": "article_name",
+              "label": "Bezeichnung"
             },
             {
               "key": "quantity",

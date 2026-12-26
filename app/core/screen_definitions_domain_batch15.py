@@ -95,14 +95,15 @@ def build_einkauf_wareneingangsabgleich_screen_definition() -> dict[str, Any]:
         row_actions=[
             {"key": "pruefdetails", "label": "Prüfdetails anzeigen", "dangerLevel": "safe", "localEffect": "view",
              "readView": {"endpoint": endpoint + "/{entity_id}/review", "columns": [
-                 {"key": "art", "label": "Belegstufe"}, {"key": "bezug", "label": "Bezug"},
-                 {"key": "bestellt", "label": "Bestellt", "renderKind": "number"},
-                 {"key": "geliefert", "label": "Geliefert", "renderKind": "number"},
-                 {"key": "offen", "label": "Offen", "renderKind": "number"},
-                 {"key": "einheit", "label": "Einheit"},
-                 {"key": "netto", "label": "Nettowert", "renderKind": "number"},
-                 {"key": "abweichung_pct", "label": "Abweichung (%)", "renderKind": "number"},
-                 {"key": "hinweis", "label": "Hinweis"},
+                 # EK-07-Abnahme 26.12.2026: Breiten, damit alle neun Spalten ohne seitliches Rollen sichtbar sind.
+                 {"key": "art", "label": "Belegstufe", "width": 150}, {"key": "bezug", "label": "Bezug", "width": 170},
+                 {"key": "bestellt", "label": "Bestellt", "renderKind": "number", "width": 80},
+                 {"key": "geliefert", "label": "Geliefert", "renderKind": "number", "width": 80},
+                 {"key": "offen", "label": "Offen", "renderKind": "number", "width": 80},
+                 {"key": "einheit", "label": "Einheit", "width": 70},
+                 {"key": "netto", "label": "Nettowert", "renderKind": "number", "width": 100},
+                 {"key": "abweichung_pct", "label": "Abweichung (%)", "renderKind": "number", "width": 110},
+                 {"key": "hinweis", "label": "Hinweis", "width": 260},
              ]}},
             {"key": "abgleich_speichern", "label": "Abgleich speichern", "dangerLevel": "moderate",
              "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,

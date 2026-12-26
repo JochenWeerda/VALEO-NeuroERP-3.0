@@ -80,6 +80,9 @@ def match_three_way(
     return ProcurementMatchService(db, tenant_id).match_three_way(bestellung)
 
 
+_SCHWERE = {"info": "Hinweis", "warnung": "Warnung", "blocker": "Sperre"}
+
+
 @router.get("/match/orders/{entity_id}/review", response_model=list[MatchReviewRow], summary="Prüfdetails zur Bestellung")
 def review_order_match(
     entity_id: str,
@@ -112,7 +115,9 @@ def review_order_match(
         hinweis=(f"Bestellposition {row['bestellposition']}, erwarteter Nettowert {row['bezug']}"
                  if row.get("bezug") is not None else "Positionswert nicht prüfbar"),
     ) for row in result["positionswerte"])
-    rows.extend(MatchReviewRow(art="Abweichung", bezug=item.get("schwere") or "Hinweis", hinweis=item.get("text"))
+    # EK-07-Browserabnahme 26.12.2026: die Maske zeigte den internen Schluessel ("warnung") als Bezug.
+    rows.extend(MatchReviewRow(art="Abweichung", bezug=_SCHWERE.get(str(item.get("schwere")), "Hinweis"),
+                               hinweis=item.get("text"))
                 for item in result["ausnahmen"])
     return rows
 

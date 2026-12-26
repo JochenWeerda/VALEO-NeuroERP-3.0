@@ -17,6 +17,7 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 
 
+
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
 LG-07 (P1): `lager/inventur` liest die Zaehlbelege (`/inventory/counts`), legt eine Inventur je Lager an (Zaehler aus
@@ -37,6 +38,15 @@ LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrech
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
 gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+VK-05 Sammellauf (26.12.2026, Claude): `POST /api/v1/sales/o2c/invoice-run` erzeugt aus der geprueften
+Auswahl genau eine ungebuchte Rechnung (convert + quelle_uebernehmen, idempotent je Laufschluessel, 409 bei
+veralteter Auswahl); Knopf "Rechnung erzeugen" im Sammelfakturierungsdialog mit Link zur Rechnung. Offen P2: ein
+Lauf ueber alle Kunden einer Niederlassung.
+
+Browserabnahmen LG-05/EK-07/VK-05 (26.12.2026, Claude): vier Fehler behoben - Sammelfakturierung nimmt gebuchte
+Lieferscheine (`app/services/o2c_chain_service.py`), geloeschter Entwurf gibt seine Nummer frei
+(`app/services/docflow_service.py`), Umlagerung mit Lagernamen und Artikelnummer (`warehouse_transfers.py`,
+`screen_definitions_listen.py`), Pruefdetails mit Schwere als Wort (`procurement_match.py`).
 KS-14/KS-17 (P1): Streckenakte `domain_logistics.streckengeschaefte` (STR-JJJJ-NNNN ueber die ganze Kette,
 Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `strecke/geschaefte` + `strecke/vorlaeufig`.
 KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
