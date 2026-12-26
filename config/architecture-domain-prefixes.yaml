@@ -250,7 +250,6 @@ domains:
       - commodity_
       - charges
       - ernte_
-      - ers_settlement
       - farm_
       - feed_
       - feeding_

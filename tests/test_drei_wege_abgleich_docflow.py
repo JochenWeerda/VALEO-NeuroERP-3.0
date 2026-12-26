@@ -105,6 +105,20 @@ def test_teillieferung_rechnung_und_preisabweichung(e):
     assert [a for a in abweichung["ausnahmen"] if a.get("code") == "rechnungswert_abweichung"][0]["schwere"] == "blocker"
     assert abweichung["ers_preview"]["berechtigt"] is True and abweichung["ers_preview"]["betrag_netto"] == 12.0
 
+    # EK-07 26.12.2026: die ERS-Gutschrift landet in der Datenbank - und ein zweiter Klick schreibt nicht doppelt gut.
+    gutschrift = abgleich.create_ers_credit(bestellnummer=nummer, created_by="einkauf-1")
+    assert (gutschrift["gutschrift_nummer"], gutschrift["betrag_netto"], gutschrift["status"]) == (
+        f"ERS-{nummer}-001", 12.0, "entwurf")
+    assert "rechnungswert_abweichung" in gutschrift["grund"] and gutschrift["created_by"] == "einkauf-1"
+    nochmal = abgleich.create_ers_credit(bestellnummer=nummer, created_by="einkauf-2")
+    assert (nochmal["id"], nochmal["bereits_erfasst"]) == (gutschrift["id"], True)
+    assert [g["gutschrift_nummer"] for g in abgleich.list_ers_credits(nummer)] == [f"ERS-{nummer}-001"]
+    # Nach Storno der Gutschrift darf dieselbe Abweichung neu gutgeschrieben werden - mit der naechsten Nummer.
+    e["db"].execute(sa.text("UPDATE domain_einkauf.procurement_ers_credits SET status = 'storniert' WHERE id = :id"),
+                    {"id": gutschrift["id"]})
+    neu = abgleich.create_ers_credit(bestellnummer=nummer, created_by="einkauf-1")
+    assert neu["gutschrift_nummer"] == f"ERS-{nummer}-002" and not neu.get("bereits_erfasst")
+
 
 def test_stornierter_wareneingang_und_fremder_mandant(e):
     from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest

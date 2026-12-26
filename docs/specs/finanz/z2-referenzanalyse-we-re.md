@@ -214,6 +214,8 @@ Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
    die nicht berechnete Restmenge der WE/RE-Position (Feuchte, Besatz, Gewichtsdifferenz) wird mit der Buchung
    ausgeglichen – WE/RE an Wareneinsatz der Lieferung, Position `verrechnet`; Abzüge nachvollziehbar an der Position.
 4. Ratsche: `ers_settlement.py` und `purchase_invoice_verification.py` aus `OFFEN_Z2C` – danach ist die Altlastenliste leer.
+   Stand 26.12.2026: `ers_settlement.py` (Weg `/einkauf/ers`) entfernt, aus `OFFEN_Z2C` gestrichen; die Tabellen
+   `ers_invoices`/`ers_suppliers` bleiben bis zur Folgemigration. Offen: `purchase_invoice_verification.py`.
 
 ## 9. Generisches Mengen- und Qualitätsabrechnungsmodell (Analyse 08.12.2026, Plan)
 
