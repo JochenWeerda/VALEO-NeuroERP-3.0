@@ -96073,6 +96073,250 @@
         "title": "InvoicePositionValueOut",
         "type": "object"
       },
+      "InvoiceRunAllFilter": {
+        "additionalProperties": false,
+        "description": "Fakturierungslauf ueber alle Kunden einer Niederlassung (L3 F8).",
+        "properties": {
+          "branch_number": {
+            "maximum": 19.0,
+            "minimum": 0.0,
+            "title": "Branch Number",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch_number",
+          "start",
+          "end"
+        ],
+        "title": "InvoiceRunAllFilter",
+        "type": "object"
+      },
+      "InvoiceRunAllIn": {
+        "additionalProperties": false,
+        "properties": {
+          "branch_number": {
+            "maximum": 19.0,
+            "minimum": 0.0,
+            "title": "Branch Number",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceRunCustomer"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Groups",
+            "type": "array"
+          },
+          "idempotency_key": {
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch_number",
+          "start",
+          "end",
+          "idempotency_key",
+          "groups"
+        ],
+        "title": "InvoiceRunAllIn",
+        "type": "object"
+      },
+      "InvoiceRunAllOut": {
+        "properties": {
+          "abgelehnt": {
+            "title": "Abgelehnt",
+            "type": "integer"
+          },
+          "ergebnisse": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceRunCustomerResult"
+            },
+            "title": "Ergebnisse",
+            "type": "array"
+          },
+          "erzeugt": {
+            "title": "Erzeugt",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ergebnisse",
+          "erzeugt",
+          "abgelehnt"
+        ],
+        "title": "InvoiceRunAllOut",
+        "type": "object"
+      },
+      "InvoiceRunCustomer": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "customer_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "customer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Name"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceRunDelivery"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deliveries",
+            "type": "array"
+          },
+          "positions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positions"
+          }
+        },
+        "required": [
+          "customer_id",
+          "currency",
+          "deliveries"
+        ],
+        "title": "InvoiceRunCustomer",
+        "type": "object"
+      },
+      "InvoiceRunCustomerResult": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "doc_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Number"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grund"
+          },
+          "invoice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "currency",
+          "status"
+        ],
+        "title": "InvoiceRunCustomerResult",
+        "type": "object"
+      },
+      "InvoiceRunDelivery": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "doc_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Number"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delivery_id",
+          "expected_version"
+        ],
+        "title": "InvoiceRunDelivery",
+        "type": "object"
+      },
       "InvoiceRunIn": {
         "additionalProperties": false,
         "properties": {
@@ -420224,6 +420468,110 @@
           }
         ],
         "summary": "Sammellauf: aus der geprueften Auswahl eine ungebuchte Rechnung erzeugen",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/invoice-run-all": {
+      "post": {
+        "description": "Je Gruppe ein idempotenter Einzellauf; abgelehnte Gruppen stehen mit Grund im Ergebnis.",
+        "operationId": "invoice_run_all_api_v1_sales_o2c_invoice_run_all_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRunAllIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceRunAllOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fakturierungslauf: je Kunde und Waehrung der aufbereiteten Liste eine ungebuchte Rechnung",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/invoice-run-all/overview": {
+      "post": {
+        "description": "Liest nur; reserviert nichts. Der Lauf prueft dieselbe Liste je Kunde erneut.",
+        "operationId": "invoice_run_all_overview_api_v1_sales_o2c_invoice_run_all_overview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceRunAllFilter"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceRunCustomer"
+                  },
+                  "title": "Response Invoice Run All Overview Api V1 Sales O2C Invoice Run All Overview Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fakturierungslauf aufbereiten: offene Lieferscheine je Kunde und Waehrung einer Niederlassung",
         "tags": [
           "sales",
           "o2c",

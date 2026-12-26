@@ -31,6 +31,13 @@ LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrech
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
 gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+EK-07 Positionswert (26.12.2026, Claude): Rechnungs- gegen Bestellposition auch ueber Einheit (Masse/Volumen,
+feste Faktoren) und Waehrung (EZB-Kurs des Rechnungsdatums); sonst "nicht pruefbar" mit Grund.
+
+VK-05 Fakturierungslauf ueber alle Kunden (26.12.2026, Claude): `POST /api/v1/sales/o2c/invoice-run-all/overview`
+(aufbereiten je Kunde und Waehrung, nur lesend) und `POST /api/v1/sales/o2c/invoice-run-all` (je Gruppe ein
+idempotenter Einzellauf, abgelehnte Kunden mit Grund); Dialog "Fakturierungslauf" neben der Sammelfakturierung.
+
 VK-05 Sammellauf (26.12.2026, Claude): `POST /api/v1/sales/o2c/invoice-run` erzeugt aus der geprueften
 Auswahl genau eine ungebuchte Rechnung (convert + quelle_uebernehmen, idempotent je Laufschluessel, 409 bei
 veralteter Auswahl); Knopf "Rechnung erzeugen" im Sammelfakturierungsdialog mit Link zur Rechnung. Offen P2: ein

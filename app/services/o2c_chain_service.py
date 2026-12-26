@@ -82,15 +82,19 @@ class O2CChainService:
         )
         return kontroll_pdf(rows, customer_id=customer_id, branch_number=branch_number, start=start, end=end)
 
+    #: Obergrenze fuer den Lauf ueber alle Kunden (Positionen); darueber den Zeitraum teilen.
+    LAUF_HOECHSTPOSITIONEN = 5000
+
     def list_invoice_candidates(
-        self, *, customer_id: str, branch_number: int, start: date, end: date,
+        self, *, customer_id: str | None, branch_number: int, start: date, end: date,
     ) -> list[dict[str, Any]]:
         """VK-05: offene Positionen abgeschlossener Lieferungen an beiden Grenztagen einschließen.
 
         Auswahl nach Belegdatum in Betriebszeit. Keine Reservierung: vor einer Übernahme
         muss DocFlow Rechnungsweg und Restmenge unter der Belegsperre erneut prüfen.
         """
-        if not isinstance(customer_id, str) or not customer_id.strip():
+        # None = alle Kunden (Fakturierungslauf ueber eine Niederlassung, VK-05 26.12.2026).
+        if customer_id is not None and (not isinstance(customer_id, str) or not customer_id.strip()):
             raise ValueError("Kunde fehlt")
         if type(branch_number) is not int or art(branch_number) is None:
             raise ValueError("Unbekannte Niederlassung")
@@ -113,7 +117,7 @@ class O2CChainService:
                       AND l.relation_type = 'delivery_to_invoice'
                       AND r.deleted_at IS NULL AND r.status NOT IN ('cancelled', 'reversed')
                 ) billed
-                WHERE d.tenant_id = :tenant AND d.customer_id = :customer AND d.doc_type = 'sales_delivery'
+                WHERE d.tenant_id = :tenant AND (:alle OR d.customer_id = :customer) AND d.doc_type = 'sales_delivery'
                   AND d.status IN ('completed', 'posted') AND d.deleted_at IS NULL
                   AND d.document_date >= :since AND d.document_date < :until
                   AND COALESCE(NULLIF(d.bausteine #>> '{organisation,niederlassung}', ''), :standard) = :branch
@@ -129,16 +133,93 @@ class O2CChainService:
                         AND src.relation_type = 'order_to_delivery'
                         AND inv.deleted_at IS NULL AND inv.status NOT IN ('cancelled', 'reversed')
                   )
-                ORDER BY d.currency, d.document_date, d.id, i.line_number, i.id
+                ORDER BY d.customer_id, d.currency, d.document_date, d.id, i.line_number, i.id
+                LIMIT :grenze
             """),
             {
-                "tenant": self.tenant_id, "customer": customer_id,
+                "tenant": self.tenant_id, "customer": customer_id or "", "alle": customer_id is None,
+                "grenze": self.LAUF_HOECHSTPOSITIONEN + 1,
                 "branch": str(branch_number), "standard": str(STANDARD),
                 "since": datetime.combine(start, time.min, tzinfo=zone),
                 "until": datetime.combine(end + timedelta(days=1), time.min, tzinfo=zone),
             },
         ).mappings()
-        return [dict(row) for row in rows]
+        ergebnis = [dict(row) for row in rows]
+        if len(ergebnis) > self.LAUF_HOECHSTPOSITIONEN:
+            raise ValueError("Zu viele offene Positionen - bitte den Zeitraum teilen")
+        return ergebnis
+
+    def invoice_run_overview(self, *, user: Any, branch_number: int, start: date, end: date) -> list[dict[str, Any]]:
+        """VK-05 Fakturierungslauf (L3 F8 'Aufbereiten'): je Kunde und Waehrung die offenen Lieferscheine mit Versionen.
+
+        Liest nur. Der Lauf nimmt genau diese Liste entgegen und prueft sie je Kunde erneut.
+        """
+        self._require_invoice_control(user)
+        rows = self.list_invoice_candidates(customer_id=None, branch_number=branch_number, start=start, end=end)
+        kunden: dict[tuple[str, str], dict[str, Any]] = {}
+        for row in rows:
+            schluessel = (str(row["customer_id"]), str(row.get("currency") or "EUR"))
+            eintrag = kunden.setdefault(schluessel, {
+                "customer_id": schluessel[0], "currency": schluessel[1], "customer_name": None,
+                "deliveries": {}, "positions": 0,
+            })
+            eintrag["positions"] += 1
+            eintrag["deliveries"].setdefault(str(row["delivery_id"]), {
+                "delivery_id": str(row["delivery_id"]), "doc_number": row.get("doc_number"),
+                "expected_version": int(row.get("version") or 1),
+            })
+        namen: dict[str, str] = {}
+        ids = sorted({k for k, _ in kunden})
+        if ids:
+            namen = {str(r[0]): r[1] for r in self.db.execute(text(
+                "SELECT CAST(c.id AS text), c.company_name FROM domain_crm.customers c "
+                "WHERE c.tenant_id = :t AND CAST(c.id AS text) = ANY(:ids) LIMIT :n"),
+                {"t": self.tenant_id, "ids": ids, "n": len(ids)}).all()}
+        ergebnis = []
+        for eintrag in kunden.values():
+            eintrag["customer_name"] = namen.get(eintrag["customer_id"])
+            eintrag["deliveries"] = list(eintrag["deliveries"].values())
+            ergebnis.append(eintrag)
+        return ergebnis
+
+    def invoice_run_all(
+        self, *, user: Any, akteur: str, idempotency_key: str, branch_number: int, start: date, end: date,
+        groups: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """VK-05 Fakturierungslauf ueber alle Kunden: je Kunde und Waehrung eine ungebuchte Rechnung.
+
+        Jede Gruppe laeuft ueber ``invoice_run`` mit einem aus dem Laufschluessel abgeleiteten Schluessel - eine
+        Wiederholung liefert dieselben Rechnungen. Eine abgelehnte Gruppe (geaenderter Lieferschein, Rechnungsweg)
+        haelt die uebrigen nicht auf; sie steht mit Grund im Ergebnis.
+        """
+        import hashlib
+
+        from app.core.exceptions import DomainError
+
+        self._require_invoice_control(user)
+        gesehen: set[tuple[str, str]] = set()
+        ergebnisse: list[dict[str, Any]] = []
+        for gruppe in groups:
+            kunde = str(gruppe.get("customer_id") or "").strip()
+            waehrung = str(gruppe.get("currency") or "").strip()
+            if not kunde or not waehrung or (kunde, waehrung) in gesehen:
+                raise ValueError("Ungueltige oder doppelte Kundengruppe")
+            gesehen.add((kunde, waehrung))
+            schluessel = "fl-" + hashlib.sha256(f"{idempotency_key}|{kunde}|{waehrung}".encode()).hexdigest()[:48]
+            try:
+                lauf = self.invoice_run(user=user, akteur=akteur, idempotency_key=schluessel, customer_id=kunde,
+                                        branch_number=branch_number, start=start, end=end,
+                                        deliveries=list(gruppe.get("deliveries") or []))
+                ergebnisse.append({"customer_id": kunde, "currency": waehrung, "status": "erzeugt",
+                                   "invoice_id": lauf["invoice_id"], "doc_number": lauf.get("doc_number")})
+            except (ConflictError, ValueError, DomainError) as exc:
+                self.db.rollback()
+                grund = ("Auswahl ist nicht mehr aktuell" if isinstance(exc, ConflictError)
+                         else str(getattr(exc, "detail", None) or exc) or "abgelehnt")
+                ergebnisse.append({"customer_id": kunde, "currency": waehrung, "status": "abgelehnt", "grund": grund})
+        return {"ergebnisse": ergebnisse,
+                "erzeugt": sum(1 for e in ergebnisse if e["status"] == "erzeugt"),
+                "abgelehnt": sum(1 for e in ergebnisse if e["status"] == "abgelehnt")}
 
     def invoice_preview(
         self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
