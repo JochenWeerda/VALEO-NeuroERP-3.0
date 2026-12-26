@@ -485,6 +485,10 @@
       "path": "strecke/disposition"
     },
     {
+      "module": "@/pages/strecke/streckengeschaefte",
+      "path": "strecke/streckengeschaefte"
+    },
+    {
       "module": "@/pages/strecke/vorlaeufige-streckengeschaefte",
       "path": "strecke/vorlaeufige-streckengeschaefte"
     },

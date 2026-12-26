@@ -5411,6 +5411,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/strecke/streckengeschaefte",
+      "path": "strecke/streckengeschaefte",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/strecke/vorlaeufige-streckengeschaefte",
       "path": "strecke/vorlaeufige-streckengeschaefte",
       "source": "auto"

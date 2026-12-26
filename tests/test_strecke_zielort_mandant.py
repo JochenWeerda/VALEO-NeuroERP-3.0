@@ -69,8 +69,8 @@ def test_fremde_koordinate_bei_gleicher_kundennummer(db) -> None:
                    {"id": mandant})
     nr = f"G{uuid.uuid4().hex[:8].upper()}"
     partner_b = _partner(db, mandant_b, nr)
-    db.execute(text("INSERT INTO public.kunden (kunden_nr, name1, business_partner_id) VALUES (:nr, 'Hof B', :pid)"),
-               {"nr": nr, "pid": partner_b})
+    db.execute(text("INSERT INTO public.kunden (kunden_nr, name1, business_partner_id, tenant_id) "
+                    "VALUES (:nr, 'Hof B', :pid, :t)"), {"nr": nr, "pid": partner_b, "t": mandant_b})
     db.execute(text("INSERT INTO public.kunden_geo (kunden_nr, lat, lon, precision) VALUES (:nr, 53.23, 7.45, 'address')"),
                {"nr": nr})
     kunde_b = _kunde(db, mandant_b, nr, partner_b)

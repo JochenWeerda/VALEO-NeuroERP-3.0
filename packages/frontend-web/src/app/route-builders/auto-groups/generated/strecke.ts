@@ -42,6 +42,10 @@ export const entries: AutoGroupRouteEntry[] = [
     "path": "speditionen-fracht-preise"
   },
   {
+    "module": "@/pages/strecke/streckengeschaefte",
+    "path": "streckengeschaefte"
+  },
+  {
     "module": "@/pages/strecke/vorlaeufige-streckengeschaefte",
     "path": "vorlaeufige-streckengeschaefte"
   }

@@ -73693,6 +73693,89 @@
         "title": "FefoSuggestionIn",
         "type": "object"
       },
+      "FestlegenIn": {
+        "description": "Nur uebergebene Felder aendern sich; ``null`` leert ein Feld.",
+        "properties": {
+          "beladestelle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beladestelle"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "entladestelle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entladestelle"
+          },
+          "fracht_soll_eur": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fracht Soll Eur"
+          },
+          "spedition": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Spedition (Lieferanten-Nr.)",
+            "title": "Spedition"
+          },
+          "tour_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tour Id"
+          }
+        },
+        "title": "FestlegenIn",
+        "type": "object"
+      },
       "Festlegung": {
         "properties": {
           "ausfuehrungsmonate": {
@@ -428641,6 +428724,242 @@
         ]
       }
     },
+    "/api/v1/strecke/geschaefte": {
+      "get": {
+        "operationId": "liste_api_v1_strecke_geschaefte_get",
+        "parameters": [
+          {
+            "description": "offen, erwartet, vorlaeufig, endgueltig",
+            "in": "query",
+            "name": "stand",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "offen, erwartet, vorlaeufig, endgueltig",
+              "title": "Stand"
+            }
+          },
+          {
+            "description": "Strecken- oder Belegnummer",
+            "in": "query",
+            "name": "suche",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strecken- oder Belegnummer",
+              "title": "Suche"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nur_negativ",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Nur Negativ",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Streckengeschaefte mit Deckungsbeitrag, Rest und Fracht",
+        "tags": [
+          "Strecke - Streckengeschaefte"
+        ]
+      }
+    },
+    "/api/v1/strecke/geschaefte/zu-beleg/{beleg_id}": {
+      "get": {
+        "operationId": "zu_beleg_api_v1_strecke_geschaefte_zu_beleg__beleg_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "beleg_id",
+            "required": true,
+            "schema": {
+              "title": "Beleg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Strecke(n) eines Belegs der Kette",
+        "tags": [
+          "Strecke - Streckengeschaefte"
+        ]
+      }
+    },
+    "/api/v1/strecke/geschaefte/{akte_id}": {
+      "get": {
+        "operationId": "akte_api_v1_strecke_geschaefte__akte_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "akte_id",
+            "required": true,
+            "schema": {
+              "title": "Akte Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Streckenakte: Belege, Positionen, Kennzahlen",
+        "tags": [
+          "Strecke - Streckengeschaefte"
+        ]
+      }
+    },
+    "/api/v1/strecke/geschaefte/{akte_id}/festlegen": {
+      "post": {
+        "operationId": "festlegen_api_v1_strecke_geschaefte__akte_id__festlegen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "akte_id",
+            "required": true,
+            "schema": {
+              "title": "Akte Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FestlegenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Be-/Entladestelle, Spedition, Tour und Fracht Soll festlegen",
+        "tags": [
+          "Strecke - Streckengeschaefte"
+        ]
+      }
+    },
     "/api/v1/strecke/speditionen/frachttarife": {
       "get": {
         "operationId": "list_frachttarife_api_v1_strecke_speditionen_frachttarife_get",
@@ -437667,7 +437986,7 @@
     },
     "/api/v1/verkauf/kunden": {
       "get": {
-        "description": "Liste aller Kunden",
+        "description": "Kunden des Mandanten",
         "operationId": "list_kunden_api_v1_verkauf_kunden_get",
         "parameters": [
           {
@@ -437732,7 +438051,7 @@
         ]
       },
       "post": {
-        "description": "Neuen Kunden erstellen",
+        "description": "Neuen Kunden im Mandanten anlegen",
         "operationId": "create_kunde_api_v1_verkauf_kunden_post",
         "requestBody": {
           "content": {
@@ -437780,7 +438099,7 @@
     },
     "/api/v1/verkauf/kunden/{kunden_nr}": {
       "delete": {
-        "description": "Kunde löschen (Soft Delete)",
+        "description": "Kunde loeschen (Soft Delete)",
         "operationId": "delete_kunde_api_v1_verkauf_kunden__kunden_nr__delete",
         "parameters": [
           {
@@ -437931,7 +438250,7 @@
     },
     "/api/v1/verkauf/kunden/{kunden_nr}/ansprechpartner": {
       "get": {
-        "description": "Liste aller Ansprechpartner für einen Kunden",
+        "description": "Ansprechpartner eines Kunden",
         "operationId": "list_ansprechpartner_api_v1_verkauf_kunden__kunden_nr__ansprechpartner_get",
         "parameters": [
           {

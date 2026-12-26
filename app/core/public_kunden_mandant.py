@@ -1,5 +1,8 @@
 """Mandantengrenze fuer ``public.kunden`` und Satelliten ohne eigene ``tenant_id``.
 
+Seit CR-01 (26.12.2026) traegt ``public.kunden`` den Mandanten selbst; die Satelliten erreichen ihn ueber die
+Kundennummer und ``public.kunden``. Der folgende Absatz beschreibt den Stand davor.
+
 Die L3-Kompatibilitaetstabellen (``public.kunden``, ``kunden_lookup``,
 ``kunden_crm360``, ``kunden_ansprechpartner``, …) tragen keinen Mandanten.
 Eigentum laeuft ueber ``business_partner_id`` → ``domain_crm.business_partners.tenant_id``
@@ -17,43 +20,14 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-# Alias ``k`` = public.kunden / kunden_lookup-Zeile mit business_partner_id + kunden_nr.
-KUNDE_GEHOERT_MANDANT = """
-(
-  EXISTS (
-    SELECT 1 FROM domain_crm.business_partners bp
-    WHERE k.business_partner_id IS NOT NULL
-      AND bp.partner_id::text = k.business_partner_id::text
-      AND bp.tenant_id = :tid
-  )
-  OR EXISTS (
-    SELECT 1 FROM domain_crm.customers c
-    WHERE c.customer_number = k.kunden_nr
-      AND c.tenant_id::text = :tid
-      AND c.deleted_at IS NULL
-  )
-)
-"""
+# Alias ``k`` = public.kunden / kunden_lookup-Zeile.
+# CR-01 (26.12.2026): ``public.kunden`` traegt den Mandanten selbst (Migration kunden_mandant_20261226, Zeilensicherheit);
+# ``kunden_lookup`` fuehrt ihn mit. Bis dahin lief die Grenze ueber Partner oder Kundennummer - die Kundennummer liess
+# eine fremde Zeile durch, wenn der eigene Mandant zufaellig dieselbe Nummer fuehrte (Abnahme LO-03).
+KUNDE_GEHOERT_MANDANT = "(k.tenant_id = :tid)"
 
-
-# Streng: traegt die Zeile einen Partner, entscheidet allein dessen Mandant; die Kundennummer zaehlt nur ohne Partner.
-# Kundennummern sind je Mandant vergeben - ``KUNDE_GEHOERT_MANDANT`` laesst eine fremde public.kunden-Zeile durch, wenn
-# der eigene Mandant zufaellig dieselbe Nummer fuehrt (Abnahme LO-03, Geokoordinate der Tourstopps, 25.12.2026).
-KUNDE_GEHOERT_MANDANT_STRENG = """
-(
-  (k.business_partner_id IS NOT NULL AND EXISTS (
-    SELECT 1 FROM domain_crm.business_partners bp
-    WHERE bp.partner_id::text = k.business_partner_id::text
-      AND bp.tenant_id = :tid
-  ))
-  OR (k.business_partner_id IS NULL AND EXISTS (
-    SELECT 1 FROM domain_crm.customers c
-    WHERE c.customer_number = k.kunden_nr
-      AND c.tenant_id::text = :tid
-      AND c.deleted_at IS NULL
-  ))
-)
-"""
+# Frueher strenger als ``KUNDE_GEHOERT_MANDANT`` (Partner vor Kundennummer); mit eigenem Mandanten sind beide gleich.
+KUNDE_GEHOERT_MANDANT_STRENG = KUNDE_GEHOERT_MANDANT
 
 
 def public_kunde_im_mandanten(

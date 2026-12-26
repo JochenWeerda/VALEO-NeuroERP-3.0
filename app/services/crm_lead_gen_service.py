@@ -231,11 +231,11 @@ class CrmLeadGenService:
 
         self.db.execute(
             text(
-                "INSERT INTO public.kunden (kunden_nr, name1, plz, ort, land, geloescht, erstellt_am) "
-                "VALUES (:kn, :name, :plz, :ort, 'DE', FALSE, now()) "
+                "INSERT INTO public.kunden (kunden_nr, name1, plz, ort, land, geloescht, erstellt_am, tenant_id) "
+                "VALUES (:kn, :name, :plz, :ort, 'DE', FALSE, now(), :t) "
                 "ON CONFLICT (kunden_nr) DO NOTHING"
             ),
-            {"kn": kn, "name": (row["company"] or kn)[:200], "plz": plz, "ort": ort},
+            {"kn": kn, "name": (row["company"] or kn)[:200], "plz": plz, "ort": ort, "t": self.tenant_id},
         )
         self.db.execute(
             text(

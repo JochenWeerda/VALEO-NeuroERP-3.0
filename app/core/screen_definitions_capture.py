@@ -118,57 +118,6 @@ def _capture_worklist_layout() -> dict[str, Any]:
     }
 
 
-def build_strecke_vorlaeufig_screen_definition() -> dict[str, Any]:
-    """Touren, die noch nicht unterwegs sind. Die Liste filtert der Dienst nach Status nicht;
-    die Spalte Status zeigt, welche Tour vorlaeufig ist."""
-    return {
-        "schemaVersion": 1,
-        "id": "strecke/vorlaeufig",
-        "domain": "logistics",
-        "mode": "list",
-        "title": "Vorläufige Streckengeschäfte",
-        "subtitle": "Touren",
-        "adapter": {"type": "native", "sourceId": "strecke/vorlaeufig", "temporary": False},
-        "dataSources": [
-            {"key": "list", "endpoint": "/api/v1/tours", "pageSize": 100},
-        ],
-        "tables": [
-            {
-                "key": "list",
-                "label": "Vorläufige Streckengeschäfte",
-                "dataSourceKey": "list",
-                "serverPagination": False,
-                "pageSize": 100,
-                "virtualized": True,
-                "rowHeight": 36,
-                "columns": [
-                    {"key": "tour_no", "label": "Strecke-Nr.", "sortable": True, "filterable": True, "width": 140},
-                    {"key": "date", "label": "Datum", "renderKind": "date", "sortable": True, "width": 120},
-                    {"key": "week", "label": "KW", "width": 90},
-                    {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "width": 120},
-                    {"key": "type", "label": "Typ", "width": 120},
-                    {"key": "notes", "label": "Notiz"},
-                ],
-            },
-        ],
-        "noWorkflowReason": "Die Liste zeigt Touren. Der Status haengt an der Tour, nicht an einem eigenen Beleg.",
-        "agentContract": {
-            "businessPurpose": "Vorlaeufige Streckengeschaefte als Touren nach Nummer, Datum und Status suchen.",
-            "examplePrompts": ["Welche Touren sind noch geplant?"],
-            "sensitiveFields": [],
-            "testSelectors": {"screenRoot": "[data-testid='screen-strecke/vorlaeufig']"},
-        },
-        "layout": _capture_worklist_layout(),
-        "performance": {
-            "initialPayloadBudgetKb": 32,
-            "requiresLazyTabs": False,
-            "requiresVirtualTables": True,
-            "lookupMinChars": 2,
-            "bundleGroup": "logistics",
-        },
-    }
-
-
 def build_strecke_disposition_screen_definition() -> dict[str, Any]:
     """Strecken anlegen, loeschen und in der Tourenliste sehen."""
     return {
@@ -495,6 +444,7 @@ def build_strecke_menu_screen_definition() -> dict[str, Any]:
             _nav_tile("disposition", "Strecken-Disposition", "/strecke/disposition"),
             _nav_tile("bestellungen", "Streckenbestellungen", "/einkauf/bestellungen"),
             _nav_tile("we_re", "Geliefert, nicht berechnet", "/fibu/we-re"),
+            _nav_tile("geschaefte", "Streckengeschäfte", "/strecke/streckengeschaefte"),
             _nav_tile("vorlaeufig", "Vorläufige Streckengeschäfte", "/strecke/vorlaeufige-streckengeschaefte"),
             _nav_tile("nawaro", "NaWaRo", "/strecke/nawaro-uebersicht"),
             _nav_tile("qualitaet", "Qualitätsabweichung", "/strecke/qualitaets-abweichung"),

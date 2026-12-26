@@ -294,11 +294,13 @@ def update_customer(
 
     # Adressfelder am kunden-Stamm, Vertriebsfelder am Satellit kunden_crm360.
     if body.street is not None:
-        db.execute(text("UPDATE public.kunden SET strasse = :s, geaendert_am = now() WHERE kunden_nr = :k"),
-                   {"s": body.street, "k": kunden_nr})
+        db.execute(text("UPDATE public.kunden SET strasse = :s, geaendert_am = now() "
+                        "WHERE kunden_nr = :k AND tenant_id = :tid"),
+                   {"s": body.street, "k": kunden_nr, "tid": tenant_id})
     if body.city is not None:
-        db.execute(text("UPDATE public.kunden SET ort = :o, geaendert_am = now() WHERE kunden_nr = :k"),
-                   {"o": body.city, "k": kunden_nr})
+        db.execute(text("UPDATE public.kunden SET ort = :o, geaendert_am = now() "
+                        "WHERE kunden_nr = :k AND tenant_id = :tid"),
+                   {"o": body.city, "k": kunden_nr, "tid": tenant_id})
     # kunden_crm360 ist ein 1:1-Satellit OHNE tenant_id (Konvention: Mandant über
     # business_partner_id am Stamm, nicht am Satelliten).
     db.execute(
@@ -857,7 +859,7 @@ def draft_email(
         except Exception:
             pass
     # Deterministischer Fallback-Entwurf
-    subject = f"Ihre Geschäftsbeziehung mit der Hinrich Folkerts Landhandel GmbH"
+    subject = "Ihre Geschäftsbeziehung mit der Hinrich Folkerts Landhandel GmbH"
     anrede = "Sehr geehrte Damen und Herren,"
     body_txt = (
         f"{anrede}\n\nwir möchten uns für die gute Zusammenarbeit bedanken und stehen Ihnen "

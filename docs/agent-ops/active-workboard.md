@@ -16,6 +16,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser Workboard-Eintrag, Slice und Handoff. Abnahme: Zukunftsdaten, fehlende Zeitzone und fehlerhafte Protokolle werden als ungültige Evidenz gemeldet. Die reale Restore-Probe bleibt ein Betreibertor.
 
 
+
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
 LG-07 (P1): `lager/inventur` liest die Zaehlbelege (`/inventory/counts`), legt eine Inventur je Lager an (Zaehler aus
@@ -34,6 +35,10 @@ PM-08 (P1): Mahlbuchung `POST /produktion/mahlbuchungen` - Rohware (Charge/FIFO)
 Ausbeute zu, Verpackung ab, Schwund, Bewertung, Chargenkette, Storno; Maske `produktion/mahlbuchung`.
 LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrechnung` - Sammelrechnung oder Gutschrift
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
+CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
+gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+KS-14/KS-17 (P1): Streckenakte `domain_logistics.streckengeschaefte` (STR-JJJJ-NNNN ueber die ganze Kette,
+Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `strecke/geschaefte` + `strecke/vorlaeufig`.
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 

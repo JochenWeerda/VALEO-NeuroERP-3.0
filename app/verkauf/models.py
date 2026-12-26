@@ -11,6 +11,8 @@ class Kunde(Base):
     __tablename__ = "kunden"
     
     kunden_nr = Column(String(20), primary_key=True)
+    # CR-01 (26.12.2026): Mandant des Kunden, Migration kunden_mandant_20261226
+    tenant_id = Column(String(64), nullable=False)
     name1 = Column(String(100), nullable=False)
     name2 = Column(String(100))
     name3 = Column(String(100))

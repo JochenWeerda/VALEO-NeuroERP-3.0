@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (850 Masken).
+> Generiert aus `app/core/screen_definitions.py` (851 Masken).
 
 ## Übersicht
 
@@ -789,6 +789,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `start-dashboard` | Start dashboard | workspace | niedrig | — | `GET /api/v1/masks/start-dashboard/agent-contract` |
 | `strecke/disposition` | Strecken-Disposition | logistics | niedrig | — | `GET /api/v1/masks/strecke/disposition/agent-contract` |
 | `strecke/dokumente-drucken` | Strecken-Dokumente drucken | logistics | niedrig | — | `GET /api/v1/masks/strecke/dokumente-drucken/agent-contract` |
+| `strecke/geschaefte` | Streckengeschäfte | logistics | niedrig | — | `GET /api/v1/masks/strecke/geschaefte/agent-contract` |
 | `strecke/menu` | Streckengeschäft | logistics | niedrig | — | `GET /api/v1/masks/strecke/menu/agent-contract` |
 | `strecke/nawaro-ernterklaerung-drucken` | NaWaRo-Ernterklärung drucken | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-ernterklaerung-drucken/agent-contract` |
 | `strecke/nawaro-lieferungen` | NaWaRo-Lieferungen | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-lieferungen/agent-contract` |
@@ -23299,6 +23300,45 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `strecke/geschaefte` — Streckengeschäfte
+
+**Zweck:** Streckengeschaefte mit EK, VK, Deckungsbeitrag, Rest und Fracht Soll/Ist ueberwachen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/strecke/geschaefte/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/strecke/geschaefte/agent-contract` |
+| Readiness | `GET /api/v1/masks/strecke/geschaefte/readiness` |
+| Rollout-Route | `/mask-rollout/strecke__geschaefte/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/strecke/geschaefte`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Strecken haben eine negative Marge?
+- Zeige die Strecke zu Auftrag SO-1001.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `strecke/menu` — Streckengeschäft
 
 **Zweck:** Vom Streckengeschaeft in Disposition, Geschaefte, NaWaRo, Qualitaet und Belegdruck springen.
@@ -23329,7 +23369,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `strecke/vorlaeufig` — Vorläufige Streckengeschäfte
 
-**Zweck:** Vorlaeufige Streckengeschaefte als Touren nach Nummer, Datum und Status suchen.
+**Zweck:** Streckengeschaefte mit EK, VK, Deckungsbeitrag, Rest und Fracht Soll/Ist ueberwachen.
 
 | | |
 |---|---|
@@ -23341,7 +23381,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/tours`
+- `list` → `/api/v1/strecke/geschaefte?stand=offen`
 
 **MCP-Tools (Domäne):**
 
@@ -23355,7 +23395,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche Touren sind noch geplant?
+- Welche Strecken haben eine negative Marge?
+- Zeige die Strecke zu Auftrag SO-1001.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 

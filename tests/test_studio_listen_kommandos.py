@@ -588,7 +588,8 @@ def test_wiedervorlagen_mandantengenau_mit_namen_und_erledigen(engine, client):
     nummer = f"K-{uuid.uuid4().hex[:6]}"
     with engine.begin() as v:
         # Kontakte verweisen auf den Kundenstamm public.kunden (systemweit eindeutige Kundennummer).
-        v.execute(text("INSERT INTO public.kunden (kunden_nr, name1) VALUES (:n, 'Hof Janssen')"), {"n": nummer})
+        v.execute(text("INSERT INTO public.kunden (kunden_nr, name1, tenant_id) VALUES (:n, 'Hof Janssen', :h)"),
+                  {"n": nummer, "h": HAUS_A})
         kontakt = v.execute(text("INSERT INTO public.kunden_kontakte (kunden_nr, kurzinfo, wiedervorlage, tenant_id) "
                                  "VALUES (:n, 'Rueckruf Saatgut', current_date - 1, :h) RETURNING id::text"),
                             {"n": nummer, "h": HAUS_A}).scalar()

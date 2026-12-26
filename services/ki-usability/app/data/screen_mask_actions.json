@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1145,
-    "screens_with_actions": 509,
+    "actions": 1149,
+    "screens_with_actions": 511,
     "domains": 53
   },
   "actions": [
@@ -24812,6 +24812,51 @@
       }
     },
     {
+      "id": "mask:strecke/geschaefte:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/geschaefte)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/geschaefte",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/geschaefte",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/geschaefte:festlegen",
+      "label": "Strecke festlegen",
+      "description": "Strecke festlegen (strecke/geschaefte)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/geschaefte",
+      "intent_phrases": [
+        "Strecke festlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "strecke/geschaefte",
+        "actionKey": "festlegen",
+        "commandEndpoint": "/api/v1/strecke/geschaefte/{entity_id}/festlegen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics:write",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:strecke/speditionen-fracht-preise:export",
       "label": "CSV-Export",
       "description": "CSV-Export (strecke/speditionen-fracht-preise)",
@@ -24830,6 +24875,51 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/vorlaeufig:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/vorlaeufig)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/vorlaeufig",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/vorlaeufig",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/vorlaeufig:festlegen",
+      "label": "Strecke festlegen",
+      "description": "Strecke festlegen (strecke/vorlaeufig)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/vorlaeufig",
+      "intent_phrases": [
+        "Strecke festlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "strecke/vorlaeufig",
+        "actionKey": "festlegen",
+        "commandEndpoint": "/api/v1/strecke/geschaefte/{entity_id}/festlegen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics:write",
+        "dangerLevel": "moderate"
       }
     },
     {
