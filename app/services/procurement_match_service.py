@@ -165,50 +165,64 @@ def match_three_way_value(
     }
 
 
-def calculate_ers_credit(
-    positionen: list[dict],
-    three_way: Optional[dict] = None,
-) -> dict[str, Any]:
-    """Berechnet ERS-Gutschrift aus Überlieferung und Rechnungsüberzahlung (reine Logik)."""
-    lines: list[dict] = []
-    total = Decimal("0")
+def rueckforderung_berechnen(positionen: list[dict], zeilen: list[dict]) -> dict[str, Any]:
+    """Was der Lieferant zu viel berechnet hat - je Rechnungsposition (EK-07, 26.12.2026).
 
-    for pos in positionen:
-        if pos.get("status") != "ueberliefert":
+    Ersetzt die "ERS-Gutschrift" aus dem Abgleich. Sie zaehlte zwei Betraege mit entgegengesetzter Richtung
+    zusammen: die Ueberlieferung (Ware kam und wird bezahlt - der Lieferant bekommt Geld) und die
+    Rechnungsueberzahlung (der Lieferant hat zu viel berechnet - er schuldet Geld). Eine Rueckforderung ist nur das
+    Zweite, kaufmaennisch eine Eingangsgutschrift zur Rechnung (Z2c; ERS = Gutschriftsverfahren ist etwas anderes).
+
+    Je Bestellposition wird die erhaltene Menge den Rechnungspositionen in Belegreihenfolge zugeteilt:
+    - Menge: berechnet ueber die erhaltene Menge hinaus -> Mehrmenge zum Rechnungspreis.
+    - Preis: Positionswert ausserhalb der Toleranz und Rechnungspreis ueber dem Bestellpreis -> Preisdifferenz je
+      Einheit auf die erhaltene Menge.
+    Automatisch nur bei gleicher Einheit, Waehrung und Preiseinheit; sonst ein Hinweis (in der Belegmaske erfassen).
+    """
+    erhalten = {p.get("pos_nr"): Decimal(str(p.get("geliefert") or 0)) for p in positionen}
+    zugeteilt: dict[Any, Decimal] = {}
+    zeilen_aus: list[dict[str, Any]] = []
+    hinweise: list[str] = []
+    for z in zeilen:
+        if z.get("bestellposition") is None or z.get("status") == "nicht_pruefbar" or not z.get("rechnungsposition_id"):
             continue
-        offen = Decimal(str(pos.get("offen") or 0))
-        preis = Decimal(str(pos.get("einzelpreis") or 0))
-        excess = abs(offen) if offen < 0 else Decimal("0")
-        if excess <= 0 or preis <= 0:
+        bezug = f"Rechnung {z['rechnung']}, Position {z['rechnungsposition']}"
+        menge = Decimal(str(z["rechnungsmenge"]))
+        bisher = zugeteilt.get(z["bestellposition"], Decimal("0"))
+        zugeteilt[z["bestellposition"]] = bisher + menge
+        anerkannt = max(Decimal("0"), min(menge, erhalten.get(z["bestellposition"], Decimal("0")) - bisher))
+        mehrmenge = menge - anerkannt
+        preis, bestellpreis = Decimal(str(z["rechnungspreis"])), Decimal(str(z["bestellpreis"]))
+        preisdifferenz = preis - bestellpreis if z.get("abweichung") and preis > bestellpreis else Decimal("0")
+        if mehrmenge <= 0 and (preisdifferenz <= 0 or anerkannt <= 0):
             continue
-        amount = (excess * preis).quantize(Decimal("0.01"))
-        total += amount
-        lines.append({
-            "pos_nr": pos.get("pos_nr"),
-            "artikel_nr": pos.get("artikel_nr"),
-            "typ": "ueberlieferung",
-            "menge": _f(excess),
-            "einzelpreis": _f(preis),
-            "betrag_netto": _f(amount),
+        gleich = (str(z.get("rechnungseinheit") or "").lower() == str(z.get("bestelleinheit") or "").lower()
+                  and str(z.get("rechnungswaehrung") or "EUR").upper() == str(z.get("bestellwaehrung") or "EUR").upper()
+                  and Decimal(str(z.get("rechnungspreiseinheit") or 1)) == Decimal(str(z.get("bestellpreiseinheit") or 1)))
+        if not gleich:
+            hinweise.append(f"{bezug}: Einheit, Währung oder Preiseinheit weichen ab - Rückforderung in der "
+                            "Eingangsgutschrift selbst erfassen.")
+            continue
+        if mehrmenge > 0 and preisdifferenz > 0:
+            hinweise.append(f"{bezug}: Menge und Preis weichen zugleich ab - Rückforderung in der Eingangsgutschrift "
+                            "selbst erfassen.")
+            continue
+        pe = Decimal(str(z.get("rechnungspreiseinheit") or 1))
+        rabatt = Decimal(str(z.get("rechnungsrabatt") or 0))
+        art, gmenge, gpreis = ("menge", mehrmenge, preis) if mehrmenge > 0 else ("preis", anerkannt, preisdifferenz)
+        betrag = (gmenge * gpreis / pe * (1 - rabatt / 100)).quantize(Decimal("0.01"))
+        einheit = z.get("rechnungseinheit") or ""
+        zeilen_aus.append({
+            "art": art, "rechnung_id": z["rechnung_id"], "rechnung": z["rechnung"],
+            "rechnungsposition_id": z["rechnungsposition_id"], "rechnungsposition": z["rechnungsposition"],
+            "bestellposition": z["bestellposition"], "menge": _f(gmenge), "einheit": einheit or None,
+            "preis": _f(gpreis), "betrag_netto": _f(betrag),
+            "text": (f"{_menge(gmenge)} {einheit} mehr berechnet als erhalten".replace("  ", " ")
+                     if art == "menge" else f"Preis {_menge(preis)} statt {_menge(bestellpreis)}"),
         })
-
-    if three_way and three_way.get("abweichung") and three_way.get("status") == "wertabweichung":
-        diff = Decimal(str(three_way.get("differenz") or 0))
-        if diff > 0:
-            total += diff
-            lines.append({
-                "typ": "rechnungsueberzahlung",
-                "betrag_netto": _f(diff),
-                "bezug": three_way.get("bezug"),
-                "fakturiert": three_way.get("fakturiert"),
-            })
-
-    return {
-        "betrag_netto": _f(total),
-        "positionen": lines,
-        "berechtigt": total > 0,
-        "anzahl_zeilen": len(lines),
-    }
+    gesamt = sum((Decimal(str(z["betrag_netto"])) for z in zeilen_aus), Decimal("0"))
+    return {"betrag_netto": _f(gesamt), "positionen": zeilen_aus, "hinweise": hinweise,
+            "berechtigt": gesamt > 0, "anzahl_zeilen": len(zeilen_aus)}
 
 
 class ProcurementMatchService:
@@ -491,6 +505,9 @@ class ProcurementMatchService:
                 FROM origins GROUP BY invoice_item HAVING count(*) = 1
             )
             SELECT h.id AS rechnung_id, h.doc_number AS rechnung, i.line_number AS rechnungsposition,
+                   i.id AS rechnungsposition_id, i.unit_price AS rechnungspreis,
+                   i.price_unit_quantity AS rechnungspreiseinheit, i.discount_percent AS rechnungsrabatt,
+                   p.unit_price AS bestellpreis, p.price_unit_quantity AS bestellpreiseinheit,
                    p.line_number AS bestellposition, p.quantity AS bestellmenge, p.line_total_net AS bestellwert,
                    i.quantity AS rechnungsmenge, i.line_total_net AS rechnungswert,
                    p.unit AS bestelleinheit, i.unit AS rechnungseinheit, b.currency AS bestellwaehrung,
@@ -508,7 +525,12 @@ class ProcurementMatchService:
         for row in rows:
             value = self._positionswert(row)
             values.append({**value, "rechnung": row["rechnung"], "rechnungsposition": row["rechnungsposition"],
-                           "bestellposition": row["bestellposition"]})
+                           "bestellposition": row["bestellposition"],
+                           # Grundlage der Rueckforderung (nicht in der Antwort - das Antwortmodell kennt sie nicht)
+                           **{k: (str(row[k]) if k.endswith("_id") and row[k] is not None else row[k]) for k in (
+                               "rechnung_id", "rechnungsposition_id", "rechnungsmenge", "rechnungseinheit",
+                               "rechnungspreis", "rechnungspreiseinheit", "rechnungsrabatt", "rechnungswaehrung",
+                               "bestelleinheit", "bestellpreis", "bestellpreiseinheit", "bestellwaehrung")}})
         seen = {str(row["rechnung_id"]) for row in rows}
         values.extend({"rechnung": invoice["rechnungsnummer"], "status": "nicht_pruefbar", "abweichung": False,
                        "grund": "Rechnung ohne Positionen im Belegfluss (E-Rechnungs-Eingang) - Kopfwert geprueft"}
@@ -561,6 +583,11 @@ class ProcurementMatchService:
             elif zeile["abweichung"]:
                 ausnahmen.append({"schwere": "blocker", "code": "rechnungspositionswert_abweichung",
                                   "text": f"{bezug}: Wertabweichung {zeile['abweichung_pct']} %."})
+        rueckforderung = rueckforderung_berechnen(positionen, positionswerte)
+        if wert_match["abweichung"] and any(r.get("quelle") != "docflow" for r in rechnungen):
+            rueckforderung["hinweise"].append(
+                "Rechnung aus dem E-Rechnungs-Eingang ohne Positionen im Belegfluss: erst als Eingangsrechnung "
+                "erfassen, dann die Rückforderung je Position.")
         po_netto = Decimal(str(base.get("netto_summe") or 0))
         # Rechnungsstufe: gelieferter Wert vs. fakturiert (PO-Mengenabweichung bleibt in base.summary).
         drei_wege_ok = bool(rechnungen) and not wert_match["abweichung"] and all(
@@ -586,11 +613,8 @@ class ProcurementMatchService:
                 "hat_ausnahme": len(ausnahmen) > 0,
             },
             "follow_ups": self.list_follow_ups(base["bestellnummer"]),
-            "ers_preview": calculate_ers_credit(positionen, {
-                **wert_match,
-                "drei_wege_abgeglichen": drei_wege_ok,
-            }),
-            "ers_credits": self.list_ers_credits(base["bestellnummer"]),
+            "rueckforderung": rueckforderung,
+            "rueckforderungen": self.rueckforderungen(base["bestellung_id"]),
         }
 
     def list_follow_ups(self, bestellnummer: str, limit: int = 50) -> list[dict]:
@@ -655,134 +679,96 @@ class ProcurementMatchService:
         self.db.commit()
         return _follow_up_row(inserted)
 
-    def list_ers_credits(self, bestellnummer: str, limit: int = 20) -> list[dict]:
-        rows = self.db.execute(
-            text(
-                "SELECT id, gutschrift_nummer, betrag_netto, grund, ausnahme_code, status, "
-                "positionen_json, created_at, created_by "
-                "FROM domain_einkauf.procurement_ers_credits "
-                "WHERE tenant_id = :t AND bestellnummer = :po "
-                "ORDER BY created_at DESC LIMIT :lim"
-            ),
-            {"t": self.tenant_id, "po": bestellnummer, "lim": max(1, min(limit, 100))},
-        ).mappings().all()
-        out = []
-        for r in rows:
-            pos_json = r["positionen_json"]
-            if isinstance(pos_json, str):
-                try:
-                    pos_json = json.loads(pos_json)
-                except json.JSONDecodeError:
-                    pos_json = []
-            out.append({
-                "id": str(r["id"]),
-                "gutschrift_nummer": r["gutschrift_nummer"],
-                "betrag_netto": _f(r["betrag_netto"]),
-                "grund": r["grund"],
-                "ausnahme_code": r["ausnahme_code"],
-                "status": r["status"],
-                "positionen": pos_json or [],
-                "created_at": r["created_at"].isoformat() if r["created_at"] else None,
-                "created_by": r["created_by"],
-            })
-        return out
+    def rueckforderungen(self, bestellung_id: str) -> list[dict]:
+        """Eingangsgutschriften zu den Rechnungen dieser Bestellung (Docflow ist fuehrend)."""
+        zeilen = self.db.execute(text("""
+            SELECT DISTINCT g.id, g.doc_number, g.status, g.total_net, g.created_at, g.created_by,
+                   r.doc_number AS rechnung
+            FROM domain_docflow.document_links k
+            JOIN domain_docflow.document_headers r ON r.tenant_id = k.tenant_id AND r.id = k.to_header_id
+                 AND r.doc_type = 'purchase_invoice'
+            JOIN domain_docflow.document_links l ON l.tenant_id = r.tenant_id AND l.from_header_id = r.id
+                 AND l.relation_type = 'purchase_invoice_to_credit_memo'
+            JOIN domain_docflow.document_headers g ON g.tenant_id = l.tenant_id AND g.id = l.to_header_id
+                 AND g.deleted_at IS NULL
+            WHERE k.tenant_id = :t AND (k.from_header_id = :po OR k.from_header_id IN (
+                SELECT to_header_id FROM domain_docflow.document_links
+                WHERE tenant_id = :t AND from_header_id = :po AND relation_type = 'order_to_receipt'))
+              AND k.relation_type IN ('order_to_purchase_invoice', 'receipt_to_purchase_invoice')
+            ORDER BY g.created_at, g.id
+        """), {"t": self.tenant_id, "po": bestellung_id}).mappings().all()
+        return [{"id": str(z["id"]), "belegnummer": z["doc_number"], "status": z["status"],
+                 "betrag_netto": _f(z["total_net"]), "rechnung": z["rechnung"], "erstellt_von": z["created_by"],
+                 "erstellt_am": z["created_at"].isoformat() if z["created_at"] else None} for z in zeilen]
 
-    def preview_ers(self, bestellung: str) -> dict[str, Any]:
-        match = self.match_three_way(bestellung)
-        if not match.get("found"):
-            return match
-        preview = match.get("ers_preview") or calculate_ers_credit(
-            match.get("positionen") or [],
-            match.get("three_way"),
-        )
-        return {**match, "ers_preview": preview}
+    def rueckforderung_erfassen(self, *, bestellnummer: str, grund: str, akteur: str) -> dict:
+        """Rueckforderung als ungebuchte Eingangsgutschrift je Rechnung (Docflow ``purchase_credit_memo``).
 
-    def create_ers_credit(
-        self,
-        *,
-        bestellnummer: str,
-        grund: Optional[str] = None,
-        created_by: Optional[str] = None,
-    ) -> dict:
-        # EK-07 26.12.2026: je Bestellung nur ein Erzeuger zugleich - sonst vergaeben zwei Klicks dieselbe Nummer
-        # und schrieben dieselbe Abweichung zweimal gut.
+        Umwandlung aus der Eingangsrechnung (Bezug und Steuer der Rechnungsposition bleiben), bei Preisdifferenz mit
+        korrigiertem Preis - alles in einer Transaktion. Gebucht wird wie jede Eingangsgutschrift ueber den Beleg
+        (``buche_einkaufsgutschrift``). Ein zweiter Aufruf legt nichts doppelt an: besteht zur Rechnung schon eine
+        offene Gutschrift ueber denselben Betrag, kommt sie zurueck; ueber einen anderen Betrag -> Konflikt.
+        """
+        from hashlib import sha256
+
+        from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+        from app.core.exceptions import ConflictError
+        from app.services.docflow_service import DocflowService
+
         self.db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
-                        {"k": f"ers-gutschrift|{self.tenant_id}|{bestellnummer}"})
+                        {"k": f"rueckforderung|{self.tenant_id}|{bestellnummer}"})
         match = self.match_three_way(bestellnummer)
         if not match.get("found"):
             raise ValueError(match.get("detail") or "Bestellung nicht gefunden.")
-
-        preview = calculate_ers_credit(match.get("positionen") or [], match.get("three_way"))
-        if not preview["berechtigt"]:
-            raise ValueError("Keine ERS-Gutschrift berechtigt (keine Überlieferung/Rechnungsüberzahlung).")
-
-        # Dieselbe Abweichung ist schon gutgeschrieben (Entwurf oder weiter): dieselbe Gutschrift zurueckgeben,
-        # keine zweite. Eine stornierte Gutschrift zaehlt nicht.
-        pos_json = json.dumps(preview["positionen"], ensure_ascii=False)
-        vorhanden = self.db.execute(
-            text(
-                "SELECT id FROM domain_einkauf.procurement_ers_credits "
-                "WHERE tenant_id = :t AND bestellnummer = :po AND status NOT IN ('storniert', 'cancelled') "
-                "AND betrag_netto = :betrag AND positionen_json = CAST(:pos AS JSONB) ORDER BY created_at LIMIT 1"
-            ),
-            {"t": self.tenant_id, "po": bestellnummer, "betrag": preview["betrag_netto"], "pos": pos_json},
-        ).scalar()
-        if vorhanden:
-            self.db.commit()  # nichts geschrieben - gibt nur die Sperre frei
-            treffer = [g for g in self.list_ers_credits(bestellnummer, limit=100) if g["id"] == str(vorhanden)]
-            if treffer:
-                return {**treffer[0], "bereits_erfasst": True}
-
-        reason = (grund or "").strip()
-        if not reason:
-            codes = [a.get("code") for a in (match.get("ausnahmen") or []) if a.get("code")]
-            reason = f"ERS aus Match-Ausnahme ({', '.join(codes) or 'Abweichung'})"
-
-        ausnahme_code = None
-        for a in match.get("ausnahmen") or []:
-            if a.get("code"):
-                ausnahme_code = a["code"]
-                break
-
-        row = self.db.execute(
-            text(
-                "SELECT count(*) AS c FROM domain_einkauf.procurement_ers_credits "
-                "WHERE tenant_id = :t AND bestellnummer = :po"
-            ),
-            {"t": self.tenant_id, "po": bestellnummer},
-        ).mappings().first()
-        count = int((row or {}).get("c") or 0)
-
-        entry_id = str(uuid.uuid4())
-        gs_nr = f"ERS-{bestellnummer}-{count + 1:03d}"
-
-        self.db.execute(
-            text(
-                "INSERT INTO domain_einkauf.procurement_ers_credits "
-                "(id, tenant_id, bestellnummer, gutschrift_nummer, betrag_netto, grund, "
-                "ausnahme_code, status, positionen_json, created_by) "
-                "VALUES (:id, :t, :po, :nr, :betrag, :grund, :code, 'entwurf', CAST(:pos AS JSONB), :by)"
-            ),
-            {
-                "id": entry_id,
-                "t": self.tenant_id,
-                "po": bestellnummer,
-                "nr": gs_nr,
-                "betrag": preview["betrag_netto"],
-                "grund": reason,
-                "code": ausnahme_code,
-                "pos": pos_json,
-                "by": created_by,
-            },
-        )
+        vorschau = match["rueckforderung"]
+        if not vorschau["berechtigt"]:
+            raise ValueError("Keine Rückforderung: keine Rechnungsposition über erhaltener Menge oder Bestellpreis."
+                             + (" " + " ".join(vorschau["hinweise"]) if vorschau["hinweise"] else ""))
+        je_rechnung: dict[str, list[dict]] = {}
+        for zeile in vorschau["positionen"]:
+            je_rechnung.setdefault(zeile["rechnung_id"], []).append(zeile)
+        offen = {g["rechnung"]: g for g in match["rueckforderungen"] if g["status"] not in ("cancelled", "reversed")}
+        svc = DocflowService(self.db, self.tenant_id, akteur=akteur)
+        belege, bereits = [], True
+        for rechnung_id, zeilen in je_rechnung.items():
+            nummer = zeilen[0]["rechnung"]
+            betrag = sum((Decimal(str(z["betrag_netto"])) for z in zeilen), Decimal("0"))
+            if nummer in offen:
+                if Decimal(str(offen[nummer]["betrag_netto"])) != betrag:
+                    raise ConflictError(f"Zur Rechnung {nummer} besteht schon die Eingangsgutschrift "
+                                        f"{offen[nummer]['belegnummer']} über einen anderen Betrag - dort prüfen.")
+                belege.append(offen[nummer])
+                continue
+            bereits = False
+            # Jede fruehere Gutschrift zur Rechnung (auch geloeschte Entwuerfe) aendert den Schluessel - sonst lieferte
+            # die Umwandlung den alten Beleg aus ihrem Wiederholungsspeicher zurueck.
+            frueher = self.db.execute(text(
+                "SELECT count(*) FROM domain_docflow.document_links WHERE tenant_id = :t AND from_header_id = :r "
+                "AND relation_type = 'purchase_invoice_to_credit_memo'"), {"t": self.tenant_id, "r": rechnung_id}).scalar()
+            schluessel = "rf-" + sha256(f"{self.tenant_id}|{rechnung_id}|{frueher}|".encode()
+                                        + json.dumps(zeilen, sort_keys=True, default=str).encode()).hexdigest()[:48]
+            ergebnis = svc.convert(rechnung_id, DocflowConvertRequest(
+                target_doc_type="purchase_credit_memo", idempotency_key=schluessel, created_by=akteur,
+                quantities_by_source_item_id={z["rechnungsposition_id"]: z["menge"] for z in zeilen}), commit=False)
+            ziel = str(ergebnis["target_doc_id"])
+            herkunft = self.db.execute(text(
+                "SELECT from_item_id::text AS quelle, to_item_id::text AS ziel FROM domain_docflow.document_links "
+                "WHERE tenant_id = :t AND from_header_id = :r AND to_header_id = :g "
+                "AND relation_type = 'purchase_invoice_to_credit_memo'"),
+                {"t": self.tenant_id, "r": rechnung_id, "g": ziel}).mappings().all()
+            ziel_position = {z["quelle"]: z["ziel"] for z in herkunft}
+            for z in zeilen:
+                if z["art"] == "preis":
+                    svc.position_korrigieren(ziel, ziel_position[z["rechnungsposition_id"]],
+                                             unit_price=Decimal(str(z["preis"])), grund=f"Rückforderung: {z['text']}",
+                                             korrigiert_von=akteur, commit=False)
+            svc._protokolliere("rueckforderung", ziel, {"bestellung": bestellnummer, "rechnung": nummer,
+                                                        "grund": grund.strip(), "positionen": zeilen})
+            stand = self.db.execute(text("SELECT status, total_net FROM domain_docflow.document_headers "
+                                         "WHERE tenant_id = :t AND id = :id"), {"t": self.tenant_id, "id": ziel}).one()
+            belege.append({"id": ziel, "belegnummer": ergebnis["payload"]["target_doc_number"], "status": stand[0],
+                           "betrag_netto": _f(stand[1]), "rechnung": nummer})
         self.db.commit()
-        # Die eben geschriebene Gutschrift ueber ihre Kennung - "die neueste" ist bei gleicher Zeit nicht eindeutig.
-        items = [g for g in self.list_ers_credits(bestellnummer, limit=100) if g["id"] == entry_id]
-        return items[0] if items else {
-            "id": entry_id,
-            "gutschrift_nummer": gs_nr,
-            "betrag_netto": preview["betrag_netto"],
-            "grund": reason,
-            "status": "entwurf",
-            "positionen": preview["positionen"],
-        }
+        return {"bestellnummer": bestellnummer, "betrag_netto": vorschau["betrag_netto"],
+                "positionen": vorschau["positionen"], "hinweise": vorschau["hinweise"], "belege": belege,
+                "bereits_erfasst": bereits}

@@ -197,6 +197,8 @@ prozesse:
       - tests/test_bestell_leser_docflow.py::test_ordrsp_und_rechnungspruefung_lesen_die_docflow_belege
       - tests/test_drei_wege_abgleich_docflow.py::test_abgleich_nimmt_die_toleranz_des_lieferanten
       - tests/test_drei_wege_abgleich_docflow.py::test_lieferantenliste_liest_den_partnerstamm_des_mandanten
+      - tests/test_drei_wege_abgleich_docflow.py::test_rueckforderung_wird_eingangsgutschrift_zur_rechnung
+      - tests/test_procurement_rueckforderung.py
     status: teilweise
     befund: >-
       Der Abgleich rechnet gegen PostgreSQL aus den DocFlow-Belegen: Menge je Position aus der Umwandlung
@@ -230,12 +232,16 @@ prozesse:
       Lieferanten, sonst Menge 2 %, Wert 1 %; eine Eingabe im Abgleich gewinnt. Gespeichert wird die tatsaechlich
       angewandte Toleranz samt Quelle (eingabe/lieferant/standard). Dabei behoben: crm/lieferanten-liste las eine
       nie angelegte Tabelle ohne Mandantenfilter und war immer leer - sie liest jetzt den Partnerstamm des Mandanten.
-    luecken:
-      - text: >-
-          ERS-Gutschrift aus dem Abgleich ist ein Entwurf in procurement_ers_credits, kein Beleg; Ziel Z2
-          (docs/specs/finanz/z2-referenzanalyse-we-re.md): Gutschriftsverfahren als Docflow-Eingangsrechnung am
-          Wareneingang, gebucht ueber buche_eingangsrechnung
-        prio: P2
+      Rueckforderung 26.12.2026 (ersetzt die ERS-Gutschrift aus dem Abgleich): diese addierte Ueberlieferung (Ware kam,
+      der Lieferant bekommt Geld) und Rechnungsueberzahlung (der Lieferant schuldet Geld) zu einer "Gutschrift" ohne
+      Beleg und ohne Maske. Jetzt: je Rechnungsposition Mehrmenge (berechnet ueber erhaltener Menge) oder
+      Preisdifferenz (ausserhalb der Toleranz, ueber Bestellpreis); Aktion "Rueckforderung als Eingangsgutschrift
+      erfassen" in einkauf/wareneingangsabgleich legt je Rechnung eine Docflow-Eingangsgutschrift aus der Rechnung an
+      (Bezug, Steuer und Lieferant der Rechnung; bei Preisdifferenz korrigierter Preis; Grund und Urheber im
+      Belegprotokoll; ungebucht, Buchung ueber den Beleg). Zweiter Klick: dieselbe Gutschrift; anderer Betrag: Konflikt.
+      Abweichende Einheit, Waehrung oder Preiseinheit, Menge und Preis zugleich und Postfach-Rechnungen: Hinweis statt
+      Automatik. Die Pruefdetails zeigen Rueckforderung und vorhandene Eingangsgutschriften.
+    luecken: []
   - id: EK-08
     name: Auftragsbestaetigung des Lieferanten (AB/ORDRSP) gegen die Bestellung abgleichen
     l3: Bestellung, Reiter ANFRAGE/ANGEBOT/AUFTRAG (Auftragsbestaetigung des Lieferanten)

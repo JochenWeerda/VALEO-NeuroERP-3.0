@@ -15247,7 +15247,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `einkauf/wareneingangsabgleich` — Wareneingangsabgleich
 
-**Zweck:** Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.
+**Zweck:** Prüfdetails zu Mengen und Wert lesen, Abgleichergebnis speichern und zu viel Berechnetes als Eingangsgutschrift zurückfordern.
 
 | | |
 |---|---|

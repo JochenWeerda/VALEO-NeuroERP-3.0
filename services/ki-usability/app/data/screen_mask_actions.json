@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1155,
+    "actions": 1156,
     "screens_with_actions": 517,
     "domains": 53
   },
@@ -13613,6 +13613,32 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/wareneingangsabgleich:rueckforderung_erfassen",
+      "label": "Rückforderung als Eingangsgutschrift erfassen",
+      "description": "Rückforderung als Eingangsgutschrift erfassen (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Rückforderung als Eingangsgutschrift erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "rueckforderung_erfassen",
+        "commandEndpoint": "/api/v1/procurement/match/orders/{entity_id}/rueckforderung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.drei_wege_abgleich.schreiben",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

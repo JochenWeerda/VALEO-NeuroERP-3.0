@@ -36,6 +36,10 @@ Gutschrift), Pruefstandtest; Altweg `/einkauf/ers` entfernt (Z2c-Ratsche: nur no
 EK-07 Toleranz je Lieferant (26.12.2026, Claude): Satellit `domain_einkauf.lieferanten_abgleichstoleranzen` (RLS),
 `PUT/GET /procurement/match/suppliers/{id}/tolerance`, Zeilenaktion in `crm/lieferanten-liste`; Abgleich ohne Eingabe
 = Vorgabe des Lieferanten, sonst 2 %/1 %. `/crm/suppliers` liest jetzt den Partnerstamm des Mandanten (war stets leer).
+EK-07 Rueckforderung (26.12.2026, Claude): ERS-Gutschrift aus dem Abgleich entfernt (addierte Ueberlieferung und
+Ueberzahlung gegenlaeufig, kein Beleg); `POST /procurement/match/orders/{id}/rueckforderung` legt je Rechnung eine
+Docflow-`purchase_credit_memo` aus der Rechnung an (Mehrmenge/Preisdifferenz je Position). `procurement_ers_credits`
+ohne Leser/Schreiber - Drop mit der Folgemigration (zusammen mit `ers_invoices`/`ers_suppliers`).
 
 EK-07 Positionswert (26.12.2026, Claude): Rechnungs- gegen Bestellposition auch ueber Einheit (Masse/Volumen,
 feste Faktoren) und Waehrung (EZB-Kurs des Rechnungsdatums); sonst "nicht pruefbar" mit Grund.

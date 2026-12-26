@@ -68490,304 +68490,6 @@
         "title": "ErrechnungImportOut",
         "type": "object"
       },
-      "ErsCreditIn": {
-        "properties": {
-          "bestellnummer": {
-            "minLength": 1,
-            "title": "Bestellnummer",
-            "type": "string"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "grund": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Grund"
-          }
-        },
-        "required": [
-          "bestellnummer"
-        ],
-        "title": "ErsCreditIn",
-        "type": "object"
-      },
-      "ErsCreditListOut": {
-        "description": "``GET /procurement/match/ers``",
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ErsCreditOut"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "title": "ErsCreditListOut",
-        "type": "object"
-      },
-      "ErsCreditOut": {
-        "description": "Persistierte ERS-Gutschrift.",
-        "properties": {
-          "ausnahme_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ausnahme Code"
-          },
-          "bereits_erfasst": {
-            "default": false,
-            "title": "Bereits Erfasst",
-            "type": "boolean"
-          },
-          "betrag_netto": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Betrag Netto"
-          },
-          "created_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created At"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "grund": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Grund"
-          },
-          "gutschrift_nummer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gutschrift Nummer"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
-          },
-          "positionen": {
-            "items": {
-              "$ref": "#/components/schemas/ErsPreviewLineOut"
-            },
-            "title": "Positionen",
-            "type": "array"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          }
-        },
-        "title": "ErsCreditOut",
-        "type": "object"
-      },
-      "ErsPreviewLineOut": {
-        "description": "Zeile der ERS-Gutschriftvorschau.\n\nZwei Auspraegungen: ``ueberlieferung`` (mit Position/Menge/Preis) und\n``rechnungsueberzahlung`` (mit Bezug/Fakturiert).",
-        "properties": {
-          "artikel_nr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Artikel Nr"
-          },
-          "betrag_netto": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Betrag Netto"
-          },
-          "bezug": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bezug"
-          },
-          "einzelpreis": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Einzelpreis"
-          },
-          "fakturiert": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fakturiert"
-          },
-          "menge": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Menge"
-          },
-          "pos_nr": {
-            "anyOf": [
-              {},
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pos Nr"
-          },
-          "typ": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "ueberlieferung | rechnungsueberzahlung",
-            "title": "Typ"
-          }
-        },
-        "title": "ErsPreviewLineOut",
-        "type": "object"
-      },
-      "ErsPreviewOut": {
-        "description": "Berechnete ERS-Gutschrift (rein rechnerisch, nicht persistiert).",
-        "properties": {
-          "anzahl_zeilen": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Anzahl Zeilen"
-          },
-          "berechtigt": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Berechtigt"
-          },
-          "betrag_netto": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Betrag Netto"
-          },
-          "positionen": {
-            "items": {
-              "$ref": "#/components/schemas/ErsPreviewLineOut"
-            },
-            "title": "Positionen",
-            "type": "array"
-          }
-        },
-        "title": "ErsPreviewOut",
-        "type": "object"
-      },
       "EscalateRequest": {
         "properties": {
           "escalate_to": {
@@ -159088,6 +158790,355 @@
         "title": "RoundingMode",
         "type": "string"
       },
+      "RueckforderungBelegOut": {
+        "description": "Eingangsgutschrift (Docflow ``purchase_credit_memo``) zu einer Rechnung der Bestellung.",
+        "properties": {
+          "belegnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegnummer"
+          },
+          "betrag_netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag Netto"
+          },
+          "erstellt_am": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstellt Am"
+          },
+          "erstellt_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstellt Von"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "rechnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnung"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "RueckforderungBelegOut",
+        "type": "object"
+      },
+      "RueckforderungIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "RueckforderungIn",
+        "type": "object"
+      },
+      "RueckforderungOut": {
+        "description": "``POST /procurement/match/orders/{id}/rueckforderung``",
+        "properties": {
+          "belege": {
+            "items": {
+              "$ref": "#/components/schemas/RueckforderungBelegOut"
+            },
+            "title": "Belege",
+            "type": "array"
+          },
+          "bereits_erfasst": {
+            "default": false,
+            "title": "Bereits Erfasst",
+            "type": "boolean"
+          },
+          "bestellnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellnummer"
+          },
+          "betrag_netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag Netto"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/RueckforderungZeileOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "title": "RueckforderungOut",
+        "type": "object"
+      },
+      "RueckforderungVorschauOut": {
+        "description": "Was der Lieferant zu viel berechnet hat (rechnerisch, noch kein Beleg).",
+        "properties": {
+          "anzahl_zeilen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anzahl Zeilen"
+          },
+          "berechtigt": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berechtigt"
+          },
+          "betrag_netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag Netto"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/RueckforderungZeileOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          }
+        },
+        "title": "RueckforderungVorschauOut",
+        "type": "object"
+      },
+      "RueckforderungZeileOut": {
+        "description": "Rechnungsposition, die ueber erhaltener Menge oder Bestellpreis berechnet ist (EK-07, 26.12.2026).",
+        "properties": {
+          "art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "menge | preis",
+            "title": "Art"
+          },
+          "bestellposition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellposition"
+          },
+          "betrag_netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag Netto"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "preis": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rechnungspreis (Menge) bzw. Preisdifferenz (Preis)",
+            "title": "Preis"
+          },
+          "rechnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnung"
+          },
+          "rechnung_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnung Id"
+          },
+          "rechnungsposition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnungsposition"
+          },
+          "rechnungsposition_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnungsposition Id"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "RueckforderungZeileOut",
+        "type": "object"
+      },
       "RueckgabePositionIn": {
         "additionalProperties": false,
         "properties": {
@@ -178019,7 +178070,7 @@
         "type": "object"
       },
       "ThreeWayMatchOut": {
-        "description": "``GET /procurement/match/three-way`` und ``.../match/ers/preview``.\n\nErweitert den Basis-Match um Rechnungsstufe, Folgeaktionen und ERS.",
+        "description": "``GET /procurement/match/three-way``.\n\nErweitert den Basis-Match um Rechnungsstufe, Folgeaktionen und Rueckforderung.",
         "properties": {
           "ausnahmen": {
             "items": {
@@ -178062,23 +178113,6 @@
             ],
             "description": "Begruendung im Nichttrefferfall",
             "title": "Detail"
-          },
-          "ers_credits": {
-            "items": {
-              "$ref": "#/components/schemas/ErsCreditOut"
-            },
-            "title": "Ers Credits",
-            "type": "array"
-          },
-          "ers_preview": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ErsPreviewOut"
-              },
-              {
-                "type": "null"
-              }
-            ]
           },
           "follow_ups": {
             "items": {
@@ -178141,6 +178175,23 @@
               "$ref": "#/components/schemas/InvoiceOut"
             },
             "title": "Rechnungen",
+            "type": "array"
+          },
+          "rueckforderung": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RueckforderungVorschauOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rueckforderungen": {
+            "items": {
+              "$ref": "#/components/schemas/RueckforderungBelegOut"
+            },
+            "title": "Rueckforderungen",
             "type": "array"
           },
           "status": {
@@ -409663,157 +409714,6 @@
         ]
       }
     },
-    "/api/v1/procurement/match/ers": {
-      "get": {
-        "operationId": "list_ers_credits_api_v1_procurement_match_ers_get",
-        "parameters": [
-          {
-            "description": "Bestellnummer",
-            "in": "query",
-            "name": "bestellung",
-            "required": true,
-            "schema": {
-              "description": "Bestellnummer",
-              "title": "Bestellung",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErsCreditListOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Erfasste ERS-Gutschriften je Bestellung",
-        "tags": [
-          "procurement",
-          "einkauf",
-          "procurement",
-          "einkauf"
-        ]
-      },
-      "post": {
-        "operationId": "create_ers_credit_api_v1_procurement_match_ers_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ErsCreditIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErsCreditOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "ERS-Gutschrift aus Match-Abweichung erzeugen",
-        "tags": [
-          "procurement",
-          "einkauf",
-          "procurement",
-          "einkauf"
-        ]
-      }
-    },
-    "/api/v1/procurement/match/ers/preview": {
-      "get": {
-        "operationId": "preview_ers_api_v1_procurement_match_ers_preview_get",
-        "parameters": [
-          {
-            "description": "Bestellnummer",
-            "in": "query",
-            "name": "bestellung",
-            "required": true,
-            "schema": {
-              "description": "Bestellnummer",
-              "title": "Bestellung",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ThreeWayMatchOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "ERS-Gutschrift-Vorschau je Bestellung",
-        "tags": [
-          "procurement",
-          "einkauf",
-          "procurement",
-          "einkauf"
-        ]
-      }
-    },
     "/api/v1/procurement/match/follow-up": {
       "get": {
         "operationId": "list_follow_ups_api_v1_procurement_match_follow_up_get",
@@ -410083,6 +409983,67 @@
           }
         ],
         "summary": "Prüfdetails zur Bestellung",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      }
+    },
+    "/api/v1/procurement/match/orders/{entity_id}/rueckforderung": {
+      "post": {
+        "description": "EK-07 26.12.2026: ersetzt ``/match/ers`` (ERS-Gutschrift aus dem Abgleich, ohne Maske, ohne Beleg).",
+        "operationId": "record_order_claim_api_v1_procurement_match_orders__entity_id__rueckforderung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RueckforderungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RueckforderungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rueckforderung an den Lieferanten als Eingangsgutschrift erfassen (ungebucht)",
         "tags": [
           "procurement",
           "einkauf",

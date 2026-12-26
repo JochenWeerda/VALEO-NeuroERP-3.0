@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1155
+    actions: 1156
     screens_with_actions: 517
     domains: 53
 mcp_write_tools:
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 620
-  mask_mutations_considered: 555
+  mask_actions_considered: 621
+  mask_mutations_considered: 556
   by_coverage:
-    blocked_human_only: 225
+    blocked_human_only: 226
     blocked_unreleased: 285
     local_ui: 65
     mapped: 38
@@ -3785,6 +3785,17 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:einkauf/wareneingangsabgleich:rueckforderung_erfassen
+  mask: einkauf/wareneingangsabgleich
+  domain: einkauf
+  action_key: rueckforderung_erfassen
+  label: Rückforderung als Eingangsgutschrift erfassen
+  command_endpoint: /api/v1/procurement/match/orders/{entity_id}/rueckforderung
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:einkauf/warengruppen:bearbeiten
   mask: einkauf/warengruppen
   domain: einkauf
@@ -6498,5 +6509,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 225; blocked_no_endpoint 0; local_ui 65; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 226; blocked_no_endpoint 0; local_ui 65; FIN-CLOSE
   blocked_adr_076.'

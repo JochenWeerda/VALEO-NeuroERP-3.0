@@ -103,21 +103,8 @@ def test_teillieferung_rechnung_und_preisabweichung(e):
     assert abweichung["three_way"]["status"] == "wertabweichung"
     assert abweichung["three_way"]["differenz"] == 12.0 and abweichung["summary"]["drei_wege_abgeglichen"] is False
     assert [a for a in abweichung["ausnahmen"] if a.get("code") == "rechnungswert_abweichung"][0]["schwere"] == "blocker"
-    assert abweichung["ers_preview"]["berechtigt"] is True and abweichung["ers_preview"]["betrag_netto"] == 12.0
-
-    # EK-07 26.12.2026: die ERS-Gutschrift landet in der Datenbank - und ein zweiter Klick schreibt nicht doppelt gut.
-    gutschrift = abgleich.create_ers_credit(bestellnummer=nummer, created_by="einkauf-1")
-    assert (gutschrift["gutschrift_nummer"], gutschrift["betrag_netto"], gutschrift["status"]) == (
-        f"ERS-{nummer}-001", 12.0, "entwurf")
-    assert "rechnungswert_abweichung" in gutschrift["grund"] and gutschrift["created_by"] == "einkauf-1"
-    nochmal = abgleich.create_ers_credit(bestellnummer=nummer, created_by="einkauf-2")
-    assert (nochmal["id"], nochmal["bereits_erfasst"]) == (gutschrift["id"], True)
-    assert [g["gutschrift_nummer"] for g in abgleich.list_ers_credits(nummer)] == [f"ERS-{nummer}-001"]
-    # Nach Storno der Gutschrift darf dieselbe Abweichung neu gutgeschrieben werden - mit der naechsten Nummer.
-    e["db"].execute(sa.text("UPDATE domain_einkauf.procurement_ers_credits SET status = 'storniert' WHERE id = :id"),
-                    {"id": gutschrift["id"]})
-    neu = abgleich.create_ers_credit(bestellnummer=nummer, created_by="einkauf-1")
-    assert neu["gutschrift_nummer"] == f"ERS-{nummer}-002" and not neu.get("bereits_erfasst")
+    # Nur der Kopf ist veraendert, die Positionen stimmen: keine Rueckforderung je Position.
+    assert abweichung["rueckforderung"]["berechtigt"] is False
 
 
 def test_stornierter_wareneingang_und_fremder_mandant(e):
@@ -194,9 +181,11 @@ def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):
     assert list_orders(50, 1, db, tenant)["items"] == []
 
     definition = build_einkauf_wareneingangsabgleich_screen_definition()
-    view, save = definition["tables"][0]["rowActions"]
+    view, save, forderung = definition["tables"][0]["rowActions"]
     assert view["readView"]["endpoint"] == "/api/v1/procurement/match/orders/{entity_id}/review"
     assert save["commandEndpoint"] == "/api/v1/procurement/match/orders/{entity_id}/record"
+    assert forderung["commandEndpoint"] == "/api/v1/procurement/match/orders/{entity_id}/rueckforderung"
+    assert [f["key"] for f in forderung["inputFields"]] == ["grund"] and forderung["requiresConfirmation"] is True
     review = review_order_match(row["id"], db, tenant)
     (position,) = [entry for entry in review if entry.art == "Bestellposition"]
     assert (position.bestellt, position.geliefert, position.offen, position.einheit) == (10, 6, 4, "dt")
@@ -328,3 +317,81 @@ def test_lieferantenliste_liest_den_partnerstamm_des_mandanten(e):
     assert liste(tenant, search="Aurich")["total"] == 1 and liste(tenant, search="Leer")["total"] == 0
     assert liste(tenant, is_active=False)["total"] == 0
     assert liste("fremder-mandant")["items"] == []
+
+
+def test_rueckforderung_wird_eingangsgutschrift_zur_rechnung(e):
+    """EK-07 26.12.2026: statt ERS-Gutschrift (Ueberlieferung + Ueberzahlung, gegenlaeufig addiert, ohne Beleg) ein
+    Eingangsgutschrift-Entwurf zur Rechnung - je Position Mehrmenge oder Preisdifferenz, kein Doppel, Konflikt."""
+    from decimal import Decimal
+
+    from fastapi import HTTPException, Request
+    from pydantic import ValidationError
+
+    from app.api.v1.endpoints.procurement_match import RueckforderungIn, record_order_claim, review_order_match
+    from app.services.procurement_match_service import ProcurementMatchService
+
+    db, tenant = e["db"], e["t"]
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    svc = _svc(e)
+
+    def rechnung_zu(menge_rechnung=None, preis_rechnung=None):
+        order, nummer, item = _bestellung(e)
+        receipt = _wandle(e, order, "goods_receipt", {item: 6})
+        invoice = _wandle(e, receipt, "purchase_invoice")
+        (position,) = svc.fetch_items(invoice)
+        if menge_rechnung is not None or preis_rechnung is not None:
+            svc.position_korrigieren(invoice, str(position["id"]), grund="laut Lieferantenrechnung",
+                                     quantity=None if menge_rechnung is None else Decimal(menge_rechnung),
+                                     unit_price=None if preis_rechnung is None else Decimal(preis_rechnung))
+        return order, nummer, invoice
+
+    # Menge: 8 dt berechnet, 6 dt erhalten -> 2 dt zu 30 EUR = 60 EUR zurueck.
+    order, nummer, invoice = rechnung_zu(menge_rechnung="8")
+    vorschau = ProcurementMatchService(db, tenant).match_three_way(nummer)["rueckforderung"]
+    assert (vorschau["betrag_netto"], [z["art"] for z in vorschau["positionen"]]) == (60.0, ["menge"])
+    assert [(r.netto, r.hinweis) for r in review_order_match(str(order), db, tenant) if r.art == "Rückforderung"] == [
+        (60.0, "2 dt mehr berechnet als erhalten")]
+    with pytest.raises(ValidationError):
+        RueckforderungIn(grund="kurz")
+    erfasst = record_order_claim(str(order), RueckforderungIn(grund="2 dt nicht geliefert"), request, db, tenant)
+    (beleg,) = erfasst["belege"]
+    kopf = db.execute(sa.text("SELECT doc_type, total_net, supplier_id, status FROM domain_docflow.document_headers "
+                              "WHERE id = :id"), {"id": beleg["id"]}).one()
+    assert (kopf[0], float(kopf[1]), kopf[2]) == ("purchase_credit_memo", 60.0, "L-1")
+    assert (erfasst["betrag_netto"], erfasst["bereits_erfasst"], beleg["status"]) == (60.0, False, kopf[3])
+    assert kopf[3] != "posted" and "noch nicht gebucht" in erfasst["summary"]
+    (gpos,) = svc.fetch_items(beleg["id"])
+    assert (float(gpos["quantity"]), float(gpos["unit_price"]), gpos["unit"]) == (2.0, 30.0, "dt")
+    assert db.execute(sa.text("SELECT count(*) FROM domain_docflow.document_links WHERE from_header_id = :r "
+                              "AND to_header_id = :g AND relation_type = 'purchase_invoice_to_credit_memo'"),
+                      {"r": invoice, "g": beleg["id"]}).scalar() == 1
+    protokoll = [p for p in svc.fetch_command_log(beleg["id"]) if p["command"] == "rueckforderung"]
+    assert protokoll and protokoll[0]["payload"]["grund"] == "2 dt nicht geliefert"
+    assert protokoll[0]["actor"] == "einkauf-token"
+    (gutschrift_zeile,) = [r for r in review_order_match(str(order), db, tenant) if r.art == "Eingangsgutschrift"]
+    assert (gutschrift_zeile.bezug, gutschrift_zeile.netto) == (beleg["belegnummer"], 60.0)
+    assert gutschrift_zeile.hinweis.startswith(f"zu {_nummer(e, invoice)}, ")
+
+    nochmal = record_order_claim(str(order), RueckforderungIn(grund="zweiter Klick"), request, db, tenant)
+    assert (nochmal["bereits_erfasst"], [b["id"] for b in nochmal["belege"]]) == (True, [beleg["id"]])
+    assert "besteht bereits" in nochmal["summary"]
+
+    # Gutschrift mit anderem Betrag zur Rechnung -> Konflikt statt einer zweiten.
+    svc.position_korrigieren(beleg["id"], str(gpos["id"]), quantity=Decimal("1"), grund="nur 1 dt anerkannt")
+    with pytest.raises(HTTPException) as konflikt:
+        record_order_claim(str(order), RueckforderungIn(grund="erneut erfassen"), request, db, tenant)
+    assert konflikt.value.status_code == 409
+
+    # Preis: 33 statt 30 EUR auf 6 dt -> Preisdifferenz 3 EUR je dt = 18 EUR.
+    order2, nummer2, invoice2 = rechnung_zu(preis_rechnung="33")
+    preis = record_order_claim(str(order2), RueckforderungIn(grund="Preis laut Kontrakt 30"), request, db, tenant)
+    (pzeile,) = preis["positionen"]
+    assert (pzeile["art"], pzeile["menge"], pzeile["preis"], preis["betrag_netto"]) == ("preis", 6.0, 3.0, 18.0)
+    (ppos,) = svc.fetch_items(preis["belege"][0]["id"])
+    assert (float(ppos["quantity"]), float(ppos["unit_price"]), float(ppos["line_total_net"])) == (6.0, 3.0, 18.0)
+
+    # Ohne Abweichung keine Rueckforderung.
+    order3, _, _ = rechnung_zu()
+    with pytest.raises(HTTPException) as nichts:
+        record_order_claim(str(order3), RueckforderungIn(grund="ohne Grundlage"), request, db, tenant)
+    assert nichts.value.status_code == 422

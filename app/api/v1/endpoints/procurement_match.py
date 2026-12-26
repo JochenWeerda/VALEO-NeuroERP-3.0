@@ -18,8 +18,6 @@ from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.api.v1.schemas.procurement_match_schemas import (
     AutoMatchOut,
-    ErsCreditListOut,
-    ErsCreditOut,
     FollowUpListOut,
     FollowUpOut,
     MatchOut,
@@ -27,6 +25,7 @@ from app.api.v1.schemas.procurement_match_schemas import (
     MatchResultListOut,
     MatchReviewRow,
     OrderPickerListOut,
+    RueckforderungOut,
     RechnungspruefungOut,
     ThreeWayMatchOut,
     WareneingangOut,
@@ -48,10 +47,8 @@ class FollowUpIn(BaseModel):
     created_by: Optional[str] = None
 
 
-class ErsCreditIn(BaseModel):
-    bestellnummer: str = Field(..., min_length=1)
-    grund: Optional[str] = None
-    created_by: Optional[str] = None
+class RueckforderungIn(BaseModel):
+    grund: str = Field(..., min_length=5, max_length=500)
 
 
 @router.get("/match/orders", response_model=OrderPickerListOut, summary="Bestellungen mit Match-Übersicht (Picker)")
@@ -122,7 +119,20 @@ def review_order_match(
     rows.extend(MatchReviewRow(art="Abweichung", bezug=_SCHWERE.get(str(item.get("schwere")), "Hinweis"),
                                hinweis=item.get("text"))
                 for item in result["ausnahmen"])
+    # EK-07 26.12.2026: was zurueckzufordern ist und welche Eingangsgutschriften es zur Bestellung schon gibt.
+    forderung = result.get("rueckforderung") or {}
+    rows.extend(MatchReviewRow(art="Rückforderung", bezug=f"{z['rechnung']} / {z['rechnungsposition']}",
+                               netto=z["betrag_netto"], hinweis=z["text"])
+                for z in forderung.get("positionen") or [])
+    rows.extend(MatchReviewRow(art="Rückforderung", bezug="Hinweis", hinweis=h) for h in forderung.get("hinweise") or [])
+    rows.extend(MatchReviewRow(art="Eingangsgutschrift", bezug=g["belegnummer"], netto=g["betrag_netto"],
+                               hinweis=f"zu {g['rechnung']}, {_GUTSCHRIFT_STATUS.get(g['status'], g['status'])}")
+                for g in result.get("rueckforderungen") or [])
     return rows
+
+
+_GUTSCHRIFT_STATUS = {"draft": "Entwurf", "open": "freigegeben", "posted": "gebucht", "cancelled": "storniert",
+                      "reversed": "storniert"}
 
 
 @router.get("/match/follow-up", response_model=FollowUpListOut, summary="Folgeaktionen je Bestellung (append-only)")
@@ -157,26 +167,6 @@ def create_follow_up(
     except Exception as exc:
         db.rollback()
         raise HTTPException(status_code=503, detail=f"Folgeaktion konnte nicht gespeichert werden: {exc}") from exc
-
-
-@router.get("/match/ers/preview", response_model=ThreeWayMatchOut, summary="ERS-Gutschrift-Vorschau je Bestellung")
-def preview_ers(
-    bestellung: str = Query(..., description="Bestellnummer"),
-    db: Session = Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-) -> dict[str, Any]:
-    return ProcurementMatchService(db, tenant_id).preview_ers(bestellung)
-
-
-@router.get("/match/ers", response_model=ErsCreditListOut, summary="Erfasste ERS-Gutschriften je Bestellung")
-def list_ers_credits(
-    bestellung: str = Query(..., description="Bestellnummer"),
-    db: Session = Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-) -> dict[str, Any]:
-    return {
-        "items": ProcurementMatchService(db, tenant_id).list_ers_credits(bestellung),
-    }
 
 
 class MatchToleranceIn(BaseModel):
@@ -428,27 +418,35 @@ def list_match_results(
     return {"items": [dict(r) for r in rows]}
 
 
-@router.post("/match/ers", response_model=ErsCreditOut, summary="ERS-Gutschrift aus Match-Abweichung erzeugen", status_code=201, dependencies=SCHREIBEN["EINKAUF"])
-def create_ers_credit(
-    body: ErsCreditIn,
+@router.post("/match/orders/{entity_id}/rueckforderung", response_model=RueckforderungOut, status_code=201,
+             summary="Rueckforderung an den Lieferanten als Eingangsgutschrift erfassen (ungebucht)",
+             dependencies=SCHREIBEN["EINKAUF"])
+def record_order_claim(
+    entity_id: str,
+    body: RueckforderungIn,
     request: Request,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
-    service = ProcurementMatchService(db, tenant_id)
+    """EK-07 26.12.2026: ersetzt ``/match/ers`` (ERS-Gutschrift aus dem Abgleich, ohne Maske, ohne Beleg)."""
+    from app.core.exceptions import ConflictError, DomainError, EntityNotFoundError
+
     try:
-        return service.create_ers_credit(
-            bestellnummer=body.bestellnummer,
-            grund=body.grund,
-            created_by=gepruefter_akteur_aus_request(request),
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except Exception as exc:
+        ergebnis = ProcurementMatchService(db, tenant_id).rueckforderung_erfassen(
+            bestellnummer=entity_id, grund=body.grund, akteur=gepruefter_akteur_aus_request(request))
+    except ConflictError as exc:
         db.rollback()
-        # Keine Ausnahmetexte nach aussen (SQL, Tabellennamen); der Grund steht im Serverprotokoll.
-        logger.exception("ERS-Gutschrift fuer %s fehlgeschlagen", body.bestellnummer)
-        raise HTTPException(status_code=503, detail="ERS-Gutschrift konnte nicht erzeugt werden.") from exc
+        raise HTTPException(409, str(exc)) from exc
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(404, str(exc)) from exc
+    except (ValueError, DomainError) as exc:
+        db.rollback()
+        raise HTTPException(422, str(exc)) from exc
+    nummern = ", ".join(b["belegnummer"] for b in ergebnis["belege"])
+    ergebnis["summary"] = (f"Eingangsgutschrift {nummern} besteht bereits" if ergebnis["bereits_erfasst"]
+                           else f"Eingangsgutschrift {nummern} erfasst (noch nicht gebucht)")
+    return ergebnis
 
 
 # ---------------------------------------------------------------------------

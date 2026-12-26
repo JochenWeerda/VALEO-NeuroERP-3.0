@@ -446,6 +446,7 @@
   "mask:einkauf/supplier:sperren",
   "mask:einkauf/wareneingangsabgleich:abgleich_speichern",
   "mask:einkauf/wareneingangsabgleich:pruefdetails",
+  "mask:einkauf/wareneingangsabgleich:rueckforderung_erfassen",
   "mask:einkauf/warengruppen:bearbeiten",
   "mask:einkauf/warengruppen:deaktivieren",
   "mask:einkauf/warengruppen:neu",

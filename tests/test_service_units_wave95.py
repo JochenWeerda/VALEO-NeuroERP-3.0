@@ -8,7 +8,7 @@ from decimal import Decimal
 
 
 # ---------------------------------------------------------------------------
-# procurement_match_service — match_position, match_three_way_value, calculate_ers_credit
+# procurement_match_service — match_position, match_three_way_value (Rueckforderung: test_procurement_rueckforderung)
 # ---------------------------------------------------------------------------
 
 @pytest.mark.unit
@@ -57,15 +57,6 @@ def test_match_three_way_value_wertabweichung() -> None:
     result = match_three_way_value(Decimal("1000"), Decimal("900"), toleranz_pct=Decimal("1"))
     assert result["abweichung"] is True
     assert result["differenz"] == pytest.approx(-100.0)
-
-
-@pytest.mark.unit
-def test_calculate_ers_credit_abgeglichen_not_berechtigt() -> None:
-    from app.services.procurement_match_service import calculate_ers_credit
-    positionen = [{"menge": Decimal("10"), "einheitspreis": Decimal("200"), "mwst_satz": Decimal("7")}]
-    three_way = {"status": "abgeglichen", "abweichung": False}
-    result = calculate_ers_credit(positionen, three_way)
-    assert result["berechtigt"] is False
 
 
 # ---------------------------------------------------------------------------

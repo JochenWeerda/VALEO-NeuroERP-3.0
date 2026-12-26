@@ -5039,7 +5039,7 @@
       "version": "1.0.0"
     },
     "einkauf/wareneingangsabgleich": {
-      "definition_hash": "2451ced2794cabea2fd2195304e359453e6dc11b7f96b8000472f3e33c1ff90e",
+      "definition_hash": "aa6872a4fc5a0fa43e37dc6e275266412ac197d9804aa0f85befc91fb92c4e78",
       "gates_passed": [
         "A",
         "B",
