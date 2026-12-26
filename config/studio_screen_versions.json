@@ -8069,11 +8069,10 @@
       "version": "1.0.0"
     },
     "setup/firma": {
-      "definition_hash": "38a19a2278a9cdec642243e6b787837c3f378c40dc7ede1b7dc139f05b08e21b",
+      "definition_hash": "5c3c576c1a127a6296f49176f61a57bb179a8d4d2b7917447da33ef6c41a12e1",
       "gates_passed": [
         "A",
         "B",
-        "C",
         "E"
       ],
       "studio_draft_clean": true,
