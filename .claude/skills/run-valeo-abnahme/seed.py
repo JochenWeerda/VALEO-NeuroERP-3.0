@@ -26,10 +26,28 @@ engine = sa.create_engine(url, poolclass=sa.pool.NullPool, connect_args={"applic
 from app.services.mengeneinheiten_grund import richte_grundeinheiten_ein  # noqa: E402
 from stammsaetze import lege_kunden_an, lege_lieferanten_an  # noqa: E402
 
+
+def steuer_einrichten(db) -> None:
+    """SKR03-Steuerschluessel und Saetze; Saatgut zum ermaessigten Satz (7 %, Anlage 2 UStG).
+
+    Ohne Schluessel am Artikel meldete die Steuerfindung 'Steuerklasse unbekannt' und die Abnahmerechnungen
+    zeigten 0 % (VK-05-Abnahme 26.12.2026). Laeuft auch fuer einen schon angelegten Mandanten.
+    """
+    from app.finance.steuerschluessel import richte_skr03_ein
+
+    richte_skr03_ein(db, T)
+    db.execute(sa.text(
+        "UPDATE domain_inventory.articles SET steuerschluessel_verkauf = '2', steuerschluessel_einkauf = '8' "
+        "WHERE tenant_id = :t AND article_number = :nr AND (steuerschluessel_verkauf IS NULL "
+        "OR steuerschluessel_einkauf IS NULL)"), {"t": T, "nr": NR})
+    db.commit()
+
+
 with Session(engine) as db:
     if db.execute(sa.text("SELECT 1 FROM domain_shared.tenants WHERE id = :t"), {"t": T}).first():
         kunde = db.execute(sa.text("SELECT id FROM domain_crm.customers WHERE tenant_id = :t LIMIT 1"),
                            {"t": T}).scalar()
+        steuer_einrichten(db)
         print(json.dumps({"mandant": T, "kunde": str(kunde) if kunde else None, "artikel": NR,
                           "partie": "P-42", "neu": False}))
         sys.exit(0)
@@ -58,4 +76,5 @@ with Session(engine) as db:
         "aussaatstaerke) VALUES (:id, :t, :nr, 'Hybridgerste', 'Abnahmesorte', 'Gerste', true, 150)"),
         {"id": str(uuid.uuid4()), "t": T, "nr": NR})
     db.commit()
+    steuer_einrichten(db)
     print(json.dumps({"mandant": T, "kunde": kunde, "artikel": NR, "partie": "P-42", "neu": True}))
