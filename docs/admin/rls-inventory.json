@@ -3,12 +3,12 @@
  "summary": {
   "tables": 854,
   "by_class": {
-   "A": 785,
+   "A": 794,
    "B": 22,
-   "C": 17,
+   "C": 8,
    "D": 30
   },
-  "rls_enabled": 753,
+  "rls_enabled": 762,
   "tenant_types": {
    "character varying": 334,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 138,
+   "character varying(64)": 147,
    "character varying(80)": 24,
    "text": 123,
    "uuid": 4
@@ -6790,80 +6790,59 @@
   },
   {
    "table": "public.kunden_adressen",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_aggregates",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_allgemein_erweitert",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_ansprechpartner",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_crm360",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_external_refs",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_geo",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_kaeufer_audit",
@@ -6891,14 +6870,11 @@
   },
   {
    "table": "public.kunden_milchvieh_profil",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.kunden_produktgruppen_bezug",
@@ -6910,14 +6886,11 @@
   },
   {
    "table": "public.kunden_zahlung",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.kunden"
-   ]
+   "policies": 4
   },
   {
    "table": "public.mcp_tool_executions",

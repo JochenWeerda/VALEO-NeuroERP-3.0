@@ -27380,6 +27380,11 @@
   "public.kunden": {
    "regeln": [
     [
+     "eindeutig",
+     "uq_kunden_kunden_nr_tenant",
+     "UNIQUE (kunden_nr, tenant_id)"
+    ],
+    [
      "fremdschluessel",
      "fk_kunden_tenant_id",
      "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
@@ -27419,6 +27424,10 @@
     [
      "kunden_pkey",
      "CREATE UNIQUE INDEX kunden_pkey ON public.kunden USING btree (kunden_nr)"
+    ],
+    [
+     "uq_kunden_kunden_nr_tenant",
+     "CREATE UNIQUE INDEX uq_kunden_kunden_nr_tenant ON public.kunden USING btree (kunden_nr, tenant_id)"
     ]
    ]
   },
@@ -27450,8 +27459,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_adressen_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_adressen_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27469,6 +27478,10 @@
      "CREATE INDEX idx_kunden_adressen_plz_ort ON public.kunden_adressen USING btree (plz, ort)"
     ],
     [
+     "ix_kunden_adressen_tenant",
+     "CREATE INDEX ix_kunden_adressen_tenant ON public.kunden_adressen USING btree (tenant_id, kunden_nr)"
+    ],
+    [
      "kunden_adressen_pkey",
      "CREATE UNIQUE INDEX kunden_adressen_pkey ON public.kunden_adressen USING btree (id)"
     ]
@@ -27478,8 +27491,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_aggregates_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_aggregates_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27488,6 +27501,10 @@
     ]
    ],
    "indizes": [
+    [
+     "ix_kunden_aggregates_tenant",
+     "CREATE INDEX ix_kunden_aggregates_tenant ON public.kunden_aggregates USING btree (tenant_id, kunden_nr)"
+    ],
     [
      "kunden_aggregates_pkey",
      "CREATE UNIQUE INDEX kunden_aggregates_pkey ON public.kunden_aggregates USING btree (kunden_nr)"
@@ -27498,8 +27515,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_allgemein_erweitert_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_allgemein_erweitert_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27508,6 +27525,10 @@
     ]
    ],
    "indizes": [
+    [
+     "ix_kunden_allgemein_erweitert_tenant",
+     "CREATE INDEX ix_kunden_allgemein_erweitert_tenant ON public.kunden_allgemein_erweitert USING btree (tenant_id, kunden_nr)"
+    ],
     [
      "kunden_allgemein_erweitert_pkey",
      "CREATE UNIQUE INDEX kunden_allgemein_erweitert_pkey ON public.kunden_allgemein_erweitert USING btree (kunden_nr)"
@@ -27518,8 +27539,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_ansprechpartner_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_ansprechpartner_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27533,6 +27554,10 @@
      "CREATE INDEX ix_kunden_ansprechpartner_kunden_nr ON public.kunden_ansprechpartner USING btree (kunden_nr)"
     ],
     [
+     "ix_kunden_ansprechpartner_tenant",
+     "CREATE INDEX ix_kunden_ansprechpartner_tenant ON public.kunden_ansprechpartner USING btree (tenant_id, kunden_nr)"
+    ],
+    [
      "kunden_ansprechpartner_pkey",
      "CREATE UNIQUE INDEX kunden_ansprechpartner_pkey ON public.kunden_ansprechpartner USING btree (id)"
     ]
@@ -27542,8 +27567,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_crm360_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_crm360_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27552,6 +27577,10 @@
     ]
    ],
    "indizes": [
+    [
+     "ix_kunden_crm360_tenant",
+     "CREATE INDEX ix_kunden_crm360_tenant ON public.kunden_crm360 USING btree (tenant_id, kunden_nr)"
+    ],
     [
      "kunden_crm360_pkey",
      "CREATE UNIQUE INDEX kunden_crm360_pkey ON public.kunden_crm360 USING btree (kunden_nr)"
@@ -27567,8 +27596,8 @@
     ],
     [
      "fremdschluessel",
-     "kunden_external_refs_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_external_refs_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27580,6 +27609,10 @@
     [
      "idx_kunden_external_refs_lookup",
      "CREATE INDEX idx_kunden_external_refs_lookup ON public.kunden_external_refs USING btree (ref_typ, ref_wert)"
+    ],
+    [
+     "ix_kunden_external_refs_tenant",
+     "CREATE INDEX ix_kunden_external_refs_tenant ON public.kunden_external_refs USING btree (tenant_id, kunden_nr)"
     ],
     [
      "kunden_external_refs_pkey",
@@ -27595,8 +27628,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_geo_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_geo_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27608,6 +27641,10 @@
     [
      "idx_kunden_geo_coords",
      "CREATE INDEX idx_kunden_geo_coords ON public.kunden_geo USING btree (lat, lon) WHERE (lat IS NOT NULL)"
+    ],
+    [
+     "ix_kunden_geo_tenant",
+     "CREATE INDEX ix_kunden_geo_tenant ON public.kunden_geo USING btree (tenant_id, kunden_nr)"
     ],
     [
      "kunden_geo_pkey",
@@ -27690,8 +27727,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_milchvieh_profil_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_milchvieh_profil_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27703,6 +27740,10 @@
     [
      "idx_kunden_milchvieh_hygiene",
      "CREATE INDEX idx_kunden_milchvieh_hygiene ON public.kunden_milchvieh_profil USING btree (hygiene_bedarf, zellzahl_tsd_ml DESC)"
+    ],
+    [
+     "ix_kunden_milchvieh_profil_tenant",
+     "CREATE INDEX ix_kunden_milchvieh_profil_tenant ON public.kunden_milchvieh_profil USING btree (tenant_id, kunden_nr)"
     ],
     [
      "kunden_milchvieh_profil_pkey",
@@ -27747,8 +27788,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "kunden_zahlung_kunden_nr_fkey",
-     "FOREIGN KEY (kunden_nr) REFERENCES kunden(kunden_nr) ON DELETE CASCADE"
+     "fk_kunden_zahlung_kunden_nr_tenant",
+     "FOREIGN KEY (kunden_nr, tenant_id) REFERENCES kunden(kunden_nr, tenant_id) ON DELETE CASCADE"
     ],
     [
      "primaerschluessel",
@@ -27757,6 +27798,10 @@
     ]
    ],
    "indizes": [
+    [
+     "ix_kunden_zahlung_tenant",
+     "CREATE INDEX ix_kunden_zahlung_tenant ON public.kunden_zahlung USING btree (tenant_id, kunden_nr)"
+    ],
     [
      "kunden_zahlung_pkey",
      "CREATE UNIQUE INDEX kunden_zahlung_pkey ON public.kunden_zahlung USING btree (kunden_nr)"

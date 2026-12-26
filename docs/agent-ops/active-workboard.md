@@ -11,13 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-STEUERSATZ-OHNE-SCHLUESSEL-20261226 — zur CI-Abnahme, Claude (M4)
+## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
 
-- `DocflowService._schluessel_aus_zuordnung`: ein mitgegebener Satz ohne Steuerschluessel ueberging die freigegebene
-  Zuordnung (per API angelegte Positionen behielten 0 %; eine ig. Lieferung mit 19 % ging still durch). Jetzt schlaegt
-  die Zuordnung auch dann den Schluessel vor; 0 % gilt als leer (Satz aus dem Schluessel), ein anderer Satz wird gegen den
-  Schluessel geprueft (Widerspruch = Fehler). Test in `tests/test_steuerzuordnungen.py`.
-
+- Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
+  Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
+  Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
+- `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
 ## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
 
 - **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
@@ -96,6 +95,13 @@ Zweitwiegung je Zeile (`app/core/hofliste_offene_wiegungen.py`: Tara/Brutto, Net
 gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstandwechsel am Mischfutterauftrag ueber
 `wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`). EK-05 (P1):
 Sammelrechnung aus mehreren Wareneingaengen belegt; Drei-Wege-Abgleich zaehlte sie doppelt (behoben).
+
+## M4-STEUERSATZ-OHNE-SCHLUESSEL-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `DocflowService._schluessel_aus_zuordnung`: ein mitgegebener Satz ohne Steuerschluessel ueberging die freigegebene
+  Zuordnung (per API angelegte Positionen behielten 0 %; eine ig. Lieferung mit 19 % ging still durch). Jetzt schlaegt
+  die Zuordnung auch dann den Schluessel vor; 0 % gilt als leer (Satz aus dem Schluessel), ein anderer Satz wird gegen den
+  Schluessel geprueft (Widerspruch = Fehler). Test in `tests/test_steuerzuordnungen.py`.
 
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
