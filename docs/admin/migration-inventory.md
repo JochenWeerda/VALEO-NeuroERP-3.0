@@ -380,6 +380,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `kunden_kontakte_20260603` | Kunden-Kontakte für das Kunden-Cockpit (Kontakthistorie + Wiedervorlage). |
 | `kunden_lookup_adressen_20260602` | Phase 2D Schritt 3: kunden_lookup liest Adresse aus kunden_adressen. |
 | `kunden_lookup_view_20260602` | kunden_lookup View für schnelle Kundenauswahl (Phase 2D, Decomposition). |
+| `kunden_mandant_20261226` | public.kunden bekommt einen eigenen Mandanten (M4 CR-01, 26.12.2026). |
 | `kunden_milchvieh_profil_20260602` | Milchvieh-Profil je Kunde (Herde/Leistung/Zellzahl) — Agrar-Anreicherung. |
 | `kunden_produktgruppen_bezug_20260603` | Ist-Bezug je Betrieb × Produktgruppe (rollierend 12 M) — Durchdringungs-CRM. |
 | `kunden_unterlagen_20261224` | Unterlagen in der Kundenakte (M4 CRM-Paritaet "Unterlagen ablegen, ansehen und entfernen", 24.12.2026). |

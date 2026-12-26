@@ -27293,6 +27293,11 @@
    "regeln": [
     [
      "fremdschluessel",
+     "fk_kunden_tenant_id",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "fremdschluessel",
      "kunden_bonus_rechnungsempfaenger_id_fkey",
      "FOREIGN KEY (bonus_rechnungsempfaenger_id) REFERENCES kunden(kunden_nr)"
     ],
@@ -27318,6 +27323,10 @@
     [
      "idx_kunden_plz_ort",
      "CREATE INDEX idx_kunden_plz_ort ON public.kunden USING btree (plz, ort)"
+    ],
+    [
+     "ix_kunden_tenant",
+     "CREATE INDEX ix_kunden_tenant ON public.kunden USING btree (tenant_id, kunden_nr)"
     ],
     [
      "kunden_pkey",

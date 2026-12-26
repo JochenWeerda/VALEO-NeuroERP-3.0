@@ -437667,7 +437667,7 @@
     },
     "/api/v1/verkauf/kunden": {
       "get": {
-        "description": "Liste aller Kunden",
+        "description": "Kunden des Mandanten",
         "operationId": "list_kunden_api_v1_verkauf_kunden_get",
         "parameters": [
           {
@@ -437732,7 +437732,7 @@
         ]
       },
       "post": {
-        "description": "Neuen Kunden erstellen",
+        "description": "Neuen Kunden im Mandanten anlegen",
         "operationId": "create_kunde_api_v1_verkauf_kunden_post",
         "requestBody": {
           "content": {
@@ -437780,7 +437780,7 @@
     },
     "/api/v1/verkauf/kunden/{kunden_nr}": {
       "delete": {
-        "description": "Kunde löschen (Soft Delete)",
+        "description": "Kunde loeschen (Soft Delete)",
         "operationId": "delete_kunde_api_v1_verkauf_kunden__kunden_nr__delete",
         "parameters": [
           {
@@ -437931,7 +437931,7 @@
     },
     "/api/v1/verkauf/kunden/{kunden_nr}/ansprechpartner": {
       "get": {
-        "description": "Liste aller Ansprechpartner für einen Kunden",
+        "description": "Ansprechpartner eines Kunden",
         "operationId": "list_ansprechpartner_api_v1_verkauf_kunden__kunden_nr__ansprechpartner_get",
         "parameters": [
           {

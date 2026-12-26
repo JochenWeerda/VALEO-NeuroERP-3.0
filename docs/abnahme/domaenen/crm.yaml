@@ -56,6 +56,7 @@ prozesse:
       - tests/test_m4_cr_p0_mandantenleck.py::test_lookup_zeigt_nur_eigenen_mandanten
       - tests/test_m4_cr_p0_mandantenleck.py::test_kim_liste_und_fremder_kunde_404
       - tests/test_m4_cr_p0_mandantenleck.py::test_kim_update_und_kontakt_fremder_mandant_404
+      - tests/test_m4_cr_p0_mandantenleck.py::test_verkauf_kundenstamm_ist_an_den_mandanten_gebunden
     status: teilweise
     befund: >-
       Anlage und Pflege sind gegen PostgreSQL belegt: Debitor-Anlage landet im fuehrenden Stamm und oeffnet in der
@@ -69,9 +70,8 @@ prozesse:
       /crm/kunden/{id} loest sich zu /crm/kunden/ auf (resolveRowRoute ersetzt fehlende Felder durch leer). Die
       Anlage ueber verkauf/kunde/neu ist als Route vorhanden; eine Browserkette Anlegen > in der Liste finden >
       Akte oeffnen gegen echtes Backend fehlt.
+      Stand 26.12.2026 (CR-01): public.kunden traegt den Mandanten selbst (Migration kunden_mandant_20261226: Zuordnung ueber Partner, sonst eindeutige Kundennummer, Rest - auf der gewachsenen DB alle 463 L3-Kunden - nach der Entscheidung vom 28.10.2026 einmalig an den Default Tenant; NOT NULL, Vorgabe aus dem Kontext, Fremdschluessel, Zeilensicherheit). kunden_lookup fuehrt tenant_id; KUNDE_GEHOERT_MANDANT ist k.tenant_id = :tid. Der L3-Pflegeweg /verkauf/kunden (Liste, Lesen, Gesamtstamm, Anlage, Aenderung, Loeschen, Ansprechpartner, Profil) listete und aenderte bis dahin Kunden aller Mandanten; jetzt ist jeder Weg an den Token-Mandanten gebunden, ein fremder Kunde ist 404, eine vergebene Nummer 409. Lead-Umwandlung, KIM-Pflege, Dublettenzusammenfuehrung und Partner-Nachtrag schreiben bzw. aendern nur im Mandanten.
     luecken:
-      - text: Pflegeweg public.kunden hat keinen eigenen Mandantenbezug in der Tabelle (Grenze nur ueber Partner/Customers); Alt-Sollwert test_ein_reiner_bestandskunde_oeffnet_die_akte ist durch test_unverbundener_bestandskunde_ist_404 abgeloest — Restabgleich der Akte-Lesetests offen
-        prio: P1
       - text: Browserkette Kunde anlegen > Liste > Akte oeffnen > Feld aendern gegen echtes Backend fehlt
         prio: P2
   - id: CR-02

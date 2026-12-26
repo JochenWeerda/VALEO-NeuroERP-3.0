@@ -35,8 +35,9 @@ def engine():
             db.execute(text("INSERT INTO domain_shared.tenants (id,name,domain) VALUES (:id,'Owned inbox probe',:domain)"), {"id": tenant, "domain": tenant + ".invalid"})
         for partner, customer, tenant, name in [(P1, K1, A, NAME), (P2, K2, A, "Other" + PREFIX), (PB, KB, B, NAME)]:
             db.execute(text("INSERT INTO domain_crm.business_partners (partner_id,tenant_id,partner_number,name_1,is_customer,status) VALUES (:id,:tenant,:number,:name,true,'active')"), {"id": partner, "tenant": tenant, "number": customer, "name": name})
-            db.execute(text("INSERT INTO public.kunden (kunden_nr,name1,business_partner_id) VALUES (:number,:name,:partner)"), {"number": customer, "name": name, "partner": partner})
-        db.execute(text("INSERT INTO public.kunden (kunden_nr,name1) VALUES (:number,:name)"), {"number": KU, "name": "Unmapped" + PREFIX})
+            db.execute(text("INSERT INTO public.kunden (kunden_nr,name1,business_partner_id,tenant_id) VALUES (:number,:name,:partner,:tenant)"), {"number": customer, "name": name, "partner": partner, "tenant": tenant})
+        # CR-01: ohne Partner, aber mit Mandant - der andere (B), fuer A also fremd
+        db.execute(text("INSERT INTO public.kunden (kunden_nr,name1,tenant_id) VALUES (:number,:name,:tenant)"), {"number": KU, "name": "Unmapped" + PREFIX, "tenant": B})
         for article, tenant, name in [(ART1, A, PRODUCT), (ART2, A, "OtherProduct" + PREFIX), (ARTB, B, PRODUCT)]:
             db.execute(text("INSERT INTO domain_inventory.articles (id,tenant_id,article_number,name,is_active) VALUES (:id,:tenant,:number,:name,true)"), {"id": str(uuid.uuid4()), "tenant": tenant, "number": article, "name": name})
     try:

@@ -412,6 +412,9 @@ def apply_backfill(db, report: dict) -> dict:
                 UPDATE public.kunden
                 SET business_partner_id = CAST(:bp AS uuid)
                 WHERE kunden_nr = :kn AND business_partner_id IS NULL
+                  -- CR-01: nur ein Partner desselben Mandanten
+                  AND tenant_id = (SELECT bp.tenant_id FROM domain_crm.business_partners bp
+                                   WHERE bp.partner_id::text = :bp LIMIT 1)
                 """
             ),
             {"bp": c["proposed_business_partner_id"], "kn": c["source_key"]},
