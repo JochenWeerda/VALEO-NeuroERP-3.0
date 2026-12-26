@@ -1,10 +1,5 @@
-import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
+import { NativeListPage } from '@/components/mask-builder/NativeListPage'
 
 export default function Page(): JSX.Element {
-  return (
-    <UniversalNativeCockpitPage
-      screenId="nawaro/mitteilung-drucken"
-      testId="screen-nawaro-mitteilung-drucken"
-    />
-  )
+  return <NativeListPage screenId="nawaro/mitteilung-drucken" testId="screen-nawaro-mitteilung-drucken" />
 }

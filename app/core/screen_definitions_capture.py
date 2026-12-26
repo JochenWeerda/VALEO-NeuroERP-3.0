@@ -246,55 +246,6 @@ def build_verkauf_betriebsauftrag_screen_definition() -> dict[str, Any]:
     }
 
 
-def build_strecke_nawaro_lieferungen_screen_definition() -> dict[str, Any]:
-    """NaWaRo-Lieferungen sind die Touren, unter der Streckennummer."""
-    return {
-        "schemaVersion": 1,
-        "id": "strecke/nawaro-lieferungen",
-        "domain": "agrar",
-        "mode": "list",
-        "title": "NaWaRo-Lieferungen",
-        "subtitle": "Touren",
-        "adapter": {"type": "native", "sourceId": "strecke/nawaro-lieferungen", "temporary": False},
-        "dataSources": [
-            {"key": "list", "endpoint": "/api/v1/tours", "pageSize": 100},
-        ],
-        "tables": [
-            {
-                "key": "list",
-                "label": "NaWaRo-Lieferungen",
-                "dataSourceKey": "list",
-                "serverPagination": False,
-                "pageSize": 100,
-                "virtualized": True,
-                "rowHeight": 36,
-                "columns": [
-                    {"key": "tour_no", "label": "Strecke-Nr.", "sortable": True, "filterable": True, "width": 140},
-                    {"key": "date", "label": "Datum", "renderKind": "date", "sortable": True, "width": 120},
-                    {"key": "type", "label": "Typ", "width": 120},
-                    {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "width": 120},
-                    {"key": "notes", "label": "Notiz"},
-                ],
-            },
-        ],
-        "noWorkflowReason": "Die Liste zeigt Lieferungen als Touren. Ein eigener NaWaRo-Belegstatus haengt nicht daran.",
-        "agentContract": {
-            "businessPurpose": "NaWaRo-Lieferungen nach Streckennummer, Datum, Typ und Status suchen.",
-            "examplePrompts": ["Welche NaWaRo-Lieferungen sind noch geplant?"],
-            "sensitiveFields": [],
-            "testSelectors": {"screenRoot": "[data-testid='screen-strecke/nawaro-lieferungen']"},
-        },
-        "layout": _capture_worklist_layout(),
-        "performance": {
-            "initialPayloadBudgetKb": 32,
-            "requiresLazyTabs": False,
-            "requiresVirtualTables": True,
-            "lookupMinChars": 2,
-            "bundleGroup": "agrar",
-        },
-    }
-
-
 def build_strecke_qualitaets_abweichung_screen_definition() -> dict[str, Any]:
     """Qualitaetsabweichungen aus den Reklamationen."""
     return {
@@ -449,53 +400,6 @@ def build_strecke_menu_screen_definition() -> dict[str, Any]:
             _nav_tile("nawaro", "NaWaRo", "/strecke/nawaro-uebersicht"),
             _nav_tile("qualitaet", "Qualitätsabweichung", "/strecke/qualitaets-abweichung"),
             _nav_tile("drucken", "Strecken-Dokumente drucken", "/strecke/dokumente-drucken"),
-        ],
-    )
-
-
-def build_strecke_nawaro_uebersicht_screen_definition() -> dict[str, Any]:
-    return _capture_cockpit(
-        screen_id="strecke/nawaro-uebersicht",
-        domain="agrar",
-        title="NaWaRo",
-        subtitle="Nachwachsende Rohstoffe: Lieferungen, Vertraege, Ernteerklaerung",
-        purpose="Von NaWaRo in Lieferungen, Vertragspruefung und Ernteerklaerung springen.",
-        reason="Der Einstieg hat keinen eigenen Vorgang. Jede Kachel oeffnet die bestehende Maske.",
-        tiles=[
-            _nav_tile("lieferungen", "NaWaRo-Lieferungen", "/strecke/nawaro-lieferungen"),
-            _nav_tile("vertraege", "NaWaRo-Verträge prüfen", "/strecke/nawaro-vertraege-pruefen"),
-            _nav_tile("ernteerklaerung", "Ernteerklärung drucken", "/strecke/nawaro-ernterklaerung-drucken"),
-        ],
-    )
-
-
-def build_strecke_dokumente_drucken_screen_definition() -> dict[str, Any]:
-    return _capture_cockpit(
-        screen_id="strecke/dokumente-drucken",
-        domain="logistics",
-        title="Strecken-Dokumente drucken",
-        subtitle="Druckauswahl",
-        purpose="Fracht, Paket, Versand-Avis und Produktion zum Druck oeffnen.",
-        reason="Die Auswahl druckt nicht selbst. Jede Kachel oeffnet die bestehende Druckmaske.",
-        tiles=[
-            _nav_tile("fracht", "Frachtdokumente", "/versand/frachtdokumente"),
-            _nav_tile("paket", "Paket-Etiketten", "/versand/paket-etikett"),
-            _nav_tile("avis", "Versand-Avis", "/versand/versand-avis"),
-            _nav_tile("produktion", "Produktions-Dokumente", "/produktion/produktions-dokumente-drucken"),
-        ],
-    )
-
-
-def build_nawaro_ernterklaerung_drucken_screen_definition() -> dict[str, Any]:
-    return _capture_cockpit(
-        screen_id="strecke/nawaro-ernterklaerung-drucken",
-        domain="agrar",
-        title="NaWaRo-Ernterklärung drucken",
-        subtitle="Mitteilungsdruck",
-        purpose="Die Ernterklaerung ueber den NaWaRo-Mitteilungsdruck ausgeben.",
-        reason="Der Druck haengt an der Mitteilung. Diese Maske oeffnet nur den bestehenden Druck.",
-        tiles=[
-            _nav_tile("mitteilung", "NaWaRo-Mitteilung drucken", "/nawaro/mitteilung-drucken"),
         ],
     )
 

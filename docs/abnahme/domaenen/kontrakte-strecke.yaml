@@ -391,16 +391,23 @@ prozesse:
   - id: KS-20
     name: Streckendokumente drucken (Lieferung, Rechnung, Frachtauftrag der Strecke)
     l3: Strecke Reiter LIEFERUNG/RECHNUNG und Druck der Streckenbelege
-    routen: [strecke/dokumente-drucken, strecke/menu]
+    routen: [strecke/dokumente-drucken, strecke/menu, strecke/streckengeschaefte]
     rolle: LOGISTIK
-    nachweise: []
-    status: fehlt
+    nachweise:
+      - tests/test_streckendruck_pruefstand.py::test_streckendokumente_der_kette_und_frachtauftrag
+    status: teilweise
     befund: >-
       strecke/dokumente-drucken und strecke/menu sind leere Cockpits ohne Datenquelle und ohne Aktion. Ein Druck der
       Streckenbelege (Lieferschein/Rechnung/Frachtauftrag aus der Strecke) ist weder in den Masken noch am Endpunkt vorhanden.
+      Stand 26.12.2026 (KS-20): strecke/dokumente-drucken ist die Liste der Streckengeschaefte mit drei Druckaktionen je
+      Strecke (GET /strecke/geschaefte/{id}/druck/{lieferung|rechnung|frachtauftrag}). Lieferschein und Rechnung sind die
+      Belege der Kette (Kundenlieferschein, Ausgangsrechnung) und gehen durch den gemeinsamen Belegdruck mit dessen Rechten
+      (ohne Preisrecht ohne Preise); fehlt der Beleg, 409 mit Hinweis. Der Frachtauftrag an die Spedition entsteht aus der
+      Akte (Belade-/Entladestelle, sonst Lieferant/Kunde, Gut und Menge aus dem Auftrag, Fracht Soll) und braucht eine
+      Spedition. Erzeugt werden die Belege in der Kette (Streckenbestellung, Bestaetigung, Umwandlung), nicht im Druck.
     luecken:
-      - text: Druck und Erzeugung der Streckenbelege (Lieferung, Rechnung, Frachtauftrag) aus dem Streckengeschaeft fehlt; Masken sind leere Huellen
-        prio: P1
+      - text: Browserabnahme der drei Druckaktionen gegen echtes Backend fehlt
+        prio: P2
   - id: KS-21
     name: NaWaRo-Vertragsblatt und Flaechenblatt
     l3: Stammdaten > Weitere > NaWaRo (nachwachsende Rohstoffe), Felder Nachhaltige Biomasse
@@ -424,16 +431,26 @@ prozesse:
     rolle: AGRAR (Schreibrecht)
     nachweise:
       - tests/test_rls_domain_inventory.py::test_mandantengrenze_je_tabelle
+      - tests/test_nawaro_ernte_pruefstand.py::test_lieferungen_uebersicht_und_ernteerklaerung
+      - tests/test_nawaro_ernte_pruefstand.py::test_druckmitteilung_je_erzeuger_im_debitorenbereich
     status: teilweise
     befund: >-
       Nur die Mandantengrenze von nawaro_print_notifications ist gegen PostgreSQL geprueft. Von den Masken liest allein
       agrar/nawaro-erntemeldung die Druckmitteilungen. strecke/nawaro-ernterklaerung-drucken und strecke/nawaro-uebersicht
       sind leere Cockpits; strecke/nawaro-uebersicht-drucken liest die Frachttarife und strecke/nawaro-lieferungen die
       Touren, also fachfremde Daten; nawaro/mitteilung-drucken hat keine eigene Maskendefinition.
+      Stand 26.12.2026 (KS-22): Quelle sind die Ernteannahmen mit Kennzeichen nachhaltige Biomasse (Erzeuger, Artikel,
+      Lieferdatum = Erntejahr, Herkunft NUTS-2, Nettogewicht Position 65 in dt; ohne stornierte). strecke/nawaro-lieferungen
+      zeigt sie je Annahme (statt Touren), strecke/nawaro-uebersicht je Erzeuger, Erntejahr und Artikel (statt leerem
+      Cockpit), strecke/nawaro-uebersicht-drucken druckt die Uebersicht als PDF (statt Frachttarife),
+      strecke/nawaro-ernterklaerung-drucken die Ernteerklaerung je Erzeuger und Erntejahr - als Vorlage zur
+      Selbsterklaerung; Wortlaut und Pflichtangaben gibt das Zertifizierungssystem vor (REDcert/ISCC).
+      nawaro/mitteilung-drucken hat eine eigene Maske und fuehrt die gespeicherte Druckmitteilung aus: je Erzeuger im
+      Debitorenbereich eine Erntemitteilung mit Kopien in einem PDF.
     luecken:
-      - text: NaWaRo-Uebersicht, Ernteerklaerung und Lieferungen zeigen leere Huellen oder fachfremde Daten (Frachttarife, Touren); Druckweg der Mitteilung nicht lauffaehig belegt
-        prio: P1
-      - text: Druckmitteilung (print-notifications) Anlage, Aenderung und Druck ohne Integrationstest ueber die Mandantengrenze hinaus
+      - text: Wortlaut der Ernteerklaerung mit dem Zertifizierungssystem des Mandanten (REDcert/ISCC) abgleichen; bis dahin Vorlage
+        prio: P2
+      - text: Browserabnahme der NaWaRo-Masken und Drucke gegen echtes Backend fehlt
         prio: P2
   - id: KS-23
     name: Raps-Profil (Nachhaltige Biomasse, THG)

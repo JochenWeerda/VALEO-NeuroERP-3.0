@@ -25,9 +25,6 @@ from app.core.stamm_object_page_parent import (
 )
 
 
-
-
-
 _FILTER_LIST_PROMPT = "Filtere die Liste."
 _LABEL_PARTNER_NR = "Partner-Nr."
 _LABEL_PREIS_EUR = "Preis EUR"
@@ -671,8 +668,6 @@ def build_finance_dunning_editor_screen_definition() -> dict[str, Any]:
     )
 
 
-
-
 def build_finance_kasse_screen_definition() -> dict[str, Any]:
     columns = [{"key": "grunddaten", "label": "Grunddaten", "sortable": True, "filterable": True, "width": 160}, {"key": "soll", "label": "Soll", "sortable": True, "filterable": True, "width": 160}, {"key": "ist", "label": "Ist", "sortable": True, "filterable": True, "width": 160}, {"key": "bewegungen", "label": "Bewegungen", "sortable": True, "filterable": True, "width": 160}, {"key": "bewegungen_custom", "label": "Bewegungen Custom", "sortable": True, "filterable": True, "width": 160}, {"key": "kassensturz", "label": "Kassensturz", "sortable": True, "filterable": True, "width": 160}, {"key": "kassensturz_custom", "label": "Kassensturz Custom", "sortable": True, "filterable": True, "width": 160}, {"key": "abschluss", "label": "Abschluss", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -1139,10 +1134,6 @@ def build_kontrakte_frmkontraktprotokoll_screen_definition() -> dict[str, Any]:
     )
 
 
-
-
-
-
 def build_kontrakte_mengenzeitraeume_screen_definition() -> dict[str, Any]:
     """Delegiert an die Listen-SD mit voller Legacy-Aktionsparitaet (kein Stub mehr)."""
     from app.core.screen_definitions_listen import build_kontrakte_mengenzeitraeume_liste
@@ -1559,16 +1550,6 @@ def build_personal_schulung_neu_screen_definition() -> dict[str, Any]:
     )
 
 
-
-
-
-
-
-
-
-
-
-
 def build_portal_lohndienste_neu_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -1586,8 +1567,6 @@ def build_portal_lohndienste_neu_screen_definition() -> dict[str, Any]:
         bundle="portal",
         no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
     )
-
-
 
 
 def build_portal_onboarding_screen_definition() -> dict[str, Any]:
@@ -1630,12 +1609,6 @@ def build_portal_preisspiegel_screen_definition() -> dict[str, Any]:
 
 def build_portal_rationsoptimierung_screen_definition() -> dict[str, Any]:
     return build_feed_workbench("portal/rationsoptimierung")
-
-
-
-
-
-
 
 
 def build_portal_whatsapp_simulator_screen_definition() -> dict[str, Any]:
@@ -2278,7 +2251,6 @@ def build_rezepte_editor_screen_definition() -> dict[str, Any]:
     )
 
 
-
 def build_sales_auftrag_lieferschein_abgleich_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -2315,8 +2287,6 @@ def build_sales_auftragskette_screen_definition() -> dict[str, Any]:
         bundle="sales",
         no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
     )
-
-
 
 
 def build_sales_kalkulationen_neu_screen_definition() -> dict[str, Any]:
@@ -2689,23 +2659,6 @@ def build_start_dashboard_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_strecke_nawaro_uebersicht_drucken_screen_definition() -> dict[str, Any]:
-    cols = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
-    return build_cockpit_overview_screen(
-        screen_id="strecke/nawaro-uebersicht-drucken",
-        domain="strecke",
-        title="Nawaro uebersicht drucken",
-        subtitle="strecke",
-        business_purpose="Nawaro uebersicht drucken mandantensicher als Cockpit bereitstellen.",
-        example_prompts=["Zeige Nawaro uebersicht drucken.", "Aktualisiere die Kennzahlen."],
-        test_id="strecke-nawaro-uebersicht-drucken",
-        data_sources=[cockpit_entity_source("/api/v1/strecke/speditionen/frachttarife")],
-        tables=[cockpit_summary_table(table_key="list", label="Nawaro uebersicht drucken", columns=cols)],
-        actions=[cockpit_refresh_action(permission="strecke.read")],
-        context_rail="combined",
-    )
-
-
 def build_strecke_speditionen_fracht_preise_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -2976,8 +2929,6 @@ def build_verkauf_kunden_stamm_enhanced_screen_definition() -> dict[str, Any]:
         example_prompts=["Oeffne Kunden stamm enhanced.", "Bearbeite Stammdaten."],
         test_id="verkauf-kunden-stamm-enhanced",
     )
-
-
 
 
 def build_verkauf_unerledigte_auftrags_positionen_screen_definition() -> dict[str, Any]:
@@ -3563,7 +3514,6 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "stammdaten/individuelle-artikelnummern": build_stammdaten_individuelle_artikelnummern_screen_definition,
     "stammdaten/mengeneinheiten": build_stammdaten_mengeneinheiten_screen_definition,
     "start-dashboard": build_start_dashboard_screen_definition,
-    "strecke/nawaro-uebersicht-drucken": build_strecke_nawaro_uebersicht_drucken_screen_definition,
     "strecke/speditionen-fracht-preise": build_strecke_speditionen_fracht_preise_screen_definition,
     "system/live-monitor": build_system_live_monitor_screen_definition,
     "tankstelle/zapfungen": build_tankstelle_zapfungen_screen_definition,

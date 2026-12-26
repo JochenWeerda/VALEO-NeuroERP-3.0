@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1149,
-    "screens_with_actions": 511,
+    "actions": 1155,
+    "screens_with_actions": 517,
     "domains": 53
   },
   "actions": [
@@ -22047,6 +22047,27 @@
       }
     },
     {
+      "id": "mask:nawaro/mitteilung-drucken:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (nawaro/mitteilung-drucken)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "nawaro/mitteilung-drucken",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "nawaro/mitteilung-drucken",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:nawaro/raps-profil:export",
       "label": "CSV-Export",
       "description": "CSV-Export (nawaro/raps-profil)",
@@ -24812,6 +24833,27 @@
       }
     },
     {
+      "id": "mask:strecke/dokumente-drucken:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/dokumente-drucken)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/dokumente-drucken",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/dokumente-drucken",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:strecke/geschaefte:export",
       "label": "CSV-Export",
       "description": "CSV-Export (strecke/geschaefte)",
@@ -24854,6 +24896,90 @@
         "method": "POST",
         "permission": "logistics:write",
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:strecke/nawaro-ernterklaerung-drucken:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/nawaro-ernterklaerung-drucken)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "strecke/nawaro-ernterklaerung-drucken",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/nawaro-ernterklaerung-drucken",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/nawaro-lieferungen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/nawaro-lieferungen)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "strecke/nawaro-lieferungen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/nawaro-lieferungen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/nawaro-uebersicht-drucken:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/nawaro-uebersicht-drucken)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "strecke/nawaro-uebersicht-drucken",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/nawaro-uebersicht-drucken",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/nawaro-uebersicht:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (strecke/nawaro-uebersicht)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "strecke/nawaro-uebersicht",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/nawaro-uebersicht",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
       }
     },
     {
