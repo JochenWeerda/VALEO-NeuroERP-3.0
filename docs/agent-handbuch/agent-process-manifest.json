@@ -26338,6 +26338,45 @@
       "mcp_tool_ids": []
     },
     {
+      "mask_id": "produktion/mahlbuchung",
+      "title": "Mahlbuchung",
+      "domain": "produktion",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/produktion__mahlbuchung/:entityId",
+      "agent_contract_url": "/api/v1/masks/produktion/mahlbuchung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/produktion/mahlbuchung/screen-definition",
+      "readiness_url": "/api/v1/masks/produktion/mahlbuchung/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "buchen",
+          "label": "Mahlung buchen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "produktion.mahlbuchung.create",
+          "commandEndpoint": "/api/v1/produktion/mahlbuchungen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "produktion.control.sync"
+      ]
+    },
+    {
       "mask_id": "produktion/produktions-dokumente-drucken",
       "title": "Produktions dokumente drucken",
       "domain": "produktion",

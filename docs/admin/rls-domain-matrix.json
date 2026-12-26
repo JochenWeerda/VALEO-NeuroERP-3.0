@@ -2844,8 +2844,11 @@
     "app/services/eudr_register_service.py",
     "app/services/feed_inventory_link_service.py",
     "app/services/feed_produktion_lifecycle_service.py",
+    "app/services/futtermittel_etikett.py",
     "app/services/lagergeld_rechnung.py",
+    "app/services/mahlbuchung.py",
     "app/services/pos_ruecknahme.py",
+    "app/services/produktion_rohwarenchargen.py",
     "app/services/report_print_service.py",
     "app/services/saatgut_aufzeichnungen.py",
     "app/services/saatgut_position.py",
@@ -2860,6 +2863,7 @@
     "app/api/v1/endpoints/charges.py",
     "app/api/v1/endpoints/compat.py",
     "app/api/v1/endpoints/compliance.py",
+    "app/api/v1/endpoints/futter_stamm.py",
     "app/api/v1/endpoints/inventory_counts.py",
     "app/api/v1/endpoints/labor.py",
     "app/api/v1/endpoints/partiestamm.py",
@@ -2895,7 +2899,7 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 3,
-    "token": 18
+    "token": 19
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:727",

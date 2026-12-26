@@ -263,9 +263,11 @@ prozesse:
   - id: PM-08
     name: Muehle — Mahlbuchung mit mehreren Erzeugnissen (Ausbeute, Verpackung)
     l3: PRODUKTION > Buchen > Muehle — Verarbeiteter Artikel, Alternativ-Menge, mehrere Erzeugnisse (Mehl, Kleie, Nachmehl), Reiter REZEPTUR / VERPACKUNG / BUCHUNG
-    routen: []
+    routen: [produktion/mahlbuchung]
     rolle: PRODUKTION
     nachweise: []
+    nachweise:
+      - tests/test_mahlbuchung_pruefstand.py
     status: fehlt
     befund: >-
       Eine Mahlbuchung gibt es nicht: weder ein Endpunkt, der aus einer Verarbeitungscharge mehrere Erzeugnisse mit Ausbeute
@@ -273,9 +275,8 @@ prozesse:
       Arbeitsplatz" im Produktionsleitstand vor (Registrieren per API, Statuswechsel, Kennzahl "Muehlenlaeufe"; PM-07); das
       bucht keinen Bestand. Ein Verpackungsschritt als eigener Rezepturposten fehlt ebenfalls. Der Produktionsweg von PM-04 kennt
       genau ein Erzeugnis je Auftrag.
+      Stand 25.12.2026 (PM-08): POST /produktion/mahlbuchungen bucht in einer Transaktion den Abgang der Rohware (genannte Charge oder FIFO auf die Wareneingangschargen), je Erzeugnis (Mehl, Kleie, Nachmehl) einen Zugang mit eigener Fertigcharge und Ausbeute, den Abgang der Verpackung als Rezepturposten und den Schwund als Rest der Massenbilanz (Erzeugnisse ueber der Rohware = 422, Bestand oder Charge zu knapp = 409). Die Erzeugnisse tragen den Einstandspreis aus dem Durchschnittswert von Rohware und Verpackung, verteilt nach Menge; jede Rohwarencharge zeigt in der Chargenkette auf jede Fertigcharge. Der Storno bucht alles zurueck und bricht ab, wenn ein Erzeugnis schon abgegangen ist. Maske produktion/mahlbuchung (Studio-Liste mit Buchungsdialog und Storno).
     luecken:
-      - text: Mahlbuchung fehlt — Verarbeitete Charge abbuchen, mehrere Erzeugnisse (Mehl, Kleie, Nachmehl) mit Ausbeute zubuchen, Verpackung als Rezepturposten
-        prio: P1
       - text: Alternativ-Menge (zweite Mengeneinheit) und Abteilung als Kostenstelle der Muehle fehlen
         prio: P3
   - id: PM-09
@@ -356,6 +357,7 @@ prozesse:
     rolle: LAGER und QS lesen; Mandant aus dem Token
     nachweise:
       - tests/test_feed_production_chain.py::TestFeedProductionChainIntegration::test_freigabe_snapshot_fertig_charge_und_trace
+      - tests/test_feed_production_chain.py::TestRohwarenchargen
     status: teilweise
     befund: >-
       GET /produktion/mischfutter/auftraege/{ref}/trace (FeedProductionChainService.trace) liefert Auftrag, Fertigcharge und
@@ -366,9 +368,8 @@ prozesse:
       gibt es im Trace nicht, die Lieferscheinposition verweist nicht auf die Produktionscharge im Code dieser Kette. Der Trace
       hat keine Maske: fetchProduktionsTrace in lib/api/produktion.ts hat keinen Aufrufer; die Route futtermittel/charge-
       verfolgung ist eine Exportliste auf /futter/chargen (PM-11). Ein Test fuer die Mandantengrenze des Trace fehlt.
+      Stand 25.12.2026 (PM-12): Die Freigabe teilt den Verbrauch jeder Komponente nach FIFO auf die Wareneingangschargen mit Restbestand im Lager auf; jede Abbuchung traegt ihre Charge, der Snapshot die Teile (chargen), ein ungedeckter Rest bleibt ausdruecklich ohne Charge. Die Fertigmeldung verknuepft jede Rohwarencharge mit der Fertigcharge (charge_lineage_links, mix, Mengenanteil und Prozent); die Chargenkette (LG-10) zeigt die Fertigcharge vorwaerts von der Rohware und die Rohwarenchargen rueckwaerts, vorwaerts weiter bis Lieferschein, Rechnung und Kunde. Der Trace liefert rohwarenchargen und verwendung (app/services/produktion_rohwarenchargen.py).
     luecken:
-      - text: Rueckverfolgung schliesst die Kette nicht — verbrauchte Wareneingangscharge der Rohware wird nicht erfasst (Lagerbewegung charge NULL, Snapshot nur Stamm-ID) und die Fertigcharge ist nicht bis zu Lieferschein und Kunde verfolgbar
-        prio: P1
       - text: Trace hat keine Maske (Hook ohne Aufrufer); Chargen-Verfolgung-Maske zeigt eine Exportliste mit nicht passenden Spalten
         prio: P2
       - text: Mandantengrenze und Fehlerpfad (404 erfundene Kennung) des Trace nicht per HTTP-Vertrag belegt
@@ -379,6 +380,8 @@ prozesse:
     routen: []
     rolle: Lesen ohne Rollenpruefung; Mandant aus dem Token
     nachweise: []
+    nachweise:
+      - tests/test_feed_production_chain.py::TestEtikettDerCharge
     status: teilweise
     befund: >-
       GET /futtermittel/rezepte/{id}/deklaration und /etikett (futtermittel_rezepte.py) rechnen aus domain_futtermittel.recipe_ingredients
@@ -389,10 +392,9 @@ prozesse:
       Chargendaten, die Mindesthaltbarkeit eine Zahl in Tagen (Vorgabe 90); die Charge der Produktion (PM-05) ist nicht
       verbunden. Tests: test_futtermittel_complete.py ist MagicMock-DB und zaehlt nicht; kein Test gegen PostgreSQL und keine Maske
       oder Route. Die Rechtsgrundlage "EU 2017/2279" im Etikett ist eine Konstante des Codes und hier nicht geprueft.
+      Stand 25.12.2026 (PM-13): GET /produktion/mischfutter/auftraege/{charge}/etikett baut das Etikett aus der Charge (Menge, Herstelldatum), ihrem Verbrauchs-Snapshot (eingesetzte Rezeptur, Zusammensetzung absteigend), dem Produktionsrezept (Futtermittelart, Tierart, Haltbarkeit in Tagen, Gebrauchsanweisung, Zusatzstoffe mit Kennnummer, Funktionsgruppe und Gehalt je kg) und den Firmenangaben des Mandanten (Name, Anschrift, Registriernummer; gepflegt ueber /mandant/firmenangaben). Fehlt eine Pflichtangabe, antwortet der Weg 422 mit der Liste - ein unvollstaendiges Etikett entsteht nicht. Die Rezepturmaske erfasst die neuen Angaben (Migration futter_etikett_pflichtangaben_20261225).
     luecken:
-      - text: Etikett und Deklaration sind nicht an die produzierte Charge und nicht an das Produktionsrezept gebunden; Zusatzstoffe fest leer, Hersteller und Registriernummer aus Query-Parametern — ein rechtlich unvollstaendiges Futtermitteletikett ist moeglich
-        prio: P1
-      - text: Deklaration und Etikett ohne Datenbanktest (nur MagicMock) und ohne Maske
+      - text: Etikett der Charge hat einen Datenbanktest, aber keine Druck-/Anzeigemaske am Produktionsauftrag; die Firmenangaben haben keine Pflegemaske (nur der Weg /mandant/firmenangaben)
         prio: P2
   - id: PM-14
     name: Verbrauch, Ausbeute und Bewertung der Produktion

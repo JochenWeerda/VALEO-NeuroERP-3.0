@@ -104,6 +104,18 @@ class RezeptKomponenteIn(BaseModel):
     min_anteil: Optional[float] = None
     max_anteil: Optional[float] = None
     sortierung: int = 0
+    # PM-13: Zusatzstoff (VO (EG) 1831/2003) mit Kennnummer, Funktionsgruppe und Gehalt je kg Fertigfutter
+    zusatzstoff_kennnummer: Optional[str] = Field(None, max_length=30)
+    zusatzstoff_funktion: Optional[str] = Field(None, max_length=80)
+    zusatzstoff_gehalt: Optional[float] = Field(None, ge=0)
+    zusatzstoff_einheit: Optional[str] = Field(None, max_length=10)
+
+    @model_validator(mode="after")
+    def _zusatzstoff_vollstaendig(self) -> "RezeptKomponenteIn":
+        if self.zusatzstoff_kennnummer and not (self.zusatzstoff_funktion and self.zusatzstoff_gehalt is not None
+                                                and self.zusatzstoff_einheit):
+            raise ValueError(f"{self.komponente_name}: Zusatzstoff braucht Funktionsgruppe, Gehalt und Einheit")
+        return self
 
 
 class RezeptKomponenteOut(RezeptKomponenteIn):
@@ -122,7 +134,19 @@ class RezeptIn(BaseModel):
     bemerkung: Optional[str] = None
     gueltig_ab: Optional[date] = None
     gueltig_bis: Optional[date] = None
+    # PM-13: Pflichtangaben des Etiketts der produzierten Charge
+    futtermittelart: Optional[str] = None
+    haltbarkeit_tage: Optional[int] = Field(None, gt=0, le=3650)
+    gebrauchsanweisung: Optional[str] = Field(None, max_length=2000)
     komponenten: list[RezeptKomponenteIn] = []
+
+    @model_validator(mode="after")
+    def _futtermittelart_bekannt(self) -> "RezeptIn":
+        from app.services.futtermittel_etikett import FUTTERMITTELARTEN
+
+        if self.futtermittelart is not None and self.futtermittelart not in FUTTERMITTELARTEN:
+            raise ValueError(f"Futtermittelart muss eine von {', '.join(FUTTERMITTELARTEN)} sein")
+        return self
 
     @model_validator(mode="after")
     def _anteile_ergeben_ein_ganzes(self) -> "RezeptIn":
@@ -151,6 +175,9 @@ class RezeptOut(BaseModel):
     aktiv: bool = True
     gueltig_ab: Optional[date] = None
     gueltig_bis: Optional[date] = None
+    futtermittelart: Optional[str] = None
+    haltbarkeit_tage: Optional[int] = None
+    gebrauchsanweisung: Optional[str] = None
     komponenten: list[RezeptKomponenteOut] = []
 
     model_config = ConfigDict(from_attributes=True)
@@ -425,6 +452,9 @@ async def create_rezept(
         bemerkung=payload.bemerkung,
         gueltig_ab=payload.gueltig_ab,
         gueltig_bis=payload.gueltig_bis,
+        futtermittelart=payload.futtermittelart,
+        haltbarkeit_tage=payload.haltbarkeit_tage,
+        gebrauchsanweisung=payload.gebrauchsanweisung,
     )
     for komp in _komponenten_im_mandanten(db, tenant_id, payload.komponenten):
         rezept.komponenten.append(RezeptKomponente(
@@ -436,6 +466,10 @@ async def create_rezept(
             min_anteil=komp.min_anteil,
             max_anteil=komp.max_anteil,
             sortierung=komp.sortierung,
+            zusatzstoff_kennnummer=komp.zusatzstoff_kennnummer,
+            zusatzstoff_funktion=komp.zusatzstoff_funktion,
+            zusatzstoff_gehalt=komp.zusatzstoff_gehalt,
+            zusatzstoff_einheit=komp.zusatzstoff_einheit,
         ))
     db.add(rezept)
     db.commit()
@@ -468,6 +502,9 @@ async def update_rezept(
     rezept.bemerkung = payload.bemerkung
     rezept.gueltig_ab = payload.gueltig_ab
     rezept.gueltig_bis = payload.gueltig_bis
+    rezept.futtermittelart = payload.futtermittelart
+    rezept.haltbarkeit_tage = payload.haltbarkeit_tage
+    rezept.gebrauchsanweisung = payload.gebrauchsanweisung
     rezept.version = (rezept.version or 1) + 1
 
     # Replace components
@@ -484,6 +521,10 @@ async def update_rezept(
             min_anteil=komp.min_anteil,
             max_anteil=komp.max_anteil,
             sortierung=komp.sortierung,
+            zusatzstoff_kennnummer=komp.zusatzstoff_kennnummer,
+            zusatzstoff_funktion=komp.zusatzstoff_funktion,
+            zusatzstoff_gehalt=komp.zusatzstoff_gehalt,
+            zusatzstoff_einheit=komp.zusatzstoff_einheit,
         ))
     db.commit()
     db.refresh(rezept)

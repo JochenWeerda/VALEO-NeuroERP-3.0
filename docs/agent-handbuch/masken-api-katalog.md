@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (849 Masken).
+> Generiert aus `app/core/screen_definitions.py` (850 Masken).
 
 ## Übersicht
 
@@ -739,6 +739,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `process/approval-density` | Freigabe-Dichte | platform | niedrig | — | `GET /api/v1/masks/process/approval-density/agent-contract` |
 | `process/background-jobs` | Hintergrundjobs | platform | niedrig | — | `GET /api/v1/masks/process/background-jobs/agent-contract` |
 | `produktion/chargen-bearbeiten` | Chargen-Nummern bearbeiten | inventory | niedrig | — | `GET /api/v1/masks/produktion/chargen-bearbeiten/agent-contract` |
+| `produktion/mahlbuchung` | Mahlbuchung | produktion | mittel | — | `GET /api/v1/masks/produktion/mahlbuchung/agent-contract` |
 | `produktion/mischfutter-produktion` | Mischfutter-Produktion | futtermittel | niedrig | — | `GET /api/v1/masks/produktion/mischfutter-produktion/agent-contract` |
 | `produktion/produktions-dokumente-drucken` | Produktions dokumente drucken | produktion | niedrig | — | `GET /api/v1/masks/produktion/produktions-dokumente-drucken/agent-contract` |
 | `produktion/produktionsleitstand` | Produktionsleitstand | agrar | mittel | — | `GET /api/v1/masks/produktion/produktionsleitstand/agent-contract` |
@@ -25910,6 +25911,40 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 ---
 
 ## Domäne: produktion
+
+### `produktion/mahlbuchung` — Mahlbuchung
+
+**Zweck:** Mahlungen buchen: verarbeitete Charge ab, Mehl, Kleie und Nachmehl mit Ausbeute zu, Verpackung ab.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/produktion/mahlbuchung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/produktion/mahlbuchung/agent-contract` |
+| Readiness | `GET /api/v1/masks/produktion/mahlbuchung/readiness` |
+| Rollout-Route | `/mask-rollout/produktion__mahlbuchung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/produktion/mahlbuchungen`
+
+**MCP-Tools (Domäne):**
+
+- `produktion.control.sync` — scope `ops:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Wie hoch war die Ausbeute der letzten Mahlungen?
+- Buche eine Mahlung von 10 t Weizen.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `buchen` | Mahlung buchen | moderate | nein | `/api/v1/produktion/mahlbuchungen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
 
 ### `produktion/produktions-dokumente-drucken` — Produktions dokumente drucken
 

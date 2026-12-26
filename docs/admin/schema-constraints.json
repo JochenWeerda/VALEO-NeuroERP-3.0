@@ -14006,6 +14006,54 @@
     ]
    ]
   },
+  "domain_inventory.mahlbuchungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_mahlbuchungen_menge",
+     "CHECK ((rohware_menge > (0)::numeric))"
+    ],
+    [
+     "check",
+     "ck_mahlbuchungen_schwund",
+     "CHECK ((schwund_menge >= (0)::numeric))"
+    ],
+    [
+     "check",
+     "ck_mahlbuchungen_status",
+     "CHECK (((status)::text = ANY ((ARRAY['gebucht'::character varying, 'storniert'::character varying])::text[])))"
+    ],
+    [
+     "eindeutig",
+     "uq_mahlbuchungen_nummer",
+     "UNIQUE (nummer)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_mahlbuchungen_rohware",
+     "FOREIGN KEY (rohware_artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "pk_mahlbuchungen",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_mahlbuchungen_tenant",
+     "CREATE INDEX ix_mahlbuchungen_tenant ON domain_inventory.mahlbuchungen USING btree (tenant_id, buchungsdatum DESC)"
+    ],
+    [
+     "pk_mahlbuchungen",
+     "CREATE UNIQUE INDEX pk_mahlbuchungen ON domain_inventory.mahlbuchungen USING btree (id)"
+    ],
+    [
+     "uq_mahlbuchungen_nummer",
+     "CREATE UNIQUE INDEX uq_mahlbuchungen_nummer ON domain_inventory.mahlbuchungen USING btree (nummer)"
+    ]
+   ]
+  },
   "domain_inventory.material_flow_edges": {
    "regeln": [
     [
@@ -21820,6 +21868,11 @@
   "domain_shared.futtermittel_rezept_komponenten": {
    "regeln": [
     [
+     "check",
+     "ck_futtermittel_rezept_komp_zusatzstoff_gehalt",
+     "CHECK (((zusatzstoff_gehalt IS NULL) OR (zusatzstoff_gehalt >= (0)::numeric)))"
+    ],
+    [
      "fremdschluessel",
      "fk_futtermittel_rezept_komponenten_einzelfutter_id_tenant",
      "FOREIGN KEY (einzelfutter_id, tenant_id) REFERENCES domain_shared.futtermittel_einzelfutter(id, tenant_id)"
@@ -21848,6 +21901,11 @@
   },
   "domain_shared.futtermittel_rezepte": {
    "regeln": [
+    [
+     "check",
+     "ck_futtermittel_rezepte_haltbarkeit",
+     "CHECK (((haltbarkeit_tage IS NULL) OR (haltbarkeit_tage > 0)))"
+    ],
     [
      "eindeutig",
      "uq_futtermittel_rezepte_id_tenant",

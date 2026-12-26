@@ -360,6 +360,9 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
             from app.services.produktionsbewertung import bewerte_verbrauch
             artikel = {str(r["einzelfutter_id"]): inv_link.ensure_article_link(str(r["einzelfutter_id"]))["article_id"]
                        for r in snapshot}
+            # PM-12: welche Rohwarencharge abgebucht wurde (FIFO-Teile der Lagerbewegung)
+            teile = {m.get("einzelfutter_id"): m.get("chargen") for m in buchung.get("movements", []) if m.get("chargen")}
+            snapshot = [{**r, "chargen": teile.get(str(r["einzelfutter_id"]), r.get("chargen"))} for r in snapshot]
             auftrag.verbrauch = bewerte_verbrauch(db, tenant_id, snapshot, artikel, business_today())
             auftrag.bestands_abzug_erfolgt = True
         auftrag.freigegeben_von = payload.freigegeben_von
@@ -388,6 +391,9 @@ def wechsle_auftragsstatus(auftrag_id: str, payload: ProduktionsauftragStatusIn,
             db.rollback()
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         charge.produktionsprozess = {**(charge.produktionsprozess or {}), "lagerzugang": zugang}
+        from app.services.produktion_rohwarenchargen import verknuepfe_mit_fertigcharge
+        verknuepfe_mit_fertigcharge(db, tenant_id, auftrag.verbrauch, auftrag.chargen_id, zugang.get("movement_id"),
+                                    payload.freigegeben_von or auftrag.freigegeben_von)
         auftrag.fertig_am = datetime.now()
 
         if not auftrag.fibu_journal_ref and zugang.get("article_id"):
@@ -461,6 +467,26 @@ async def trace_auftrag(
     if result is None:
         raise HTTPException(status_code=404, detail=f"Auftrag '{ref}' nicht gefunden")
     return result
+
+
+@router.get("/auftraege/{ref}/etikett", response_model=TypedObjectOut,
+            summary="Etikett der produzierten Charge (VO (EG) 767/2009)")
+async def etikett_der_charge(
+    ref: str,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """PM-13: Etikett aus Charge, Verbrauchs-Snapshot, Produktionsrezept und Firmenangaben; fehlt eine Pflichtangabe,
+    antwortet der Weg 422 mit der Liste - ein unvollstaendiges Etikett entsteht nicht."""
+    from app.services.futtermittel_etikett import ChargeUnbekannt, EtikettUnvollstaendig, etikett_der_charge as bauen
+
+    try:
+        return bauen(db, tenant_id, ref)
+    except ChargeUnbekannt as exc:
+        raise HTTPException(status_code=404, detail=f"Charge '{ref}' nicht gefunden") from exc
+    except EtikettUnvollstaendig as exc:
+        raise HTTPException(status_code=422, detail={"meldung": "Etikett unvollstaendig",
+                                                     "fehlende_angaben": exc.fehlend}) from exc
 
 
 @router.get("/inventory-links", response_model=TypedObjectOut, summary="Einzelfutter ↔ Lagerartikel-Mapping (FEED-CHAIN-004)")

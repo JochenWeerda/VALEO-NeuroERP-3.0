@@ -481,3 +481,162 @@ class TestLeitstandFuehrtDenAuftrag:
         self._sync()
         assert self._vorgang(auftrag["id"])[1] == "completed"
 
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestRohwarenchargen:
+    """PM-12: verbrauchte Wareneingangschargen gehen FIFO in die Abbuchung und als Vorgaenger an die Fertigcharge."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def _wareneingaenge(self, ef_id: str, suffix: str) -> tuple[str, str]:
+        from feed_identity_fixture import scoped_session as SessionLocal
+        from app.services.feed_inventory_link_service import FeedInventoryLinkService
+
+        db = SessionLocal()
+        try:
+            dienst = FeedInventoryLinkService(db, TENANT_ID)
+            artikel, lager = dienst.ensure_article_link(ef_id)["article_id"], dienst.resolve_warehouse_id()
+            for charge, menge, tag in ((f"WE-A-{suffix}", 4, "2026-11-01"), (f"WE-B-{suffix}", 10, "2026-11-15")):
+                db.execute(text(
+                    "INSERT INTO domain_inventory.inventory_stock_movements (id, tenant_id, article_id, warehouse_id, "
+                    "movement_type, quantity, unit, previous_stock, new_stock, movement_date, ownership_type, "
+                    "storage_fee_relevant, charge) VALUES (:id, :t, :a, :w, 'wareneingang', :m, 't', 0, :m, :d, "
+                    "'owned', false, :c)"),
+                    {"id": str(uuid.uuid4()), "t": TENANT_ID, "a": artikel, "w": lager, "m": menge, "d": tag,
+                     "c": charge})
+            db.commit()
+            return artikel, lager
+        finally:
+            db.close()
+
+    def _abgaenge(self, auftrag_id: str, ef_id: str) -> list[tuple]:
+        from feed_identity_fixture import scoped_session as SessionLocal
+
+        db = SessionLocal()
+        try:
+            return [(r[0], float(r[1])) for r in db.execute(text(
+                "SELECT charge, quantity FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :t "
+                "AND source_document_id = :doc AND movement_type = 'out' ORDER BY charge NULLS LAST"),
+                {"t": TENANT_ID, "doc": f"{auftrag_id}:{ef_id}"}).all()]
+        finally:
+            db.close()
+
+    def test_fifo_abbuchung_und_kette_rohware_bis_fertigcharge(self, feed_seed):
+        suffix = uuid.uuid4().hex[:6]
+        self._wareneingaenge(feed_seed["ef1"], suffix)
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)  # Weizen 6 t, Soja 4 t
+        freigegeben = self._patch_status(auftrag["id"], "freigegeben")
+
+        # Aelteste Charge zuerst: 4 t aus WE-A, 2 t aus WE-B; Soja ohne Chargenbestand bleibt ohne Charge.
+        assert self._abgaenge(auftrag["id"], feed_seed["ef1"]) == [(f"WE-A-{suffix}", 4.0), (f"WE-B-{suffix}", 2.0)]
+        assert self._abgaenge(auftrag["id"], feed_seed["ef2"]) == [(None, 4.0)]
+        weizen = next(z for z in freigegeben["verbrauch"] if z["einzelfutter_id"] == feed_seed["ef1"])
+        assert [(t["charge"], t["menge_t"]) for t in weizen["chargen"]] == [(f"WE-A-{suffix}", 4.0),
+                                                                           (f"WE-B-{suffix}", 2.0)]
+
+        self._patch_status(auftrag["id"], "in_produktion")
+        self._patch_status(auftrag["id"], "fertig")
+        trace = self.client.get(f"/api/v1/produktion/mischfutter/auftraege/{auftrag['chargen_id']}/trace",
+                                headers=HEADERS).json()
+        assert {z["charge"] for z in trace["rohwarenchargen"] if z["charge"]} == {f"WE-A-{suffix}", f"WE-B-{suffix}"}
+        assert isinstance(trace["verwendung"], list)
+
+        # Chargenkette (LG-10) von der Rohwarencharge vorwaerts bis zur Fertigcharge
+        from feed_identity_fixture import scoped_session as SessionLocal
+        from app.core.chargen_kette import kette
+
+        db = SessionLocal()
+        try:
+            vorwaerts = [z for z in kette(db, TENANT_ID, f"WE-A-{suffix}") if z["stufe"] == "Folgecharge"]
+            rueckwaerts = [z for z in kette(db, TENANT_ID, auftrag["chargen_id"]) if z["stufe"] == "Vorgaengercharge"]
+        finally:
+            db.close()
+        assert [z["charge"] for z in vorwaerts] == [auftrag["chargen_id"]]
+        assert {z["charge"] for z in rueckwaerts} == {f"WE-A-{suffix}", f"WE-B-{suffix}"}
+        assert sum(z["menge"] for z in rueckwaerts) == pytest.approx(6.0)
+
+
+@pytest.mark.integration
+@pytest.mark.needs_live_db
+class TestEtikettDerCharge:
+    """PM-13: das Etikett kommt aus Charge, Snapshot, Produktionsrezept und Firmenangaben - unvollstaendig ist 422."""
+
+    _client = TestFeedProductionChainIntegration._client
+    _create_auftrag = TestFeedProductionChainIntegration._create_auftrag
+    _patch_status = TestFeedProductionChainIntegration._patch_status
+
+    def _sql(self, sql: str, **werte):
+        from feed_identity_fixture import scoped_session as SessionLocal
+
+        db = SessionLocal()
+        try:
+            db.execute(text(sql), werte)
+            db.commit()
+        finally:
+            db.close()
+
+    def test_etikett_vollstaendig_und_fail_closed(self, feed_seed):
+        auftrag = self._create_auftrag(feed_seed["rezept"], 10.0)
+        self._patch_status(auftrag["id"], "freigegeben")
+        weg = f"/api/v1/produktion/mischfutter/auftraege/{auftrag['chargen_id']}/etikett"
+
+        # Ohne Futtermittelart, Haltbarkeit, Naehrwerte und Firmenangaben: keine Etikettdaten, sondern die Liste.
+        self._sql("UPDATE domain_shared.tenants SET settings = COALESCE(settings, '{}'::jsonb) - 'futtermittel' "
+                  "WHERE id = :t", t=TENANT_ID)
+        r = self.client.get(weg, headers=HEADERS)
+        assert r.status_code == 422, r.text
+        fehlend = r.json()["detail"]["fehlende_angaben"]
+        assert "Art des Futtermittels am Rezept" in fehlend
+        assert "Mindesthaltbarkeit am Rezept (Tage ab Herstellung)" in fehlend
+        assert "Firmenangaben: Registrier-/Zulassungsnummer des Betriebs" in fehlend
+        assert "Rohfett von IT Weizen" in fehlend
+
+        # Pflegen: Firmenangaben ueber den Mandantenweg, Rezept und Einzelfuttermittel direkt.
+        firma = self.client.put("/api/v1/mandant/firmenangaben", headers=HEADERS, json={
+            "firmenname": "IT Mischfutterwerk eG", "anschrift": {"strasse": "Muehlenweg 1", "plz": "26789",
+                                                                 "ort": "Leer"},
+            "futtermittel_registriernummer": "DE-NI-0001-IT"})
+        assert firma.status_code == 200, firma.text
+        assert self.client.get("/api/v1/mandant/firmenangaben", headers=HEADERS).json()[
+            "futtermittel_registriernummer"] == "DE-NI-0001-IT"
+        self._sql("UPDATE domain_shared.futtermittel_rezepte SET futtermittelart = 'Ergaenzungsfuttermittel', "
+                  "haltbarkeit_tage = 120, gebrauchsanweisung = 'Bis 4 kg je Tier und Tag zum Grundfutter' "
+                  "WHERE id = :r", r=feed_seed["rezept"])
+        self._sql("UPDATE domain_shared.futtermittel_einzelfutter SET protein = 12, fett = 2, faser = 3, asche = 2 "
+                  "WHERE id = :e", e=feed_seed["ef1"])
+        self._sql("UPDATE domain_shared.futtermittel_einzelfutter SET protein = 44, fett = 1.5, faser = 7, asche = 6.5 "
+                  "WHERE id = :e", e=feed_seed["ef2"])
+
+        r = self.client.get(weg, headers=HEADERS)
+        assert r.status_code == 200, r.text
+        e = r.json()
+        assert e["futtermittelart"] == "Ergaenzungsfuttermittel" and e["charge"] == auftrag["chargen_id"]
+        assert e["registriernummer"] == "DE-NI-0001-IT" and e["hersteller"]["ort"] == "Leer"
+        assert e["nettomenge_kg"] == 10000.0
+        assert [z["einzelfuttermittel"] for z in e["zusammensetzung"]] == ["IT Weizen", "IT Sojaschrot"]
+        assert {b["bestandteil"]: b["prozent"] for b in e["analytische_bestandteile"]} == {
+            "Rohprotein": 24.8, "Rohfett": 1.8, "Rohfaser": 4.6, "Rohasche": 3.8}
+        from datetime import date, timedelta
+        assert date.fromisoformat(e["mindestens_haltbar_bis"]) == date.fromisoformat(e["herstelldatum"]) + timedelta(
+            days=120)
+
+        # Mandantengrenze: dieselbe Charge aus einem fremden Mandanten ist unbekannt.
+        fremd = {**HEADERS, "X-Tenant-ID": f"fremd-{uuid.uuid4().hex[:6]}"}
+        assert self.client.get(weg, headers=fremd).status_code in (403, 404)
+
+    def test_zusatzstoff_ohne_gehalt_wird_abgewiesen(self, feed_seed):
+        r = self.client.post("/api/v1/futter/rezepte", headers=HEADERS, json={
+            "rezept_code": f"Z-{uuid.uuid4().hex[:6]}", "name": "IT Zusatz", "tierart": "Rind",
+            "futtermittelart": "Alleinfuttermittel", "komponenten": [
+                {"einzelfutter_id": feed_seed["ef1"], "komponente_name": "IT Weizen", "anteil": 1,
+                 "zusatzstoff_kennnummer": "3a672a"}]})
+        assert r.status_code == 422, r.text
+        r = self.client.post("/api/v1/futter/rezepte", headers=HEADERS, json={
+            "rezept_code": f"Z-{uuid.uuid4().hex[:6]}", "name": "IT Zusatz", "tierart": "Rind",
+            "futtermittelart": "Kraftfutter", "komponenten": [
+                {"einzelfutter_id": feed_seed["ef1"], "komponente_name": "IT Weizen", "anteil": 1}]})
+        assert r.status_code == 422, r.text

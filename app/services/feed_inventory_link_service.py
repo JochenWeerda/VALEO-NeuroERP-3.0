@@ -261,21 +261,31 @@ class FeedInventoryLinkService:
             # Buchungsschluessel je Produktionsposition. Die Referenzsuche oben
             # bleibt fuer Bewegungen, die vor dem Schluessel gebucht wurden.
             from app.domains.inventory.application.services.inventory_service import InventoryService
+            from app.services.produktion_rohwarenchargen import chargen_bestand, zuteilen
 
-            try:
-                bewegung = InventoryService(self.db).process_stock_movement(
-                    str(article_id), str(wh), movement_type, qty, unit="t", reference_number=ref,
-                    notes=f"Produktion {production_order_id}: {row.get('name')} {signed_qty:+.3f}t",
-                    booking_user=booked_by, auto_created=True, tenant_id=self.tenant_id,
-                    source_document_type="feed_production", source_document_id=f"{production_order_id}:{ef_id}",
-                    buchungsschluessel=f"futter:{production_order_id}:{ef_id}:{movement_type}", commit=False,
-                    # Der Futterkomponenten-Bestand (verfuegbar_t) fuehrt und ist vor der Freigabe geprueft; das
-                    # Lagerjournal spiegelt ihn. Bis die doppelte Fuehrung konsolidiert ist, blockiert es nicht.
-                    unterdeckung_pruefen=False)
-            except ValueError as fehler:
-                raise FeedInventoryLinkError(f"{row.get('name')}: {fehler}") from fehler
-            movement_id = str(bewegung.id)
-            booked.append({"movement_id": movement_id, "article_id": article_id, "quantity_t": float(qty)})
+            # PM-12: Abgang nach FIFO auf die Rohwarenchargen; der Storno bucht genau die Teile der Freigabe zurueck.
+            teile = row.get("chargen") if direction > 0 and row.get("chargen") else (
+                zuteilen(chargen_bestand(self.db, self.tenant_id, str(article_id), str(wh)), qty) if direction < 0
+                else [{"charge": None, "menge_t": float(qty)}])
+            gebucht_teile = []
+            for nr, teil in enumerate(teile):
+                schluessel = f"futter:{production_order_id}:{ef_id}:{movement_type}" + (f":{nr}" if nr else "")
+                try:
+                    bewegung = InventoryService(self.db).process_stock_movement(
+                        str(article_id), str(wh), movement_type, Decimal(str(teil["menge_t"])), unit="t",
+                        reference_number=ref, charge=teil.get("charge"),
+                        notes=f"Produktion {production_order_id}: {row.get('name')} {signed_qty:+.3f}t",
+                        booking_user=booked_by, auto_created=True, tenant_id=self.tenant_id,
+                        source_document_type="feed_production", source_document_id=f"{production_order_id}:{ef_id}",
+                        buchungsschluessel=schluessel, commit=False,
+                        # Der Futterkomponenten-Bestand (verfuegbar_t) fuehrt und ist vor der Freigabe geprueft; das
+                        # Lagerjournal spiegelt ihn. Bis die doppelte Fuehrung konsolidiert ist, blockiert es nicht.
+                        unterdeckung_pruefen=False)
+                except ValueError as fehler:
+                    raise FeedInventoryLinkError(f"{row.get('name')}: {fehler}") from fehler
+                gebucht_teile.append({**teil, "movement_id": str(bewegung.id)})
+            booked.append({"movement_id": gebucht_teile[0]["movement_id"], "article_id": article_id,
+                           "quantity_t": float(qty), "einzelfutter_id": str(ef_id), "chargen": gebucht_teile})
 
         return {"ok": True, "warehouse_id": wh, "movements": booked, "skipped": skipped}
 
