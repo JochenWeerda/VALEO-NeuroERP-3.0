@@ -190,7 +190,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `erloeskennziffern` | Erlöskennziffern [EKZS/EKZZ] — WaWi→FIBU Kontozuordnung. |
 | `ernte_kampagne_api` | — |
 | `ernte_planung` | Ernte-Planungsübersicht — CRUD für Ernteplanung (Schlag, Kultur, Menge, Status). |
-| `ers_settlement` | Einkauf — ERS (Evaluated Receipt Settlement) |
 | `esg_footprint` | UIX-082 ESG charge footprint API. |
 | `etiketten` | Etikettendrucker und Druckauftraege. |
 | `eudr_anbindung` | EUDR — die zwei Richtungen zum EU-Informationssystem (Art. 33). |

@@ -19201,12 +19201,6 @@
           "placement": "native",
           "primary_key": [
             "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/ers_settlement.py"
-          ],
-          "written_by": [
-            "app/api/v1/endpoints/ers_settlement.py"
           ]
         },
         "ers_suppliers": {
@@ -19243,12 +19237,6 @@
           "placement": "native",
           "primary_key": [
             "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/ers_settlement.py"
-          ],
-          "written_by": [
-            "app/api/v1/endpoints/ers_settlement.py"
           ]
         },
         "foreign_goods_audit": {
@@ -24515,7 +24503,6 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/erechnung_import.py",
-            "app/api/v1/endpoints/ers_settlement.py",
             "app/api/v1/endpoints/payment_matching.py",
             "app/api/v1/endpoints/payment_runs.py",
             "app/api/v1/endpoints/purchase_invoice_verification.py",

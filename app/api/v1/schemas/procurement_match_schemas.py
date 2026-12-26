@@ -171,6 +171,8 @@ class ErsCreditOut(BaseSchema):
     positionen: list[ErsPreviewLineOut] = Field(default_factory=list)
     created_at: Optional[str] = None
     created_by: Optional[str] = None
+    #: Dieselbe Abweichung war schon gutgeschrieben - zurueck kommt die vorhandene Gutschrift, keine zweite.
+    bereits_erfasst: bool = False
 
 
 class OrderPickerItemOut(BaseSchema):
