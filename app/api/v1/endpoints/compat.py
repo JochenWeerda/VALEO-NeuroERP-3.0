@@ -241,7 +241,7 @@ async def crm_suppliers(
         "SELECT partner_id, partner_number, name_1, name_2, street, house_number, postal_code, city, email, phone, "
         "vat_id, tax_number, iban, payment_target_days, cash_discount_percent, cash_discount_days, status, created_at "
         f"FROM domain_crm.business_partners WHERE {wo} ORDER BY name_1, partner_id LIMIT :limit OFFSET :skip"),
-        werte).mappings().all()
+        werte).mappings().fetchmany(limit)
     gesamt = int(db.execute(text(  # nosec B608 - wie oben
         f"SELECT count(*) FROM domain_crm.business_partners WHERE {wo}"), werte).scalar() or 0)
 
