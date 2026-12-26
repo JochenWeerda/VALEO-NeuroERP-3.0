@@ -6,6 +6,11 @@ const session = vi.hoisted(() => ({ tenant: 'T1', roles: ['SALES_BEARBEITEN'], g
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { sub: 'U1', roles: session.roles } }) }))
 vi.mock('@/lib/auth', () => ({ auth: { getAccessToken: () => 'x.' + btoa(JSON.stringify({ tenant_id: session.tenant })) + '.x' } }))
 vi.mock('@/lib/api-client', () => ({ apiClient: { get: session.get, post: session.post } }))
+vi.mock('@/app/routing/typed-router', () => ({
+  Link: ({ to, children, className }: { to: string, children: unknown, className?: string }) =>
+    <a href={to} className={className}>{children as never}</a>,
+}))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const group = {
   customer_id: 'K1', branch_number: 0, currency: 'EUR', quantities_by_unit: { kg: '12.001', EH: '2.000' },
@@ -224,3 +229,38 @@ it('bricht die offene Kundensuche beim Mandantenwechsel ab', async () => {
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(session.post).not.toHaveBeenCalled()
 })
+
+
+it('erzeugt aus der geprüften Auswahl eine Rechnung und schickt bei Wiederholung denselben Schlüssel', async () => {
+  vi.stubGlobal('crypto', { ...globalThis.crypto, randomUUID: () => 'lauf-0000-0001' })
+  session.post
+    .mockResolvedValueOnce({ data: [group] })
+    .mockResolvedValueOnce({ data: group })
+    .mockRejectedValueOnce({ response: { status: 409 } })
+  await openControl()
+  click('Mengen prüfen')
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  expect(screen.getByRole('button', { name: 'Rechnung erzeugen' })).toBeDisabled()
+  click('Auswahl erneut prüfen')
+  await screen.findByText(/Auswahl aktuell geprüft/)
+  click('Rechnung erzeugen')
+  await screen.findByText('Auswahl ist nicht mehr aktuell. Bitte Mengen erneut prüfen.')
+  expect(session.post).toHaveBeenNthCalledWith(3, '/api/v1/sales/o2c/invoice-run', {
+    customer_id: 'K1', branch_number: 0, start: '2026-03-29', end: '2026-03-29',
+    deliveries: [{ delivery_id: 'D1', expected_version: 4 }], idempotency_key: 'lauf-0000-0001',
+  }, expect.anything())
+
+  session.post
+    .mockResolvedValueOnce({ data: [group] })
+    .mockResolvedValueOnce({ data: group })
+    .mockResolvedValueOnce({ data: { invoice_id: 'R1', doc_number: 'SIN-2026-000001' } })
+  click('Mengen prüfen')
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  click('Auswahl erneut prüfen')
+  await screen.findByText(/Auswahl aktuell geprüft/)
+  click('Rechnung erzeugen')
+  const link = await screen.findByRole('link', { name: 'Rechnung öffnen' })
+  expect(link.getAttribute('href')).toBe('/verkauf/rechnung/R1')
+  expect(screen.getByText(/Rechnung SIN-2026-000001 erzeugt \(noch nicht gebucht\)/)).toBeTruthy()
+})
+

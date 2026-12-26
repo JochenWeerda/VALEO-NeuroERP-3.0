@@ -93,3 +93,16 @@ it('keeps inventory quantities, signed differences and units on their own rows',
   expect(get).toHaveBeenCalledTimes(1)
   expect(get.mock.calls[0][0].split('?')[0]).toBe('/api/v1/inventory/counts/count-7/lines')
 })
+
+it('gibt einer Leseansicht mit vielen Spalten die breite Dialogform', () => {
+  const columns = Array.from({ length: 9 }, (_, i) => ({ key: `s${i}`, label: `Spalte ${i}` }))
+  get.mockResolvedValue({ data: [] })
+  const breit = render(<QueryClientProvider client={new QueryClient()}>
+    <ReadViewDialog screenId="einkauf/wareneingangsabgleich" action={{ ...action, readView: { ...action.readView!, columns } }}
+      row={{ id: 'wh-1' }} identity={JSON.stringify(['tenant-a', 'actor-a'])} allowed onClose={() => {}} />
+  </QueryClientProvider>)
+  expect(screen.getByRole('dialog').className).toContain('sm:max-w-7xl')
+  breit.unmount()
+  render(<QueryClientProvider client={new QueryClient()}>{view()}</QueryClientProvider>)
+  expect(screen.getByRole('dialog').className).toContain('sm:max-w-5xl')
+})

@@ -193,20 +193,24 @@ class DocflowService:
         self.db.execute(
             text("""
                 UPDATE domain_docflow.document_headers
-                SET deleted_at = NOW(), updated_at = NOW()
+                SET deleted_at = NOW(), updated_at = NOW(), doc_number = 'GELOESCHT-' || id::text
                 WHERE tenant_id = :tenant_id AND id = :id AND deleted_at IS NULL
             """),
             {"tenant_id": self.tenant_id, "id": doc_id},
         )
+        # Die Nummer geht in den Pool, damit der Kreis lueckenlos bleibt. Der geloeschte Kopf gibt sie dafuer frei:
+        # uq_docflow_header_number gilt auch fuer geloeschte Koepfe, die naechste Anlage mit dieser Nummer scheiterte
+        # sonst mit 500 (EK-07-Browserabnahme 26.12.2026). Die alte Nummer steht im Protokoll.
         from app.services.beleg_nummernreservierung import zurueckgeben
 
-        zurueckgeben(self.db, self.tenant_id, doc_id)  # Nummer in den Pool, damit der Kreis lueckenlos bleibt
-        self._protokolliere("delete_draft", doc_id, {"status": header.get("status")})
+        zurueckgeben(self.db, self.tenant_id, doc_id)
+        geloescht = {"status": header.get("status"), "doc_number": header.get("doc_number")}
+        self._protokolliere("delete_draft", doc_id, geloescht)
         self.best_effort_audit(
             "docflow_delete_draft",
             "docflow_document",
             doc_id,
-            {"status": header.get("status")},
+            geloescht,
         )
         self.db.commit()
 

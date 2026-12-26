@@ -18,6 +18,7 @@ from ....infrastructure.models import (
     BinLocation,
     StockCorrection,
     StockCorrectionLine,
+    Warehouse,
     WarehouseTransfer,
     WarehouseTransferLine,
 )
@@ -110,6 +111,9 @@ class TransferOut(BaseSchema):
     to_warehouse_id: str
     status: str = "draft"
     notes: Optional[str] = None
+    # LG-05 Browserabnahme 26.12.2026: die Maske zeigte die Lager-UUIDs; Namen fuer Liste und Detail.
+    from_warehouse_name: Optional[str] = None
+    to_warehouse_name: Optional[str] = None
 
 
 class TransferPostOut(TransferOut):
@@ -125,6 +129,8 @@ class TransferLineOut(BaseSchema):
     article_id: str
     quantity: float
     batch_number: Optional[str] = None
+    article_number: Optional[str] = None
+    article_name: Optional[str] = None
 
 
 class TransferHeadIn(BaseModel):
@@ -194,8 +200,13 @@ async def list_transfers(
     items = q.offset(skip).limit(limit).all()
     page = (skip // limit) + 1
     pages = max((total + limit - 1) // limit, 1)
+    lager_ids = {i.from_warehouse_id for i in items} | {i.to_warehouse_id for i in items}
+    namen = dict(db.query(Warehouse.id, Warehouse.name).filter(
+        Warehouse.tenant_id == tenant_id, Warehouse.id.in_(lager_ids)).limit(len(lager_ids)).all()) if lager_ids else {}
     return PaginatedResponse[TransferOut](
-        items=[TransferOut.model_validate(i) for i in items],
+        items=[TransferOut.model_validate(i).model_copy(update={
+            "from_warehouse_name": namen.get(i.from_warehouse_id), "to_warehouse_name": namen.get(i.to_warehouse_id),
+        }) for i in items],
         total=total,
         page=page,
         size=limit,
@@ -216,7 +227,13 @@ async def get_transfer_lines(
         WarehouseTransferLine.transfer_id == transfer_id,
         WarehouseTransferLine.tenant_id == tenant_id,
     ).all()
-    return [TransferLineOut.model_validate(line_item) for line_item in lines]
+    artikel_ids = {line.article_id for line in lines}
+    artikel = {a.id: a for a in db.query(Article).filter(
+        Article.tenant_id == tenant_id, Article.id.in_(artikel_ids)).limit(len(artikel_ids)).all()} if lines else {}
+    return [TransferLineOut.model_validate(line_item).model_copy(update={
+        "article_number": getattr(artikel.get(line_item.article_id), "article_number", None),
+        "article_name": getattr(artikel.get(line_item.article_id), "name", None),
+    }) for line_item in lines]
 
 
 @router.post("/", response_model=TransferOut, status_code=201, summary="Transfer anlegen", dependencies=SCHREIBEN["LAGER"])
