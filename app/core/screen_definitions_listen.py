@@ -3900,8 +3900,8 @@ def build_lager_umlagerung() -> dict[str, Any]:
         columns=[
             {"key": "transfer_number", "label": "Umlagerungsnummer", "priority": "primary"},
             {"key": "status", "label": "Status", "renderKind": "status", "priority": "primary"},
-            {"key": "from_warehouse_id", "label": "Quelllager", "priority": "secondary"},
-            {"key": "to_warehouse_id", "label": "Ziellager", "priority": "secondary"},
+            {"key": "from_warehouse_name", "label": "Quelllager", "priority": "secondary"},
+            {"key": "to_warehouse_name", "label": "Ziellager", "priority": "secondary"},
             {"key": "notes", "label": "Notiz", "priority": "tertiary"},
         ],
         actions=[{
@@ -3925,7 +3925,8 @@ def build_lager_umlagerung() -> dict[str, Any]:
         row_actions=[{
             "key": "positionen", "label": "Positionen anzeigen", "dangerLevel": "safe", "localEffect": "view",
             "readView": {"endpoint": endpoint + "{entity_id}/lines", "columns": [
-                {"key": "article_id", "label": "Artikel-ID"},
+                {"key": "article_number", "label": "Artikel"},
+                {"key": "article_name", "label": "Bezeichnung"},
                 {"key": "quantity", "label": "Menge in Lagereinheit", "renderKind": "quantity"},
                 {"key": "batch_number", "label": "Charge"},
             ]},

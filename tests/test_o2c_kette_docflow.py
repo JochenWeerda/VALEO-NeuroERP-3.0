@@ -263,3 +263,31 @@ def test_vk05_storno_und_direktrechnung(k):
                 VALUES (:id, :t, :auftrag, :nr, 'order_to_invoice', NOW())
             """), {"id": str(uuid.uuid4()), "t": k["t"], "auftrag": auftrag, "nr": rechnung})
             assert auswahl() == []
+
+
+def test_sammelfakturierung_nimmt_gebuchte_und_abgeschlossene_lieferscheine(k):
+    """VK-05 Browserabnahme 26.12.2026: ein gebuchter Lieferschein (Warenausgang, Status posted) fehlte im
+    Sammellauf - die Auswahl nahm nur 'completed' (Abschluss ueber die Pickliste). Offene bleiben draussen."""
+    from datetime import date
+
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.services.o2c_chain_service import O2CChainService
+
+    def vorschau():
+        heute = date.today()
+        return O2CChainService(k["db"], k["t"]).invoice_preview(
+            user={"roles": ["SALES_BEARBEITEN"]}, customer_id=k["customer"], branch_number=0,
+            start=heute.replace(day=1), end=heute)
+
+    auftrag, _ = _auftrag(k)
+    lieferschein = _wandle(k, auftrag, "sales_delivery")
+    assert vorschau() == []  # angelegt (offen), aber nicht geliefert
+
+    _svc(k).post_document(lieferschein, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}"))
+    [gruppe] = vorschau()
+    [zeile] = gruppe["items"]
+    assert (zeile["delivery_id"], str(zeile["open_quantity"])) == (lieferschein, "10.000")
+
+    _wandle(k, lieferschein, "sales_invoice")
+    assert vorschau() == []  # berechnet: nichts mehr offen
+

@@ -328,7 +328,10 @@ class _FakeTransferDb:
         self._corrections = list(corrections or [])
         self._bins = list(bins or [])
 
-    def query(self, model):
+    def query(self, model, *_spalten):
+        # Spaltenabfragen (Lagernamen zur Liste) liefern hier nichts; die Liste zeigt dann keine Namen.
+        if _spalten:
+            return _FakeTransferQuery([])
         from app.infrastructure.models import (
             WarehouseTransfer, WarehouseTransferLine,
             StockCorrection, StockCorrectionLine, BinLocation,

@@ -179653,6 +179653,28 @@
             "title": "Article Id",
             "type": "string"
           },
+          "article_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Name"
+          },
+          "article_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Number"
+          },
           "batch_number": {
             "anyOf": [
               {
@@ -179692,6 +179714,17 @@
             "title": "From Warehouse Id",
             "type": "string"
           },
+          "from_warehouse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Warehouse Name"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -179716,6 +179749,17 @@
             "title": "To Warehouse Id",
             "type": "string"
           },
+          "to_warehouse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Warehouse Name"
+          },
           "transfer_number": {
             "title": "Transfer Number",
             "type": "string"
@@ -179735,6 +179779,17 @@
           "from_warehouse_id": {
             "title": "From Warehouse Id",
             "type": "string"
+          },
+          "from_warehouse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Warehouse Name"
           },
           "id": {
             "title": "Id",
@@ -179773,6 +179828,17 @@
           "to_warehouse_id": {
             "title": "To Warehouse Id",
             "type": "string"
+          },
+          "to_warehouse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Warehouse Name"
           },
           "transfer_id": {
             "title": "Transfer Id",
