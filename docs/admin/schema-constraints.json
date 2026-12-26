@@ -7467,45 +7467,6 @@
     ]
    ]
   },
-  "domain_einkauf.ers_invoices": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "ers_invoices_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "ers_invoices_pkey",
-     "CREATE UNIQUE INDEX ers_invoices_pkey ON domain_einkauf.ers_invoices USING btree (id)"
-    ]
-   ]
-  },
-  "domain_einkauf.ers_suppliers": {
-   "regeln": [
-    [
-     "eindeutig",
-     "ers_suppliers_supplier_id_tenant_id_key",
-     "UNIQUE (supplier_id, tenant_id)"
-    ],
-    [
-     "primaerschluessel",
-     "ers_suppliers_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "ers_suppliers_pkey",
-     "CREATE UNIQUE INDEX ers_suppliers_pkey ON domain_einkauf.ers_suppliers USING btree (id)"
-    ],
-    [
-     "ers_suppliers_supplier_id_tenant_id_key",
-     "CREATE UNIQUE INDEX ers_suppliers_supplier_id_tenant_id_key ON domain_einkauf.ers_suppliers USING btree (supplier_id, tenant_id)"
-    ]
-   ]
-  },
   "domain_einkauf.foreign_goods_audit": {
    "regeln": [
     [
@@ -7549,29 +7510,6 @@
     [
      "ix_fwe_tenant_status",
      "CREATE INDEX ix_fwe_tenant_status ON domain_einkauf.fremdwaren_einlagerung USING btree (tenant_id, status)"
-    ]
-   ]
-  },
-  "domain_einkauf.invoice_verification": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "invoice_verification_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "idx_inv_verif_po_gr_invoice",
-     "CREATE INDEX idx_inv_verif_po_gr_invoice ON domain_einkauf.invoice_verification USING btree (po_id, gr_id, invoice_id)"
-    ],
-    [
-     "idx_inv_verif_tenant_status",
-     "CREATE INDEX idx_inv_verif_tenant_status ON domain_einkauf.invoice_verification USING btree (tenant_id, match_status)"
-    ],
-    [
-     "invoice_verification_pkey",
-     "CREATE UNIQUE INDEX invoice_verification_pkey ON domain_einkauf.invoice_verification USING btree (id)"
     ]
    ]
   },
@@ -7812,39 +7750,6 @@
     [
      "pfand_konto_buchungen_pkey",
      "CREATE UNIQUE INDEX pfand_konto_buchungen_pkey ON domain_einkauf.pfand_konto_buchungen USING btree (id)"
-    ]
-   ]
-  },
-  "domain_einkauf.procurement_ers_credits": {
-   "regeln": [
-    [
-     "check",
-     "procurement_ers_credits_betrag_ck",
-     "CHECK ((betrag_netto > (0)::numeric))"
-    ],
-    [
-     "check",
-     "procurement_ers_credits_grund_ck",
-     "CHECK ((char_length(TRIM(BOTH FROM grund)) > 0))"
-    ],
-    [
-     "primaerschluessel",
-     "procurement_ers_credits_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "procurement_ers_credits_pkey",
-     "CREATE UNIQUE INDEX procurement_ers_credits_pkey ON domain_einkauf.procurement_ers_credits USING btree (id)"
-    ],
-    [
-     "procurement_ers_credits_tenant_nr_uq",
-     "CREATE UNIQUE INDEX procurement_ers_credits_tenant_nr_uq ON domain_einkauf.procurement_ers_credits USING btree (tenant_id, gutschrift_nummer)"
-    ],
-    [
-     "procurement_ers_credits_tenant_po_idx",
-     "CREATE INDEX procurement_ers_credits_tenant_po_idx ON domain_einkauf.procurement_ers_credits USING btree (tenant_id, bestellnummer, created_at DESC)"
     ]
    ]
   },
