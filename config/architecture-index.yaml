@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-26
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-26T15:21:01Z'
+generated_at: '2026-12-26T16:47:46Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -2550,7 +2550,6 @@ domains:
     - einkauf_kpis
     - einkauf_lieferschein
     - procurement_match
-    - purchase_invoice_verification
     - rfq
     - supplier_portal
     decisions:
@@ -2569,8 +2568,8 @@ mapping_stats:
   frontend_routes_mapped: 1181
   backend_services_total: 419
   backend_services_mapped: 419
-  backend_endpoints_total: 519
-  backend_endpoints_mapped: 519
+  backend_endpoints_total: 518
+  backend_endpoints_mapped: 518
 unmapped:
   frontend_routes: []
   backend_services: []

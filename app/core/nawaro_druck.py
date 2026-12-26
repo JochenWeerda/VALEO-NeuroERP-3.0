@@ -1,7 +1,8 @@
-"""KS-22: NaWaRo-Drucke - Ernteerklaerung (Vorlage zur Selbsterklaerung), Erntemitteilung je Erzeuger, Uebersicht.
+"""KS-22: NaWaRo-Drucke - Ernteerklaerung (Selbsterklaerung nach RED II), Erntemitteilung je Erzeuger, Uebersicht.
 
-Mengen in dt. Die Ernteerklaerung ist eine Vorlage: Wortlaut und Pflichtangaben gibt das Zertifizierungssystem vor,
-unter dem der Aufkaeufer nachhaltige Biomasse in Verkehr bringt (z. B. REDcert, ISCC); das Dokument nennt das.
+Mengen in dt. Die Ernteerklaerung enthaelt die Kernaussagen der Selbsterklaerung des Erzeugers nach Art. 29/31 RED II
+und nennt das Zertifizierungssystem des Aufkaeufers (Mandanteneinstellung ``nawaro.zertifizierungssystem``); dessen
+Wortlaut geht vor. Druckzeilen mit Umlauten.
 """
 from __future__ import annotations
 
@@ -63,26 +64,53 @@ def _pdf(titel: str, inhalt) -> bytes:
     return stream.getvalue()
 
 
+#: Kernaussagen der Selbsterklaerung des landwirtschaftlichen Erzeugers nach RED II (KS-22, 26.12.2026).
+ERKLAERUNG = (
+    "Die Biomasse stammt nicht von Flächen, die am oder nach dem 1. Januar 2008 einen hohen Wert für die biologische "
+    "Vielfalt hatten (Primärwald, Schutzgebiete, Grünland mit großer biologischer Vielfalt).",
+    "Die Biomasse stammt nicht von Flächen mit hohem Kohlenstoffbestand, die am 1. Januar 2008 Feuchtgebiete oder "
+    "kontinuierlich bewaldete Gebiete waren und diesen Status seitdem verloren haben.",
+    "Die Biomasse stammt nicht von Flächen, die am 1. Januar 2008 Torfmoor waren, es sei denn, Anbau und Ernte "
+    "erforderten keine Entwässerung bisher nicht entwässerter Flächen.",
+    "Die Flächen werden nach den Vorgaben der Konditionalität der Gemeinsamen Agrarpolitik bewirtschaftet; "
+    "Bodenqualität und Kohlenstoffgehalt des Bodens werden erhalten.",
+    "Für die Treibhausgasemissionen des Anbaus gilt der Standardwert der NUTS-2-Region der Herkunft, sofern der "
+    "Erzeuger keine eigene Berechnung vorlegt.",
+    "Der Erzeuger gestattet den Auditoren des Zertifizierungssystems den Zugang zu den Flächen und Unterlagen und "
+    "bewahrt die Nachweise mindestens fünf Jahre auf.",
+)
+
+
 def ernteerklaerung_pdf(d: dict[str, Any]) -> bytes:
     from reportlab.platypus import Spacer
 
+    system = d.get("zertifizierungssystem")
+
     stile, tabelle, Paragraph, mm = _bausteine()
     inhalt = [
-        Paragraph(f"Ernteerklaerung nachhaltige Biomasse - Ernte {d['erntejahr']}", stile["titel"]), Spacer(1, 4 * mm),
+        Paragraph(f"Selbsterklärung nachhaltige Biomasse - Ernte {d['erntejahr']}", stile["titel"]), Spacer(1, 4 * mm),
         Paragraph(f"Erzeuger: <b>{_text(d['erzeuger'])}</b> ({_text(d['erzeuger_nr'])})<br/>"
-                  f"Aufkaeufer: {_text(d.get('aufkaeufer'))}<br/>Herkunft (NUTS-2): {_text(d['herkuenfte'])}",
+                  f"Aufkäufer (Ersterfasser): {_text(d.get('aufkaeufer'))}<br/>"
+                  f"Zertifizierungssystem: {_text(system or 'im Mandanten nicht hinterlegt')}<br/>"
+                  f"Herkunft (NUTS-2): {_text(d['herkuenfte'])}",
                   stile["wert"]), Spacer(1, 4 * mm),
-        _lieferungstabelle(tabelle, d["lieferungen"], d["summe_dt"]), Spacer(1, 6 * mm),
-        Paragraph("Der Erzeuger erklaert, dass die oben aufgefuehrte Biomasse aus eigenem Anbau im genannten Erntejahr "
-                  "stammt und die Nachhaltigkeitsanforderungen des Zertifizierungssystems erfuellt, unter dem der "
-                  "Aufkaeufer sie in Verkehr bringt.", stile["wert"]), Spacer(1, 3 * mm),
-        Paragraph("Vorlage: Wortlaut und Pflichtangaben der Selbsterklaerung richten sich nach dem jeweiligen "
-                  "Zertifizierungssystem (z. B. REDcert, ISCC) und sind vor Verwendung abzugleichen.", stile["klein"]),
+        _lieferungstabelle(tabelle, d["lieferungen"], d["summe_dt"]), Spacer(1, 5 * mm),
+        Paragraph("Der Erzeuger erklärt für die oben aufgeführte Biomasse aus eigenem Anbau im genannten Erntejahr:",
+                  stile["wert"]), Spacer(1, 2 * mm),
+        *[Paragraph(f"{nr}. {satz}", stile["wert"]) for nr, satz in enumerate(ERKLAERUNG, start=1)],
+        Spacer(1, 3 * mm),
+        Paragraph("Grundlage: Art. 29 Abs. 2 bis 5 und Art. 31 der Richtlinie (EU) 2018/2001 (RED II) in der jeweils "
+                  "geltenden Fassung, umgesetzt durch die Biomassestrom- und die Biokraftstoff-"
+                  "Nachhaltigkeitsverordnung. "
+                  + (f"Maßgeblich ist der Wortlaut des Systems {escape(system)}; abweichende oder zusätzliche "
+                     "Pflichtangaben des Systems gehen dieser Vorlage vor." if system else
+                     "Vor Verwendung das Zertifizierungssystem des Aufkäufers in den Mandanteneinstellungen "
+                     "hinterlegen und den Wortlaut mit dessen Vorgaben abgleichen."), stile["klein"]),
         Spacer(1, 16 * mm),
         Paragraph("Ort, Datum ______________________ &nbsp;&nbsp; Unterschrift Erzeuger ______________________",
                   stile["wert"]),
     ]
-    return _pdf(f"Ernteerklaerung {d['erzeuger_nr']} {d['erntejahr']}", inhalt)
+    return _pdf(f"Selbsterklärung {d['erzeuger_nr']} {d['erntejahr']}", inhalt)
 
 
 def erntemitteilungen_pdf(mitteilungen: list[dict[str, Any]]) -> bytes:
@@ -99,7 +127,7 @@ def erntemitteilungen_pdf(mitteilungen: list[dict[str, Any]]) -> bytes:
                        Paragraph(f"Erzeuger: <b>{_text(m['erzeuger'])}</b> ({_text(m['erzeuger_nr'])})", stile["wert"]),
                        Spacer(1, 4 * mm), _lieferungstabelle(tabelle, m["lieferungen"], m["summe_dt"]),
                        Spacer(1, 4 * mm),
-                       Paragraph("Mitteilung ueber die als nachhaltige Biomasse angenommenen Mengen (Nettogewicht der "
+                       Paragraph("Mitteilung über die als nachhaltige Biomasse angenommenen Mengen (Nettogewicht der "
                                  "Ernteabrechnung).", stile["klein"])]
     return _pdf("NaWaRo-Erntemitteilung", inhalt)
 
@@ -111,6 +139,6 @@ def uebersicht_pdf(zeilen: list[dict[str, Any]], erntejahr: Any) -> bytes:
     kopf = ["Erzeuger-Nr.", "Erzeuger", "Artikel", "Lieferungen", "Menge dt", "Herkunft NUTS-2"]
     werte = [[z["erzeuger_nr"], z["erzeuger"], z["artikel"], z["lieferungen"], z["menge_dt"], z["herkuenfte"]]
              for z in zeilen]
-    inhalt = [Paragraph(f"NaWaRo-Uebersicht - Ernte {_text(erntejahr)}", stile["titel"]), Spacer(1, 4 * mm),
+    inhalt = [Paragraph(f"NaWaRo-Übersicht - Ernte {_text(erntejahr)}", stile["titel"]), Spacer(1, 4 * mm),
               tabelle(kopf, werte, [24, 44, 30, 20, 24, 32])]
-    return _pdf(f"NaWaRo-Uebersicht {erntejahr}", inhalt)
+    return _pdf(f"NaWaRo-Übersicht {erntejahr}", inhalt)

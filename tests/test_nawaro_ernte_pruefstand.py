@@ -64,6 +64,8 @@ def _annahme(db, t, erzeuger, artikel, kg, tag, nachhaltig=True, nuts2="DE94", s
 
 
 def test_lieferungen_uebersicht_und_ernteerklaerung(nawaro):
+    from sqlalchemy import text
+
     from app.core.exceptions import EntityNotFoundError
     from app.core.nawaro_druck import ernteerklaerung_pdf, uebersicht_pdf
     from app.services import nawaro_ernte as dienst
@@ -87,6 +89,16 @@ def test_lieferungen_uebersicht_und_ernteerklaerung(nawaro):
     erklaerung = dienst.ernteerklaerung(db, t, janssen, 2026)
     assert (erklaerung["summe_dt"], erklaerung["erzeuger_nr"], len(erklaerung["lieferungen"])) == (D("368.50"), "10001", 2)
     assert ernteerklaerung_pdf(erklaerung).startswith(b"%PDF")
+    # KS-22 26.12.2026: Kernaussagen nach RED II und das System des Mandanten stehen im Druck, mit Umlauten.
+    assert erklaerung["zertifizierungssystem"] is None
+    db.execute(text("UPDATE domain_shared.tenants SET settings = COALESCE(settings, '{}'::jsonb) || "
+                    "'{\"nawaro\": {\"zertifizierungssystem\": \"REDcert-DE\"}}'::jsonb WHERE id = :t"), {"t": t})
+    erklaerung = dienst.ernteerklaerung(db, t, "10001", 2026)
+    assert erklaerung["zertifizierungssystem"] == "REDcert-DE"
+    druck = _pdf_text(ernteerklaerung_pdf(erklaerung))
+    for teil in ("Selbsterklärung nachhaltige Biomasse", "REDcert-DE", "1. Januar 2008", "Torfmoor", "NUTS-2",
+                 "Konditionalität", "Art. 29 Abs. 2 bis 5"):
+        assert teil in druck, teil
     assert uebersicht_pdf(dienst.uebersicht(db, t, erntejahr=2026), 2026).startswith(b"%PDF")
     with pytest.raises(EntityNotFoundError):
         dienst.ernteerklaerung(db, t, meyer, 2026)
@@ -127,3 +139,11 @@ def test_wege_sind_registriert():
                  "/api/v1/agrar/nawaro/uebersicht/druck", "/api/v1/agrar/nawaro/ernteerklaerung/{zeile_id}/druck",
                  "/api/v1/agrar/nawaro/print-notifications/{item_id}/druck"):
         assert pfad in pfade, pfad
+
+
+def _pdf_text(pdf: bytes) -> str:
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    return " ".join((seite.extract_text() or "") for seite in PdfReader(BytesIO(pdf)).pages).replace("\n", " ")

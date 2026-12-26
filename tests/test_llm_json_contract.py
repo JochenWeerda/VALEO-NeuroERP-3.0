@@ -74,6 +74,7 @@ def crm_boundary(monkeypatch):
     monkeypatch.setattr(crm_kim, "list_financials", lambda *args: [])
     monkeypatch.setattr(crm_kim, "list_documents", lambda *args: [])
     monkeypatch.setattr(crm_kim.CrmKontaktService, "list_by_kunde", lambda *args: [])
+    monkeypatch.setattr(crm_kim, "_eigene_firma", lambda *args: "Musterhandel eG")
     return cust
 
 
@@ -101,3 +102,14 @@ def test_crm_consumers_accept_valid_fences(monkeypatch, consumer):
         result = crm_kim.draft_email(crm_kim.DraftEmailIn(customerId="PROBE"), None, "probe-a")
         assert result.subject == data["subject"] and result.body == data["body"]
     assert result.engine == "llm"
+
+
+def test_fallback_betreff_nennt_die_eigene_firma_des_mandanten(monkeypatch):
+    """Kein fest eingetragener Firmenname im Entwurf (26.12.2026): Betreff aus setup/firma."""
+    crm_boundary(monkeypatch)
+    reply(monkeypatch, "[]")
+    result = crm_kim.draft_email(crm_kim.DraftEmailIn(customerId="PROBE"), None, "probe-a")
+    assert result.subject == "Ihre Geschäftsbeziehung mit Musterhandel eG"
+    monkeypatch.setattr(crm_kim, "_eigene_firma", lambda *args: "")
+    result = crm_kim.draft_email(crm_kim.DraftEmailIn(customerId="PROBE"), None, "probe-a")
+    assert result.subject == "Ihre Geschäftsbeziehung mit uns"

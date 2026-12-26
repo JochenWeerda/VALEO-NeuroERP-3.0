@@ -447,8 +447,14 @@ prozesse:
       Selbsterklaerung; Wortlaut und Pflichtangaben gibt das Zertifizierungssystem vor (REDcert/ISCC).
       nawaro/mitteilung-drucken hat eine eigene Maske und fuehrt die gespeicherte Druckmitteilung aus: je Erzeuger im
       Debitorenbereich eine Erntemitteilung mit Kopien in einem PDF.
+      Stand 26.12.2026 (Wortlaut): Die Ernteerklaerung ist jetzt die Selbsterklaerung des Erzeugers mit den sechs
+      Kernaussagen nach Art. 29 Abs. 2 bis 5 und Art. 31 RED II (keine Flaechen mit hohem Wert fuer die biologische
+      Vielfalt, hohem Kohlenstoffbestand oder Torfmoor zum Stichtag 1. Januar 2008, GAP-Konditionalitaet,
+      NUTS-2-Standardwert, Zugang der Auditoren und fuenf Jahre Aufbewahrung) und nennt das Zertifizierungssystem des
+      Aufkaeufers aus der Mandanteneinstellung nawaro.zertifizierungssystem; dessen Wortlaut geht vor. Ohne Eintrag sagt
+      der Druck "im Mandanten nicht hinterlegt". Alle drei NaWaRo-Drucke schreiben Umlaute.
     luecken:
-      - text: Wortlaut der Ernteerklaerung mit dem Zertifizierungssystem des Mandanten (REDcert/ISCC) abgleichen; bis dahin Vorlage
+      - text: Mandanteneinstellung nawaro.zertifizierungssystem hat noch keine Maske (heute nur ueber tenants.settings); den Wortlaut des gewaehlten Systems (REDcert-DE, ISCC EU) legt der Mandant mit seinem Zertifizierer fest
         prio: P2
       - text: Browserabnahme der NaWaRo-Masken und Drucke gegen echtes Backend fehlt
         prio: P2

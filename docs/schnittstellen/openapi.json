@@ -14237,6 +14237,19 @@
         "title": "ApprovePaymentRunRequest",
         "type": "object"
       },
+      "ApproveRequest": {
+        "properties": {
+          "approved_by": {
+            "title": "Approved By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approved_by"
+        ],
+        "title": "ApproveRequest",
+        "type": "object"
+      },
       "ArOpenItemAusgleichRowOut": {
         "additionalProperties": true,
         "properties": {
@@ -27592,23 +27605,6 @@
           }
         },
         "title": "BlanketOrderUpdate",
-        "type": "object"
-      },
-      "BlockRequest": {
-        "properties": {
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "title": "BlockRequest",
         "type": "object"
       },
       "BlockchainNetzwerkProfil": {
@@ -116878,34 +116874,6 @@
         "title": "MatchRecordOut",
         "type": "object"
       },
-      "MatchRequest": {
-        "properties": {
-          "gr_id": {
-            "title": "Gr Id",
-            "type": "string"
-          },
-          "invoice_id": {
-            "title": "Invoice Id",
-            "type": "string"
-          },
-          "po_id": {
-            "title": "Po Id",
-            "type": "string"
-          },
-          "tolerance_percent": {
-            "default": 2.0,
-            "title": "Tolerance Percent",
-            "type": "number"
-          }
-        },
-        "required": [
-          "po_id",
-          "gr_id",
-          "invoice_id"
-        ],
-        "title": "MatchRequest",
-        "type": "object"
-      },
       "MatchResultListOut": {
         "description": "``GET /procurement/match/results``",
         "properties": {
@@ -147962,13 +147930,6 @@
           "flaeche_ha"
         ],
         "title": "PsmProtokolleintragRequest",
-        "type": "object"
-      },
-      "PurchaseInvoiceVerificationOut": {
-        "additionalProperties": true,
-        "description": "Response schema for purchase invoice verification endpoints.",
-        "properties": {},
-        "title": "PurchaseInvoiceVerificationOut",
         "type": "object"
       },
       "PurchaseOffer": {
@@ -201875,19 +201836,6 @@
         "title": "OpenItem",
         "type": "object"
       },
-      "app__api__v1__endpoints__operator_agent__ApproveRequest": {
-        "properties": {
-          "approved_by": {
-            "title": "Approved By",
-            "type": "string"
-          }
-        },
-        "required": [
-          "approved_by"
-        ],
-        "title": "ApproveRequest",
-        "type": "object"
-      },
       "app__api__v1__endpoints__payment_matching__MatchResult": {
         "description": "Result of payment matching.",
         "properties": {
@@ -202538,23 +202486,6 @@
           }
         },
         "title": "ImportIn",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__purchase_invoice_verification__ApproveRequest": {
-        "properties": {
-          "comment": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Comment"
-          }
-        },
-        "title": "ApproveRequest",
         "type": "object"
       },
       "app__api__v1__endpoints__quality_protocols__QualityProtocolOut": {
@@ -222993,7 +222924,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__operator_agent__ApproveRequest"
+                "$ref": "#/components/schemas/ApproveRequest"
               }
             }
           },
@@ -304598,242 +304529,6 @@
         ]
       }
     },
-    "/api/v1/einkauf/invoice-verification/match": {
-      "post": {
-        "description": "3-Wege-Match durchführen und Ergebnis speichern.",
-        "operationId": "match_invoice_api_v1_einkauf_invoice_verification_match_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MatchRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice match",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/pending": {
-      "get": {
-        "description": "Alle offenen Prüfvorgänge (OFFEN oder DIFFERENZ).",
-        "operationId": "list_pending_api_v1_einkauf_invoice_verification_pending_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                  },
-                  "title": "Response List Pending Api V1 Einkauf Invoice Verification Pending Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Pending auflisten",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/statistics": {
-      "get": {
-        "description": "Auswertung aller Rechnungsprüfvorgänge.",
-        "operationId": "get_statistics_api_v1_einkauf_invoice_verification_statistics_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Statistics abrufen",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/{verification_id}/approve": {
-      "patch": {
-        "description": "Manuelle Freigabe trotz Differenz.",
-        "operationId": "approve_verification_api_v1_einkauf_invoice_verification__verification_id__approve_patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "verification_id",
-            "required": true,
-            "schema": {
-              "title": "Verification Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__purchase_invoice_verification__ApproveRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Verification genehmigen",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/{verification_id}/block": {
-      "patch": {
-        "description": "Rechnungsprüfung zur Klärung blockieren.",
-        "operationId": "block_verification_api_v1_einkauf_invoice_verification__verification_id__block_patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "verification_id",
-            "required": true,
-            "schema": {
-              "title": "Verification Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BlockRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IDResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Verification blockieren",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
     "/api/v1/einkauf/kontrakte": {
       "get": {
         "operationId": "list_kontrakte_api_v1_einkauf_kontrakte_get",
@@ -305138,7 +304833,7 @@
     },
     "/api/v1/einkauf/kpis": {
       "get": {
-        "description": "Einkaufs-KPIs berechnen.\n\nBestellkennzahlen aus DocFlow; nur die Preisabweichung haengt an der Rechnungspruefung.",
+        "description": "Einkaufs-KPIs berechnen.\n\nBestellkennzahlen aus DocFlow; die Preisabweichung aus den gespeicherten Ergebnissen des Drei-Wege-Abgleichs.",
         "operationId": "get_kpis_api_v1_einkauf_kpis_get",
         "parameters": [
           {

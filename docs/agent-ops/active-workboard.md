@@ -11,6 +11,17 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
+
+- **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
+  Freigabe legte einen Kreditoren-OP ohne Buchung an; kein Leser in Masken oder Frontend. `OFFEN_Z2C` ist leer. Die
+  Einkaufs-KPI Preisabweichung liest jetzt die gespeicherten Ergebnisse des Drei-Wege-Abgleichs (juengstes je
+  Bestellung) statt der verwaisten Tabelle `domain_einkauf.invoice_verification` (bleibt bis zur Folgemigration).
+- **KS-22:** Ernteerklaerung = Selbsterklaerung des Erzeugers mit den Kernaussagen nach Art. 29 Abs. 2-5 und Art. 31
+  RED II und dem Zertifizierungssystem des Aufkaeufers (Mandanteneinstellung `nawaro.zertifizierungssystem`); NaWaRo-
+  Drucke mit Umlauten. Offen: Maske fuer die Einstellung.
+- **CRM:** Fallback-Betreff des E-Mail-Entwurfs nennt die Firma des Mandanten statt eines fest eingetragenen Namens.
+
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
 LG-07 (P1): `lager/inventur` liest die Zaehlbelege (`/inventory/counts`), legt eine Inventur je Lager an (Zaehler aus
