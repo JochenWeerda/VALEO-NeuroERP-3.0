@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226 — reserviert, Codex (M4)
+
+Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, eigener Slice und Handoff. Abnahme: Bei ungültiger Prozessevidenz bleiben vorhandene Abnahmeblätter und Übersicht erhalten.
+
+
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
 LG-07 (P1): `lager/inventur` liest die Zaehlbelege (`/inventory/counts`), legt eine Inventur je Lager an (Zaehler aus
