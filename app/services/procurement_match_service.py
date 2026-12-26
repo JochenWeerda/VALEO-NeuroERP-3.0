@@ -187,10 +187,21 @@ def rueckforderung_berechnen(positionen: list[dict], zeilen: list[dict]) -> dict
     Automatisch nur bei gleicher Einheit, Waehrung und Preiseinheit; sonst ein Hinweis (in der Belegmaske erfassen).
     """
     erhalten = {p.get("pos_nr"): Decimal(str(p.get("geliefert") or 0)) for p in positionen}
+    manuell = {
+        z["bestellposition"] for z in zeilen
+        if z.get("bestellposition") is not None
+        and str(z.get("rechnungseinheit") or "").strip().lower()
+        != str(z.get("bestelleinheit") or "").strip().lower()
+    }
     zugeteilt: dict[Any, Decimal] = {}
     zeilen_aus: list[dict[str, Any]] = []
-    hinweise: list[str] = []
+    hinweise = [
+        f"Bestellposition {pos}: gemischte Mengeneinheiten - Rückforderung manuell prüfen."
+        for pos in sorted(manuell, key=str)
+    ]
     for z in zeilen:
+        if z.get("bestellposition") in manuell:
+            continue
         if z.get("bestellposition") is None or z.get("status") == "nicht_pruefbar" or not z.get("rechnungsposition_id"):
             continue
         bezug = f"Rechnung {z['rechnung']}, Position {z['rechnungsposition']}"
