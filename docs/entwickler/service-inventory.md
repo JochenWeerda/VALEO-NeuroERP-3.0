@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -191,6 +191,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `finance_transaction_service` | Service layer for finance journal entry and posting operations. |
 | `fints_connector` | FinTS/HBCI Bank-API Connector (§ 25a KWG, PSD2). |
 | `foreign_goods_worklist_service` | Governed operator projection over canonical foreign-goods storage records. |
+| `frachtabrechnung` | LO-10: Frachtabrechnung mit dem Spediteur - Sammelabrechnung ueber mehrere Touren und Gutschrift. |
 | `frachtbrief_service` | Frachtbrief als Transportbeleg der Sendung, nicht als Lieferschein. |
 | `freigabe_engine` | Die zentrale Approval Engine (APPROVAL-001). |
 | `funktionale_gruppen` | Funktionale Gruppen des Artikels (ADR artikelmodell-20261210 Punkt 3; Plan 15.12.2026, Paket 2.2). |

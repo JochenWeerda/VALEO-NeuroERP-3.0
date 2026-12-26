@@ -4,7 +4,7 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
@@ -23031,7 +23031,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `logistik/spediteur-rechnungen` — Spediteur-Rechnungen
 
-**Zweck:** Spediteur-Rechnungen zur Tour erfassen und sehen, welche einen Buchungsentwurf haben.
+**Zweck:** Spediteur-Rechnungen zur Tour erfassen, Touren gesammelt oder per Gutschrift abrechnen und sehen, welche Belege einen Buchungsentwurf haben.
 
 | | |
 |---|---|
@@ -23065,6 +23065,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `anlegen` | Spediteur-Rechnung erfassen | moderate | nein | `/api/v1/logistik/freight-cost/carrier-invoice` |
+| `abrechnen` | Sammelabrechnung / Gutschrift | moderate | nein | `/api/v1/logistik/freight-cost/abrechnung` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

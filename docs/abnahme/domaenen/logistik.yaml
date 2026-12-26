@@ -339,11 +339,12 @@ prozesse:
   - id: LO-10
     name: Frachtabrechnung — Spediteur-Rechnung und Gutschrift
     l3: Einkauf-Rechnung des Spediteurs; Gutschrift Spediteur/Frachtabrechnung (kein L3-Skill, Selbstabrechnung nur Agrar)
-    routen: []
+    routen: [logistik/spediteur-rechnungen]
     rolle: SCHREIBEN LOGISTIK (POST /logistik/freight-cost/carrier-invoice); Mandant aus dem Token
     nachweise:
       - tests/test_rls_domain_logistics.py::test_frachttarife_und_spediteur_rechnung
       - tests/test_rls_domain_logistics.py::test_spediteur_rechnung_in_der_maskenliste
+      - tests/test_frachtabrechnung_pruefstand.py
     status: teilweise
     befund: >-
       logistics_freight.py create_carrier_invoice erfasst eine Spediteur-Eingangsrechnung zur Tour (404 fuer fremde Tour, 409 bei
@@ -357,9 +358,8 @@ prozesse:
       HTTP-Happy-Path-Test fuer die Rechnung (Betraege, Buchung) gibt es nicht, nur den Mandantentest. Der Test mit
       Mock-Datenbank (test_logistics_tour_freight.py) zaehlt nicht.
       Stand 25.12.2026: logistik/spediteur-rechnungen (Navigation Logistik) listet die Spediteur-Rechnungen des Mandanten mit Netto, Vorsteuer, Brutto, Status und FiBu-Entwurf und erfasst eine Rechnung zur Tour (Tourauswahl, Spediteur, Nummer, Datum, Betraege) ueber POST /logistik/freight-cost/carrier-invoice.
+      Stand 26.12.2026 (LO-10): POST /logistik/freight-cost/abrechnung legt einen Frachtbeleg ueber eine oder mehrere Touren an - Sammelrechnung des Spediteurs (seine Nummer) oder Gutschrift des Mandanten (Paragraf 14 Abs. 2 UStG, Nummer GS-FR-... vom System, Titel Gutschrift). Jede Tour gehoert dem Mandanten (404) und ist noch nicht abgerechnet (409, auch gegen Einzelrechnungen; umgekehrt sperrt der Sammelbeleg die Einzelrechnung). Die Steuer rechnet der Server aus dem Satz auf Cent; der FiBu-Entwurf Frachtkosten und Vorsteuer an Verbindlichkeit Spediteur laeuft ueber denselben Buchungsweg wie die Einzelrechnung (app/services/frachtabrechnung.py). Touren je Beleg in domain_logistics.carrier_invoice_tours (RLS, je Tour eindeutig); GET /logistik/freight-cost/abrechnung/{id} liefert die Druckdaten. Maske logistik/spediteur-rechnungen: Aktion Sammelabrechnung / Gutschrift, Spalte Belegart.
     luecken:
-      - text: "Gutschrift an den Spediteur und Sammelabrechnung ueber mehrere Touren fehlen (eine Spediteur-Rechnung bezieht sich auf genau eine Tour)"
-        prio: P1
       - text: "Kein Soll-Ist-Vergleich der Spediteur-Rechnung mit der berechneten Fracht (calculate_freight/simulate_freight), keine Freigabe bei Abweichung"
         prio: P2
       - text: "Buchungskonten und Steuertext sind Vorgaben im Schema (4820, 1600, 1576, Vorsteuer 19%), nicht aus dem Kontenrahmen des Mandanten oder dem Steuerschluessel"

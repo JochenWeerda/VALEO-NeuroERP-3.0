@@ -111,7 +111,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 3:
 - `strecke/speditionen-fracht-preise` — Speditionen fracht preise
 - `vertrag/rahmenvertraege` — Rahmenvertraege
 
-Aktionen der Domaenenmasken: 75, davon serverwirksam 35; ohne CLI 1; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 76, davon serverwirksam 36; ohne CLI 1; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

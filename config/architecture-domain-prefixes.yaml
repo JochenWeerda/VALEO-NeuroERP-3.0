@@ -371,6 +371,7 @@ domains:
       - logistics_
       - logistik_
       - lkv_pipeline
+      - frachtabrechnung
     endpoint_prefixes:
       - logistics_
       - logistik_

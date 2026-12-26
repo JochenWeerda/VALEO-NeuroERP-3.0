@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-25
+# Architecture Index — generiert 2026-12-26
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-25T22:44:09Z'
+generated_at: '2026-12-25T23:40:17Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1953,6 +1953,7 @@ domains:
     - /versand/paket-etikett
     - /versand/versand-avis
     backend_services:
+    - frachtabrechnung
     - frachtbrief_service
     - lkv_pipeline
     - logistics_disposition_service
@@ -1964,6 +1965,7 @@ domains:
     - logistics_freight
     - logistics_tour_aendern
     - logistics_tours
+    - logistik_frachtabrechnung
     - logistik_frachtbriefe
     - logistik_frachttabellen
     - strecke_speditionen
@@ -2560,10 +2562,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1180
   frontend_routes_mapped: 1180
-  backend_services_total: 415
-  backend_services_mapped: 415
-  backend_endpoints_total: 517
-  backend_endpoints_mapped: 517
+  backend_services_total: 416
+  backend_services_mapped: 416
+  backend_endpoints_total: 518
+  backend_endpoints_mapped: 518
 unmapped:
   frontend_routes: []
   backend_services: []

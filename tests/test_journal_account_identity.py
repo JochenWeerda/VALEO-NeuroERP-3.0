@@ -200,7 +200,7 @@ def test_many_lines_use_one_validation_query_before_any_journal_write(
         "app/services/finance_eingangsrechnung_buchung.py",
         "app/api/v1/endpoints/asset_accounting.py",
         "app/api/v1/endpoints/genossenschaft.py",
-        "app/api/v1/endpoints/logistics_freight.py",
+        "app/services/frachtabrechnung.py",  # LO-10: Frachtbelegbuchung aus logistics_freight hierher
     ],
 )
 def test_number_configured_service_callers_resolve_before_constructing_lines(file):

@@ -15734,8 +15734,61 @@
     ]
    ]
   },
+  "domain_logistics.carrier_invoice_tours": {
+   "regeln": [
+    [
+     "check",
+     "ck_carrier_invoice_tours_netto",
+     "CHECK ((net_amount_eur > (0)::numeric))"
+    ],
+    [
+     "eindeutig",
+     "uq_carrier_invoice_tours_tour",
+     "UNIQUE (tenant_id, tour_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_carrier_invoice_tours_beleg",
+     "FOREIGN KEY (invoice_id) REFERENCES domain_logistics.carrier_invoices(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_carrier_invoice_tours_tour_id_tenant",
+     "FOREIGN KEY (tour_id, tenant_id) REFERENCES domain_logistics.tours(id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "pk_carrier_invoice_tours",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_carrier_invoice_tours_beleg",
+     "CREATE INDEX ix_carrier_invoice_tours_beleg ON domain_logistics.carrier_invoice_tours USING btree (tenant_id, invoice_id)"
+    ],
+    [
+     "pk_carrier_invoice_tours",
+     "CREATE UNIQUE INDEX pk_carrier_invoice_tours ON domain_logistics.carrier_invoice_tours USING btree (id)"
+    ],
+    [
+     "uq_carrier_invoice_tours_tour",
+     "CREATE UNIQUE INDEX uq_carrier_invoice_tours_tour ON domain_logistics.carrier_invoice_tours USING btree (tenant_id, tour_id)"
+    ]
+   ]
+  },
   "domain_logistics.carrier_invoices": {
    "regeln": [
+    [
+     "check",
+     "ck_carrier_invoices_belegart",
+     "CHECK (((belegart)::text = ANY ((ARRAY['rechnung'::character varying, 'gutschrift'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_carrier_invoices_steuersatz",
+     "CHECK (((steuersatz IS NULL) OR ((steuersatz >= (0)::numeric) AND (steuersatz <= (100)::numeric))))"
+    ],
     [
      "eindeutig",
      "uq_carrier_invoice_tenant_nr",

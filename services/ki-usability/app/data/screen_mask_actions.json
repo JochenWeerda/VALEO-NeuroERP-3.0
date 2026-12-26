@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1144,
+    "actions": 1145,
     "screens_with_actions": 509,
     "domains": 53
   },
@@ -21606,6 +21606,29 @@
         "forbiddenForAgents": true,
         "requiresConfirmation": true,
         "dangerLevel": "critical"
+      }
+    },
+    {
+      "id": "mask:logistik/spediteur-rechnungen:abrechnen",
+      "label": "Sammelabrechnung / Gutschrift",
+      "description": "Sammelabrechnung / Gutschrift (logistik/spediteur-rechnungen)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/spediteur-rechnungen",
+      "intent_phrases": [
+        "Sammelabrechnung / Gutschrift"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "logistik/spediteur-rechnungen",
+        "actionKey": "abrechnen",
+        "commandEndpoint": "/api/v1/logistik/freight-cost/abrechnung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistik.frachtrechnung.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

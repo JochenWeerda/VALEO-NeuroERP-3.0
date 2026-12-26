@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -307,6 +307,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `flow_spine_lifecycle_20260417` | Extend flow spine instances with lifecycle state and timeline events |
 | `folgeartikel_fremdschluessel_20261124` | Folgeartikel referenziell: Artikel und Folgeartikel muessen im selben Mandanten existieren (24.11.2026). |
 | `foreign_goods_worklist_20260821` | Audit trail for the foreign-goods operator worklist. |
+| `frachtabrechnung_20261226` | Frachtabrechnung ueber mehrere Touren und Gutschrift an den Spediteur (M4 LO-10, 26.12.2026). |
 | `frachtauftrag_belegbezug_20261225` | Frachtauftrag mit Belegbezug, Gewicht und Frachtpreis (M4 LO-05, 25.12.2026). |
 | `fristen_kalender_20261207` | Fristenkalender: fachlich freigegebene regionale Feiertagsregel je Frist, historisiert; Frist an der Berichtigung. |
 | `fuhrpark_drucker_20261203` | Druckerzuordnung in der Fahrzeugakte. |

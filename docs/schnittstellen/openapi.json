@@ -79172,6 +79172,100 @@
         "title": "FrachtErmittelnIn",
         "type": "object"
       },
+      "FrachtabrechnungIn": {
+        "properties": {
+          "belegart": {
+            "enum": [
+              "rechnung",
+              "gutschrift"
+            ],
+            "title": "Belegart",
+            "type": "string"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "carrier_id": {
+            "description": "Spediteur (Lieferanten-Nr.)",
+            "minLength": 1,
+            "title": "Carrier Id",
+            "type": "string"
+          },
+          "credit_account": {
+            "default": "1600",
+            "title": "Credit Account",
+            "type": "string"
+          },
+          "debit_account": {
+            "default": "4820",
+            "title": "Debit Account",
+            "type": "string"
+          },
+          "invoice_date": {
+            "format": "date",
+            "title": "Invoice Date",
+            "type": "string"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "nur bei Rechnung: Nummer des Spediteurs",
+            "title": "Invoice Number"
+          },
+          "steuersatz": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "19",
+            "title": "Steuersatz"
+          },
+          "tax_account": {
+            "default": "1576",
+            "title": "Tax Account",
+            "type": "string"
+          },
+          "touren": {
+            "items": {
+              "$ref": "#/components/schemas/TourAnteilIn"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Touren",
+            "type": "array"
+          }
+        },
+        "required": [
+          "belegart",
+          "carrier_id",
+          "invoice_date",
+          "touren"
+        ],
+        "title": "FrachtabrechnungIn",
+        "type": "object"
+      },
       "Frachtauftrag": {
         "properties": {
           "belegnummer": {
@@ -178687,6 +178781,33 @@
           "total_revenue"
         ],
         "title": "TopCustomer",
+        "type": "object"
+      },
+      "TourAnteilIn": {
+        "properties": {
+          "net_amount_eur": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Net Amount Eur"
+          },
+          "tour_id": {
+            "minLength": 1,
+            "title": "Tour Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tour_id",
+          "net_amount_eur"
+        ],
+        "title": "TourAnteilIn",
         "type": "object"
       },
       "TourCancelIn": {
@@ -363474,6 +363595,101 @@
         "summary": "Position löschen",
         "tags": [
           "Logistik - Frachttabellen & Zuordnungen"
+        ]
+      }
+    },
+    "/api/v1/logistik/freight-cost/abrechnung": {
+      "post": {
+        "operationId": "abrechnen_api_v1_logistik_freight_cost_abrechnung_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrachtabrechnungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sammelabrechnung oder Gutschrift an den Spediteur (LO-10)",
+        "tags": [
+          "logistik",
+          "frachtkosten"
+        ]
+      }
+    },
+    "/api/v1/logistik/freight-cost/abrechnung/{beleg_id}": {
+      "get": {
+        "operationId": "lesen_api_v1_logistik_freight_cost_abrechnung__beleg_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "beleg_id",
+            "required": true,
+            "schema": {
+              "title": "Beleg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frachtbeleg mit Touren (Druckdaten der Gutschrift)",
+        "tags": [
+          "logistik",
+          "frachtkosten"
         ]
       }
     },

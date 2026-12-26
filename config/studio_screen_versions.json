@@ -6972,7 +6972,7 @@
       "version": "1.0.0"
     },
     "logistik/spediteur-rechnungen": {
-      "definition_hash": "ccb07433b122642614776e9f7d4f008d32564df1e3bccbe6d0448d8f94ae6665",
+      "definition_hash": "50487696ef561092b1cf767c677b052a179e0435de24520fdb90cc4accd3ef0c",
       "gates_passed": [
         "A",
         "B",
