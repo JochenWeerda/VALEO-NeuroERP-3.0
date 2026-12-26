@@ -136,6 +136,14 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
 
+## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Zwei Quellen fuer Firmendaten aufgeloest: `/setup/firma` (freies JSON in `system_properties`, `firma.stammdaten`,
+  von keinem Beleg gelesen, in der Entwicklungs-DB leer) entfernt. Maske `setup/firma` ist jetzt eine Objektseite
+  ueber `/mandant/firmenangaben` (tenants.settings - Quelle von Etikett, NaWaRo-Selbsterklaerung, Streckendruck, CRM)
+  mit "Bearbeiten" ueber `POST /mandant/firmenangaben/actions/pflegen` (flache Felder, gleiche Schreibfunktion wie PUT);
+  der Kopf zeigt, was fuer Rechnungen fehlt. Test `tests/test_mandant_firmenangaben_maske.py`.
+
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 
 LG-06 (P1): Empfangsschein der Fremdeinlagerung in `lager/fremdware` erfassen (`EmpfangsscheinDialog`); Server prueft
