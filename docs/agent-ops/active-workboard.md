@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-STEUERSATZ-OHNE-SCHLUESSEL-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `DocflowService._schluessel_aus_zuordnung`: ein mitgegebener Satz ohne Steuerschluessel ueberging die freigegebene
+  Zuordnung (per API angelegte Positionen behielten 0 %; eine ig. Lieferung mit 19 % ging still durch). Jetzt schlaegt
+  die Zuordnung auch dann den Schluessel vor; 0 % gilt als leer (Satz aus dem Schluessel), ein anderer Satz wird gegen den
+  Schluessel geprueft (Widerspruch = Fehler). Test in `tests/test_steuerzuordnungen.py`.
+
 ## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
 
 - **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die

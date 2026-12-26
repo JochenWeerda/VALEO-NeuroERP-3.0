@@ -649,15 +649,24 @@ class DocflowService:
 
     def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
         """Position ohne Steuerschluessel: den der freigegebenen Steuerzuordnung uebernehmen (Wave D2). Ein gewaehlter
-        Schluessel bleibt - Abweichungen meldet die Steuerpruefung."""
-        if kopf is None or (getattr(line, "tax_code", None) or "").strip() or getattr(line, "tax_rate", None) is not None:
+        Schluessel bleibt - Abweichungen meldet die Steuerpruefung.
+
+        Ein mitgegebener Satz ohne Schluessel ist keine Steuerentscheidung (26.12.2026: per API angelegte Positionen
+        behielten 0 % des Aufrufers, obwohl die Zuordnung 19 % ergab). 0 gilt als nicht angegeben, der Satz kommt aus
+        dem Schluessel; ein anderer Satz bleibt stehen und wird gegen den Schluessel geprueft (Widerspruch = Fehler).
+        """
+        if kopf is None or (getattr(line, "tax_code", None) or "").strip():
             return line
         from app.finance.steuerfindung.beleg import schluesselvorschlag
 
         code = schluesselvorschlag(self.db, self.tenant_id, kopf, str(getattr(line, "article_number", "") or ""))
         if not code or not hasattr(line, "model_copy"):
             return line
-        return line.model_copy(update={"tax_code": code})
+        update: dict[str, Any] = {"tax_code": code}
+        angegeben = getattr(line, "tax_rate", None)
+        if angegeben is not None and Decimal(str(angegeben)) == 0:
+            update["tax_rate"] = None
+        return line.model_copy(update=update)
 
     def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
         """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
