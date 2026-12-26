@@ -20,12 +20,9 @@ down_revision = "kunden_mandant_20261226"
 branch_labels = None
 depends_on = None
 
-_TABELLE = "domain_logistics.streckengeschaefte"
-
-
 def upgrade() -> None:
-    op.execute(f"""
-        CREATE TABLE {_TABELLE} (
+    op.execute("""
+        CREATE TABLE domain_logistics.streckengeschaefte (
             id varchar(36) NOT NULL,
             tenant_id varchar NOT NULL DEFAULT public.rls_current_tenant(),
             nummer varchar(20) NOT NULL,
@@ -48,21 +45,21 @@ def upgrade() -> None:
             CONSTRAINT fk_streckengeschaefte_tour_id_tenant FOREIGN KEY (tour_id, tenant_id)
                 REFERENCES domain_logistics.tours (id, tenant_id)
         );
-        COMMENT ON TABLE {_TABELLE} IS
+        COMMENT ON TABLE domain_logistics.streckengeschaefte IS
             'Streckengeschaeft je Verkaufsauftrag: Nummer, Be-/Entladestelle, Spedition, Tour, Fracht Soll (KS-14).';
 
-        ALTER TABLE {_TABELLE} ENABLE ROW LEVEL SECURITY;
-        CREATE POLICY tenant_isolation_select ON {_TABELLE} FOR SELECT
+        ALTER TABLE domain_logistics.streckengeschaefte ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_logistics.streckengeschaefte FOR SELECT
             USING (tenant_id = public.rls_current_tenant());
-        CREATE POLICY tenant_isolation_insert ON {_TABELLE} FOR INSERT
+        CREATE POLICY tenant_isolation_insert ON domain_logistics.streckengeschaefte FOR INSERT
             WITH CHECK (tenant_id = public.rls_current_tenant());
-        CREATE POLICY tenant_isolation_update ON {_TABELLE} FOR UPDATE
+        CREATE POLICY tenant_isolation_update ON domain_logistics.streckengeschaefte FOR UPDATE
             USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
-        CREATE POLICY tenant_isolation_delete ON {_TABELLE} FOR DELETE
+        CREATE POLICY tenant_isolation_delete ON domain_logistics.streckengeschaefte FOR DELETE
             USING (tenant_id = public.rls_current_tenant());
 
         -- Bestehende Strecken: eine Akte je Auftrag mit Streckenbestellung, Nummer je Mandant und Jahr nach Datum
-        INSERT INTO {_TABELLE} (id, tenant_id, nummer, auftrag_id, created_by, updated_by)
+        INSERT INTO domain_logistics.streckengeschaefte (id, tenant_id, nummer, auftrag_id, created_by, updated_by)
         SELECT gen_random_uuid()::text, a.tenant_id,
                'STR-' || to_char(a.document_date, 'YYYY') || '-' || lpad(row_number() OVER (
                    PARTITION BY a.tenant_id, to_char(a.document_date, 'YYYY')
@@ -72,8 +69,8 @@ def upgrade() -> None:
         WHERE a.doc_type = 'sales_order' AND EXISTS (
             SELECT 1 FROM domain_docflow.document_header_links l
             WHERE l.tenant_id = a.tenant_id AND l.from_header_id = a.id AND l.relation_type = 'order_to_drop_ship');
-    """)  # nosec B608 - Modulkonstante
+    """)
 
 
 def downgrade() -> None:
-    op.execute(f"DROP TABLE IF EXISTS {_TABELLE}")  # nosec B608 - Modulkonstante
+    op.execute("DROP TABLE IF EXISTS domain_logistics.streckengeschaefte")
