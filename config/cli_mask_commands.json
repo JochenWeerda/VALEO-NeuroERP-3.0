@@ -595,6 +595,7 @@
   "mask:logistik/frachttabellen:position",
   "mask:logistik/frachttarife:anlegen",
   "mask:logistik/frachttarife:stornieren",
+  "mask:logistik/spediteur-rechnungen:abrechnen",
   "mask:logistik/spediteur-rechnungen:anlegen",
   "mask:logistik/tour-fracht-arbeitsraum:storno",
   "mask:logistik/tourenplanung:aendern",

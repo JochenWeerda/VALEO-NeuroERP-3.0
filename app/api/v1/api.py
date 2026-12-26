@@ -1748,7 +1748,7 @@ api_router.include_router(
 )
 
 # Logistik – Tourenplanung-Engine + Track&Trace + ePOD + Statistik
-from app.api.v1.endpoints import logistics_tour_aendern, logistics_tours, logistics_freight  # noqa: E402
+from app.api.v1.endpoints import logistics_tour_aendern, logistics_tours, logistics_freight, logistik_frachtabrechnung  # noqa: E402
 
 api_router.include_router(
     logistics_tour_aendern.router,
@@ -1762,6 +1762,7 @@ api_router.include_router(
     logistics_freight.router,
     tags=["logistik", "frachtkosten"],
 )
+api_router.include_router(logistik_frachtabrechnung.router)  # LO-10 Sammelabrechnung/Gutschrift Spediteur
 
 # Sustainability runtime API (BVL/Climatiq/FAOSTAT)
 api_router.include_router(

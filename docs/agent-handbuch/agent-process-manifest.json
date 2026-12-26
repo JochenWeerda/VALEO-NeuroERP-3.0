@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2026-12-26",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -23481,6 +23481,17 @@
           "requiresConfirmation": false,
           "permission": "logistik.frachtrechnung.create",
           "commandEndpoint": "/api/v1/logistik/freight-cost/carrier-invoice",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "abrechnen",
+          "label": "Sammelabrechnung / Gutschrift",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "logistik.frachtrechnung.create",
+          "commandEndpoint": "/api/v1/logistik/freight-cost/abrechnung",
           "method": "POST",
           "stubReason": null
         },

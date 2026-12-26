@@ -104,18 +104,42 @@ def build_logistik_spediteur_rechnungen() -> dict[str, Any]:
             {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
         ],
     }
+    # LO-10 (26.12.2026): ein Beleg ueber mehrere Touren - Sammelrechnung des Spediteurs oder Gutschrift des Mandanten
+    abrechnen = {
+        "key": "abrechnen", "label": "Sammelabrechnung / Gutschrift", "kind": "secondary", "dangerLevel": "moderate",
+        "zone": "header", "permission": "logistik.frachtrechnung.create", "requiresConfirmation": True,
+        "commandEndpoint": "/api/v1/logistik/freight-cost/abrechnung", "method": "POST",
+        "inputFields": [
+            {"key": "belegart", "label": "Belegart", "type": "select", "required": True, "options": [
+                {"value": "gutschrift", "label": "Gutschrift an den Spediteur"},
+                {"value": "rechnung", "label": "Sammelrechnung des Spediteurs"}]},
+            {"key": "carrier_id", "label": "Spediteur (Lieferanten-Nr.)", "type": "text", "required": True},
+            {"key": "invoice_number", "label": "Rechnungs-Nr. des Spediteurs", "type": "text",
+             "helpText": "Nur bei Sammelrechnung; die Nummer einer Gutschrift vergibt das System."},
+            {"key": "invoice_date", "label": "Belegdatum", "type": "date", "required": True},
+            {"key": "steuersatz", "label": "Steuersatz %", "type": "number", "required": True},
+            {"key": "touren", "label": "Touren", "type": "table", "required": True,
+             "helpText": "Jede Tour einmal; eine schon abgerechnete Tour wird abgewiesen.",
+             "rowFields": [{"key": "tour_id", "label": "Tour", "type": "text", "required": True},
+                           {"key": "net_amount_eur", "label": "Netto EUR", "type": "number", "required": True}],
+             "tableEditing": {"allowAdd": True, "allowDelete": True, "maxRows": 200}},
+            {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"},
+        ],
+    }
     return build_stamm_list_screen(
         screen_id="logistik/spediteur-rechnungen", domain="logistics", bundle="logistik",
         title="Spediteur-Rechnungen", subtitle="Eingangsrechnungen der Spediteure je Tour mit FiBu-Entwurf",
         endpoint="/api/v1/logistik/freight-cost/carrier-invoices", table_profile="inventory",
-        columns=[text("invoice_number", "Rechnungs-Nr.", "primary"), datum("invoice_date", "Datum", "primary"),
+        columns=[text("invoice_number", "Beleg-Nr.", "primary"), text("belegart", "Belegart", "secondary"),
+                 datum("invoice_date", "Datum", "primary"),
                  text("carrier_id", "Spediteur", "primary"), text("tour_id", "Tour", "tertiary"),
                  betrag("net_amount_eur", "Netto EUR", prioritaet="secondary"),
                  betrag("tax_amount_eur", "Vorsteuer EUR", prioritaet="tertiary"),
                  betrag("gross_amount_eur", "Brutto EUR", prioritaet="secondary"), status(),
                  text("fibu_journal_ref", "FiBu-Entwurf", "tertiary")],
-        actions=[anlegen, _EXPORT], row_actions=[], row_route=None,
-        purpose="Spediteur-Rechnungen zur Tour erfassen und sehen, welche einen Buchungsentwurf haben.",
+        actions=[anlegen, abrechnen, _EXPORT], row_actions=[], row_route=None,
+        purpose="Spediteur-Rechnungen zur Tour erfassen, Touren gesammelt oder per Gutschrift abrechnen und sehen, "
+                "welche Belege einen Buchungsentwurf haben.",
         prompts=["Erfasse die Rechnung der Spedition Meyer zur Tour von heute.",
                  "Welche Spediteur-Rechnungen haben keinen FiBu-Entwurf?"],
         no_workflow="Belegliste; Buchung und Freigabe in der FiBu.",

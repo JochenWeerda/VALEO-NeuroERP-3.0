@@ -27,6 +27,8 @@ PM-13 (P1): Etikett der Charge `GET /produktion/mischfutter/auftraege/{charge}/e
 Produktionsrezept und Firmenangaben (`/mandant/firmenangaben`); fehlende Pflichtangabe = 422 mit Liste.
 PM-08 (P1): Mahlbuchung `POST /produktion/mahlbuchungen` - Rohware (Charge/FIFO) ab, Erzeugnisse mit Fertigcharge und
 Ausbeute zu, Verpackung ab, Schwund, Bewertung, Chargenkette, Storno; Maske `produktion/mahlbuchung`.
+LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrechnung` - Sammelrechnung oder Gutschrift
+an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 

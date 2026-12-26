@@ -24,7 +24,6 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.finance.personenkonto import kreditorkonto_fuer_lieferant
 from app.core.tenant import get_tenant_id
 
 from app.api.v1.schemas.base import IDResponse, TypedObjectOut
@@ -345,6 +344,11 @@ def create_carrier_invoice(
         {"id": body.tour_id, "tenant_id": tenant_id},
     ).first():
         raise HTTPException(status_code=404, detail=f"Tour {body.tour_id} nicht gefunden")
+    from app.services.frachtabrechnung import tour_in_sammelbeleg
+
+    sammel = tour_in_sammelbeleg(db, tenant_id, body.tour_id)
+    if sammel:
+        raise HTTPException(status_code=409, detail=f"Tour {body.tour_id} ist bereits mit Beleg {sammel} abgerechnet")
 
     invoice_id = str(uuid.uuid4())
     gross = body.net_amount_eur + body.tax_amount_eur
@@ -381,68 +385,17 @@ def create_carrier_invoice(
     if eingefuegt != 1:
         db.rollback()
         raise HTTPException(status_code=409, detail=f"Spediteur-Rechnung {body.invoice_number} ist bereits erfasst.")
-    buchungsfehler: Optional[str] = None
+    # 2) FiBu: Frachtkosten (+ Vorsteuer) an Verbindlichkeit Spediteur, eigener Savepoint (LO-10: gemeinsamer Weg)
+    from datetime import date as _date
+    from decimal import Decimal as _D
 
-    # 2) FiBu: Dr. Frachtkosten / Cr. AP Spediteur (+ Vorsteuer wenn > 0)
-    try:
-        # Eigener Savepoint: scheitert die Buchung, bleibt die Rechnung gespeichert und 'offen'.
-        with db.begin_nested():
-            from app.services.finance_transaction_service import FinanceTransactionService
-            fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
-            from datetime import date as _date
+    from app.services.frachtabrechnung import Konten, buche_frachtkosten
 
-            inv_date = _date.fromisoformat(body.invoice_date)
-            lines = [
-                {"account_id": fin.account_id_for_number(body.debit_account), "debit_amount": body.net_amount_eur,
-                 "credit_amount": 0.0,
-                 "description": f"Frachtkosten Tour {body.tour_id} ({body.carrier_id})"},
-                {"account_id": fin.account_id_for_number(body.credit_account), "debit_amount": 0.0,
-                 "credit_amount": gross,
-                 "description": f"AP Spediteur {body.carrier_id} {body.invoice_number}",
-                 # Personenkonto des Spediteurs als Lieferant (M3); ohne Lieferantensatz sichtbar ohne Konto
-                 "partner_konto": kreditorkonto_fuer_lieferant(db, tenant_id, body.carrier_id)},
-            ]
-            if body.tax_amount_eur > 0:
-                lines.append({
-                    "account_id": fin.account_id_for_number(body.tax_account),
-                    "debit_amount": body.tax_amount_eur,
-                    "credit_amount": 0.0,
-                    "description": f"Vorsteuer 19% Fracht {body.invoice_number}",
-                })
-
-            je = fin.create(
-                entry_number=f"JE-FRACHT-{body.invoice_number}",
-                description=f"Spediteur-Rechnung {body.invoice_number} Tour {body.tour_id}",
-                entry_date=inv_date,
-                lines=lines,
-                reference=body.invoice_number,
-                source="logistics_freight",
-                document_type="carrier_invoice",
-                period=body.invoice_date[:7],
-            )
-            journal_ref = str(je.entry_number)
-
-            db.execute(text("""
-                UPDATE domain_logistics.carrier_invoices
-                   SET fibu_journal_ref = :ref, status = 'entwurf'
-                 WHERE id = :id AND tenant_id = :tenant_id
-            """), {"ref": journal_ref, "id": invoice_id, "tenant_id": tenant_id})
-
-    except Exception as exc:
-        journal_ref = None
-        buchungsfehler = str(exc)
-        # Nicht blockierend: Rechnung ist gespeichert, Status bleibt 'offen' und
-        # wird manuell nachgebucht. Der Fehlschlag wird gemeldet, damit die
-        # fehlende Buchung nicht unbemerkt bleibt.
-        from app.core.metrics import critical_data_path_errors_total
-
-        critical_data_path_errors_total.labels(
-            endpoint="logistics_freight_fibu", error_type="posting_failed"
-        ).inc()
-        logger.error(
-            "FiBu-Buchung fuer Frachtrechnung %s fehlgeschlagen: %s",
-            invoice_id, exc, exc_info=True,
-        )
+    journal_ref, buchungsfehler = buche_frachtkosten(
+        db, tenant_id, beleg_id=invoice_id, nummer=body.invoice_number, datum=_date.fromisoformat(body.invoice_date),
+        carrier_id=body.carrier_id, netto=_D(str(body.net_amount_eur)), steuer=_D(str(body.tax_amount_eur)),
+        konten=Konten(body.debit_account, body.credit_account, body.tax_account),
+        beschreibung=f"Spediteur-Rechnung Tour {body.tour_id}", steuersatz=_D("19"), document_type="carrier_invoice")
 
     db.commit()
 
@@ -487,7 +440,7 @@ def list_carrier_invoices(
 
     try:
         rows = db.execute(text(f"""
-            SELECT id, tour_id, carrier_id, invoice_number, invoice_date,
+            SELECT id, belegart, tour_id, carrier_id, invoice_number, invoice_date,
                    net_amount_eur, tax_amount_eur, gross_amount_eur,
                    fibu_journal_ref, status, created_at
               FROM domain_logistics.carrier_invoices
