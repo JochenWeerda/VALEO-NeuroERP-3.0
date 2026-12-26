@@ -186,6 +186,9 @@ def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):
     (position,) = [entry for entry in review if entry.art == "Bestellposition"]
     assert (position.bestellt, position.geliefert, position.offen, position.einheit) == (10, 6, 4, "dt")
     assert next(entry for entry in review if entry.art == "Eingangsrechnung").bezug == _nummer(e, invoice)
+    # Schwere als Wort, nicht als interner Schluessel (EK-07-Browserabnahme 26.12.2026)
+    assert {entry.bezug for entry in review if entry.art == "Abweichung"} <= {"Hinweis", "Warnung", "Sperre"}
+    assert any(entry.art == "Abweichung" and entry.bezug == "Warnung" for entry in review)
     with pytest.raises(HTTPException) as foreign:
         review_order_match(row["id"], db, "fremder-mandant")
     assert foreign.value.status_code == 404

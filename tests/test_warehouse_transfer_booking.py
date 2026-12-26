@@ -17,6 +17,8 @@ from app.api.v1.endpoints.warehouse_transfers import (
     create_transfer,
     create_transfer_line,
     delete_transfer,
+    get_transfer_lines,
+    list_transfers,
     post_transfer,
     update_transfer_line,
 )
@@ -131,6 +133,12 @@ async def test_transfer_bucht_chargenpaar_hoechstens_einmal(require_db, quantity
                     lines=[{"article_id": selected.value, "quantity": quantity, "batch_number": "C1"}],
                 ), tenant, db)
                 transfer_id = transfer.id
+                # LG-05 Browserabnahme 26.12.2026: Liste und Positionen zeigen Namen statt UUIDs
+                liste = await list_transfers(tenant, 0, 25, db)
+                kopf = next(i for i in liste.items if i.id == transfer_id)
+                assert (kopf.from_warehouse_name, kopf.to_warehouse_name) == ("Quelle", "Ziel")
+                (pos,) = await get_transfer_lines(transfer_id, tenant, db)
+                assert (pos.article_number, pos.article_name, pos.batch_number) == ("ART", "Artikel", "C1")
                 request = _request()
                 if allowed:
                     result = await post_transfer(transfer_id, request, tenant, db)

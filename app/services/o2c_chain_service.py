@@ -114,7 +114,7 @@ class O2CChainService:
                       AND r.deleted_at IS NULL AND r.status NOT IN ('cancelled', 'reversed')
                 ) billed
                 WHERE d.tenant_id = :tenant AND d.customer_id = :customer AND d.doc_type = 'sales_delivery'
-                  AND d.status = 'completed' AND d.deleted_at IS NULL
+                  AND d.status IN ('completed', 'posted') AND d.deleted_at IS NULL
                   AND d.document_date >= :since AND d.document_date < :until
                   AND COALESCE(NULLIF(d.bausteine #>> '{organisation,niederlassung}', ''), :standard) = :branch
                   AND i.quantity > billed.quantity

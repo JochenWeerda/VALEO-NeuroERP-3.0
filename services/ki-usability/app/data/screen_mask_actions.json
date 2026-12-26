@@ -21334,8 +21334,12 @@
           "endpoint": "/api/v1/warehouses/transfers/{entity_id}/lines",
           "columns": [
             {
-              "key": "article_id",
-              "label": "Artikel-ID"
+              "key": "article_number",
+              "label": "Artikel"
+            },
+            {
+              "key": "article_name",
+              "label": "Bezeichnung"
             },
             {
               "key": "quantity",
