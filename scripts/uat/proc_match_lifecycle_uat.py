@@ -1,8 +1,8 @@
-"""DOM-PROC-004 Beschaffungs-Match UAT (3-Wege-Match → Folgeaktion → ERS).
+"""DOM-PROC-004 Beschaffungs-Match UAT (3-Wege-Match → Folgeaktion; Überlieferung ohne Rückforderung).
 
 Treibt die öffentliche API gegen DEMO-Seed-Bestellungen: liest Match-Spine und
-Rechnungsstufe, erfasst eine Folgeaktion bei Abweichung, erzeugt eine ERS-
-Gutschrift für Überlieferung und räumt erzeugte Zeilen am Ende per ID auf.
+Rechnungsstufe, erfasst eine Folgeaktion bei Abweichung und räumt erzeugte Zeilen am Ende per ID auf. Die
+Überlieferung ist keine Rückforderung (EK-07, 26.12.2026: die ERS-Gutschrift aus dem Abgleich ist entfernt).
 
 Mutiert nur mit ``--execute``. Voraussetzung: Backend :8000, Seed via
 ``scripts/seed_demo_procurement.py``.
@@ -74,16 +74,11 @@ def expect(cond: bool, msg: str) -> None:
     print(f"  ✓ {msg}")
 
 
-def cleanup(db, follow_up_id: str | None, ers_id: str | None) -> None:
+def cleanup(db, follow_up_id: str | None) -> None:
     if follow_up_id:
         db.execute(
             text("DELETE FROM domain_einkauf.procurement_follow_up WHERE id = :id AND tenant_id = :t"),
             {"id": follow_up_id, "t": TENANT_ID},
-        )
-    if ers_id:
-        db.execute(
-            text("DELETE FROM domain_einkauf.procurement_ers_credits WHERE id = :id AND tenant_id = :t"),
-            {"id": ers_id, "t": TENANT_ID},
         )
     db.commit()
 
@@ -91,7 +86,6 @@ def cleanup(db, follow_up_id: str | None, ers_id: str | None) -> None:
 def run(execute: bool) -> dict[str, Any]:
     evidence: dict[str, Any] = {}
     follow_up_id: str | None = None
-    ers_id: str | None = None
 
     print(f"DOM-PROC-004 Match-UAT gegen {API_BASE_URL} (execute={execute})")
 
@@ -103,10 +97,10 @@ def run(execute: bool) -> dict[str, Any]:
     m2 = call("GET", f"/api/v1/procurement/match/three-way?bestellung={PO_OVER}")
     expect(m2.get("found") is True, f"{PO_OVER} gefunden")
     expect(m2["summary"]["hat_abweichung"] is True, f"{PO_OVER} Mengenabweichung (überliefert)")
-    preview = m2.get("ers_preview") or {}
-    expect(preview.get("berechtigt") is True and preview.get("betrag_netto") == 960.0,
-           f"{PO_OVER} ERS-Vorschau 960 € (2 t × 480 €)")
-    evidence["po002_ers_preview"] = preview.get("betrag_netto")
+    # EK-07 26.12.2026: die ueberlieferte Menge kam und wird bezahlt - keine Rueckforderung (vorher ERS-Vorschau 960).
+    preview = m2.get("rueckforderung") or {}
+    expect(preview.get("berechtigt") is False, f"{PO_OVER} Überlieferung ist keine Rückforderung")
+    evidence["po002_rueckforderung"] = preview.get("betrag_netto")
 
     if not execute:
         print("\n(dry-run) Mutationen übersprungen — mit --execute ausführen.")
@@ -121,17 +115,9 @@ def run(execute: bool) -> dict[str, Any]:
     follow_up_id = fu.get("id")
     expect(follow_up_id, "Folgeaktion Reklamation erfasst")
 
-    ers = call("POST", "/api/v1/procurement/match/ers", {
-        "bestellnummer": PO_OVER,
-        "grund": "UAT ERS Gutschrift Überlieferung",
-    })
-    ers_id = ers.get("id")
-    expect(ers_id and ers.get("betrag_netto") == 960.0, "ERS-Gutschrift 960 € erzeugt")
-    evidence["ers_nummer"] = ers.get("gutschrift_nummer")
-
     db = SessionLocal()
     try:
-        cleanup(db, follow_up_id, ers_id)
+        cleanup(db, follow_up_id)
         print("  ✓ UAT-Zeilen bereinigt")
     finally:
         db.close()

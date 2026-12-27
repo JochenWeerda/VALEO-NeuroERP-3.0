@@ -84,6 +84,9 @@ def storno_korrektur(
     # ownership_type und storage_fee_relevant.
     article_id = str(orig.get("article_id") or "")
     warehouse_id = str(orig.get("warehouse_id") or "")
+    from app.services.bestandssperre import sperre_lager
+
+    sperre_lager(db, tenant_id, [warehouse_id])  # Saldo erst unter der Lagersperre lesen (LG-05)
     prev_stock = current_stock(
         db,
         tenant_id=tenant_id,

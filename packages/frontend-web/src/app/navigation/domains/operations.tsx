@@ -1378,7 +1378,7 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
           },
           {
             id: 'strecke-nawaro-uebersicht',
-            label: 'NaWaRo-Uebersicht',
+            label: 'NaWaRo-Übersicht',
             icon: BarChart3,
             module: '@/pages/strecke/nawaro-uebersicht',
             preferredPath: 'strecke/nawaro-uebersicht',
@@ -1386,7 +1386,7 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
           },
           {
             id: 'strecke-nawaro-uebersicht-drucken',
-            label: 'NaWaRo-Uebersicht drucken',
+            label: 'NaWaRo-Übersicht drucken',
             icon: FileText,
             module: '@/pages/strecke/nawaro-uebersicht-drucken',
             preferredPath: 'strecke/nawaro-uebersicht-drucken',
@@ -1402,7 +1402,7 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
           },
           {
             id: 'strecke-nawaro-ernterklaerung-drucken',
-            label: 'NaWaRo-Ernterklaerung drucken',
+            label: 'NaWaRo-Ernteerklärung drucken',
             icon: FileText,
             module: '@/pages/strecke/nawaro-ernterklaerung-drucken',
             preferredPath: 'strecke/nawaro-ernterklaerung-drucken',

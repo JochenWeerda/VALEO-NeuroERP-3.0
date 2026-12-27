@@ -393,6 +393,10 @@ genug zum Antippen, und die Seite scrollt nur in einer Richtung.
 | Dieser Browser kann die Kundenanzeige nicht mit der Kasse verbinden | sehr alter Browser | aktuellen Browser verwenden |
 | … ist keine gueltige GTIN (beim Anlegen einer Kennung) | Code ohne GTIN oder Ziffer vertippt | Strichcode der Ware scannen oder Art „Sonstige“ wählen |
 
+## Bon und Geldtransit
+
+Holen Sie für den elektronischen Bon die Zustimmung des Empfängers ein. Kartenzahlungen laufen über ein eigenes Verrechnungskonto. Übergeben Sie für Bargeldabgaben an die Bank die Transitreferenz an die Buchhaltung. Prüfen Sie beim DSFinV-K-Export 2.4 die Zuordnung des TSE-Zertifikats in `tse.csv`.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **18** App-Routen

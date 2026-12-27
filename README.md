@@ -7,6 +7,8 @@
 
 ## Deutsch
 
+Seit Dezember können Anwender gebuchte Lieferscheine je Kunde und Währung fakturieren, Rückforderungen aus dem Rechnungsabgleich ableiten und Rohwaren bis zum Abnehmer einer Fertigcharge verfolgen. Die Kundenakte verbindet Angebote, Aufträge und offene Posten. Die Info-Karte zeigt lokale KML- und GeoJSON-Ebenen. [Änderungen und Arbeitsabläufe](docs/benutzerhandbuch/release-notes.md)
+
 VALEO verbindet die Warenwirtschaft des Agrarhandels mit Finanzbuchhaltung und kontrollierter KI-Automatisierung. Geschäftsbelege, Warenbewegungen und Buchungen sind über gemeinsame Fachprozesse miteinander verbunden.
 
 ### Mensch, KI und Automatisierung – eine gemeinsame Handlungsebene
@@ -45,6 +47,8 @@ Für die lokale Entwicklung werden Python 3.11, Node.js mit Corepack/pnpm und Po
 VALEO ist in aktiver Entwicklung. Ein integrierter Workflow ist noch keine fachliche oder betriebliche Freigabe. Der [Fahrplan](docs/roadmap/fahrplan-verkaufsprodukt.md), die [Abnahmen](docs/abnahme/domaenen/einkauf.md) und der [aktuelle Überblick](docs/README.md) unterscheiden Umsetzung und Nachweis. GoBD-relevante Kontrollen sind Teil der Entwicklung; die Software allein ersetzt keine Prüfung des tatsächlichen Betriebsverfahrens.
 
 ## English
+
+Users can now invoice posted delivery notes by customer and currency, request credits after invoice matching and trace raw materials to finished batches and customers. The customer file links quotes, orders and open items. The map previews local KML and GeoJSON layers. [Workflow changes (German)](docs/benutzerhandbuch/release-notes.md)
 
 VALEO connects agricultural trade and inventory operations with accounting and governed AI automation. Business documents, goods movements and financial postings are linked through shared domain processes.
 

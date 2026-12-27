@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.core.cluster_spalten import betrag, datum, janein, status, text, zahl
+from app.core.cluster_spalten import betrag, datum, jahr, janein, status, text, zahl
 from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_export_action
 from app.core.stamm_object_page_parent import (build_stamm_object_page, stamm_entity_source, stamm_kopf_tab,
                                                stamm_lazy_table_tab, stamm_tab_source)
@@ -172,7 +172,7 @@ def build_genossenschaft_ergebnisverwendung_liste() -> dict[str, Any]:
         screen_id="genossenschaft/ergebnisverwendung-liste", domain="finance", bundle="genossenschaft",
         title="Ergebnisverwendung", subtitle="Läufe je Geschäftsjahr mit Stand und Satzungsversion",
         endpoint=_LAUF, row_route="/genossenschaft/ergebnisverwendung/{geschaeftsjahr}",
-        columns=[zahl("geschaeftsjahr", "Geschäftsjahr", "primary"), status(),
+        columns=[jahr("geschaeftsjahr", "Geschäftsjahr", "primary"), status(),
                  zahl("profil_version", "Satzungsversion"), text("angelegt_von", "Angelegt von", "tertiary"),
                  datum("geaendert_am", "Geändert am")],
         actions=[{

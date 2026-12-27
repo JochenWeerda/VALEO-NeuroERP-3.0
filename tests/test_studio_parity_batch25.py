@@ -33,7 +33,9 @@ POS_API = ROOT / "app/api/v1/endpoints/pos_fiscalization.py"
 )
 def test_admin_suite_batch25_pages_are_cockpits(rel, screen_id, builder):
     src = (PAGES / rel).read_text(encoding="utf-8")
-    assert "UniversalNativeCockpitPage" in src
+    # NativeListPage rendert das Cockpit und fuehrt dessen Kopfaktionen aus; das nackte Cockpit liess sie ins Leere
+    # laufen (Abnahme 27.12.2026, tests/test_maskenaktion_erreicht_seite.py).
+    assert "NativeListPage" in src
     assert f'screenId="{screen_id}"' in src
     sd = builder()
     assert sd["mode"] == "cockpit"

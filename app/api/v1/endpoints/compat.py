@@ -99,10 +99,6 @@ class PortalOut(BaseSchema):
     model_config = _ConfigDict(extra="allow")
 
 
-class SetupFirmaOut(BaseSchema):
-    model_config = _ConfigDict(extra="allow")
-
-
 class FieldServiceTaskOut(BaseSchema):
     model_config = _ConfigDict(extra="allow")
     id: str = ""
@@ -218,62 +214,53 @@ async def crm_suppliers(
     is_active: Optional[bool] = Query(None),
     limit: int = Query(100, ge=1, le=500),
     skip: int = Query(0, ge=0),
+    tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    query = "SELECT id, lieferantennummer, firmenname, ort, email, telefon, iban, steuer_nr, zahlungsbedingungen, bewertung, aktiv, created_at FROM einkauf_lieferanten"
-    conditions: list[str] = []
-    params: dict[str, Any] = {"limit": limit, "skip": skip}
+    """Lieferanten des Mandanten aus dem Geschaeftspartnerstamm (Liste ``crm/lieferanten-liste``).
 
+    26.12.2026: las bisher ``einkauf_lieferanten`` - eine Tabelle, die keine Migration anlegt, ohne Mandantenfilter -
+    und lieferte nach zwei verschluckten Fehlern stets eine leere Liste. Die Zeile oeffnet ``crm/lieferanten/{id}``
+    (Geschaeftspartner), also ist die Kennung die ``partner_id``. Ausgegeben werden die Spalten der Liste und die
+    bisherigen Schluessel (``name``, ``city`` ...).
+    """
+    bedingungen = ["tenant_id = :t", "is_supplier IS TRUE", "anonymized_at IS NULL"]
+    werte: dict[str, Any] = {"t": tenant_id, "limit": limit, "skip": skip}
     if search:
-        conditions.append("(firmenname ILIKE :search OR lieferantennummer ILIKE :search)")
-        params["search"] = f"%{search}%"
+        bedingungen.append("(name_1 ILIKE :suche OR partner_number ILIKE :suche OR city ILIKE :suche)")
+        werte["suche"] = f"%{search}%"
     if is_active is not None:
-        conditions.append("aktiv = :aktiv")
-        params["aktiv"] = is_active
+        bedingungen.append("(status = 'active') = :aktiv")
+        werte["aktiv"] = is_active
+    wo = " AND ".join(bedingungen)
+    zeilen = db.execute(text(  # nosec B608 - Bedingungen aus fester Auswahl, Werte gebunden
+        "SELECT partner_id, partner_number, name_1, name_2, street, house_number, postal_code, city, email, phone, "
+        "vat_id, tax_number, iban, payment_target_days, cash_discount_percent, cash_discount_days, status, created_at "
+        f"FROM domain_crm.business_partners WHERE {wo} ORDER BY name_1, partner_id LIMIT :limit OFFSET :skip"),
+        werte).mappings().fetchmany(limit)
+    gesamt = int(db.execute(text(  # nosec B608 - wie oben
+        f"SELECT count(*) FROM domain_crm.business_partners WHERE {wo}"), werte).scalar() or 0)
 
-    if conditions:
-        query += " WHERE " + " AND ".join(conditions)
-    query += " ORDER BY firmenname LIMIT :limit OFFSET :skip"
+    def bedingungstext(z: Any) -> Optional[str]:
+        if z["payment_target_days"] is None:
+            return None
+        text_ = f"{z['payment_target_days']} Tage netto"
+        if z["cash_discount_percent"]:
+            text_ += f", {z['cash_discount_percent']} % Skonto in {z['cash_discount_days'] or 0} Tagen"
+        return text_
 
-    count_query = "SELECT COUNT(*) FROM einkauf_lieferanten"
-    if conditions:
-        count_query += " WHERE " + " AND ".join(conditions)
-
-    try:
-        rows = db.execute(text(query), params).fetchall()
-        total = int(db.execute(text(count_query), params).scalar() or 0)
-    except Exception:
-        db.rollback()
-        fallback_query = "SELECT id, lieferantennummer, firmenname, ort, email, telefon, bewertung, aktiv, created_at FROM einkauf_lieferanten"
-        if conditions:
-            fallback_query += " WHERE " + " AND ".join(conditions)
-        fallback_query += " ORDER BY firmenname LIMIT :limit OFFSET :skip"
-        try:
-            rows = db.execute(text(fallback_query), params).fetchall()
-            total = int(db.execute(text(count_query), params).scalar() or 0)
-        except Exception:
-            # Tabelle fehlt in manchen Umgebungen; UI soll ohne Fehler laden.
-            return {"items": [], "total": 0}
-
-    items = [
-        {
-            "id": str(r._mapping.get("id")),
-            "name": r._mapping.get("firmenname") or "",
-            "supplier_number": r._mapping.get("lieferantennummer"),
-            "city": r._mapping.get("ort"),
-            "email": r._mapping.get("email"),
-            "phone": r._mapping.get("telefon"),
-            "tax_id": r._mapping.get("steuer_nr"),
-            "iban": r._mapping.get("iban"),
-            "payment_terms": r._mapping.get("zahlungsbedingungen"),
-            "rating": r._mapping.get("bewertung"),
-            "is_active": bool(r._mapping.get("aktiv", True)),
-            "created_at": r._mapping.get("created_at").isoformat() if r._mapping.get("created_at") else None,
-        }
-        for r in rows
-    ]
-
-    return {"items": items, "total": total}
+    items = [{
+        "id": str(z["partner_id"]),
+        "firma": " ".join(x for x in (z["name_1"], z["name_2"]) if x) or z["partner_number"],
+        "ort": z["city"], "plz": z["postal_code"], "email": z["email"],
+        "zahlungsbedingungen": bedingungstext(z), "status": z["status"],
+        # bisherige Schluessel (lib/api/crm.ts Supplier)
+        "name": z["name_1"] or "", "supplier_number": z["partner_number"], "city": z["city"], "phone": z["phone"],
+        "tax_id": z["vat_id"] or z["tax_number"], "iban": z["iban"], "payment_terms": z["payment_target_days"],
+        "is_active": z["status"] == "active",
+        "created_at": z["created_at"].isoformat() if z["created_at"] else None,
+    } for z in zeilen]
+    return {"items": items, "total": gesamt}
 
 
 # Purchase orders -----------------------------------------------------------
@@ -2049,75 +2036,8 @@ async def lager_dashboard(
     }
 
 
-# ---------------------------------------------------------------------------
-# Setup Firmenstammdaten
-# ---------------------------------------------------------------------------
-
-_FIRMA_KEY = "firma.stammdaten"
-_FIRMA_CATEGORY = "setup"
-
-
-@router.get("/setup/firma", response_model=SetupFirmaOut, tags=["setup"], summary="Firma abrufen")
-async def get_firma(
-    tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db),
-) -> dict:
-    """Firmenstammdaten laden aus domain_shared.system_properties."""
-    row = db.execute(
-        text("""
-            SELECT property_value FROM domain_shared.system_properties
-            WHERE tenant_id = :tid AND property_key = :key
-            LIMIT 1
-        """),
-        {"tid": tenant_id, "key": _FIRMA_KEY},
-    ).first()
-    if row and row[0]:
-        try:
-            return json.loads(row[0])
-        except (ValueError, TypeError):
-            pass
-    # Defaults wenn noch nicht gespeichert
-    return {}
-
-
-@router.put("/setup/firma", response_model=SetupFirmaOut, tags=["setup"], summary="Firma save", dependencies=SCHREIBEN["PLATTFORM"])
-async def save_firma(
-    payload: dict = Body(...),
-    tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db),
-) -> dict:
-    """Firmenstammdaten speichern in domain_shared.system_properties (UPSERT)."""
-    firma_json = json.dumps(payload, ensure_ascii=False)
-    existing = db.execute(
-        text("""
-            SELECT id FROM domain_shared.system_properties
-            WHERE tenant_id = :tid AND property_key = :key
-            LIMIT 1
-        """),
-        {"tid": tenant_id, "key": _FIRMA_KEY},
-    ).first()
-
-    if existing:
-        db.execute(
-            text("""
-                UPDATE domain_shared.system_properties
-                SET property_value = :val
-                WHERE tenant_id = :tid AND property_key = :key
-            """),
-            {"tid": tenant_id, "key": _FIRMA_KEY, "val": firma_json},
-        )
-    else:
-        prop_id = str(uuid4())
-        db.execute(
-            text("""
-                INSERT INTO domain_shared.system_properties
-                (id, tenant_id, property_key, property_value, property_type, category)
-                VALUES (:id, :tid, :key, :val, 'json', :cat)
-            """),
-            {"id": prop_id, "tid": tenant_id, "key": _FIRMA_KEY, "val": firma_json, "cat": _FIRMA_CATEGORY},
-        )
-    db.commit()
-    return {"ok": True, "saved": True}
+# Setup Firmenstammdaten: entfernt am 26.12.2026. Die Firmenangaben haben eine Quelle (tenants.settings, gelesen
+# von Etikett, Selbsterklaerung, Streckendruck, CRM); gepflegt ueber /mandant/firmenangaben (Maske setup/firma).
 
 
 # ── Management Dashboard ────────────────────────────────────────────

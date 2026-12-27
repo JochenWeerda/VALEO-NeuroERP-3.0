@@ -145,8 +145,6 @@ from app.api.v1.endpoints import (
     nawaro_raps,
     einkauf_lieferschein,
     einkauf_bestellvorschlag,
-    purchase_invoice_verification,
-    ers_settlement,
     rfq,
     einkauf_kpis,
     admin_monitoring,
@@ -1798,16 +1796,6 @@ api_router.include_router(
 from app.api.v1.endpoints import einkauf_bestellvorschlag_kommandos  # noqa: E402
 
 api_router.include_router(einkauf_bestellvorschlag_kommandos.router)
-
-api_router.include_router(
-    purchase_invoice_verification.router,
-    tags=["einkauf", "3-wege-match"]
-)
-
-api_router.include_router(
-    ers_settlement.router,
-    tags=["einkauf", "ers"]
-)
 
 api_router.include_router(
     rfq.router,
