@@ -1,0 +1,23 @@
+slice_id: M7-MUSE-FORTSCHRITT-20261227
+title: Fortschritt für kleine Handbuchstapel
+owner: Codex
+status: zur CI-Abnahme
+goal: Bearbeitungsstand auch bei weniger als 25 Masken anzeigen.
+file_ownership:
+  - packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts
+acceptance:
+  - Startzahl und Zwischenstände alle fünf Routen im MUSE-Modus.
+tests:
+  - Isolierter Node-Test der Schleife mit 0, 7, 20 und 26 Routen.
+risks:
+  - Einzelne langsame Routen können Meldungen verzögern.
+external_gates:
+  - Ausgabe im nächsten Handbuchlauf prüfen.
+ai_harness:
+  fachlicher_vertrag: Bearbeitete Routen getrennt von Freigaben zählen.
+  architektur_vertrag: Vorhandene Aufnahmeschleife verwenden.
+  daten_vertrag: Teilmanifest häufiger sichern.
+  test_vertrag: Kurze und leere Stapel sowie manuellen Modus prüfen.
+  security_vertrag: Nur Zähler ausgeben.
+  betriebs_vertrag: Keine neuen Dienste.
+  dokumentations_vertrag: Handoff mit Prüfgrenzen.

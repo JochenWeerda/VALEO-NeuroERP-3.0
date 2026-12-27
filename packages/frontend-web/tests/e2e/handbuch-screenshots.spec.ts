@@ -241,6 +241,7 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   }
   if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Ungültiges Limit')
   batch = batch.slice(0, limit)
+  if (muse) console.log(`[handbuch] Start: 0/${batch.length}`)
   if (muse && !batch.length && !slugFilter?.length) {
     writeManifest([])
     return
@@ -265,7 +266,7 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
     if (entry.status === 'error') errors += 1
     if (entry.status === 'skipped') skipped += 1
 
-    if ((index + 1) % 25 === 0) {
+    if ((index + 1) % (muse ? 5 : 25) === 0) {
       writeManifest(manifest)
       console.log(
         `[handbuch] ${index + 1}/${batch.length} ok=${ok} approved=${approved} pending=${pending} rejected=${rejected} err=${errors} skip=${skipped}`,
