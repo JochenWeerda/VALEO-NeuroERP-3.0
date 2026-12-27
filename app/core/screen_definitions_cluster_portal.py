@@ -202,6 +202,8 @@ def build_compliance_portal_unterlagen() -> dict[str, Any]:
     )
 
 
+from app.core.screen_definitions_erklaerungen import ERKLAERUNGEN_SCREEN_BUILDERS  # noqa: E402
+
 CLUSTER_PORTAL_SCREEN_BUILDERS: dict[str, Any] = {
     "compliance/portal-unterlagen": build_compliance_portal_unterlagen,
     "portal/anfragen": build_portal_anfragen,
@@ -213,4 +215,5 @@ CLUSTER_PORTAL_SCREEN_BUILDERS: dict[str, Any] = {
     "portal/rechnungen": build_portal_rechnungen,
     "portal/shop": build_portal_shop,
     "portal/vertraege": build_portal_vertraege,
+    **ERKLAERUNGEN_SCREEN_BUILDERS,
 }

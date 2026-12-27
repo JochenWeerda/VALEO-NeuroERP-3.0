@@ -14283,6 +14283,7 @@
             "app/services/gutschrift_docflow.py",
             "app/services/kunden_merge.py",
             "app/services/kunden_unterlagen.py",
+            "app/services/kundenerklaerungen.py",
             "app/services/mcp_execution_service.py",
             "app/services/nawaro_ernte.py",
             "app/services/o2c_chain_service.py",
@@ -35316,6 +35317,7 @@
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
+            "app/services/kundenerklaerungen.py",
             "app/services/nawaro_ernte.py",
             "app/services/supply_chain_trace_service.py"
           ]
@@ -49461,6 +49463,220 @@
           ],
           "written_by": [
             "app/services/portal_intelligence_service.py"
+          ]
+        },
+        "erklaerungsarten": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "fassung",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vordruck",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "wortlaut",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wortlaut_sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "gueltigkeit",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "wirkung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "erneut_einholen",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "abgeloest_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "abgeloest_von",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_portal / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/kundenerklaerungen.py"
+          ],
+          "written_by": [
+            "app/services/kundenerklaerungen.py"
+          ]
+        },
+        "kundenerklaerungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "customer_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "fassung",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "wortlaut_sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "erntejahr",
+              "nullable": true,
+              "type": "smallint"
+            },
+            {
+              "name": "angaben",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "eingang",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "unterzeichner",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "erklaert_am",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "scan",
+              "nullable": true,
+              "type": "bytea"
+            },
+            {
+              "name": "scan_dateiname",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "scan_sha256",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "widerrufen_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "widerrufen_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "widerrufen_grund",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "art_id",
+              "references": "domain_portal.erklaerungsarten.id"
+            }
+          ],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_portal / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/kundenerklaerungen.py"
+          ],
+          "written_by": [
+            "app/services/kundenerklaerungen.py"
           ]
         },
         "kundenzugaenge": {

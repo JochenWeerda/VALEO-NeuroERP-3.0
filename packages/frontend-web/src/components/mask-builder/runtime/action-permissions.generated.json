@@ -1239,6 +1239,23 @@
         ]
       ]
     },
+    "compliance/erklaerungsarten": {
+      "compliance.write": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "compliance/portal-unterlagen": {
       "compliance.write": [
         [
@@ -1380,16 +1397,41 @@
       ],
       "crm.read": [
         [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "AGRAR_LESEN",
+          "CONTROLLING",
           "CRM_ADMIN",
           "CRM_BEARBEITEN",
           "CRM_LESEN",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "EINKAUF_LESEN",
           "FINANCE_ADMIN",
           "FINANCE_BEARBEITEN",
           "FINANCE_LESEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "FUTTERMITTEL_LESEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "HARVEST_LESEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "KONTRAKT_LESEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "LAGER_LESEN",
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "PERSONAL_LESEN",
+          "QUALITAET_LESEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
           "SALES_LESEN",
-          "admin"
+          "SETTLEMENT_LESEN",
+          "admin",
+          "controller"
         ]
       ],
       "crm.customer.create": [
@@ -1503,16 +1545,41 @@
       ],
       "crm.read": [
         [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "AGRAR_LESEN",
+          "CONTROLLING",
           "CRM_ADMIN",
           "CRM_BEARBEITEN",
           "CRM_LESEN",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "EINKAUF_LESEN",
           "FINANCE_ADMIN",
           "FINANCE_BEARBEITEN",
           "FINANCE_LESEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "FUTTERMITTEL_LESEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "HARVEST_LESEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "KONTRAKT_LESEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "LAGER_LESEN",
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "PERSONAL_LESEN",
+          "QUALITAET_LESEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
           "SALES_LESEN",
-          "admin"
+          "SETTLEMENT_LESEN",
+          "admin",
+          "controller"
         ]
       ],
       "crm.customer.create": [

@@ -27,6 +27,9 @@ export function getScreenPermissions(screen: ScreenDefinition | undefined, user:
     if (projected) return projected.length > 0 && projected.every(group => group.some(role => roles.has(role)))
     if (permission.startsWith('platform:')) return scopes.has(permission)
     if (permission === 'identity:quota:read') return true // Server returns only own allocations.
+    // Portalwege pruefen Kundenkonto und Portalrecht serverseitig (app/auth/portal_kunde.portal_recht); einen Scope
+    // gibt es dafuer nicht - ohne diese Regel blieben Herunterladen und Abgeben fuer Portalkunden wirkungslos.
+    if (permission.startsWith('portal.')) return true
     if (scopes.has('admin:all') || roles.has('admin')) return true
     if (scopes.has(permission)) return true
     if (permission === 'logistics:read' && scopes.has('logistics:write')) return true

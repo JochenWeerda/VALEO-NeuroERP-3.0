@@ -2311,6 +2311,8 @@ from app.api.v1.endpoints import kunden_unterlagen  # noqa: E402
 api_router.include_router(kunden_unterlagen.router)  # M4 CRM-Paritaet: Unterlagen der Kundenakte (24.12.2026)
 from app.api.v1.endpoints import portal_unterlagen  # noqa: E402
 api_router.include_router(portal_unterlagen.router)  # Downloads im Kundenportal: Zertifikate, Merkblaetter (27.12.2026)
+from app.api.v1.endpoints import kundenerklaerungen  # noqa: E402
+api_router.include_router(kundenerklaerungen.router)  # Kundenerklaerungen: Portal, Scan, Papier; Sperre/Hinweis (27.12.2026)
 api_router.include_router(artikel_vorlagen.router)  # ADR artikelvarianten-katalogquellen-20261215, A2a
 api_router.include_router(artikel_rollen.router)  # ADR artikelvarianten-katalogquellen-20261215, A3
 api_router.include_router(katalog_quellen.router)  # ADR artikelvarianten-katalogquellen-20261215, K1

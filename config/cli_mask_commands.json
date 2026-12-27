@@ -294,6 +294,8 @@
   "mask:bestellvorschlag/rohware:speichern",
   "mask:bestellvorschlag/verkauf:speichern",
   "mask:charge/chargen-verfolgung:kette",
+  "mask:compliance/erklaerungsarten:erklaerungsart_anlegen",
+  "mask:compliance/erklaerungsarten:erklaerungsart_beenden",
   "mask:compliance/portal-unterlagen:portal_unterlage_ablegen",
   "mask:compliance/portal-unterlagen:portal_unterlage_zurueckziehen",
   "mask:crm/aktivitaet:delete",
@@ -323,6 +325,10 @@
   "mask:crm/customer-360:cpd_anlegen",
   "mask:crm/customer-360:create_activity",
   "mask:crm/customer-360:entfernen",
+  "mask:crm/customer-360:erklaerung_eingang_bestaetigung",
+  "mask:crm/customer-360:erklaerung_eingang_biomasse",
+  "mask:crm/customer-360:erklaerung_eingang_umsatzsteuer",
+  "mask:crm/customer-360:erklaerung_widerrufen",
   "mask:crm/customer-360:preis_anlegen",
   "mask:crm/customer-360:psm_sachkunde_beenden",
   "mask:crm/customer-360:psm_sachkunde_hinterlegen",
@@ -352,6 +358,10 @@
   "mask:crm/kunden-cockpit:cpd_anlegen",
   "mask:crm/kunden-cockpit:create_activity",
   "mask:crm/kunden-cockpit:entfernen",
+  "mask:crm/kunden-cockpit:erklaerung_eingang_bestaetigung",
+  "mask:crm/kunden-cockpit:erklaerung_eingang_biomasse",
+  "mask:crm/kunden-cockpit:erklaerung_eingang_umsatzsteuer",
+  "mask:crm/kunden-cockpit:erklaerung_widerrufen",
   "mask:crm/kunden-cockpit:preis_anlegen",
   "mask:crm/kunden-cockpit:psm_sachkunde_beenden",
   "mask:crm/kunden-cockpit:psm_sachkunde_hinterlegen",
@@ -629,6 +639,10 @@
   "mask:personal/schulungen:loeschen",
   "mask:personal/schulungen:speichern",
   "mask:planung/kalender:reproject",
+  "mask:portal/erklaerungen:erklaerung_abgeben_bestaetigung",
+  "mask:portal/erklaerungen:erklaerung_abgeben_biomasse",
+  "mask:portal/erklaerungen:erklaerung_abgeben_umsatzsteuer",
+  "mask:portal/erklaerungen:erklaerung_widerrufen",
   "mask:pos/klaerfaelle:klaerfall_erledigen",
   "mask:pos/terminal:bon_beginnen",
   "mask:pos/terminal:kasse_oeffnen",
@@ -697,7 +711,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 799,
+  "kein_endpunkt": 807,
   "pfadparameter": 16
  }
 }

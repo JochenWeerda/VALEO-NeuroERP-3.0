@@ -626,6 +626,8 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
     _psm_sachkunde_register(definition)
     _ki_zusammenfassung_register(definition)
     _unterlagen_register(definition)
+    from app.core.screen_definitions_erklaerungen import erklaerungen_register  # noqa: PLC0415
+    erklaerungen_register(definition)
     _leads_standort_register(definition)
     # Sprung in die offenen Posten dieses Kunden (CRM-Paritaet M4, 23.12.2026): die OP-Liste uebernimmt den
     # Kundenfilter aus der Adresszeile (listExperience.urlFilters) und zeigt ihn als entfernbaren Filterchip.

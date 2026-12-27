@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 851,
+  "tables": 853,
   "by_class": {
-   "A": 791,
+   "A": 793,
    "B": 22,
    "C": 8,
    "D": 30
   },
-  "rls_enabled": 759,
+  "rls_enabled": 761,
   "tenant_types": {
    "character varying": 334,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 148,
+   "character varying(64)": 150,
    "character varying(80)": 24,
    "text": 120,
    "uuid": 4
@@ -4462,6 +4462,22 @@
    "table": "domain_portal.empfehlungen",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_portal.erklaerungsarten",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_portal.kundenerklaerungen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4

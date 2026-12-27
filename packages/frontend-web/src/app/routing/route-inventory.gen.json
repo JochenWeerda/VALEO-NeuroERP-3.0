@@ -1581,6 +1581,16 @@
       "source": "navigation"
     },
     {
+      "module": "@/pages/compliance/erklaerungen-offen",
+      "path": "compliance/erklaerungen-offen",
+      "source": "auto"
+    },
+    {
+      "module": "@/pages/compliance/erklaerungsarten",
+      "path": "compliance/erklaerungsarten",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/compliance/eudr-meldungen",
       "path": "compliance/eudr-meldungen",
       "source": "alias"
@@ -4704,6 +4714,11 @@
       "module": "@/pages/portal/empfehlungen",
       "path": "portal/empfehlungen",
       "source": "alias"
+    },
+    {
+      "module": "@/pages/portal/erklaerungen",
+      "path": "portal/erklaerungen",
+      "source": "auto"
     },
     {
       "module": "@/pages/portal/feldbuch",

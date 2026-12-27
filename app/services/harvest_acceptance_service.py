@@ -206,6 +206,7 @@ class HarvestAcceptanceService:
                 pass
 
         result = _to_dict_with_positions(obj, self.db)
+        result["erklaerungshinweise"] = self._erklaerungshinweise(obj)
 
         if obj.invoice_id:
             from app.finance.steuerfindung.gutschrift import stand_der_gutschrift
@@ -346,7 +347,16 @@ class HarvestAcceptanceService:
 
         self.db.commit()
         self.db.refresh(obj)
-        return _to_dict_with_positions(obj, self.db)
+        result = _to_dict_with_positions(obj, self.db)
+        result["erklaerungshinweise"] = self._erklaerungshinweise(obj)
+        return result
+
+    def _erklaerungshinweise(self, obj: Any) -> list[str]:
+        """Fehlende Kundenerklaerungen fuer das Erntejahr der Anlieferung (Hinweis an der Annahme, 27.12.2026)."""
+        from app.services.kundenerklaerungen import hinweise
+
+        jahr = obj.delivery_date.year if obj.delivery_date else None
+        return hinweise(self.db, self.tenant_id, obj.customer_id, jahr)
 
     def update_acceptance(self, acceptance_id: str, update_data: dict, user_id: Optional[str]) -> Any:
         from app.api.v1.endpoints.harvest_acceptance import HarvestAcceptanceOut, HarvestAcceptanceUpdate
@@ -555,6 +565,11 @@ class HarvestAcceptanceService:
                                    ("customer_id", "article_id", "warehouse_id", "weighing_ticket_id", "contract_id")})
         ers = None
         if create_credit_note and release_status == "final":
+            # Sperrende Kundenerklaerung fehlt (Biomasse, Umsatzsteuer): keine Gutschrift (27.12.2026).
+            from app.services.kundenerklaerungen import abrechnung_pruefen
+
+            abrechnung_pruefen(self.db, self.tenant_id, obj.customer_id,
+                               obj.delivery_date.year if obj.delivery_date else None)
             # Validate before stock movements, contract depletion or invoice creation.
             regel = self._resolve_deduction_rule(acceptance_id, obj)
             ers = self._ers_grundlage(acceptance_id, obj, regel, nachweis_hash)

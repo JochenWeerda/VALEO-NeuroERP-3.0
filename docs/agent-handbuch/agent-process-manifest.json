@@ -9190,6 +9190,75 @@
       ]
     },
     {
+      "mask_id": "compliance/erklaerungen-offen",
+      "title": "Fehlende Kundenerklärungen",
+      "domain": "compliance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/compliance__erklaerungen-offen/:entityId",
+      "agent_contract_url": "/api/v1/masks/compliance/erklaerungen-offen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/compliance/erklaerungen-offen/screen-definition",
+      "readiness_url": "/api/v1/masks/compliance/erklaerungen-offen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "compliance.gate.status",
+        "compliance.sanctions.check"
+      ]
+    },
+    {
+      "mask_id": "compliance/erklaerungsarten",
+      "title": "Erklärungsarten",
+      "domain": "compliance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/compliance__erklaerungsarten/:entityId",
+      "agent_contract_url": "/api/v1/masks/compliance/erklaerungsarten/agent-contract",
+      "screen_definition_url": "/api/v1/masks/compliance/erklaerungsarten/screen-definition",
+      "readiness_url": "/api/v1/masks/compliance/erklaerungsarten/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        },
+        {
+          "key": "erklaerungsart_anlegen",
+          "label": "Erklärungsart anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "compliance.write",
+          "commandEndpoint": "/api/v1/kundenerklaerungen/arten",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "compliance.gate.status",
+        "compliance.sanctions.check"
+      ]
+    },
+    {
       "mask_id": "compliance/eudr-compliance-liste",
       "title": "EUDR Compliance",
       "domain": "compliance",
@@ -25810,6 +25879,32 @@
       "agent_contract_url": "/api/v1/masks/portal/empfehlungen/agent-contract",
       "screen_definition_url": "/api/v1/masks/portal/empfehlungen/screen-definition",
       "readiness_url": "/api/v1/masks/portal/empfehlungen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
+      "mask_id": "portal/erklaerungen",
+      "title": "Erklärungen",
+      "domain": "portal",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/portal__erklaerungen/:entityId",
+      "agent_contract_url": "/api/v1/masks/portal/erklaerungen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/portal/erklaerungen/screen-definition",
+      "readiness_url": "/api/v1/masks/portal/erklaerungen/readiness",
       "risk_summary": "low",
       "actions": [
         {

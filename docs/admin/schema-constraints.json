@@ -18614,6 +18614,138 @@
     ]
    ]
   },
+  "domain_portal.erklaerungsarten": {
+   "regeln": [
+    [
+     "check",
+     "ck_erklaerungsarten_abgeloest",
+     "CHECK (((abgeloest_am IS NULL) = (abgeloest_von IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_bezeichnung",
+     "CHECK ((length(btrim((bezeichnung)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_fassung",
+     "CHECK ((fassung >= 1))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_gueltigkeit",
+     "CHECK (((gueltigkeit)::text = ANY ((ARRAY['bis_widerruf'::character varying, 'erntejahr'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_schluessel",
+     "CHECK (((schluessel)::text ~ '^[a-z][a-z0-9_]{1,59}$'::text))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_vordruck",
+     "CHECK (((vordruck)::text = ANY ((ARRAY['biomasse'::character varying, 'umsatzsteuer'::character varying, 'sortenschutz'::character varying, 'qualitaet'::character varying, 'allgemein'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_wirkung",
+     "CHECK (((wirkung)::text = ANY ((ARRAY['hinweis'::character varying, 'sperre'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_wortlaut",
+     "CHECK (((length(btrim(wortlaut)) >= 20) AND (length(wortlaut) <= 20000)))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_wortlaut_sha256",
+     "CHECK (((wortlaut_sha256)::text = encode(sha256(convert_to(wortlaut, 'UTF8'::name)), 'hex'::text)))"
+    ],
+    [
+     "eindeutig",
+     "uq_erklaerungsarten_fassung",
+     "UNIQUE (tenant_id, schluessel, fassung)"
+    ],
+    [
+     "primaerschluessel",
+     "erklaerungsarten_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "erklaerungsarten_pkey",
+     "CREATE UNIQUE INDEX erklaerungsarten_pkey ON domain_portal.erklaerungsarten USING btree (id)"
+    ],
+    [
+     "uq_erklaerungsarten_aktiv",
+     "CREATE UNIQUE INDEX uq_erklaerungsarten_aktiv ON domain_portal.erklaerungsarten USING btree (tenant_id, schluessel) WHERE (abgeloest_am IS NULL)"
+    ],
+    [
+     "uq_erklaerungsarten_fassung",
+     "CREATE UNIQUE INDEX uq_erklaerungsarten_fassung ON domain_portal.erklaerungsarten USING btree (tenant_id, schluessel, fassung)"
+    ]
+   ]
+  },
+  "domain_portal.kundenerklaerungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_kundenerklaerungen_angaben",
+     "CHECK ((jsonb_typeof(angaben) = 'object'::text))"
+    ],
+    [
+     "check",
+     "ck_kundenerklaerungen_eingang",
+     "CHECK (((eingang)::text = ANY ((ARRAY['portal'::character varying, 'scan'::character varying, 'papier'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_kundenerklaerungen_erntejahr",
+     "CHECK (((erntejahr >= 2000) AND (erntejahr <= 2100)))"
+    ],
+    [
+     "check",
+     "ck_kundenerklaerungen_scan",
+     "CHECK (((((eingang)::text = 'scan'::text) = (scan IS NOT NULL)) AND ((scan IS NULL) = (scan_sha256 IS NULL)) AND ((scan IS NULL) = (scan_dateiname IS NULL))))"
+    ],
+    [
+     "check",
+     "ck_kundenerklaerungen_scan_pdf",
+     "CHECK (((scan IS NULL) OR ((SUBSTRING(scan FROM 1 FOR 5) = '\\x255044462d'::bytea) AND (octet_length(scan) <= 10485760) AND ((scan_sha256)::text = encode(sha256(scan), 'hex'::text)))))"
+    ],
+    [
+     "check",
+     "ck_kundenerklaerungen_unterzeichner",
+     "CHECK ((length(btrim((unterzeichner)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_kundenerklaerungen_widerruf",
+     "CHECK ((((widerrufen_am IS NULL) AND (widerrufen_von IS NULL) AND (widerrufen_grund IS NULL)) OR ((widerrufen_am IS NOT NULL) AND (widerrufen_von IS NOT NULL) AND (length(btrim((COALESCE(widerrufen_grund, ''::character varying))::text)) > 0))))"
+    ],
+    [
+     "fremdschluessel",
+     "kundenerklaerungen_art_id_fkey",
+     "FOREIGN KEY (art_id) REFERENCES domain_portal.erklaerungsarten(id)"
+    ],
+    [
+     "primaerschluessel",
+     "kundenerklaerungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_kundenerklaerungen_kunde",
+     "CREATE INDEX ix_kundenerklaerungen_kunde ON domain_portal.kundenerklaerungen USING btree (tenant_id, customer_id, schluessel)"
+    ],
+    [
+     "kundenerklaerungen_pkey",
+     "CREATE UNIQUE INDEX kundenerklaerungen_pkey ON domain_portal.kundenerklaerungen USING btree (id)"
+    ]
+   ]
+  },
   "domain_portal.kundenzugaenge": {
    "regeln": [
     [

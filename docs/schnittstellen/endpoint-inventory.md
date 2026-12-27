@@ -306,6 +306,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kunden_stamm_pflege` | Partnerstamm-Pflege in der Studio-Maske ``crm/customer-360`` (09.11.2026). |
 | `kunden_unterlagen` | Unterlagen der Kundenakte: ablegen, ansehen, entfernen (M4 CRM-Paritaet, 24.12.2026). |
 | `kundenbanken` | Kundenbanken — IBAN/BIC-Bankverbindungen pro Kunde. |
+| `kundenerklaerungen` | Kundenerklaerungen (Auftrag 27.12.2026): Erklaerungsarten pflegen, Eingang in der Kundenakte erfassen, im Portal |
 | `l3_report_catalog` | Prioritized fixed L3 report catalog API. |
 | `labor` | Laborproben, Laborauftraege und Befunde im Mandanten. |
 | `leads` | Tenant-bound lead CRUD and qualification on public.crm_leads. |

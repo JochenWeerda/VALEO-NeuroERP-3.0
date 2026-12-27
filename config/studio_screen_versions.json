@@ -3092,6 +3092,28 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "compliance/erklaerungen-offen": {
+      "definition_hash": "de0b075e07aa2427040e1b8f0b7314ebb5e0a23866eff7cb7bbbfb0842c5a46e",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "compliance/erklaerungsarten": {
+      "definition_hash": "a7f1d1de01e837c8485bb18c654c48a810b63cd5d33cf963fce028040deb756a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "compliance/eudr-compliance-liste": {
       "definition_hash": "2b7a458427e3b69d91094ae0849d93bd197801877591f4b7d332d22f575fa5b0",
       "gates_passed": [
@@ -3852,7 +3874,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "bef8694322d57b4546a5c54ed71754beeb2dd84955d06aab9aaf27e1f19393e1",
+      "definition_hash": "f2a150c26934019d6244d69662ef44f75ef5c89abf7dce93636a50626fe4469a",
       "gates_passed": [
         "A",
         "B",
@@ -4039,7 +4061,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "a5dcc99027b977b0cc50f078e762af9f6006582e9cf43d403df4a29875117e1d",
+      "definition_hash": "e7f65edc4bc3f4ed8a39d33889e56703e19b5ee6b7f59be9fc84ef2f64db6cf8",
       "gates_passed": [
         "A",
         "B",
@@ -7343,6 +7365,17 @@
         "E"
       ],
       "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "portal/erklaerungen": {
+      "definition_hash": "60e04157f1056d3532fe822a9ee8a1d059a0084c6c5315957d0957ca1316d746",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": false,
       "version": "1.0.0"
     },
     "portal/feldbuch": {

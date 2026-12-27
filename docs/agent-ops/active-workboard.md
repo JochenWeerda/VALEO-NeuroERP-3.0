@@ -179,6 +179,14 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   `/portal/zertifikate` (bisher leer) mit Download je Zeile, neues Portalrecht `unterlagen`. Tests
   `tests/test_portal_unterlagen.py`. Folgt: S2 Kundenerklaerungen (REDcert-Selbsterklaerung, Sortenschutz,
   Qualitaetsvereinbarung) mit Rueckgabe im Portal oder als Scan, S3 Wirkung an Annahme/Abrechnung.
+- S2/S3 im selben Zweig: Erklaerungsarten je Mandant mit Fassung (Migration `kundenerklaerungen_20261227`, Wortlaut
+  vom Mandanten, Vordrucktyp biomasse/umsatzsteuer/sortenschutz/qualitaet/allgemein, Gueltigkeit bis Widerruf oder
+  je Erntejahr, Wirkung Hinweis oder Sperre). Abgabe im Portal (`/portal/erklaerungen`, Recht `erklaeren`) mit
+  Bestaetigung des Wortlauts, Eingang Scan/Papier in der Kundenakte (Register Erklaerungen), Vordruck vorbefuellt
+  als PDF, Widerruf statt Loeschen. Sperre der endgueltigen Ernte-Gutschrift, Hinweis an der Annahme; Arbeitsliste
+  `compliance/erklaerungen-offen`. Nebenbei: Portalmenue Dokumente/Zertifikate auf Recht `unterlagen`, und
+  `portal.*`-Aktionen waren fuer Portalkunden wirkungslos (kein Scope) - jetzt freigegeben, der Server prueft.
+  Tests `tests/test_kundenerklaerungen.py`.
 
 ## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
 

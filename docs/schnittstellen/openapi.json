@@ -101,6 +101,137 @@
         "title": "AbbruchIn",
         "type": "object"
       },
+      "AbgabeIn": {
+        "properties": {
+          "bestaetigt": {
+            "description": "Wortlaut gelesen und als eigene Erklaerung abgegeben",
+            "title": "Bestaetigt",
+            "type": "boolean"
+          },
+          "besteuerung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "regel",
+                  "durchschnitt"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Besteuerung"
+          },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
+          "gute_praxis": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gute Praxis"
+          },
+          "kulturen": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kulturen"
+          },
+          "nachhaltigkeitskriterien": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachhaltigkeitskriterien"
+          },
+          "nuts2": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nuts2"
+          },
+          "steuernummer": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuernummer"
+          },
+          "thg_standardwert": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thg Standardwert"
+          },
+          "unterzeichner": {
+            "description": "Name der erklaerenden Person",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unterzeichner",
+            "type": "string"
+          },
+          "ust_idnr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ust Idnr"
+          }
+        },
+        "required": [
+          "unterzeichner",
+          "bestaetigt"
+        ],
+        "title": "AbgabeIn",
+        "type": "object"
+      },
       "Abgleich": {
         "properties": {
           "abweichungen": {
@@ -64058,6 +64189,177 @@
         "title": "EigenschaftOut",
         "type": "object"
       },
+      "EingangIn": {
+        "properties": {
+          "besteuerung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "regel",
+                  "durchschnitt"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Besteuerung"
+          },
+          "eingang": {
+            "enum": [
+              "scan",
+              "papier"
+            ],
+            "title": "Eingang",
+            "type": "string"
+          },
+          "erklaert_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Datum auf dem Vordruck; Standard heute",
+            "title": "Erklaert Am"
+          },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
+          "gute_praxis": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gute Praxis"
+          },
+          "kulturen": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kulturen"
+          },
+          "nachhaltigkeitskriterien": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachhaltigkeitskriterien"
+          },
+          "nuts2": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nuts2"
+          },
+          "scan": {
+            "anyOf": [
+              {
+                "maxLength": 13981016,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unterschriebener Vordruck, PDF als Base64",
+            "title": "Scan"
+          },
+          "scan_dateiname": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Dateiname"
+          },
+          "steuernummer": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuernummer"
+          },
+          "thg_standardwert": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thg Standardwert"
+          },
+          "unterzeichner": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Unterzeichner",
+            "type": "string"
+          },
+          "ust_idnr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ust Idnr"
+          }
+        },
+        "required": [
+          "eingang",
+          "unterzeichner"
+        ],
+        "title": "EingangIn",
+        "type": "object"
+      },
       "EinkaufAbPositionRowOut": {
         "additionalProperties": true,
         "properties": {
@@ -67755,6 +68057,24 @@
         "title": "EricReadinessOut",
         "type": "object"
       },
+      "ErklaerungErledigtOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ErklaerungErledigtOut",
+        "type": "object"
+      },
       "ErklaerungIn": {
         "additionalProperties": false,
         "properties": {
@@ -67830,6 +68150,422 @@
           "wortlaut"
         ],
         "title": "ErklaerungOut",
+        "type": "object"
+      },
+      "ErklaerungPdfOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF, Base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pdf",
+          "dateiname"
+        ],
+        "title": "ErklaerungPdfOut",
+        "type": "object"
+      },
+      "ErklaerungStandOut": {
+        "properties": {
+          "angaben": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Angaben",
+            "type": "object"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "eingang_anzeige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eingang Anzeige"
+          },
+          "erklaert_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erklaert Am"
+          },
+          "erklaerung_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erklaerung Id"
+          },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
+          "fassung": {
+            "title": "Fassung",
+            "type": "integer"
+          },
+          "felder": {
+            "items": {
+              "$ref": "#/components/schemas/ErklaerungsFeldOut"
+            },
+            "title": "Felder",
+            "type": "array"
+          },
+          "gueltigkeit_anzeige": {
+            "title": "Gueltigkeit Anzeige",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schluessel": {
+            "title": "Schluessel",
+            "type": "string"
+          },
+          "stand_anzeige": {
+            "title": "Stand Anzeige",
+            "type": "string"
+          },
+          "unterzeichner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unterzeichner"
+          },
+          "vordruck": {
+            "title": "Vordruck",
+            "type": "string"
+          },
+          "vorliegend": {
+            "title": "Vorliegend",
+            "type": "boolean"
+          },
+          "wirkung": {
+            "title": "Wirkung",
+            "type": "string"
+          },
+          "wirkung_anzeige": {
+            "title": "Wirkung Anzeige",
+            "type": "string"
+          },
+          "wortlaut": {
+            "title": "Wortlaut",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schluessel",
+          "bezeichnung",
+          "vordruck",
+          "fassung",
+          "wortlaut",
+          "felder",
+          "gueltigkeit_anzeige",
+          "wirkung",
+          "wirkung_anzeige",
+          "vorliegend",
+          "stand_anzeige"
+        ],
+        "title": "ErklaerungStandOut",
+        "type": "object"
+      },
+      "ErklaerungsFeldOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "muss_ja": {
+            "default": false,
+            "title": "Muss Ja",
+            "type": "boolean"
+          },
+          "optionen": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optionen"
+          },
+          "pflicht": {
+            "default": false,
+            "title": "Pflicht",
+            "type": "boolean"
+          },
+          "typ": {
+            "title": "Typ",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "typ"
+        ],
+        "title": "ErklaerungsFeldOut",
+        "type": "object"
+      },
+      "ErklaerungsartIn": {
+        "properties": {
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "erneut_einholen": {
+            "default": false,
+            "description": "Erklaerungen frueherer Fassungen gelten nicht mehr",
+            "title": "Erneut Einholen",
+            "type": "boolean"
+          },
+          "gueltigkeit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bis_widerruf",
+                  "erntejahr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltigkeit"
+          },
+          "schluessel": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Standard: der Vordruck; gleicher Schluessel = neue Fassung",
+            "title": "Schluessel"
+          },
+          "vordruck": {
+            "enum": [
+              "biomasse",
+              "umsatzsteuer",
+              "sortenschutz",
+              "qualitaet",
+              "allgemein"
+            ],
+            "title": "Vordruck",
+            "type": "string"
+          },
+          "wirkung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hinweis",
+                  "sperre"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirkung"
+          },
+          "wortlaut": {
+            "description": "Text der Erklaerung aus dem eigenen Schreiben des Mandanten",
+            "maxLength": 20000,
+            "minLength": 20,
+            "title": "Wortlaut",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vordruck",
+          "wortlaut"
+        ],
+        "title": "ErklaerungsartIn",
+        "type": "object"
+      },
+      "ErklaerungsartOut": {
+        "properties": {
+          "abgeloest_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgeloest Am"
+          },
+          "abgeloest_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgeloest Von"
+          },
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "erneut_einholen": {
+            "title": "Erneut Einholen",
+            "type": "boolean"
+          },
+          "fassung": {
+            "title": "Fassung",
+            "type": "integer"
+          },
+          "felder": {
+            "items": {
+              "$ref": "#/components/schemas/ErklaerungsFeldOut"
+            },
+            "title": "Felder",
+            "type": "array"
+          },
+          "gueltigkeit": {
+            "title": "Gueltigkeit",
+            "type": "string"
+          },
+          "gueltigkeit_anzeige": {
+            "title": "Gueltigkeit Anzeige",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schluessel": {
+            "title": "Schluessel",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": "string"
+          },
+          "vordruck": {
+            "title": "Vordruck",
+            "type": "string"
+          },
+          "vordruck_anzeige": {
+            "title": "Vordruck Anzeige",
+            "type": "string"
+          },
+          "wirkung": {
+            "title": "Wirkung",
+            "type": "string"
+          },
+          "wirkung_anzeige": {
+            "title": "Wirkung Anzeige",
+            "type": "string"
+          },
+          "wortlaut": {
+            "title": "Wortlaut",
+            "type": "string"
+          },
+          "wortlaut_sha256": {
+            "title": "Wortlaut Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schluessel",
+          "fassung",
+          "bezeichnung",
+          "vordruck",
+          "vordruck_anzeige",
+          "wortlaut",
+          "wortlaut_sha256",
+          "gueltigkeit",
+          "gueltigkeit_anzeige",
+          "wirkung",
+          "wirkung_anzeige",
+          "erneut_einholen",
+          "felder",
+          "stand",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "ErklaerungsartOut",
         "type": "object"
       },
       "ErledigenIn": {
@@ -87163,6 +87899,14 @@
             ],
             "title": "Deviating Vat Id"
           },
+          "erklaerungshinweise": {
+            "description": "Fehlende Kundenerklaerungen fuer das Erntejahr (Anlegen und Einzelabruf)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Erklaerungshinweise",
+            "type": "array"
+          },
           "forwarder_id": {
             "anyOf": [
               {
@@ -106174,6 +106918,151 @@
           "kunden_nr"
         ],
         "title": "KundenVersandResponse",
+        "type": "object"
+      },
+      "KundenerklaerungOut": {
+        "properties": {
+          "angaben": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Angaben",
+            "type": "object"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "eingang": {
+            "title": "Eingang",
+            "type": "string"
+          },
+          "eingang_anzeige": {
+            "title": "Eingang Anzeige",
+            "type": "string"
+          },
+          "erfasst_am": {
+            "format": "date-time",
+            "title": "Erfasst Am",
+            "type": "string"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "erklaert_am": {
+            "format": "date",
+            "title": "Erklaert Am",
+            "type": "string"
+          },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
+          "fassung": {
+            "title": "Fassung",
+            "type": "integer"
+          },
+          "hat_scan": {
+            "title": "Hat Scan",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "scan_dateiname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Dateiname"
+          },
+          "schluessel": {
+            "title": "Schluessel",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": "string"
+          },
+          "unterzeichner": {
+            "title": "Unterzeichner",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          },
+          "widerrufen_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Grund"
+          },
+          "widerrufen_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Von"
+          }
+        },
+        "required": [
+          "id",
+          "customer_id",
+          "schluessel",
+          "bezeichnung",
+          "fassung",
+          "eingang",
+          "eingang_anzeige",
+          "unterzeichner",
+          "erklaert_am",
+          "erfasst_von",
+          "erfasst_am",
+          "hat_scan",
+          "stand"
+        ],
+        "title": "KundenerklaerungOut",
         "type": "object"
       },
       "Kundenkonto": {
@@ -126914,6 +127803,54 @@
           }
         },
         "title": "OeffnenIn",
+        "type": "object"
+      },
+      "OffeneErklaerungOut": {
+        "properties": {
+          "annahmen": {
+            "title": "Annahmen",
+            "type": "integer"
+          },
+          "erntejahr": {
+            "title": "Erntejahr",
+            "type": "integer"
+          },
+          "gesperrt": {
+            "title": "Gesperrt",
+            "type": "string"
+          },
+          "hinweise": {
+            "title": "Hinweise",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kunde": {
+            "title": "Kunde",
+            "type": "string"
+          },
+          "kundennummer": {
+            "title": "Kundennummer",
+            "type": "string"
+          },
+          "sperrend": {
+            "title": "Sperrend",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kundennummer",
+          "kunde",
+          "annahmen",
+          "erntejahr",
+          "sperrend",
+          "hinweise",
+          "gesperrt"
+        ],
+        "title": "OffeneErklaerungOut",
         "type": "object"
       },
       "OffeneWiegungOut": {
@@ -192075,6 +193012,21 @@
           "status"
         ],
         "title": "WhistleblowerStatusIn",
+        "type": "object"
+      },
+      "WiderrufIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "WiderrufIn",
         "type": "object"
       },
       "WiedervorlageOut": {
@@ -280018,6 +280970,130 @@
         ]
       }
     },
+    "/api/v1/crm/customers/{customer_id}/erklaerungen": {
+      "get": {
+        "operationId": "kunde_stand_api_v1_crm_customers__customer_id__erklaerungen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ErklaerungStandOut"
+                  },
+                  "title": "Response Kunde Stand Api V1 Crm Customers  Customer Id  Erklaerungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stand der Erklaerungen eines Kunden je Erklaerungsart",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/erklaerungen/verlauf": {
+      "get": {
+        "operationId": "kunde_verlauf_api_v1_crm_customers__customer_id__erklaerungen_verlauf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenerklaerungOut"
+                  },
+                  "title": "Response Kunde Verlauf Api V1 Crm Customers  Customer Id  Erklaerungen Verlauf Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alle Erklaerungen eines Kunden, auch widerrufene",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
     "/api/v1/crm/customers/{customer_id}/leads": {
       "get": {
         "description": "Leads, die fuer diesen Kunden qualifiziert wurden; Lead und Opportunity im Mandanten.",
@@ -289096,6 +290172,240 @@
         "summary": "Kunde aktualisieren",
         "tags": [
           "compat"
+        ]
+      }
+    },
+    "/api/v1/crm/kundenerklaerungen/{erklaerung_id}/actions/widerrufen": {
+      "post": {
+        "operationId": "widerrufen_intern_api_v1_crm_kundenerklaerungen__erklaerung_id__actions_widerrufen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "erklaerung_id",
+            "required": true,
+            "schema": {
+              "title": "Erklaerung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WiderrufIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungErledigtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erklaerung widerrufen (bleibt als Nachweis)",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/crm/kundenerklaerungen/{erklaerung_id}/scan": {
+      "get": {
+        "operationId": "scan_api_v1_crm_kundenerklaerungen__erklaerung_id__scan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "erklaerung_id",
+            "required": true,
+            "schema": {
+              "title": "Erklaerung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungPdfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Scan einer Erklaerung ansehen",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/crm/kundenerklaerungen/{kennung}/actions/eingang-erfassen": {
+      "post": {
+        "operationId": "eingang_erfassen_api_v1_crm_kundenerklaerungen__kennung__actions_eingang_erfassen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennung",
+            "required": true,
+            "schema": {
+              "title": "Kennung",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EingangIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KundenerklaerungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eingang einer unterschriebenen Erklaerung erfassen (Scan oder Papier)",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/crm/kundenerklaerungen/{kennung}/vordruck": {
+      "get": {
+        "operationId": "vordruck_intern_api_v1_crm_kundenerklaerungen__kennung__vordruck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennung",
+            "required": true,
+            "schema": {
+              "title": "Kennung",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungPdfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorbefuellter Vordruck zum Unterschreiben",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
         ]
       }
     },
@@ -357868,6 +359178,217 @@
         ]
       }
     },
+    "/api/v1/kundenerklaerungen/arten": {
+      "get": {
+        "operationId": "arten_api_v1_kundenerklaerungen_arten_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "alle_fassungen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Alle Fassungen",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ErklaerungsartOut"
+                  },
+                  "title": "Response Arten Api V1 Kundenerklaerungen Arten Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erklaerungsarten des Mandanten",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      },
+      "post": {
+        "operationId": "art_anlegen_api_v1_kundenerklaerungen_arten_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErklaerungsartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungsartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erklaerungsart anlegen oder neue Fassung (gleicher Schluessel)",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/kundenerklaerungen/arten/{art_id}/actions/beenden": {
+      "post": {
+        "operationId": "art_beenden_api_v1_kundenerklaerungen_arten__art_id__actions_beenden_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "art_id",
+            "required": true,
+            "schema": {
+              "title": "Art Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungErledigtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erklaerungsart nicht mehr einholen",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/kundenerklaerungen/offen": {
+      "get": {
+        "operationId": "offen_api_v1_kundenerklaerungen_offen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OffeneErklaerungOut"
+                  },
+                  "title": "Response Offen Api V1 Kundenerklaerungen Offen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kunden mit Ernteannahmen, denen eine Erklaerung fehlt",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
     "/api/v1/l3-report-catalog": {
       "get": {
         "operationId": "catalog_api_v1_l3_report_catalog_get",
@@ -385598,6 +387119,335 @@
           "intelligence",
           "portal",
           "intelligence"
+        ]
+      }
+    },
+    "/api/v1/portal/erklaerungen": {
+      "get": {
+        "operationId": "portal_stand_api_v1_portal_erklaerungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Kundenkonto",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Kundenkonto"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ErklaerungStandOut"
+                  },
+                  "title": "Response Portal Stand Api V1 Portal Erklaerungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erklaerungen des Kundenkontos: was vorliegt, was fehlt",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/portal/erklaerungen/{schluessel}/abgeben": {
+      "post": {
+        "operationId": "portal_abgeben_api_v1_portal_erklaerungen__schluessel__abgeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Kundenkonto",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Kundenkonto"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbgabeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KundenerklaerungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erklaerung elektronisch abgeben",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/portal/erklaerungen/{schluessel}/vordruck": {
+      "get": {
+        "operationId": "portal_vordruck_api_v1_portal_erklaerungen__schluessel__vordruck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Kundenkonto",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Kundenkonto"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungPdfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vordruck der Erklaerung herunterladen (vorbefuellt)",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/portal/erklaerungen/{schluessel}/widerrufen": {
+      "post": {
+        "operationId": "portal_widerrufen_api_v1_portal_erklaerungen__schluessel__widerrufen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "erntejahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Erntejahr"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Kundenkonto",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Kundenkonto"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WiderrufIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungErledigtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Geltende Erklaerung dieser Art widerrufen",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
         ]
       }
     },
