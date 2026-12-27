@@ -28251,6 +28251,57 @@
     ]
    ]
   },
+  "public.translation_values": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "translation_values_translation_id_fkey",
+     "FOREIGN KEY (translation_id) REFERENCES translations(id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "translation_values_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "idx_translation_lang",
+     "CREATE UNIQUE INDEX idx_translation_lang ON public.translation_values USING btree (translation_id, language_code)"
+    ],
+    [
+     "ix_translation_values_language_code",
+     "CREATE INDEX ix_translation_values_language_code ON public.translation_values USING btree (language_code)"
+    ],
+    [
+     "translation_values_pkey",
+     "CREATE UNIQUE INDEX translation_values_pkey ON public.translation_values USING btree (id)"
+    ]
+   ]
+  },
+  "public.translations": {
+   "regeln": [
+    [
+     "primaerschluessel",
+     "translations_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_translations_context",
+     "CREATE INDEX ix_translations_context ON public.translations USING btree (context)"
+    ],
+    [
+     "ix_translations_translation_key",
+     "CREATE UNIQUE INDEX ix_translations_translation_key ON public.translations USING btree (translation_key)"
+    ],
+    [
+     "translations_pkey",
+     "CREATE UNIQUE INDEX translations_pkey ON public.translations USING btree (id)"
+    ]
+   ]
+  },
   "public.whatsapp_bestellungen": {
    "regeln": [
     [

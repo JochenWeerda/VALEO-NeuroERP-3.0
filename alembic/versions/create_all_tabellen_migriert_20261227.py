@@ -1,4 +1,4 @@
-"""Acht Modelltabellen, die bisher nur ``create_all`` anlegte, bekommen ihre Migration (27.12.2026).
+"""Zehn Modelltabellen, die bisher nur ``create_all`` anlegte, bekommen ihre Migration (27.12.2026).
 
 Revision ID: create_all_tabellen_migriert_20261227
 Revises: periodische_buchungen_ein_weg_20261227
@@ -6,7 +6,8 @@ Revises: periodische_buchungen_ein_weg_20261227
 ``scripts/init_db.py`` legt nach den Migrationen per ``Base.metadata.create_all`` an, was keine Migration kennt. Eine
 Installation nur mit ``alembic upgrade head`` (Pruefstand valeo_probe, jede Neuinstallation ohne init_db) hatte diese
 Tabellen nicht: Kontakte (DSGVO-Auskunft und -Loeschung lesen sie), Artikel-Analysen und -Druckeinstellungen,
-NaWaRo-Flaechen-/Kontraktblattzeilen, Raps-Bilanzen und -Zertifikate, Read-Model-Snapshots. Der Tabellenkatalog
+NaWaRo-Flaechen-/Kontraktblattzeilen, Raps-Bilanzen und -Zertifikate, Read-Model-Snapshots und die
+systemweiten UI-Uebersetzungen (Router /api/translations, ohne Mandant). Der Tabellenkatalog
 verlor sie bei jedem Lauf auf dem Pruefstand.
 
 Das DDL ist aus den Modellen erzeugt und als Literal festgeschrieben, ``IF NOT EXISTS`` fuer Datenbanken, in denen
@@ -43,6 +44,33 @@ CREATE INDEX IF NOT EXISTS ix_read_model_snapshots_cursor ON public.read_model_s
 CREATE INDEX IF NOT EXISTS ix_read_model_snapshots_tenant_id ON public.read_model_snapshots (tenant_id);
 CREATE INDEX IF NOT EXISTS ix_read_model_snapshots_created_at ON public.read_model_snapshots (created_at);
 CREATE INDEX IF NOT EXISTS ix_read_model_snapshots_model_name ON public.read_model_snapshots (model_name);
+
+CREATE TABLE IF NOT EXISTS public.translations (
+    id UUID NOT NULL,
+    translation_key VARCHAR(255) NOT NULL,
+    context VARCHAR(100),
+    description TEXT,
+    created_at TIMESTAMP WITHOUT TIME ZONE,
+    updated_at TIMESTAMP WITHOUT TIME ZONE,
+    PRIMARY KEY (id)
+);
+CREATE INDEX IF NOT EXISTS ix_translations_context ON public.translations (context);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_translations_translation_key ON public.translations (translation_key);
+
+CREATE TABLE IF NOT EXISTS public.translation_values (
+    id UUID NOT NULL,
+    translation_id UUID NOT NULL,
+    language_code VARCHAR(5) NOT NULL,
+    value TEXT NOT NULL,
+    is_approved BOOLEAN,
+    translated_by VARCHAR(100),
+    created_at TIMESTAMP WITHOUT TIME ZONE,
+    updated_at TIMESTAMP WITHOUT TIME ZONE,
+    PRIMARY KEY (id),
+    FOREIGN KEY(translation_id) REFERENCES public.translations (id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS ix_translation_values_language_code ON public.translation_values (language_code);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_translation_lang ON public.translation_values (translation_id, language_code);
 
 CREATE TABLE IF NOT EXISTS domain_inventory.nawaro_area_sheet_rows (
     id VARCHAR NOT NULL,
