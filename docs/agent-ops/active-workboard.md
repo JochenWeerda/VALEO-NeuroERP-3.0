@@ -71,6 +71,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## M7-MUSE-STAPEL-HANDBUCH-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuch-Workflow, Spec, Stapelverarbeitung, Handbuchergänzung, Tests und Betriebsanleitung. Ziel: Teilaufnahmen sichern und ausschließlich fehlende freigegebene Abbildungen an der passenden Route ergänzen. Sechs lokale Tests grün. Offen sind CI, Pilot und Sichtprüfung für POS und FiBu.
+
 ## M7-MUSE-FORTSCHRITT-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Fortschrittsmeldungen der Handbuch-Spec, eigener Test, Slice und Handoff. Ziel: Zwischenstände bei kurzen Aufnahmen ohne Maskeninhalte oder Zugangsdaten protokollieren. Vier isolierte Node-Proben bestanden. Nächster Schritt ist die Kontrolle der Zwischenstände im nächsten Lauf nach Merge.
