@@ -41,6 +41,8 @@ const RESOURCE_ROUTES: Record<string, string[]> = {
   'personal/mitarbeiter': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
   'personal/mitarbeiter/neu': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
   'service/anfrage': ['PUT /api/v1/service/anfragen/{entity_id}'],
+  // Firmenangaben: ein Objekt je Mandant (entityId "current", Antwort id "current"), 26.12.2026.
+  'setup/firma': ['POST /api/v1/mandant/firmenangaben/actions/pflegen'],
   'transporte/fahrer-detail': ['PATCH /api/v1/transporte/fahrer/{entity_id}'],
 
 }

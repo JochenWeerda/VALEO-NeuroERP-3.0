@@ -76,7 +76,7 @@
       "zone": "header",
       "dangerLevel": "safe",
       "permission": "logistics.read",
-      "localEffect": "refetch"
+      "localEffect": "refresh"
     }
   ],
   "noWorkflowReason": "Cockpit ist ein Read-Model- oder Navigations-Workspace ohne eigenen Objekt-Lebenszyklus; Statuswechsel erfolgen in den verlinkten Prozessmasken.",

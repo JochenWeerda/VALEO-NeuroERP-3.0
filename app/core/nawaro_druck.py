@@ -140,5 +140,5 @@ def uebersicht_pdf(zeilen: list[dict[str, Any]], erntejahr: Any) -> bytes:
     werte = [[z["erzeuger_nr"], z["erzeuger"], z["artikel"], z["lieferungen"], z["menge_dt"], z["herkuenfte"]]
              for z in zeilen]
     inhalt = [Paragraph(f"NaWaRo-Übersicht - Ernte {_text(erntejahr)}", stile["titel"]), Spacer(1, 4 * mm),
-              tabelle(kopf, werte, [24, 44, 30, 20, 24, 32])]
+              tabelle(kopf, werte, [24, 38, 30, 26, 24, 32])]  # "Lieferungen" passt ohne Silbenbruch
     return _pdf(f"NaWaRo-Übersicht {erntejahr}", inhalt)

@@ -75656,6 +75656,205 @@
         "title": "FinishTransactionCommand",
         "type": "object"
       },
+      "FirmenangabenAktionOut": {
+        "properties": {
+          "anschrift": {
+            "$ref": "#/components/schemas/Anschrift",
+            "default": {
+              "ort": "",
+              "plz": "",
+              "strasse": ""
+            }
+          },
+          "elektronische_adresse": {
+            "default": "",
+            "title": "Elektronische Adresse",
+            "type": "string"
+          },
+          "fehlend": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlend",
+            "type": "array"
+          },
+          "fehlend_text": {
+            "default": "",
+            "title": "Fehlend Text",
+            "type": "string"
+          },
+          "firmenname": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmenname"
+          },
+          "futtermittel_registriernummer": {
+            "default": "",
+            "description": "Registrier-/Zulassungsnummer nach VO (EG) 183/2005",
+            "maxLength": 40,
+            "title": "Futtermittel Registriernummer",
+            "type": "string"
+          },
+          "id": {
+            "default": "current",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "description": "System, unter dem nachhaltige Biomasse in Verkehr gebracht wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
+            "type": "string"
+          },
+          "ort": {
+            "default": "",
+            "title": "Ort",
+            "type": "string"
+          },
+          "plz": {
+            "default": "",
+            "title": "Plz",
+            "type": "string"
+          },
+          "rechnungskontakt": {
+            "$ref": "#/components/schemas/Rechnungskontakt",
+            "default": {
+              "elektronische_adresse": "",
+              "email": "",
+              "name": "",
+              "telefon": ""
+            }
+          },
+          "rechnungskontakt_email": {
+            "default": "",
+            "title": "Rechnungskontakt Email",
+            "type": "string"
+          },
+          "rechnungskontakt_name": {
+            "default": "",
+            "title": "Rechnungskontakt Name",
+            "type": "string"
+          },
+          "rechnungskontakt_telefon": {
+            "default": "",
+            "title": "Rechnungskontakt Telefon",
+            "type": "string"
+          },
+          "strasse": {
+            "default": "",
+            "title": "Strasse",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "ust_id": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Ust Id",
+            "type": "string"
+          },
+          "vollstaendig": {
+            "default": false,
+            "title": "Vollstaendig",
+            "type": "boolean"
+          }
+        },
+        "title": "FirmenangabenAktionOut",
+        "type": "object"
+      },
+      "FirmenangabenFlachIn": {
+        "description": "Eingaben der Maske ``setup/firma``: dieselben Angaben ohne Verschachtelung.",
+        "properties": {
+          "elektronische_adresse": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Elektronische Adresse",
+            "type": "string"
+          },
+          "firmenname": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Firmenname",
+            "type": "string"
+          },
+          "futtermittel_registriernummer": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Futtermittel Registriernummer",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
+            "type": "string"
+          },
+          "ort": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Ort",
+            "type": "string"
+          },
+          "plz": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Plz",
+            "type": "string"
+          },
+          "rechnungskontakt_email": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Rechnungskontakt Email",
+            "type": "string"
+          },
+          "rechnungskontakt_name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Rechnungskontakt Name",
+            "type": "string"
+          },
+          "rechnungskontakt_telefon": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Rechnungskontakt Telefon",
+            "type": "string"
+          },
+          "strasse": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Strasse",
+            "type": "string"
+          },
+          "ust_id": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "firmenname"
+        ],
+        "title": "FirmenangabenFlachIn",
+        "type": "object"
+      },
       "FirmenangabenIn": {
         "properties": {
           "anschrift": {
@@ -75721,6 +75920,24 @@
               "strasse": ""
             }
           },
+          "elektronische_adresse": {
+            "default": "",
+            "title": "Elektronische Adresse",
+            "type": "string"
+          },
+          "fehlend": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlend",
+            "type": "array"
+          },
+          "fehlend_text": {
+            "default": "",
+            "title": "Fehlend Text",
+            "type": "string"
+          },
           "firmenname": {
             "anyOf": [
               {
@@ -75740,6 +75957,11 @@
             "title": "Futtermittel Registriernummer",
             "type": "string"
           },
+          "id": {
+            "default": "current",
+            "title": "Id",
+            "type": "string"
+          },
           "name": {
             "default": "",
             "title": "Name",
@@ -75752,6 +75974,16 @@
             "title": "Nawaro Zertifizierungssystem",
             "type": "string"
           },
+          "ort": {
+            "default": "",
+            "title": "Ort",
+            "type": "string"
+          },
+          "plz": {
+            "default": "",
+            "title": "Plz",
+            "type": "string"
+          },
           "rechnungskontakt": {
             "$ref": "#/components/schemas/Rechnungskontakt",
             "default": {
@@ -75761,11 +75993,36 @@
               "telefon": ""
             }
           },
+          "rechnungskontakt_email": {
+            "default": "",
+            "title": "Rechnungskontakt Email",
+            "type": "string"
+          },
+          "rechnungskontakt_name": {
+            "default": "",
+            "title": "Rechnungskontakt Name",
+            "type": "string"
+          },
+          "rechnungskontakt_telefon": {
+            "default": "",
+            "title": "Rechnungskontakt Telefon",
+            "type": "string"
+          },
+          "strasse": {
+            "default": "",
+            "title": "Strasse",
+            "type": "string"
+          },
           "ust_id": {
             "default": "",
             "maxLength": 20,
             "title": "Ust Id",
             "type": "string"
+          },
+          "vollstaendig": {
+            "default": false,
+            "title": "Vollstaendig",
+            "type": "boolean"
           }
         },
         "title": "FirmenangabenOut",
@@ -166515,12 +166772,6 @@
           }
         },
         "title": "SettlementSummaryOut",
-        "type": "object"
-      },
-      "SetupFirmaOut": {
-        "additionalProperties": true,
-        "properties": {},
-        "title": "SetupFirmaOut",
         "type": "object"
       },
       "SetupSessionOut": {
@@ -366975,6 +367226,52 @@
         ]
       }
     },
+    "/api/v1/mandant/firmenangaben/actions/pflegen": {
+      "post": {
+        "operationId": "pflege_firmenangaben_maske_api_v1_mandant_firmenangaben_actions_pflegen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirmenangabenFlachIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirmenangabenAktionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Firmenangaben pflegen (Maske setup/firma)",
+        "tags": [
+          "Mandant"
+        ]
+      }
+    },
     "/api/v1/margenkontrolle/artikel/{artikel}/kalkulation": {
       "get": {
         "operationId": "lies_artikelkalkulation_api_v1_margenkontrolle_artikel__artikel__kalkulation_get",
@@ -422190,82 +422487,6 @@
         "tags": [
           "Service",
           "Service"
-        ]
-      }
-    },
-    "/api/v1/setup/firma": {
-      "get": {
-        "description": "Firmenstammdaten laden aus domain_shared.system_properties.",
-        "operationId": "get_firma_api_v1_setup_firma_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SetupFirmaOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Firma abrufen",
-        "tags": [
-          "compat",
-          "setup"
-        ]
-      },
-      "put": {
-        "description": "Firmenstammdaten speichern in domain_shared.system_properties (UPSERT).",
-        "operationId": "save_firma_api_v1_setup_firma_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": true,
-                "title": "Payload",
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SetupFirmaOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Firma save",
-        "tags": [
-          "compat",
-          "setup"
         ]
       }
     },

@@ -7,7 +7,7 @@ sources:
   action_stats:
     actions: 1156
     screens_with_actions: 517
-    domains: 53
+    domains: 52
 mcp_write_tools:
 - crm.contact.log
 - crm.activity.create
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 621
-  mask_mutations_considered: 556
+  mask_actions_considered: 622
+  mask_mutations_considered: 557
   by_coverage:
-    blocked_human_only: 226
+    blocked_human_only: 227
     blocked_unreleased: 285
     local_ui: 65
     mapped: 38
@@ -6171,6 +6171,17 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:setup/firma:edit
+  mask: setup/firma
+  domain: admin
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/mandant/firmenangaben/actions/pflegen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:stammdaten/hausbank:edit
   mask: stammdaten/hausbank
   domain: finance
@@ -6509,5 +6520,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 226; blocked_no_endpoint 0; local_ui 65; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 227; blocked_no_endpoint 0; local_ui 65; FIN-CLOSE
   blocked_adr_076.'

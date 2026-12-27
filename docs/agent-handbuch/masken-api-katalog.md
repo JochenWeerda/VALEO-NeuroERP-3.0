@@ -776,7 +776,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `service/anfrage/neu` | Anfrage erstellt | service | niedrig | — | `GET /api/v1/masks/service/anfrage/neu/agent-contract` |
 | `service/anfragen-liste` | Serviceanfragen | service | niedrig | — | `GET /api/v1/masks/service/anfragen-liste/agent-contract` |
 | `service/rueckmeldung` | Rueckmeldung | service | niedrig | — | `GET /api/v1/masks/service/rueckmeldung/agent-contract` |
-| `setup/firma` | Firma | setup | niedrig | — | `GET /api/v1/masks/setup/firma/agent-contract` |
+| `setup/firma` | Firmenangaben | admin | niedrig | — | `GET /api/v1/masks/setup/firma/agent-contract` |
 | `silo/silo` | Silo | lager | niedrig | — | `GET /api/v1/masks/silo/silo/agent-contract` |
 | `stammdaten/artikel-stoffstrom` | Stoffstrom-Datensätze | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikel-stoffstrom/agent-contract` |
 | `stammdaten/artikelbestandteile` | Neuen Bestandteil anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikelbestandteile/agent-contract` |
@@ -2428,6 +2428,35 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `refresh` | Aktualisieren | safe | nein | `—` |
 | `standardwaehrung` | Standardwährung festlegen | moderate | nein | `/api/v1/finance/waehrung/standard` |
 | `kurse_abrufen` | Amtliche Kurse abrufen | moderate | nein | `/api/v1/finance/waehrung/kurse/abrufen` |
+
+---
+
+### `setup/firma` — Firmenangaben
+
+**Zweck:** Firmenangaben des Mandanten pflegen, die Rechnungen, Etiketten und Erklärungen tragen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/setup/firma/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/setup/firma/agent-contract` |
+| Readiness | `GET /api/v1/masks/setup/firma/readiness` |
+| Rollout-Route | `/mask-rollout/setup__firma/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/mandant/firmenangaben`
+
+**Beispiel-Prompts:**
+
+- Welche Firmenangaben fehlen für Rechnungen?
+- Welches Zertifizierungssystem ist hinterlegt?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `edit` | Bearbeiten | safe | nein | `/api/v1/mandant/firmenangaben/actions/pflegen` |
 
 ---
 
@@ -28008,37 +28037,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Rueckmeldung.
-- Filtere die Liste.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
-
----
-
-## Domäne: setup
-
-### `setup/firma` — Firma
-
-**Zweck:** Firma im setup-Bereich finden und auswerten.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/setup/firma/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/setup/firma/agent-contract` |
-| Readiness | `GET /api/v1/masks/setup/firma/readiness` |
-| Rollout-Route | `/mask-rollout/setup__firma/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `list` → `/api/v1/setup/firma`
-
-**Beispiel-Prompts:**
-
-- Zeige Firma.
 - Filtere die Liste.
 
 **Actions:**
