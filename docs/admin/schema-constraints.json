@@ -5188,6 +5188,26 @@
     ]
    ]
   },
+  "domain_crm.contacts": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "contacts_customer_id_fkey",
+     "FOREIGN KEY (customer_id) REFERENCES domain_crm.customers(id)"
+    ],
+    [
+     "primaerschluessel",
+     "contacts_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "contacts_pkey",
+     "CREATE UNIQUE INDEX contacts_pkey ON domain_crm.contacts USING btree (id)"
+    ]
+   ]
+  },
   "domain_crm.credit_limits": {
    "regeln": [
     [
@@ -12261,6 +12281,30 @@
     ]
    ]
   },
+  "domain_inventory.article_analyses": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "article_analyses_article_id_fkey",
+     "FOREIGN KEY (article_id) REFERENCES domain_inventory.articles(id)"
+    ],
+    [
+     "primaerschluessel",
+     "article_analyses_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "article_analyses_pkey",
+     "CREATE UNIQUE INDEX article_analyses_pkey ON domain_inventory.article_analyses USING btree (id)"
+    ],
+    [
+     "ix_domain_inventory_article_analyses_article_id",
+     "CREATE INDEX ix_domain_inventory_article_analyses_article_id ON domain_inventory.article_analyses USING btree (article_id)"
+    ]
+   ]
+  },
   "domain_inventory.article_documents": {
    "regeln": [
     [
@@ -12327,6 +12371,30 @@
     [
      "pk_article_price_thresholds",
      "CREATE UNIQUE INDEX pk_article_price_thresholds ON domain_inventory.article_price_thresholds USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.article_print_settings": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "article_print_settings_article_id_fkey",
+     "FOREIGN KEY (article_id) REFERENCES domain_inventory.articles(id)"
+    ],
+    [
+     "primaerschluessel",
+     "article_print_settings_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "article_print_settings_pkey",
+     "CREATE UNIQUE INDEX article_print_settings_pkey ON domain_inventory.article_print_settings USING btree (id)"
+    ],
+    [
+     "ix_domain_inventory_article_print_settings_article_id",
+     "CREATE INDEX ix_domain_inventory_article_print_settings_article_id ON domain_inventory.article_print_settings USING btree (article_id)"
     ]
    ]
   },
@@ -14170,6 +14238,31 @@
     ]
    ]
   },
+  "domain_inventory.nawaro_area_sheet_rows": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_area_sheet_rows_sheet_id_fkey",
+     "FOREIGN KEY (sheet_id) REFERENCES domain_inventory.nawaro_area_sheets(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_area_sheet_rows_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_area_sheet_rows_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_area_sheet_rows_pkey",
+     "CREATE UNIQUE INDEX nawaro_area_sheet_rows_pkey ON domain_inventory.nawaro_area_sheet_rows USING btree (id)"
+    ]
+   ]
+  },
   "domain_inventory.nawaro_area_sheets": {
    "regeln": [
     [
@@ -14187,6 +14280,31 @@
     [
      "nawaro_area_sheets_pkey",
      "CREATE UNIQUE INDEX nawaro_area_sheets_pkey ON domain_inventory.nawaro_area_sheets USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.nawaro_contract_sheet_rows": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_contract_sheet_rows_sheet_id_fkey",
+     "FOREIGN KEY (sheet_id) REFERENCES domain_inventory.nawaro_contract_sheets(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_contract_sheet_rows_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_contract_sheet_rows_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_contract_sheet_rows_pkey",
+     "CREATE UNIQUE INDEX nawaro_contract_sheet_rows_pkey ON domain_inventory.nawaro_contract_sheet_rows USING btree (id)"
     ]
    ]
   },
@@ -14222,6 +14340,56 @@
     [
      "nawaro_print_notifications_pkey",
      "CREATE UNIQUE INDEX nawaro_print_notifications_pkey ON domain_inventory.nawaro_print_notifications USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.nawaro_raps_balances": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_raps_balances_profile_id_fkey",
+     "FOREIGN KEY (profile_id) REFERENCES domain_inventory.nawaro_raps_profiles(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_raps_balances_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_raps_balances_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_raps_balances_pkey",
+     "CREATE UNIQUE INDEX nawaro_raps_balances_pkey ON domain_inventory.nawaro_raps_balances USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.nawaro_raps_certificates": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_raps_certificates_profile_id_fkey",
+     "FOREIGN KEY (profile_id) REFERENCES domain_inventory.nawaro_raps_profiles(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_raps_certificates_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_raps_certificates_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_raps_certificates_pkey",
+     "CREATE UNIQUE INDEX nawaro_raps_certificates_pkey ON domain_inventory.nawaro_raps_certificates USING btree (id)"
     ]
    ]
   },
@@ -28025,6 +28193,37 @@
     [
      "outbox_events_pkey",
      "CREATE UNIQUE INDEX outbox_events_pkey ON public.outbox_events USING btree (id)"
+    ]
+   ]
+  },
+  "public.read_model_snapshots": {
+   "regeln": [
+    [
+     "primaerschluessel",
+     "read_model_snapshots_pkey",
+     "PRIMARY KEY (snapshot_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_read_model_snapshots_created_at",
+     "CREATE INDEX ix_read_model_snapshots_created_at ON public.read_model_snapshots USING btree (created_at)"
+    ],
+    [
+     "ix_read_model_snapshots_cursor",
+     "CREATE INDEX ix_read_model_snapshots_cursor ON public.read_model_snapshots USING btree (cursor)"
+    ],
+    [
+     "ix_read_model_snapshots_model_name",
+     "CREATE INDEX ix_read_model_snapshots_model_name ON public.read_model_snapshots USING btree (model_name)"
+    ],
+    [
+     "ix_read_model_snapshots_tenant_id",
+     "CREATE INDEX ix_read_model_snapshots_tenant_id ON public.read_model_snapshots USING btree (tenant_id)"
+    ],
+    [
+     "read_model_snapshots_pkey",
+     "CREATE UNIQUE INDEX read_model_snapshots_pkey ON public.read_model_snapshots USING btree (snapshot_id)"
     ]
    ]
   },

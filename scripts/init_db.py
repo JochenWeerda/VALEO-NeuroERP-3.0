@@ -81,6 +81,8 @@ def main() -> None:
     # haben, additiv anlegen (create_all ist idempotent). Ohne diesen Schritt
     # fehlen auf frischen Installationen ORM-definierte Tabellen — Befund
     # RUNTIME-SWEEP-REPAIR-001 (77 Tabellen ausserhalb der Migrationskette).
+    # Seit 27.12.2026 hat jede Modelltabelle eine Migration (Wache tests/test_modelltabellen_haben_migration.py);
+    # create_all bleibt nur Sicherheitsnetz und darf keine Tabelle mehr allein anlegen.
     # Run create_all through the migration connection: marked as orm-create-all for
     # governance.ddl_events and, once roles are provisioned, owned by valeo_owner.
     from app.core.database import create_tables
