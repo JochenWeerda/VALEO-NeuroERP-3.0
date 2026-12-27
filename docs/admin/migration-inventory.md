@@ -386,6 +386,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `kunden_produktgruppen_bezug_20260603` | Ist-Bezug je Betrieb × Produktgruppe (rollierend 12 M) — Durchdringungs-CRM. |
 | `kunden_satelliten_mandant_20261226` | Satelliten von public.kunden bekommen den Mandanten und Zeilensicherheit (M4 CR-01, 26.12.2026). |
 | `kunden_unterlagen_20261224` | Unterlagen in der Kundenakte (M4 CRM-Paritaet "Unterlagen ablegen, ansehen und entfernen", 24.12.2026). |
+| `kundenerklaerungen_20261227` | Kundenerklaerungen: Erklaerungsarten je Mandant und die abgegebenen Erklaerungen je Kunde (Auftrag 27.12.2026). |
 | `kundennummer_mandant_20261101` | Kundennummer (= Debitorennummer) je Mandant eindeutig statt systemweit. |
 | `l3_deep_mask_parity_20260822` | Tenant-safe L3 deep-mask parity foundations. |
 | `l3_legacy_interfaces_20260821` | Governed L3 Standard and Unimet adapter contracts. |
@@ -476,6 +477,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `portal_kundenzugaenge_20261014` | Portal: gepruefte Zuordnung einer Anmeldung zu Kundenkonten (TENANT-DOC-001). |
 | `portal_lohndienst_persistenz_20261014` | Portal: Lohndienst-Auftraege und Empfehlungen in PostgreSQL; Portalrollen (PORTAL-CONTEXT-001). |
 | `portal_order_idempotency_20261014` | Portal-Bestellungen: Spalte idempotency_key, eindeutig je Mandant und Kunde. |
+| `portal_unterlagen_20261227` | Unterlagen fuer das Kundenportal: Zertifikate, Merkblaetter und Rundschreiben des Mandanten, dazu die Freigabe von |
 | `pos_ebelege_20261223` | Elektronischer Beleg der Kasse mit Zustimmung des Empfaengers (ADR-FIN-CASH-001, BON-02). |
 | `pos_fiscal_providers_20260609` | POS fiscal provider abstraction and evidence tables. |
 | `pos_geldtransit_20261223` | Abgleich des Geldtransits zwischen Kasse und Bank (ADR-FIN-CASH-001, GT-01 bis GT-04). |

@@ -50,6 +50,8 @@ class UnterlageOut(BaseModel):
     sha256: str
     angelegt_von: str
     angelegt_am: datetime
+    portal_sichtbar: bool = False
+    im_portal: str = "Nein"
 
 
 class UnterlageInhaltOut(BaseModel):

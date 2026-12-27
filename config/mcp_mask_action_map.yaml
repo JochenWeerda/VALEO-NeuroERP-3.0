@@ -1,12 +1,12 @@
 schema_version: '1.0'
 slice_id: MCP-MASK-WRITE-PARITY-20261008
-generated_on: '2026-12-26'
+generated_on: '2026-12-27'
 sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1156
-    screens_with_actions: 517
+    actions: 1180
+    screens_with_actions: 521
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 622
-  mask_mutations_considered: 557
+  mask_actions_considered: 642
+  mask_mutations_considered: 577
   by_coverage:
     blocked_human_only: 227
-    blocked_unreleased: 285
+    blocked_unreleased: 305
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -1988,6 +1988,26 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:compliance/erklaerungsarten:erklaerungsart_anlegen
+  mask: compliance/erklaerungsarten
+  domain: compliance
+  action_key: erklaerungsart_anlegen
+  label: Erklärungsart anlegen
+  command_endpoint: /api/v1/kundenerklaerungen/arten
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:compliance/erklaerungsarten:erklaerungsart_beenden
+  mask: compliance/erklaerungsarten
+  domain: compliance
+  action_key: erklaerungsart_beenden
+  label: Nicht mehr einholen
+  command_endpoint: /api/v1/kundenerklaerungen/arten/{entity_id}/actions/beenden
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:compliance/pcn-liste:neu
   mask: compliance/pcn-liste
   domain: compliance
@@ -1998,6 +2018,26 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:compliance/portal-unterlagen:portal_unterlage_ablegen
+  mask: compliance/portal-unterlagen
+  domain: compliance
+  action_key: portal_unterlage_ablegen
+  label: Unterlage einstellen
+  command_endpoint: /api/v1/portal-unterlagen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:compliance/portal-unterlagen:portal_unterlage_zurueckziehen
+  mask: compliance/portal-unterlagen
+  domain: compliance
+  action_key: portal_unterlage_zurueckziehen
+  label: Zurückziehen
+  command_endpoint: /api/v1/portal-unterlagen/{entity_id}/actions/zurueckziehen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/aktivitaet:delete
   mask: crm/aktivitaet
   domain: crm
@@ -2325,6 +2365,46 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:erklaerung_eingang_bestaetigung
+  mask: crm/customer-360
+  domain: crm
+  action_key: erklaerung_eingang_bestaetigung
+  label: Eingang erfassen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:erklaerung_eingang_biomasse
+  mask: crm/customer-360
+  domain: crm
+  action_key: erklaerung_eingang_biomasse
+  label: Eingang erfassen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:erklaerung_eingang_umsatzsteuer
+  mask: crm/customer-360
+  domain: crm
+  action_key: erklaerung_eingang_umsatzsteuer
+  label: Eingang erfassen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:erklaerung_widerrufen
+  mask: crm/customer-360
+  domain: crm
+  action_key: erklaerung_widerrufen
+  label: Widerrufen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/widerrufen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/customer-360:offene_posten
   mask: crm/customer-360
   domain: crm
@@ -2425,6 +2505,26 @@ mappings:
   action_key: unterlage_entfernen
   label: Entfernen
   command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:unterlage_portal_verbergen
+  mask: crm/customer-360
+  domain: crm
+  action_key: unterlage_portal_verbergen
+  label: Im Portal verbergen
+  command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:unterlage_portal_zeigen
+  mask: crm/customer-360
+  domain: crm
+  action_key: unterlage_portal_zeigen
+  label: Im Portal zeigen
+  command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -2688,6 +2788,46 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:erklaerung_eingang_bestaetigung
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: erklaerung_eingang_bestaetigung
+  label: Eingang erfassen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:erklaerung_eingang_biomasse
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: erklaerung_eingang_biomasse
+  label: Eingang erfassen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:erklaerung_eingang_umsatzsteuer
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: erklaerung_eingang_umsatzsteuer
+  label: Eingang erfassen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:erklaerung_widerrufen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: erklaerung_widerrufen
+  label: Widerrufen
+  command_endpoint: /api/v1/crm/kundenerklaerungen/{entity_id}/actions/widerrufen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/kunden-cockpit:offene_posten
   mask: crm/kunden-cockpit
   domain: crm
@@ -2788,6 +2928,26 @@ mappings:
   action_key: unterlage_entfernen
   label: Entfernen
   command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:unterlage_portal_verbergen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: unterlage_portal_verbergen
+  label: Im Portal verbergen
+  command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:unterlage_portal_zeigen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: unterlage_portal_zeigen
+  label: Im Portal zeigen
+  command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -5758,6 +5918,46 @@ mappings:
   mcp_tool_id: planung.calendar.reproject
   coverage: mapped
   notes: MCP-MASK-WRITES-REMAINING-20261008; CalendarProjectionService.reproject.
+- mask_action_id: mask:portal/erklaerungen:erklaerung_abgeben_bestaetigung
+  mask: portal/erklaerungen
+  domain: portal
+  action_key: erklaerung_abgeben_bestaetigung
+  label: Elektronisch abgeben
+  command_endpoint: /api/v1/portal/erklaerungen/{entity_id}/abgeben
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:portal/erklaerungen:erklaerung_abgeben_biomasse
+  mask: portal/erklaerungen
+  domain: portal
+  action_key: erklaerung_abgeben_biomasse
+  label: Elektronisch abgeben
+  command_endpoint: /api/v1/portal/erklaerungen/{entity_id}/abgeben
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:portal/erklaerungen:erklaerung_abgeben_umsatzsteuer
+  mask: portal/erklaerungen
+  domain: portal
+  action_key: erklaerung_abgeben_umsatzsteuer
+  label: Elektronisch abgeben
+  command_endpoint: /api/v1/portal/erklaerungen/{entity_id}/abgeben
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:portal/erklaerungen:erklaerung_widerrufen
+  mask: portal/erklaerungen
+  domain: portal
+  action_key: erklaerung_widerrufen
+  label: Widerrufen
+  command_endpoint: /api/v1/portal/erklaerungen/{entity_id}/widerrufen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:pos/klaerfaelle:klaerfall_erledigen
   mask: pos/klaerfaelle
   domain: pos

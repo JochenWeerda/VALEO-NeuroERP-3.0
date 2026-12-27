@@ -6,7 +6,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import EntityNotFoundError, ValidationFailedError
+from app.core.exceptions import EntityNotFoundError
 from app.core.uuid7 import uuid7
 from app.infrastructure.models import Article as ArticleModel
 from app.services.compat_helpers import enqueue_event, list_docs, now_iso, doc_repo
@@ -168,15 +168,17 @@ class PortalCompatService:
         """
         verkauf = rechte is None or "verkauf" in rechte
         finanzen = rechte is None or "finanzen" in rechte
+        unterlagen = rechte is None or "unterlagen" in rechte
         orders = self._kundenbelege("sales_order", 20) if verkauf else []
         invoices = self._kundenbelege("sales_invoice", 20) if finanzen else []
-        docs = self._kundendokumente() if finanzen else []
+        docs = self._portal_dokumente() if unterlagen else []
         offene_rechnungen = sum(1 for i in invoices if str(i.get("status", "")).lower() in {"offen", "ueberfaellig"})
         kpis = []
         if verkauf:
             kpis.append({"label": "Bestellungen", "value": str(len(orders))})
         if finanzen:
             kpis.append({"label": "Rechnungen offen", "value": str(offene_rechnungen)})
+        if unterlagen:
             kpis.append({"label": "Dokumente", "value": str(len(docs))})
         return {
             "kpis": kpis,
@@ -191,13 +193,8 @@ class PortalCompatService:
                 for o in orders[:5]
             ],
             "neueDokumente": [
-                {
-                    "id": d.id,
-                    "name": d.name,
-                    "datum": d.hochgeladen_am.isoformat()[:10] if d.hochgeladen_am else None,
-                    "typ": d.typ,
-                }
-                for d in docs
+                {"id": d["id"], "name": d["name"], "datum": d["datum"], "typ": d["typ"]}
+                for d in sorted(docs, key=lambda d: d["datum"] or "", reverse=True)[:5]
             ],
         }
 
@@ -229,6 +226,14 @@ class PortalCompatService:
             for d in docs
         ]
 
+    def _portal_dokumente(self) -> list:
+        """Unterlagen des Portals (Mandant + freigegebene Kontounterlagen), ``app/services/portal_unterlagen.py``."""
+        from app.services.portal_unterlagen import portal_dokumente
+
+        if not self.tenant_id or not self.customer_id:
+            return []
+        return portal_dokumente(self.db, self.tenant_id, self.customer_id)
+
     def _kundendokumente(self) -> list:
         """Dokumente, Rahmenvertraege und Zertifikate (``domain_ops``) tragen weder Mandant noch Kunde.
 
@@ -236,20 +241,6 @@ class PortalCompatService:
         Eintraege einem Kunden zugeordnet ist, gehoert keiner ins Portal (TENANT-DOC-001).
         """
         return []
-
-    def list_portal_dokumente(self) -> list:
-        docs = self._kundendokumente()
-        return [
-            {
-                "id": d.id,
-                "name": d.name,
-                "kategorie": d.kategorie,
-                "datum": d.hochgeladen_am.isoformat()[:10] if d.hochgeladen_am else None,
-                "groesse": int(d.groesse or 0),
-                "typ": d.typ,
-            }
-            for d in docs
-        ]
 
     def list_portal_feldbuch(self, schlag_ids: Optional[tuple] = None) -> list:
         """``schlag_ids``: zugewiesene Schlaege eines Mitarbeiters; dann ohne Rueckfall auf Lieferscheine."""
@@ -345,15 +336,3 @@ class PortalCompatService:
             for i in items
         ]
 
-    def list_portal_zertifikate(self) -> list:
-        items = self._kundendokumente()
-        return [
-            {
-                "id": i.id,
-                "art": i.art,
-                "nummer": i.nummer,
-                "gueltigBis": i.gueltig_bis.date().isoformat() if i.gueltig_bis else None,
-                "status": i.status,
-            }
-            for i in items
-        ]

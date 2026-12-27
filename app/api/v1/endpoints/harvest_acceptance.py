@@ -221,6 +221,8 @@ class HarvestAcceptanceOut(BaseModel):
     model_config = {"from_attributes": True}
 
     id: str
+    erklaerungshinweise: list[str] = Field(
+        default_factory=list, description="Fehlende Kundenerklaerungen fuer das Erntejahr (Anlegen und Einzelabruf)")
     acceptance_number: str
     tenant_id: str
     branch_id: Optional[str]

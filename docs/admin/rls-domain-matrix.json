@@ -1143,6 +1143,7 @@
     "app/services/gutschrift_docflow.py",
     "app/services/kunden_merge.py",
     "app/services/kunden_unterlagen.py",
+    "app/services/kundenerklaerungen.py",
     "app/services/mcp_execution_service.py",
     "app/services/nawaro_ernte.py",
     "app/services/o2c_chain_service.py",

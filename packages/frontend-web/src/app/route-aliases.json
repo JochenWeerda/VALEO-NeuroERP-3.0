@@ -925,6 +925,18 @@
       "path": "compliance/zulassungen-register"
     },
     {
+      "module": "@/pages/compliance/portal-unterlagen",
+      "path": "compliance/portal-unterlagen"
+    },
+    {
+      "module": "@/pages/compliance/erklaerungsarten",
+      "path": "compliance/erklaerungsarten"
+    },
+    {
+      "module": "@/pages/compliance/erklaerungen-offen",
+      "path": "compliance/erklaerungen-offen"
+    },
+    {
       "module": "@/pages/controlling/dashboard-verwaltung",
       "path": "controlling/dashboard-verwaltung"
     },
@@ -1775,6 +1787,10 @@
     {
       "module": "@/pages/portal/dokumente",
       "path": "portal/dokumente"
+    },
+    {
+      "module": "@/pages/portal/erklaerungen",
+      "path": "portal/erklaerungen"
     },
     {
       "module": "@/pages/portal/feldbuch",

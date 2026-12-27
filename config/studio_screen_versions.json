@@ -3092,6 +3092,28 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "compliance/erklaerungen-offen": {
+      "definition_hash": "de0b075e07aa2427040e1b8f0b7314ebb5e0a23866eff7cb7bbbfb0842c5a46e",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "compliance/erklaerungsarten": {
+      "definition_hash": "995085ea807a54729263089cbdd5fb7bd244069f2a1bf9eccd74a9991310a016",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "compliance/eudr-compliance-liste": {
       "definition_hash": "2b7a458427e3b69d91094ae0849d93bd197801877591f4b7d332d22f575fa5b0",
       "gates_passed": [
@@ -3237,6 +3259,17 @@
     },
     "compliance/pflanzenschutz-nachweis": {
       "definition_hash": "5e4ee9ab95545701a243d86f12b128b4e54658b6532111b9dc5239fce1759407",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "compliance/portal-unterlagen": {
+      "definition_hash": "f466cb86a847473f07add59006e65d2ea3d311f671f701801dfe78af882b29e2",
       "gates_passed": [
         "A",
         "B",
@@ -3841,7 +3874,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "dd8bb2e1c461adefb21f92476cb5e5ee4eb99963dee724c45c6a80358a14cac1",
+      "definition_hash": "5ab2831e5b2542b0785b4c49a6167e4a6fb542c497f4cbbf8ee5268d9329072c",
       "gates_passed": [
         "A",
         "B",
@@ -4028,7 +4061,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "a47d0eea795912e1481fdbd2368bcdd6e98d900d8345982e363c52125f693e0a",
+      "definition_hash": "9292ec48083490bbb355457ac40cf55276b1132a1590861f66024566987c6975",
       "gates_passed": [
         "A",
         "B",
@@ -7313,7 +7346,7 @@
       "version": "1.0.0"
     },
     "portal/dokumente": {
-      "definition_hash": "d67e01aa21dbd725e1eb9d4ce503deea9c67e47cf55c80762207e4ae69aabf32",
+      "definition_hash": "880c8cf32ebafbac47d7f6680de610f596bfd406c0a39866ce52f4d95944a044",
       "gates_passed": [
         "A",
         "B",
@@ -7325,6 +7358,17 @@
     },
     "portal/empfehlungen": {
       "definition_hash": "1947f9d48f63b29f92306442922ca006a32a1674cd217b1e64208e5ee5bd6685",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "portal/erklaerungen": {
+      "definition_hash": "e0aa4341494e32ba130279a157b654ceab701aaa7a4e558f2e2065e183fc84ea",
       "gates_passed": [
         "A",
         "B",
@@ -7456,7 +7500,7 @@
       "version": "1.0.0"
     },
     "portal/zertifikate": {
-      "definition_hash": "14b29970c88c1ed2a6d096be2953793efc4109dbeb1ebf991f836918cd04d94e",
+      "definition_hash": "b92b2367cccfbb2521f8b31eed491ca2f4c73b3ca23799af75e15202fa14e5ae",
       "gates_passed": [
         "A",
         "B",

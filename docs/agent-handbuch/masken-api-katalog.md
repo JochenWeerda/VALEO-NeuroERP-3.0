@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (852 Masken).
+> Generiert aus `app/core/screen_definitions.py` (856 Masken).
 
 ## Übersicht
 
@@ -312,6 +312,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `compliance/cross-compliance-liste` | Cross-Compliance | compliance | niedrig | — | `GET /api/v1/masks/compliance/cross-compliance-liste/agent-contract` |
 | `compliance/duenge-bilanz` | Duenge bilanz | compliance | niedrig | — | `GET /api/v1/masks/compliance/duenge-bilanz/agent-contract` |
 | `compliance/enni-meldungen-liste` | ENNI-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/enni-meldungen-liste/agent-contract` |
+| `compliance/erklaerungen-offen` | Fehlende Kundenerklärungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/erklaerungen-offen/agent-contract` |
+| `compliance/erklaerungsarten` | Erklärungsarten | compliance | mittel | — | `GET /api/v1/masks/compliance/erklaerungsarten/agent-contract` |
 | `compliance/eudr-compliance-liste` | EUDR Compliance | compliance | niedrig | — | `GET /api/v1/masks/compliance/eudr-compliance-liste/agent-contract` |
 | `compliance/eudr-meldungen` | Eudr meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/eudr-meldungen/agent-contract` |
 | `compliance/export-pruefprotokoll` | Export-Pruefprotokoll | compliance | niedrig | — | `GET /api/v1/masks/compliance/export-pruefprotokoll/agent-contract` |
@@ -326,6 +328,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `compliance/pcn-liste` | PCN-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/pcn-liste/agent-contract` |
 | `compliance/pcn-ufi` | PCN / UFI-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/pcn-ufi/agent-contract` |
 | `compliance/pflanzenschutz-nachweis` | Pflanzenschutz nachweis | compliance | niedrig | — | `GET /api/v1/masks/compliance/pflanzenschutz-nachweis/agent-contract` |
+| `compliance/portal-unterlagen` | Unterlagen im Kundenportal | compliance | mittel | — | `GET /api/v1/masks/compliance/portal-unterlagen/agent-contract` |
 | `compliance/qs-audits` | Qs audits | compliance | niedrig | — | `GET /api/v1/masks/compliance/qs-audits/agent-contract` |
 | `compliance/qs-checkliste-liste` | QS-Checkliste | compliance | niedrig | — | `GET /api/v1/masks/compliance/qs-checkliste-liste/agent-contract` |
 | `compliance/saatgut-nachbau-liste` | Saatgut-Nachbau | compliance | niedrig | — | `GET /api/v1/masks/compliance/saatgut-nachbau-liste/agent-contract` |
@@ -709,6 +712,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `portal/bestellungen` | Bestellungen | portal | niedrig | — | `GET /api/v1/masks/portal/bestellungen/agent-contract` |
 | `portal/dokumente` | Dokumente | portal | niedrig | — | `GET /api/v1/masks/portal/dokumente/agent-contract` |
 | `portal/empfehlungen` | Empfehlungen | portal | niedrig | — | `GET /api/v1/masks/portal/empfehlungen/agent-contract` |
+| `portal/erklaerungen` | Erklärungen | portal | niedrig | — | `GET /api/v1/masks/portal/erklaerungen/agent-contract` |
 | `portal/feldbuch` | Feldbuch | portal | niedrig | — | `GET /api/v1/masks/portal/feldbuch/agent-contract` |
 | `portal/feldbuch-auswertungen` | Feldbuch-Auswertungen | agrar | niedrig | — | `GET /api/v1/masks/portal/feldbuch-auswertungen/agent-contract` |
 | `portal/lohndienste/neu` | Lohndienste | portal | niedrig | — | `GET /api/v1/masks/portal/lohndienste/neu/agent-contract` |
@@ -8938,6 +8942,74 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `compliance/erklaerungen-offen` — Fehlende Kundenerklärungen
+
+**Zweck:** Vor der Abrechnung sehen, wer Biomasse- oder Steuerangaben noch nicht abgegeben hat.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/compliance/erklaerungen-offen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/compliance/erklaerungen-offen/agent-contract` |
+| Readiness | `GET /api/v1/masks/compliance/erklaerungen-offen/readiness` |
+| Rollout-Route | `/mask-rollout/compliance__erklaerungen-offen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/kundenerklaerungen/offen`
+
+**MCP-Tools (Domäne):**
+
+- `compliance.gate.status` — scope `compliance:read`, Risiko niedrig
+- `compliance.sanctions.check` — scope `compliance:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Lieferanten sind für die Abrechnung gesperrt?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `compliance/erklaerungsarten` — Erklärungsarten
+
+**Zweck:** Erklärungen festlegen, die Kunden abgeben (Biomasse, Umsatzsteuer, Sortenschutz, Qualität), und was geschieht, wenn eine fehlt.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/compliance/erklaerungsarten/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/compliance/erklaerungsarten/agent-contract` |
+| Readiness | `GET /api/v1/masks/compliance/erklaerungsarten/readiness` |
+| Rollout-Route | `/mask-rollout/compliance__erklaerungsarten/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/kundenerklaerungen/arten`
+
+**MCP-Tools (Domäne):**
+
+- `compliance.gate.status` — scope `compliance:read`, Risiko niedrig
+- `compliance.sanctions.check` — scope `compliance:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Erklärungen sperren die Abrechnung?
+- Lege die Biomasse-Selbsterklärung an.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `erklaerungsart_anlegen` | Erklärungsart anlegen | moderate | nein | `/api/v1/kundenerklaerungen/arten` |
+
+---
+
 ### `compliance/eudr-compliance-liste` — EUDR Compliance
 
 **Zweck:** EUDR-Compliance-Faelle finden.
@@ -9369,6 +9441,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige offene Pflanzenschutz nachweis.
 - Was ist in Pflanzenschutz nachweis faellig?
+
+---
+
+### `compliance/portal-unterlagen` — Unterlagen im Kundenportal
+
+**Zweck:** Zertifikate und Merkblätter für alle Kunden ins Portal stellen und ablaufende Zertifikate sehen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/compliance/portal-unterlagen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/compliance/portal-unterlagen/agent-contract` |
+| Readiness | `GET /api/v1/masks/compliance/portal-unterlagen/readiness` |
+| Rollout-Route | `/mask-rollout/compliance__portal-unterlagen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/portal-unterlagen`
+
+**MCP-Tools (Domäne):**
+
+- `compliance.gate.status` — scope `compliance:read`, Risiko niedrig
+- `compliance.sanctions.check` — scope `compliance:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Zertifikate laufen bald ab?
+- Stelle das neue QS-Zertifikat ins Portal.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `portal_unterlage_ablegen` | Unterlage einstellen | moderate | nein | `/api/v1/portal-unterlagen` |
 
 ---
 
@@ -11223,6 +11330,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 - `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
 - `unterlagen` → `/api/v1/crm/customers/{entity_id}/unterlagen`
+- `erklaerungen` → `/api/v1/crm/customers/{entity_id}/erklaerungen`
+- `erklaerungen_verlauf` → `/api/v1/crm/customers/{entity_id}/erklaerungen/verlauf`
 - `leads` → `/api/v1/crm/customers/{entity_id}/leads`
 - `standort` → `/api/v1/crm/customers/{entity_id}/standort`
 
@@ -11943,6 +12052,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 - `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
 - `unterlagen` → `/api/v1/crm/customers/{entity_id}/unterlagen`
+- `erklaerungen` → `/api/v1/crm/customers/{entity_id}/erklaerungen`
+- `erklaerungen_verlauf` → `/api/v1/crm/customers/{entity_id}/erklaerungen/verlauf`
 - `leads` → `/api/v1/crm/customers/{entity_id}/leads`
 - `standort` → `/api/v1/crm/customers/{entity_id}/standort`
 
@@ -25308,7 +25419,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `portal/dokumente` — Dokumente
 
-**Zweck:** Unterlagen finden, die dem eigenen Kundenkonto zugeordnet sind.
+**Zweck:** Merkblätter, Rundschreiben und die für das eigene Konto freigegebenen Unterlagen herunterladen.
 
 | | |
 |---|---|
@@ -25325,6 +25436,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Dokumente sind neu?
+- Gibt es die Qualitätsstandards zur Ernte?
 
 **Actions:**
 
@@ -25353,6 +25465,35 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche neuen Empfehlungen habe ich?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `portal/erklaerungen` — Erklärungen
+
+**Zweck:** Erklärungen elektronisch abgeben oder den Vordruck zum Unterschreiben herunterladen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/portal/erklaerungen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/portal/erklaerungen/agent-contract` |
+| Readiness | `GET /api/v1/masks/portal/erklaerungen/readiness` |
+| Rollout-Route | `/mask-rollout/portal__erklaerungen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/portal/erklaerungen`
+
+**Beispiel-Prompts:**
+
+- Welche Erklärungen fehlen noch?
+- Lade die Biomasse-Selbsterklärung herunter.
 
 **Actions:**
 
@@ -25622,7 +25763,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `portal/zertifikate` — Zertifikate
 
-**Zweck:** Zertifikate des zugeordneten Kundenkontos finden und auswerten.
+**Zweck:** Zertifikate des Landhandels einsehen und herunterladen, etwa als Nachweis für die eigene Zertifizierung.
 
 | | |
 |---|---|
@@ -25638,8 +25779,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige meine Zertifikate.
-- Filtere die Zertifikate.
+- Ist das REDcert-Zertifikat noch gültig?
+- Lade das QS-Zertifikat herunter.
 
 **Actions:**
 

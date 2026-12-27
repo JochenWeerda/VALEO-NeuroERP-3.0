@@ -36,6 +36,16 @@ describe('authenticated mask permission projection', () => {
     expect(getScreenPermissions(mail, user([], ['manager']))).toEqual([])
   })
 
+  it('leaves portal actions to the server-side portal right (no token scope exists for them)', () => {
+    const portal: ScreenDefinition = { ...screen, id: 'portal/erklaerungen', domain: 'portal',
+      tables: [{ key: 'list', label: 'Erklaerungen', columns: [],
+        rowActions: [{ key: 'pdf', label: 'Vordruck', permission: 'portal.read' },
+          { key: 'abgeben', label: 'Abgeben', permission: 'portal.write' }] }],
+    }
+    expect(getScreenPermissions(portal, user([], []))).toEqual(['portal.read', 'portal.write'])
+    expect(getScreenPermissions(portal, null)).toEqual([])
+  })
+
   it('denies anonymous users and ignores schema grants', () => {
     expect(getScreenPermissions(screen, null)).toEqual([])
     expect(getScreenPermissions(screen, user())).toEqual([])

@@ -252,6 +252,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `kunden_merge` | Kunden/Business-Partner-Merge — Dry-Run / Reconciliation (Phase 2A). |
 | `kunden_stammblatt` | Kundenstammblatt als PDF (M4 CRM-Paritaet "Kundenakte drucken", 24.12.2026). |
 | `kunden_unterlagen` | Unterlagen der Kundenakte: ablegen, ansehen, entfernen (M4 CRM-Paritaet, 24.12.2026). |
+| `kundenerklaerungen` | Kundenerklaerungen (Auftrag 27.12.2026, Migration ``kundenerklaerungen_20261227``). |
 | `l3_report_catalog_service` | Fixed L3 report catalog with shared sums, export and document drilldown. |
 | `lagergeld_rechnung` | Lagergeld als Ausgangsrechnung an den Einlagerer (M3, 24.11.2026). |
 | `legacy_interface_adapter_service` | Versioned, non-executing adapter framework for L3 Standard and Unimet. |
@@ -318,6 +319,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `portal_lohndienst_service` | — |
 | `portal_preisspiegel_service` | — |
 | `portal_tenant_directory` | Read-only directory of the authenticated person's own portal trade partners. |
+| `portal_unterlagen` | Unterlagen fuer das Kundenportal (Auftrag 27.12.2026, Migration ``portal_unterlagen_20261227``). |
 | `pos_accounting_service` | — |
 | `pos_ebeleg` | Elektronischer Beleg der Kasse (ADR-FIN-CASH-001, BON-02; Paragraf 6 Satz 2 KassenSichV). |
 | `pos_fiscal_document_service` | — |

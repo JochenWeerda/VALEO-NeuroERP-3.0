@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1156,
-    "screens_with_actions": 517,
+    "actions": 1180,
+    "screens_with_actions": 521,
     "domains": 52
   },
   "actions": [
@@ -7716,6 +7716,96 @@
       }
     },
     {
+      "id": "mask:compliance/erklaerungen-offen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (compliance/erklaerungen-offen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/erklaerungen-offen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/erklaerungen-offen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:compliance/erklaerungsarten:erklaerungsart_anlegen",
+      "label": "Erklärungsart anlegen",
+      "description": "Erklärungsart anlegen (compliance/erklaerungsarten)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/erklaerungsarten",
+      "intent_phrases": [
+        "Erklärungsart anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/erklaerungsarten",
+        "actionKey": "erklaerungsart_anlegen",
+        "commandEndpoint": "/api/v1/kundenerklaerungen/arten",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "compliance.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:compliance/erklaerungsarten:erklaerungsart_beenden",
+      "label": "Nicht mehr einholen",
+      "description": "Nicht mehr einholen (compliance/erklaerungsarten)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/erklaerungsarten",
+      "intent_phrases": [
+        "Nicht mehr einholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "compliance/erklaerungsarten",
+        "actionKey": "erklaerungsart_beenden",
+        "commandEndpoint": "/api/v1/kundenerklaerungen/arten/{entity_id}/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "compliance.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:compliance/erklaerungsarten:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (compliance/erklaerungsarten)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/erklaerungsarten",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/erklaerungsarten",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:compliance/eudr-compliance-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (compliance/eudr-compliance-liste)",
@@ -7881,6 +7971,75 @@
         "command": null,
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:compliance/portal-unterlagen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (compliance/portal-unterlagen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/portal-unterlagen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/portal-unterlagen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:compliance/portal-unterlagen:portal_unterlage_ablegen",
+      "label": "Unterlage einstellen",
+      "description": "Unterlage einstellen (compliance/portal-unterlagen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/portal-unterlagen",
+      "intent_phrases": [
+        "Unterlage einstellen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/portal-unterlagen",
+        "actionKey": "portal_unterlage_ablegen",
+        "commandEndpoint": "/api/v1/portal-unterlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "compliance.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:compliance/portal-unterlagen:portal_unterlage_zurueckziehen",
+      "label": "Zurückziehen",
+      "description": "Zurückziehen (compliance/portal-unterlagen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/portal-unterlagen",
+      "intent_phrases": [
+        "Zurückziehen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "compliance/portal-unterlagen",
+        "actionKey": "portal_unterlage_zurueckziehen",
+        "commandEndpoint": "/api/v1/portal-unterlagen/{entity_id}/actions/zurueckziehen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "compliance.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -8917,6 +9076,106 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:erklaerung_eingang_bestaetigung",
+      "label": "Eingang erfassen",
+      "description": "Eingang erfassen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Eingang erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "erklaerung_eingang_bestaetigung",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:erklaerung_eingang_biomasse",
+      "label": "Eingang erfassen",
+      "description": "Eingang erfassen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Eingang erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "erklaerung_eingang_biomasse",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:erklaerung_eingang_umsatzsteuer",
+      "label": "Eingang erfassen",
+      "description": "Eingang erfassen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Eingang erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "erklaerung_eingang_umsatzsteuer",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:erklaerung_widerrufen",
+      "label": "Widerrufen",
+      "description": "Widerrufen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Widerrufen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "erklaerung_widerrufen",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/widerrufen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/customer-360:offene_posten",
       "label": "Offene Posten",
       "description": "Offene Posten (crm/customer-360)",
@@ -9162,6 +9421,56 @@
         "screenId": "crm/customer-360",
         "actionKey": "unterlage_entfernen",
         "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:unterlage_portal_verbergen",
+      "label": "Im Portal verbergen",
+      "description": "Im Portal verbergen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Im Portal verbergen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "unterlage_portal_verbergen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:unterlage_portal_zeigen",
+      "label": "Im Portal zeigen",
+      "description": "Im Portal zeigen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Im Portal zeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "unterlage_portal_zeigen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
@@ -10004,6 +10313,106 @@
       }
     },
     {
+      "id": "mask:crm/kunden-cockpit:erklaerung_eingang_bestaetigung",
+      "label": "Eingang erfassen",
+      "description": "Eingang erfassen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Eingang erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "erklaerung_eingang_bestaetigung",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:erklaerung_eingang_biomasse",
+      "label": "Eingang erfassen",
+      "description": "Eingang erfassen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Eingang erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "erklaerung_eingang_biomasse",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:erklaerung_eingang_umsatzsteuer",
+      "label": "Eingang erfassen",
+      "description": "Eingang erfassen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Eingang erfassen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "erklaerung_eingang_umsatzsteuer",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:erklaerung_widerrufen",
+      "label": "Widerrufen",
+      "description": "Widerrufen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Widerrufen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "erklaerung_widerrufen",
+        "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/widerrufen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/kunden-cockpit:offene_posten",
       "label": "Offene Posten",
       "description": "Offene Posten (crm/kunden-cockpit)",
@@ -10249,6 +10658,56 @@
         "screenId": "crm/kunden-cockpit",
         "actionKey": "unterlage_entfernen",
         "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:unterlage_portal_verbergen",
+      "label": "Im Portal verbergen",
+      "description": "Im Portal verbergen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Im Portal verbergen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "unterlage_portal_verbergen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:unterlage_portal_zeigen",
+      "label": "Im Portal zeigen",
+      "description": "Im Portal zeigen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Im Portal zeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "unterlage_portal_zeigen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
@@ -22828,6 +23287,127 @@
       "required_data": [],
       "source": {
         "screenId": "portal/empfehlungen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:portal/erklaerungen:erklaerung_abgeben_bestaetigung",
+      "label": "Elektronisch abgeben",
+      "description": "Elektronisch abgeben (portal/erklaerungen)",
+      "category": "mask-action",
+      "domain": "portal",
+      "mask": "portal/erklaerungen",
+      "intent_phrases": [
+        "Elektronisch abgeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "portal/erklaerungen",
+        "actionKey": "erklaerung_abgeben_bestaetigung",
+        "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/abgeben",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "portal.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:portal/erklaerungen:erklaerung_abgeben_biomasse",
+      "label": "Elektronisch abgeben",
+      "description": "Elektronisch abgeben (portal/erklaerungen)",
+      "category": "mask-action",
+      "domain": "portal",
+      "mask": "portal/erklaerungen",
+      "intent_phrases": [
+        "Elektronisch abgeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "portal/erklaerungen",
+        "actionKey": "erklaerung_abgeben_biomasse",
+        "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/abgeben",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "portal.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:portal/erklaerungen:erklaerung_abgeben_umsatzsteuer",
+      "label": "Elektronisch abgeben",
+      "description": "Elektronisch abgeben (portal/erklaerungen)",
+      "category": "mask-action",
+      "domain": "portal",
+      "mask": "portal/erklaerungen",
+      "intent_phrases": [
+        "Elektronisch abgeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "portal/erklaerungen",
+        "actionKey": "erklaerung_abgeben_umsatzsteuer",
+        "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/abgeben",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "portal.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:portal/erklaerungen:erklaerung_widerrufen",
+      "label": "Widerrufen",
+      "description": "Widerrufen (portal/erklaerungen)",
+      "category": "mask-action",
+      "domain": "portal",
+      "mask": "portal/erklaerungen",
+      "intent_phrases": [
+        "Widerrufen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "portal/erklaerungen",
+        "actionKey": "erklaerung_widerrufen",
+        "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/widerrufen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "portal.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:portal/erklaerungen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (portal/erklaerungen)",
+      "category": "mask-action",
+      "domain": "portal",
+      "mask": "portal/erklaerungen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "portal/erklaerungen",
         "actionKey": "export",
         "commandEndpoint": null,
         "navigationRoute": null,

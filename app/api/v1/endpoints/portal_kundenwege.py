@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
+import base64
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -16,12 +18,14 @@ from app.api.v1.endpoints.compat import PortalOut
 from app.api.v1.schemas.base import CompatBridgeOut
 from app.api.v1.schemas.portal_listen_schemas import (
     PortalAnfrageZeile, PortalBestellungZeile, PortalDokumentZeile, PortalFeldbuchZeile, PortalNaehrstoffZeile,
-    PortalRechnungZeile, PortalShopZeile, PortalVertragZeile, PortalZertifikatZeile,
+    PortalRechnungZeile, PortalShopZeile, PortalUnterlageInhalt, PortalVertragZeile, PortalZertifikatZeile,
 )
 from app.auth.portal_kunde import (
-    AUSWERTUNGEN, FELDBUCH_LESEN, FINANZEN, KONTRAKTE, UEBERSICHT, VERKAUF, PortalKunde, portal_recht,
+    AUSWERTUNGEN, FELDBUCH_LESEN, FINANZEN, KONTRAKTE, UEBERSICHT, UNTERLAGEN, VERKAUF, PortalKunde, portal_recht,
 )
 from app.core.database import get_db
+from app.core.exceptions import EntityNotFoundError
+from app.services import portal_unterlagen
 from app.services.portal_compat_service import PortalCompatService
 
 router = APIRouter(tags=["compat"])
@@ -58,11 +62,25 @@ async def portal_bestellungen(
     return _portal(db, kunde).list_portal_bestellungen()
 
 
-@router.get("/portal/dokumente", response_model=list[PortalDokumentZeile], summary="Dokumente portal")
-async def portal_dokumente(
-    kunde: PortalKunde = Depends(portal_recht(FINANZEN)), db: Session = Depends(get_db)
+@router.get("/portal/dokumente", response_model=list[PortalDokumentZeile],
+            summary="Merkblaetter, Rundschreiben und freigegebene Unterlagen des Kundenkontos")
+def portal_dokumente(
+    kunde: PortalKunde = Depends(portal_recht(UNTERLAGEN)), db: Session = Depends(get_db)
 ) -> list[dict[str, Any]]:
-    return _portal(db, kunde).list_portal_dokumente()
+    """Bis 27.12.2026 bewusst leer (TENANT-DOC-001); jetzt Mandantenunterlagen und Kontounterlagen mit Freigabe."""
+    return portal_unterlagen.portal_dokumente(db, kunde.tenant_id, kunde.customer_id)
+
+
+@router.get("/portal/unterlagen/{kennung}/inhalt", response_model=PortalUnterlageInhalt,
+            summary="Unterlage aus dem Portal herunterladen (PDF)")
+def portal_unterlage_inhalt(
+    kennung: str, kunde: PortalKunde = Depends(portal_recht(UNTERLAGEN)), db: Session = Depends(get_db)
+) -> PortalUnterlageInhalt:
+    try:
+        daten, name = portal_unterlagen.portal_inhalt(db, kunde.tenant_id, kunde.customer_id, kennung)
+    except EntityNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return PortalUnterlageInhalt(pdf=base64.b64encode(daten).decode("ascii"), dateiname=name)
 
 
 @router.get("/portal/feldbuch", response_model=list[PortalFeldbuchZeile], summary="Feldbuch portal")
@@ -100,11 +118,12 @@ async def portal_vertraege(
     return _portal(db, kunde).list_portal_vertraege()
 
 
-@router.get("/portal/zertifikate", response_model=list[PortalZertifikatZeile], summary="Zertifikate portal")
-async def portal_zertifikate(
-    kunde: PortalKunde = Depends(portal_recht(AUSWERTUNGEN)), db: Session = Depends(get_db)
+@router.get("/portal/zertifikate", response_model=list[PortalZertifikatZeile],
+            summary="Zertifikate des Landhandels (QS, REDcert, VLOG ...) mit Gueltigkeit")
+def portal_zertifikate(
+    kunde: PortalKunde = Depends(portal_recht(UNTERLAGEN)), db: Session = Depends(get_db)
 ) -> list[dict[str, Any]]:
-    return _portal(db, kunde).list_portal_zertifikate()
+    return portal_unterlagen.portal_zertifikate(db, kunde.tenant_id)
 
 
 @router.get("/portal/lieferscheine", response_model=CompatBridgeOut, summary="Lieferscheine des Kundenkontos")

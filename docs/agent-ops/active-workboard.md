@@ -191,6 +191,25 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
 
+## PORTAL-UNTERLAGEN-20261227 — zur CI-Abnahme, Claude
+
+- Auftrag 27.12. (Vorbild Downloadcenter eines Landhandels): Unterlagen im Kundenportal je Mandant und je Kunde.
+  Maske `compliance/portal-unterlagen` stellt Zertifikate (System, Nummer, Stelle, Gueltigkeit; Stand gueltig/laeuft
+  ab/abgelaufen) sowie Merkblaetter und Rundschreiben fuer alle Kunden des Mandanten ein (Migration
+  `portal_unterlagen_20261227`, Datei unveraenderlich, Zurueckziehen statt Loeschen, RLS). Unterlagen der Kundenakte
+  gibt der Innendienst einzeln frei (Zeilenaktionen "Im Portal zeigen/verbergen"). Portal `/portal/dokumente` und
+  `/portal/zertifikate` (bisher leer) mit Download je Zeile, neues Portalrecht `unterlagen`. Tests
+  `tests/test_portal_unterlagen.py`. Folgt: S2 Kundenerklaerungen (REDcert-Selbsterklaerung, Sortenschutz,
+  Qualitaetsvereinbarung) mit Rueckgabe im Portal oder als Scan, S3 Wirkung an Annahme/Abrechnung.
+- S2/S3 im selben Zweig: Erklaerungsarten je Mandant mit Fassung (Migration `kundenerklaerungen_20261227`, Wortlaut
+  vom Mandanten, Vordrucktyp biomasse/umsatzsteuer/sortenschutz/qualitaet/allgemein, Gueltigkeit bis Widerruf oder
+  je Erntejahr, Wirkung Hinweis oder Sperre). Abgabe im Portal (`/portal/erklaerungen`, Recht `erklaeren`) mit
+  Bestaetigung des Wortlauts, Eingang Scan/Papier in der Kundenakte (Register Erklaerungen), Vordruck vorbefuellt
+  als PDF, Widerruf statt Loeschen. Sperre der endgueltigen Ernte-Gutschrift, Hinweis an der Annahme; Arbeitsliste
+  `compliance/erklaerungen-offen`. Nebenbei: Portalmenue Dokumente/Zertifikate auf Recht `unterlagen`, und
+  `portal.*`-Aktionen waren fuer Portalkunden wirkungslos (kein Scope) - jetzt freigegeben, der Server prueft.
+  Tests `tests/test_kundenerklaerungen.py`.
+
 ## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
 
 - LG-05 P1 (gleichzeitiger Zugriff): Umlagerung sperrte nur ihren Beleg; Umlagerung und Abgang ueber den

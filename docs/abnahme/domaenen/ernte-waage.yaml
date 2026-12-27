@@ -206,6 +206,7 @@ prozesse:
       - tests/test_ers_ernte_docflow.py::test_gutschrift_ist_warenwert_und_leistungen_gehen_auf_eigene_rechnung
       - tests/test_ers_ernte_docflow.py::test_gebuchte_leistungsrechnung_wird_gegen_die_gutschrift_aufgerechnet
       - tests/test_beleg_erechnung.py::test_gutschrift_389_verkaeufer_ist_der_landwirt
+      - tests/test_kundenerklaerungen.py::test_fehlende_erklaerung_weist_an_der_annahme_hin_und_sperrt_die_abrechnung
     status: teilweise
     befund: >-
       Die endgueltige Freigabe ist gegen PostgreSQL belegt: genau eine Lagerbewegung (Wareneingang), eine gebuchte
@@ -214,6 +215,9 @@ prozesse:
       die Wiederholung erzeugt nichts Zweites; bei Fehler im Hauptbuch werden Lager, Gutschrift und Kontrollquittung
       zurueckgerollt. Die E-Rechnung 389 (Verkaeufer Landwirt) erzeugt die Belegmaske, KoSIT-geprueft. Der Altbeleg
       self_billing_invoices mit eigenen Endpunkten ist entfernt (ers_altweg_abbau_20261215).
+      Stand 27.12.2026: Fehlt eine sperrende Kundenerklaerung (Selbsterklaerung nachhaltige Biomasse des Erntejahrs,
+      Angaben zur Umsatzbesteuerung), verweigert die endgueltige Freigabe die Gutschrift; fehlende Erklaerungen stehen
+      als Hinweis an der Annahme (erklaerungshinweise). Gegen PostgreSQL belegt.
     luecken:
       - text: Versand der Gutschrift an den Landwirt (PDF, XRechnung) mit echten Daten nicht belegt
         prio: P2

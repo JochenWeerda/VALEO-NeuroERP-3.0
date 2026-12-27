@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.endpoints import closing_checklists, intrastat, portal_kundenwege
 from app.auth.finance_roles import finance_read, finance_write
 from app.auth.deps import get_current_user
-from app.auth.portal_kunde import AUSWERTUNGEN, PortalKunde, portal_kunde
+from app.auth.portal_kunde import AUSWERTUNGEN, UNTERLAGEN, PortalKunde, portal_kunde
 from app.core.database import engine, get_db
 from app.core.screen_definitions_domain_batch15 import build_portal_zertifikate_screen_definition
 from app.core.screen_definitions_kontrolle import BATCH8_KONTROLL_BUILDERS
@@ -97,7 +97,7 @@ def test_closing_detail_http_requires_finance_role_and_verified_tenant(require_d
             transaction.rollback()
 
 
-def test_portal_certificate_list_uses_customer_permission_and_no_internal_inventory():
+def test_portal_certificate_list_uses_customer_permission_and_no_internal_inventory(monkeypatch):
     definition = build_portal_zertifikate_screen_definition()
     assert definition["dataSources"][0]["endpoint"] == "/api/v1/portal/zertifikate"
     assert "/api/v1/portal/anfragen" not in str(definition)
@@ -111,10 +111,19 @@ def test_portal_certificate_list_uses_customer_permission_and_no_internal_invent
         "tenant-a", "customer-a", "user-a", False, rechte=frozenset()
     )
     assert client.get("/api/v1/portal/zertifikate").status_code == 403
+    # Seit 27.12.2026 eigenes Portalrecht "unterlagen" (Downloads); "auswertungen" allein reicht nicht mehr.
     app.dependency_overrides[portal_kunde] = lambda: PortalKunde(
         "tenant-a", "customer-a", "user-a", False, rechte=frozenset({AUSWERTUNGEN})
     )
+    assert client.get("/api/v1/portal/zertifikate").status_code == 403
+    gefragt: list[str] = []
+    monkeypatch.setattr(portal_kundenwege.portal_unterlagen, "portal_zertifikate",
+                        lambda db, tenant_id: gefragt.append(tenant_id) or [])
+    app.dependency_overrides[portal_kunde] = lambda: PortalKunde(
+        "tenant-a", "customer-a", "user-a", False, rechte=frozenset({UNTERLAGEN})
+    )
     assert client.get("/api/v1/portal/zertifikate").json() == []
+    assert gefragt == ["tenant-a"]  # Mandant aus der Anmeldung, nie aus der Anfrage
     assert client.get("/api/v1/portal/zertifikate/customer-b").status_code == 404
 
 

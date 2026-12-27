@@ -56,7 +56,9 @@ FINANZEN = "finanzen"                          # Rechnungen, Gutschriften, offen
 FELDBUCH_LESEN = "feldbuch_lesen"
 FELDBUCH_SCHREIBEN = "feldbuch_schreiben"      # Schlaege und Massnahmen erfassen
 FELDBUCH_VERWALTEN = "feldbuch_verwalten"      # Import, Jahreswechsel, Fremdsystemuebernahme
-AUSWERTUNGEN = "auswertungen"                  # Bilanzen, Nachhaltigkeit, Zertifikate
+AUSWERTUNGEN = "auswertungen"                  # Bilanzen, Nachhaltigkeit
+UNTERLAGEN = "unterlagen"                      # Downloads: Zertifikate, Merkblaetter, freigegebene Kontounterlagen
+ERKLAEREN = "erklaeren"                        # Kundenerklaerungen abgeben und widerrufen (fuer den Betrieb)
 LOHNDIENST_LESEN = "lohndienst_lesen"
 LOHNDIENST_BEAUFTRAGEN = "lohndienst_beauftragen"
 LOHNDIENST_AUSFUEHREN = "lohndienst_ausfuehren"  # zugewiesene Auftraege abschliessen
@@ -66,22 +68,23 @@ ZUGAENGE_VERWALTEN = "zugaenge_verwalten"      # Benutzer des eigenen Betriebs
 PORTAL_RECHTE: dict[str, frozenset[str]] = {
     "inhaber": frozenset({
         UEBERSICHT, VERKAUF, KONTRAKTE, FINANZEN, FELDBUCH_LESEN, FELDBUCH_SCHREIBEN, FELDBUCH_VERWALTEN,
-        AUSWERTUNGEN, LOHNDIENST_LESEN, LOHNDIENST_BEAUFTRAGEN, EMPFEHLUNGEN, ZUGAENGE_VERWALTEN,
+        AUSWERTUNGEN, UNTERLAGEN, ERKLAEREN, LOHNDIENST_LESEN, LOHNDIENST_BEAUFTRAGEN, EMPFEHLUNGEN,
+        ZUGAENGE_VERWALTEN,
     }),
     "betriebsleiter": frozenset({
         UEBERSICHT, VERKAUF, KONTRAKTE, FELDBUCH_LESEN, FELDBUCH_SCHREIBEN, FELDBUCH_VERWALTEN, AUSWERTUNGEN,
-        LOHNDIENST_LESEN, LOHNDIENST_BEAUFTRAGEN, EMPFEHLUNGEN,
+        UNTERLAGEN, ERKLAEREN, LOHNDIENST_LESEN, LOHNDIENST_BEAUFTRAGEN, EMPFEHLUNGEN,
     }),
     # Zugewiesene Schlaege (``kundenzugaenge.schlag_ids``), Arbeitsauftraege, operative Erfassung.
     "mitarbeiter": frozenset({UEBERSICHT, FELDBUCH_LESEN, FELDBUCH_SCHREIBEN, LOHNDIENST_LESEN}),
-    "buchhaltung": frozenset({UEBERSICHT, FINANZEN}),
+    "buchhaltung": frozenset({UEBERSICHT, FINANZEN, UNTERLAGEN, ERKLAEREN}),
     # Externer Berater: nur ausdruecklich freigegebene Betriebe (die Zuordnung selbst), Beratungsfunktionen.
-    "berater": frozenset({UEBERSICHT, FELDBUCH_LESEN, AUSWERTUNGEN, EMPFEHLUNGEN}),
+    "berater": frozenset({UEBERSICHT, FELDBUCH_LESEN, AUSWERTUNGEN, UNTERLAGEN, EMPFEHLUNGEN}),
     # Nur Auftraege, die ihm zugewiesen sind, mit den dafuer noetigen Schlaginformationen.
     "lohndienstleister": frozenset({LOHNDIENST_LESEN, LOHNDIENST_AUSFUEHREN}),
     "aussendienst": frozenset({
-        UEBERSICHT, VERKAUF, KONTRAKTE, FELDBUCH_LESEN, AUSWERTUNGEN, LOHNDIENST_LESEN, LOHNDIENST_BEAUFTRAGEN,
-        EMPFEHLUNGEN,
+        UEBERSICHT, VERKAUF, KONTRAKTE, FELDBUCH_LESEN, AUSWERTUNGEN, UNTERLAGEN, LOHNDIENST_LESEN,
+        LOHNDIENST_BEAUFTRAGEN, EMPFEHLUNGEN,
     }),
 }
 assert set(PORTAL_RECHTE) == set(BETRIEBSROLLEN)
@@ -94,7 +97,8 @@ ROLLEN_BEZEICHNUNG: dict[str, str] = {
 
 # Interne Betreuung: alles ausser der Benutzerverwaltung eines Betriebs (die laeuft ueber die Leitung des Hauses);
 # Schreibwege pruefen zusaetzlich die Fachrollen des Hauses.
-INTERNE_RECHTE = frozenset().union(*PORTAL_RECHTE.values()) - {ZUGAENGE_VERWALTEN, LOHNDIENST_AUSFUEHREN}
+# Erklaeren gibt der Betrieb selbst ab; der Innendienst erfasst den Eingang in der Kundenakte (27.12.2026).
+INTERNE_RECHTE = frozenset().union(*PORTAL_RECHTE.values()) - {ZUGAENGE_VERWALTEN, LOHNDIENST_AUSFUEHREN, ERKLAEREN}
 
 # Rollen, die die Leitung des Hauses vergibt — ein Betriebsinhaber vergibt sie nicht.
 NUR_DURCH_DAS_HAUS = frozenset({"aussendienst", "lohndienstleister"})
