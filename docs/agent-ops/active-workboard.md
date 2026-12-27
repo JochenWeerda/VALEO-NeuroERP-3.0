@@ -32,6 +32,12 @@ Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, 
 
 Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
 
+## M5-RESTORE-EVIDENZ-ZEIT-20261226 — zur CI-Abnahme, Codex (M5)
+
+Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser Workboard-Eintrag, Slice und Handoff. Abnahme: Zukunftsdaten, fehlende Zeitzone und fehlerhafte Protokolle werden als ungültige Evidenz gemeldet. Die reale Restore-Probe bleibt ein Betreibertor.
+
+27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #537 in der CI.
+
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
