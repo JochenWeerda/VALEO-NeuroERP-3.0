@@ -15,6 +15,19 @@ import {
   type ActionRuntimeOptions,
 } from './ActionRuntime'
 
+/**
+ * Zeilenaktion auf einen Fachweg ohne Ergebnisumschlag (antwortet mit dem Datensatz): 2xx ist Erfolg, ausser der
+ * Weg meldet ``success=false`` - dieselbe Regel wie ``useMaskRowCommands``, NativeListPage und die CLI. Ohne sie
+ * meldete die Kundenakte "Aktion fehlgeschlagen", obwohl der Eingang gespeichert war, und lud nicht neu
+ * (Abnahme Kundenerklaerungen 27.12.2026). Nur fuer die Ausfuehrung: ein Trockenlauf zaehlt nie als Erfolg.
+ */
+function zeilenErgebnis(req: ActionRequest, data: unknown): ActionResult {
+  const umschlag = data && typeof data === 'object' ? data as Partial<ActionResult> : undefined
+  if (typeof umschlag?.success === 'boolean') return data as ActionResult
+  const text = typeof umschlag?.summary === 'string' ? umschlag.summary.trim() : ''
+  return { actionKey: req.actionKey, mode: req.mode, success: true, summary: text && text.length <= 500 ? text : undefined }
+}
+
 export interface UseActionRuntimeResult {
   executeAction: (_req: ActionRequest) => Promise<ActionResult>
   loadingActionKey: string | null
@@ -143,7 +156,9 @@ export function useActionRuntime(
           data: body,
         })
 
-        const result: ActionResult = actionDef.responseAdapter ? resourceActionResult(actionDef, req, opts, response.data, response.httpStatus) : response.data
+        const result: ActionResult = actionDef.responseAdapter
+          ? resourceActionResult(actionDef, req, opts, response.data, response.httpStatus)
+          : zeile && req.mode === 'execute' ? zeilenErgebnis(req, response.data) : response.data
         setLastResult(result)
         return result
       } catch (err) {

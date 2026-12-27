@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.core.cluster_spalten import datum, text, zahl
+from app.core.cluster_spalten import datum, jahr, text, zahl
 from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_export_action
 
 _EXPORT = stamm_list_export_action()
@@ -76,7 +76,7 @@ def erklaerungen_register(definition: dict[str, Any]) -> None:
              "pageSize": 100,
              "columns": [
                  {"key": "bezeichnung", "label": "Erklärung", "width": 260},
-                 {"key": "erntejahr", "label": "Erntejahr", "numeric": True, "width": 90},
+                 {"key": "erntejahr", "label": "Erntejahr", "width": 90},
                  {"key": "stand_anzeige", "label": "Stand", "width": 100, "filterable": True},
                  {"key": "wirkung_anzeige", "label": "Wenn sie fehlt", "width": 170},
                  {"key": "erklaert_am", "label": "Erklärt am", "renderKind": "date", "width": 110},
@@ -94,12 +94,12 @@ def erklaerungen_register(definition: dict[str, Any]) -> None:
              "columns": [
                  {"key": "bezeichnung", "label": "Erklärung", "width": 240},
                  {"key": "fassung", "label": "Fassung", "numeric": True, "width": 80},
-                 {"key": "erntejahr", "label": "Erntejahr", "numeric": True, "width": 90},
+                 {"key": "erntejahr", "label": "Erntejahr", "width": 90},
                  {"key": "eingang_anzeige", "label": "Eingang", "width": 90},
                  {"key": "unterzeichner", "label": "Unterzeichnet von", "width": 170},
                  {"key": "erklaert_am", "label": "Erklärt am", "renderKind": "date", "width": 110},
                  {"key": "erfasst_von", "label": "Erfasst von", "width": 140},
-                 {"key": "stand", "label": "Stand", "width": 100, "filterable": True},
+                 {"key": "stand_anzeige", "label": "Stand", "width": 100, "filterable": True},
                  {"key": "widerrufen_grund", "label": "Widerrufsgrund", "width": 200},
              ],
              "rowActions": [
@@ -173,7 +173,7 @@ def build_compliance_erklaerungen_offen() -> dict[str, Any]:
         columns=[text("kunde", "Kunde", "primary"), text("kundennummer", "Kundennummer", "secondary"),
                  zahl("annahmen", "Annahmen", "secondary"), text("gesperrt", "Abrechnung gesperrt", "primary"),
                  text("sperrend", "Fehlt (sperrt)", "primary"), text("hinweise", "Fehlt (Hinweis)", "secondary"),
-                 zahl("erntejahr", "Erntejahr", "tertiary")],
+                 jahr("erntejahr", "Erntejahr", "tertiary")],
         actions=[_EXPORT], row_actions=[],
         purpose="Vor der Abrechnung sehen, wer Biomasse- oder Steuerangaben noch nicht abgegeben hat.",
         prompts=["Welche Lieferanten sind für die Abrechnung gesperrt?"],
@@ -196,7 +196,7 @@ def build_portal_erklaerungen() -> dict[str, Any]:
         screen_id="portal/erklaerungen", domain="portal", bundle="portal", title="Erklärungen",
         subtitle="Erklärungen für Ihren Landhandel: was vorliegt, was noch fehlt",
         endpoint="/api/v1/portal/erklaerungen", row_route=None,
-        columns=[text("bezeichnung", "Erklärung", "primary"), zahl("erntejahr", "Erntejahr", "secondary"),
+        columns=[text("bezeichnung", "Erklärung", "primary"), jahr("erntejahr", "Erntejahr", "secondary"),
                  text("stand_anzeige", "Stand", "primary"), text("wirkung_anzeige", "Wenn sie fehlt", "secondary"),
                  datum("erklaert_am", "Erklärt am", "secondary"), text("eingang_anzeige", "Eingang", "tertiary"),
                  text("wortlaut", "Wortlaut", "tertiary")],

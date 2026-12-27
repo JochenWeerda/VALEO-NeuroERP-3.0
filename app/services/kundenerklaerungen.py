@@ -112,6 +112,7 @@ def _art_zeile(z: dict[str, Any]) -> dict[str, Any]:
     zeile["wirkung_anzeige"] = WIRKUNGEN[z["wirkung"]]
     zeile["felder"] = VORDRUCKE[z["vordruck"]]["felder"]
     zeile["stand"] = "abgeloest" if z.get("abgeloest_am") else "aktiv"
+    zeile["stand_anzeige"] = "Abgelöst" if z.get("abgeloest_am") else "Aktiv"
     return zeile
 
 
@@ -202,6 +203,8 @@ def _erklaerung_zeile(z: dict[str, Any]) -> dict[str, Any]:
     zeile = dict(z)
     zeile["eingang_anzeige"] = EINGAENGE.get(z["eingang"], z["eingang"])
     zeile["stand"] = "widerrufen" if z.get("widerrufen_am") else "gueltig"
+    # Anzeige in der Maske; ``stand`` bleibt der Schluessel fuer Bedingungen (visibleWhen).
+    zeile["stand_anzeige"] = "Widerrufen" if z.get("widerrufen_am") else "Gültig"
     zeile["hat_scan"] = bool(z.get("scan_dateiname"))
     return zeile
 
