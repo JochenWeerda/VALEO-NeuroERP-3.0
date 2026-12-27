@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 771 Tabellen, 10065 Spalten.**
+**31 Schemas, 771 Tabellen, 10066 Spalten.**
 
 ## Schemas
 
@@ -47,7 +47,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
 | `domain_ops` | `inventory` | 74 | 1072 |
 | `domain_portal` | `crm` | 9 | 150 |
-| `domain_pos` | `finance` | 12 | 130 |
+| `domain_pos` | `finance` | 12 | 131 |
 | `domain_pricing` | `finance` | 5 | 49 |
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
@@ -1483,7 +1483,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `pos_ebelege` | `finance` | native | `id` | id, tenant_id, bon_id, belegnummer, empfaenger, zustimmung_am, zustimmung_erfasst_von, message_id, versendet_am |
 | `pos_gutschein_bewegungen` | `finance` | native | `id` | id, tenant_id, gutschein_id, art, betrag, vorgang, erstellt_am, erstellt_von |
 | `pos_gutscheine` | `finance` | native | `id` | id, tenant_id, code, wert, gueltig_bis, kasse, vorgang, ausgegeben_am, ausgegeben_von |
-| `pos_kassenbewegungen` | `finance` | native | `id` | id, tenant_id, kassentag_id, vorgang, art, zweck, betrag, grund, erstellt_von, erstellt_am |
+| `pos_kassenbewegungen` | `finance` | native | `id` | id, tenant_id, kassentag_id, vorgang, art, zweck, betrag, grund, erstellt_von, erstellt_am, lfd |
 | `pos_klaerfaelle` | `finance` | native | `id` | id, tenant_id, beleg_id, offline_id, anlass, text, erstellt_am, erledigt_am, erledigt_von, erledigung |
 | `pos_tagesabschluesse` | `finance` | native | `id` | id, tenant_id, kasse_id, datum, status, z_bon_nr, tse_signatur, tse_serial, dsfinvk_export_pfad, umsatz_brutto_eur, fehler_grund, operator, created_at, updated_at, z_nr, simuliert, anfangsbestand, umsatz_bar, umsatz_karte, einlagen, entnahmen, soll_bestand, gezaehlt, differenz, karte_abgerechnet, begruendung, zaehlung, vorgaenge, steuern, abgeschlossen_von, abgeschlossen_am, journal_id, gutscheine_ausgegeben, gutscheine_eingeloest |
 | `pos_tagesabschluss_log` | `finance` | native | `id` | id, abschluss_id, tenant_id, old_status, new_status, operator, created_at |

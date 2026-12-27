@@ -11,6 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-KASSENBUCH-ERFASSUNGSFOLGE-20261227 — zur CI-Abnahme, Claude (M4)
+
+- Ursache des seltenen Rots in `test_pos_geldtransit` gefunden (27.12., 1 von 10 Dateilaeufen reproduziert): das
+  Kassenbuch sortierte Bewegungen nach `erstellt_am` (Serveruhr); springt die Uhr der Docker-VM zurueck, steht die
+  Einzahlung vor dem Anfangsbestand. Jetzt Identitaetsspalte `lfd` (Erfassungsfolge) in
+  `domain_pos.pos_kassenbewegungen`, Kassenbuch und Geldtransit sortieren danach. Test mit simuliertem Uhrsprung
+  (`test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt`), ohne Korrektur rot.
 ## M4-VK05-LAUFVORPRUEFUNG-20261226 — zur CI-Abnahme, Codex (M4)
 
 Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.

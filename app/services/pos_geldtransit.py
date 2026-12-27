@@ -44,7 +44,7 @@ _SQL_TRANSITE = text("""
     JOIN domain_pos.pos_tagesabschluesse t ON t.id = b.kassentag_id AND t.tenant_id = b.tenant_id
     WHERE b.tenant_id = :t AND b.zweck = 'bank' AND t.status = 'ABGESCHLOSSEN' AND t.journal_id IS NOT NULL
       AND NOT t.simuliert
-    ORDER BY b.erstellt_am
+    ORDER BY b.lfd  -- Erfassungsfolge, nicht die Serveruhr (kann zurueckspringen)
 """)
 _SQL_ABGLEICH_NEU = text("""
     INSERT INTO domain_pos.pos_transit_abgleiche

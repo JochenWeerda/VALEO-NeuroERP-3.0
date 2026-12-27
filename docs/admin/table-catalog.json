@@ -50046,6 +50046,11 @@
               "name": "erstellt_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "lfd",
+              "nullable": false,
+              "type": "bigint"
             }
           ],
           "foreign_keys": [

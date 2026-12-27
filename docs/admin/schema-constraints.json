@@ -18940,6 +18940,10 @@
      "CREATE INDEX ix_pos_kassenbewegung_tag ON domain_pos.pos_kassenbewegungen USING btree (tenant_id, kassentag_id)"
     ],
     [
+     "ix_pos_kassenbewegungen_tag_lfd",
+     "CREATE INDEX ix_pos_kassenbewegungen_tag_lfd ON domain_pos.pos_kassenbewegungen USING btree (kassentag_id, lfd)"
+    ],
+    [
      "pos_kassenbewegungen_pkey",
      "CREATE UNIQUE INDEX pos_kassenbewegungen_pkey ON domain_pos.pos_kassenbewegungen USING btree (id)"
     ],
