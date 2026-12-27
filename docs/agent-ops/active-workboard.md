@@ -374,7 +374,7 @@ EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung 
 
 ## M4-CRM-POI-BROWSER-IMPORT-20261227 — reserviert, Codex (M4)
 
-Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis. Keine Änderungen an Claudes Kartenkomponenten.
+Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis sowie Testaufruf nach Chromium-Installation in e2e-smoke.yml. Keine Änderungen an Claudes Kartenkomponenten.
 
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
