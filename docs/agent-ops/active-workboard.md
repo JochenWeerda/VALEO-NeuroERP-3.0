@@ -136,6 +136,12 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
 
+## M4-AKTION-ZUSAMMENFASSUNG-20261227 — zur CI-Abnahme, Claude (M4)
+
+- Erfolgsmeldung zeigt die Zusammenfassung des Servers: der Adapter `resource.v1` reicht `summary` (Klartext, hoechstens
+  500 Zeichen) durch; vorher stand nach "Firmenangaben bearbeiten" nur "Bearbeiten erfolgreich" statt "Für Rechnungen
+  fehlt noch: ...". Test `resource-zusammenfassung.test.ts`.
+
 ## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Zwei Quellen fuer Firmendaten aufgeloest: `/setup/firma` (freies JSON in `system_properties`, `firma.stammdaten`,

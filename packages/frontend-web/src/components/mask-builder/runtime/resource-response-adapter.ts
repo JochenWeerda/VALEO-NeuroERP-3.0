@@ -81,7 +81,12 @@ export function resourceActionResult(action: ScreenActionDefinition, req: Action
 
     || action.commandEndpoint === '/api/v1/crm/campaigns/{entity_id}/recipients' && resource?.campaign_id !== opts.entityId) throw new Error('Die Serverantwort bestätigt die betroffene Ressource nicht.')
 
-  return { actionKey: req.actionKey, mode: req.mode, success: true, resourceId: id, affectedIds: createsChild && opts.entityId ? [opts.entityId, id] : [id] }
+  // Die Zusammenfassung des Servers (z. B. "Für Rechnungen fehlt noch: ...") erscheint in der Erfolgsmeldung; nur
+  // Klartext begrenzter Laenge, nie ein Objekt.
+  const text = typeof resource?.summary === 'string' ? resource.summary.trim() : ''
+  const summary = text && text.length <= 500 ? text : undefined
+  return { actionKey: req.actionKey, mode: req.mode, success: true, resourceId: id, affectedIds: createsChild && opts.entityId ? [opts.entityId, id] : [id],
+    ...(summary ? { summary } : {}) }
 
 }
 
