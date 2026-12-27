@@ -311,6 +311,9 @@ class MobileSyncService:
             raise ValueError("inventory_count erfordert warehouse_id, article_id, counted_qty")
 
         gezaehlt = float(counted_qty)
+        from app.services.bestandssperre import sperre_lager
+
+        sperre_lager(self.db, self.tenant_id, [warehouse_id])  # Buchbestand unter der Lagersperre (LG-05)
         buchbestand = current_stock(
             self.db,
             tenant_id=self.tenant_id,

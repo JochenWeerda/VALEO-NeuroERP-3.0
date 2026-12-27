@@ -111,6 +111,9 @@ def storniere_lagerzugang(db: Session, tenant_id: str, header: dict[str, Any], g
         "AND m.movement_type = 'einlagerung' AND NOT EXISTS (SELECT 1 FROM domain_inventory.inventory_stock_movements s "
         "WHERE s.tenant_id = m.tenant_id AND s.storno_ref = m.id::text)"),
         {"t": tenant_id, "q": QUELLE, "h": str(header["id"])}).mappings().all()
+    from app.services.bestandssperre import sperre_lager
+
+    sperre_lager(db, tenant_id, [z["warehouse_id"] for z in zugaenge])  # alle Lager vorab, sortiert (LG-05)
     heute = business_today()
     for z in zugaenge:
         _bewegung(db, tenant_id, {"id": z["article_id"], "unit": z["unit"]}, z["warehouse_id"], "abgang",
@@ -132,6 +135,9 @@ def _bewegung(db: Session, tenant_id: str, artikel: Any, lager: str, art: str, m
         vorhanden = beanspruche(db, tenant_id, schluessel)
         if vorhanden is not None:
             return vorhanden  # schon gebucht: keine zweite Bewegung, kein zweiter Bestandszugang
+    from app.services.bestandssperre import sperre_lager
+
+    sperre_lager(db, tenant_id, [lager])  # Saldo erst unter der Lagersperre lesen (LG-05)
     bewegung_id = str(uuid.uuid4())
     vorher = current_stock(db, tenant_id=tenant_id, article_id=artikel["id"], warehouse_id=lager)
     delta = float(menge) if art == "einlagerung" else -float(menge)

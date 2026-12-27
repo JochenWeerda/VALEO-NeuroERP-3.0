@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -68,6 +68,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `beleg_umrechnung` | Belege in fremder Waehrung: steuerliche Umrechnung bei der Freigabe festhalten (Nutzervorgabe 03.12.2026). |
 | `bestandsbewertung` | Bestandsbewertung zum gleitenden Durchschnittspreis (Nutzerentscheid 24.11.2026, HGB § 240 Abs. 4 / § 256). |
 | `bestandsbuchung_schluessel` | Buchungsschluessel: eine Bestandsbewegung je fachlichem Vorgang (Schnitt 2b-2, 24.11.2026). |
+| `bestandssperre` | Eine Sperre je Lager fuer jede Bestandsbuchung (LG-05, 27.12.2026). |
 | `bestell_kommunikation_service` | Kommunikation zu einer Bestellung (Reiter "Kommunikation") - nur noch lesend. |
 | `bewerbung_einwilligung_service` | Erteilen und Widerrufen der Aufbewahrungs-Einwilligung. |
 | `bewerbung_loeschlauf_service` | Der Loeschlauf fuer Bewerberdaten. |

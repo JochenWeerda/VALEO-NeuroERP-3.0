@@ -159,6 +159,9 @@ class InventoryService:
             if vorhanden is not None:
                 return self.db.get(StockMovementModel, vorhanden)
 
+        from app.services.bestandssperre import sperre_lager
+
+        sperre_lager(self.db, tenant_id, [warehouse_id])  # vor dem Saldo: gleichzeitige Buchungen warten (LG-05)
         delta = Decimal(str(signed_quantity(movement_type, float(quantity))))
         previous_stock = Decimal(str(current_stock(
             self.db, tenant_id=tenant_id, article_id=str(article_id), warehouse_id=str(warehouse_id),
