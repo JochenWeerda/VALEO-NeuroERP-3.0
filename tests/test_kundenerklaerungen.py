@@ -249,3 +249,57 @@ def test_fehlende_erklaerung_weist_an_der_annahme_hin_und_sperrt_die_abrechnung(
             svc._release_acceptance(str(annahme["id"]), "final", False, True, "test", commit=False)
         assert "Abrechnung gesperrt" not in str(fehler.value)
         db.rollback()
+
+
+def _pdf(text_: str, seiten: int = 1) -> bytes:
+    from io import BytesIO
+
+    from reportlab.pdfgen import canvas
+
+    stream = BytesIO()
+    leinwand = canvas.Canvas(stream)
+    for nr in range(seiten):
+        leinwand.drawString(72, 760, f"{text_} Seite {nr + 1}")
+        leinwand.showPage()
+    leinwand.save()
+    return stream.getvalue()
+
+
+def test_originalschreiben_des_mandanten_haengt_am_vordruck_und_gehoert_zur_fassung(welt):
+    """Entscheidung 27.12.2026: das eigene Schreiben des Mandanten folgt dem vorbefuellten Vordruck; keine
+    Formularfelder. Ein neues Schreiben ist eine neue Fassung; ohne neues Schreiben haengt nichts mehr an."""
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    original = _pdf("Schreiben des Landhandels", seiten=2)
+    art = welt["art"](welt["a"], vordruck="sortenschutz", original=base64.b64encode(original).decode())
+    assert art["hat_original"] is True
+    assert art["original_dateiname"] == "Erklaerung_zum_angelieferten_Erntegut_Sortenschutz_Fassung_1_Original.pdf"
+
+    intern = welt["intern"].get(f"/api/v1/kundenerklaerungen/arten/{art['id']}/original", headers=welt["kopf"](welt["a"]))
+    assert intern.status_code == 200 and base64.b64decode(intern.json()["pdf"]) == original
+    fremd = welt["intern"].get(f"/api/v1/kundenerklaerungen/arten/{art['id']}/original", headers=welt["kopf"](welt["b"]))
+    assert fremd.status_code == 404
+
+    vordruck = welt["als"](welt["a"], "hof-1").get("/api/v1/portal/erklaerungen/sortenschutz/vordruck")
+    assert vordruck.status_code == 200, vordruck.text
+    leser = PdfReader(BytesIO(base64.b64decode(vordruck.json()["pdf"])))
+    assert len(leser.pages) == 3  # eigener Vordruck + zwei Seiten Original
+    assert "Schreiben des Landhandels Seite 2" in leser.pages[-1].extract_text()
+    assert "Dahinter folgt das Schreiben" in leser.pages[0].extract_text()
+
+    neu = welt["art"](welt["a"], vordruck="sortenschutz", wortlaut=WORTLAUT + " Fassung zwei.")
+    assert (neu["fassung"], neu["hat_original"]) == (2, False)
+    ohne = welt["als"](welt["a"], "hof-1").get("/api/v1/portal/erklaerungen/sortenschutz/vordruck")
+    assert len(PdfReader(BytesIO(base64.b64decode(ohne.json()["pdf"]))).pages) == 1
+
+    for kaputt in (base64.b64encode(b"kein pdf").decode(), base64.b64encode(b"%PDF-1.4 kaputt").decode(), "@@"):
+        antwort = welt["intern"].post("/api/v1/kundenerklaerungen/arten", headers=welt["kopf"](welt["a"]),
+                                      json={"vordruck": "qualitaet", "wortlaut": WORTLAUT, "original": kaputt})
+        assert antwort.status_code in (409, 422), antwort.text
+    with SessionLocal() as db:
+        with pytest.raises(DBAPIError, match="unveraenderlich"):
+            db.execute(text("UPDATE domain_portal.erklaerungsarten SET original_dateiname = 'x.pdf' WHERE id = :i"),
+                       {"i": art["id"]})
+        db.rollback()

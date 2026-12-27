@@ -3104,7 +3104,7 @@
       "version": "1.0.0"
     },
     "compliance/erklaerungsarten": {
-      "definition_hash": "995085ea807a54729263089cbdd5fb7bd244069f2a1bf9eccd74a9991310a016",
+      "definition_hash": "cd13d894f25d0ac25cedf1dcbb786622d8f4d04e4bce2aa61e4a4176e59b0373",
       "gates_passed": [
         "A",
         "B",
@@ -3269,7 +3269,7 @@
       "version": "1.0.0"
     },
     "compliance/portal-unterlagen": {
-      "definition_hash": "ec2ea95c332e38a3fdbfab274157fb427f2ceecb04c64229ef7e574066d18373",
+      "definition_hash": "df4abe19fca63463926fef08461810a18d0db1522a1d2b89d707813b0283c209",
       "gates_passed": [
         "A",
         "B",
@@ -7368,7 +7368,7 @@
       "version": "1.0.0"
     },
     "portal/erklaerungen": {
-      "definition_hash": "92652af3a176a3694255349e801e301aa2b337a4477d86e25cbaaa126977713d",
+      "definition_hash": "ffca6112c7a5bdab390b58872c442e5b2a10f121008487ab85b3f7ce84fdd2a1",
       "gates_passed": [
         "A",
         "B",

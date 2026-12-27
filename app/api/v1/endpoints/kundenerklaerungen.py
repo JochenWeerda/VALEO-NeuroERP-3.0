@@ -52,6 +52,9 @@ class ErklaerungsartIn(BaseModel):
     gueltigkeit: Optional[Literal["bis_widerruf", "erntejahr"]] = None
     wirkung: Optional[Literal["hinweis", "sperre"]] = None
     erneut_einholen: bool = Field(False, description="Erklaerungen frueherer Fassungen gelten nicht mehr")
+    original: Optional[str] = Field(None, max_length=_BASE64_MAX,
+                                    description="Eigenes Schreiben des Mandanten (PDF als Base64); wird dem "
+                                                "vorbefuellten Vordruck angehaengt. Gehoert zur Fassung.")
 
 
 class ErklaerungsartOut(BaseModel):
@@ -75,6 +78,8 @@ class ErklaerungsartOut(BaseModel):
     angelegt_am: datetime
     abgeloest_am: Optional[datetime] = None
     abgeloest_von: Optional[str] = None
+    hat_original: bool = False
+    original_dateiname: Optional[str] = None
 
 
 class ErklaerungStandOut(BaseModel):
@@ -215,6 +220,17 @@ def art_anlegen(body: ErklaerungsartIn, request: Request, tenant_id: str = Depen
         raise _fehler(exc) from exc
     db.commit()
     return zeile
+
+
+@router.get("/kundenerklaerungen/arten/{art_id}/original", response_model=ErklaerungPdfOut,
+            summary="Originalschreiben einer Fassung (PDF)", dependencies=SCHREIBEN["QUALITAET"],
+            responses={404: {"description": "Kein Originalschreiben"}})
+def art_original(art_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> ErklaerungPdfOut:
+    try:
+        daten, name = erkl.original_inhalt(db, tenant_id, art_id)
+    except EntityNotFoundError as exc:
+        raise _fehler(exc) from exc
+    return ErklaerungPdfOut(dateiname=name, pdf=base64.b64encode(daten).decode("ascii"))
 
 
 @router.post("/kundenerklaerungen/arten/{art_id}/actions/beenden", response_model=ErklaerungErledigtOut,

@@ -217,6 +217,11 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   Arbeitsliste, Unterlagen, Kundenakte und Portal geprueft; Vordruck-Download, Portalabgabe und Papiereingang
   durchgespielt. Behoben: Zeilenaktionen der Detailmasken auf Fachwege ohne Ergebnisumschlag meldeten trotz 201
   "fehlgeschlagen" und luden nicht neu (traf auch "Unterlage entfernen"); Erntejahr "2.026"; Verlauf zeigte "gueltig".
+- Originalschreiben (Entscheidung 27.12.: Moeglichkeit 1): Der Mandant laedt je Erklaerungsart sein eigenes Schreiben
+  (PDF) hoch; der Vordruck-Download haengt es hinter den vorbefuellten Vordruck (Migration
+  `erklaerung_original_20261227`, Teil der Fassung, unveraenderlich). Keine Formularfelder: nur 1 von 11 Schreiben
+  hatte welche, nicht zuordenbar. Nebenbei: Kopfaktionen mit `localEffect: refresh` und Kommandoweg ("Erklaerungsart
+  anlegen", "Unterlage einstellen") taten nichts - entfernt, Wache `test_maskenaktion_refresh_ohne_kommando.py`.
 
 ## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
 

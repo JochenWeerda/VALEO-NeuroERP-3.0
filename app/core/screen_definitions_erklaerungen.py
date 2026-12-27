@@ -128,13 +128,13 @@ def build_compliance_erklaerungsarten() -> dict[str, Any]:
         columns=[text("bezeichnung", "Erklärung", "primary"), text("vordruck_anzeige", "Vordruck", "secondary"),
                  zahl("fassung", "Fassung", "secondary"), text("gueltigkeit_anzeige", "Gültigkeit", "primary"),
                  text("wirkung_anzeige", "Wenn sie fehlt", "primary"), text("schluessel", "Schlüssel", "tertiary"),
+                 text("original_dateiname", "Originalschreiben", "secondary"),
                  datum("angelegt_am", "Angelegt", "tertiary"), text("angelegt_von", "Von", "tertiary"),
                  text("wortlaut", "Wortlaut", "tertiary")],
         actions=[_EXPORT, {
             "key": "erklaerungsart_anlegen", "label": "Erklärungsart anlegen", "kind": "primary",
             "dangerLevel": "moderate", "permission": "compliance.write", "zone": "header",
             "commandEndpoint": "/api/v1/kundenerklaerungen/arten", "method": "POST", "requiresConfirmation": True,
-            "localEffect": "refresh",
             "inputFields": [
                 {"key": "vordruck", "label": "Vordruck", "type": "select", "required": True,
                  "options": [{"value": k, "label": v["bezeichnung"]} for k, v in VORDRUCKE.items()],
@@ -153,11 +153,18 @@ def build_compliance_erklaerungsarten() -> dict[str, Any]:
                 {"key": "erneut_einholen", "label": "Bei neuer Fassung von allen Kunden neu einholen",
                  "type": "boolean"},
                 {"key": "schluessel", "label": "Schlüssel (nur beim Vordruck Allgemein)", "type": "text"},
+                {"key": "original", "label": "Ihr Schreiben (PDF, optional)", "type": "file",
+                 "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760},
+                 "helpText": "Wird dem vorbefüllten Vordruck angehängt. Ein neues Schreiben ist eine neue Fassung."},
             ]}],
-        row_actions=[{"key": "erklaerungsart_beenden", "label": "Nicht mehr einholen", "dangerLevel": "moderate",
+        row_actions=[{"key": "erklaerungsart_original", "label": "Schreiben ansehen", "dangerLevel": "safe",
+                      "permission": "compliance.read", "visibleWhen": {"field": "hat_original", "values": [True]},
+                      "localEffect": "download",
+                      "download": {"endpoint": "/api/v1/kundenerklaerungen/arten/{entity_id}/original", **_PDF}},
+                     {"key": "erklaerungsart_beenden", "label": "Nicht mehr einholen", "dangerLevel": "moderate",
                       "permission": "compliance.write",
                       "commandEndpoint": "/api/v1/kundenerklaerungen/arten/{entity_id}/actions/beenden",
-                      "method": "POST", "requiresConfirmation": True, "localEffect": "refresh"}],
+                      "method": "POST", "requiresConfirmation": True}],
         purpose="Erklärungen festlegen, die Kunden abgeben (Biomasse, Umsatzsteuer, Sortenschutz, Qualität), "
                 "und was geschieht, wenn eine fehlt.",
         prompts=["Welche Erklärungen sperren die Abrechnung?", "Lege die Biomasse-Selbsterklärung an."],
@@ -190,7 +197,7 @@ def build_portal_erklaerungen() -> dict[str, Any]:
     abgeben = [{"key": f"erklaerung_abgeben_{schluessel}", "label": "Elektronisch abgeben", "dangerLevel": "moderate",
                 "permission": "portal.write", "visibleWhen": {"field": "vordruck", "values": vordrucke},
                 "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/abgeben", "method": "POST",
-                "requiresConfirmation": True, "localEffect": "refresh", "inputFields": felder + abgeben_gemeinsam}
+                "requiresConfirmation": True, "inputFields": felder + abgeben_gemeinsam}
                for schluessel, vordrucke, felder in _JE_VORDRUCK]
     return build_stamm_list_screen(
         screen_id="portal/erklaerungen", domain="portal", bundle="portal", title="Erklärungen",
@@ -209,7 +216,7 @@ def build_portal_erklaerungen() -> dict[str, Any]:
             {"key": "erklaerung_widerrufen", "label": "Widerrufen", "dangerLevel": "moderate",
              "permission": "portal.write", "visibleWhen": {"field": "vorliegend", "values": [True]},
              "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/widerrufen", "method": "POST",
-             "requiresConfirmation": True, "localEffect": "refresh",
+             "requiresConfirmation": True,
              "inputFields": [{"key": "grund", "label": "Grund", "type": "text", "required": True}]},
         ],
         purpose="Erklärungen elektronisch abgeben oder den Vordruck zum Unterschreiben herunterladen.",
