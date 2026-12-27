@@ -5325,7 +5325,7 @@
       "version": "1.0.0"
     },
     "fibu/geschaeftsjahre": {
-      "definition_hash": "7eff17fbd8c2892bb4d7f589feec59b16ff6ade6d3ba83e531a22a00e9b5b746",
+      "definition_hash": "3e6d074144b96ba2cbd39ccca26f6c3cb9fbec54c8312a5b713b0912b7b63b4f",
       "gates_passed": [
         "A",
         "B",
