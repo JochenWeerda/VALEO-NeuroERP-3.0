@@ -1,0 +1,27 @@
+slice_id: M4-CRM-POI-BROWSER-IMPORT-20261227
+title: CRM POI Import im Offline-Browser
+owner: Codex
+status: zur CI-Abnahme
+goal: Import ohne Netzwerk und ohne stille Punktverluste prüfen
+file_ownership:
+  - packages/frontend-web/tests/poi-import.browser.cjs
+  - .github/workflows/e2e-smoke.yml
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/codex-crm-poi-browser-20261227.md
+acceptance:
+  - Gleichnamige KML-Ordner bleiben getrennt
+  - Keine Netzwerkaufrufe beim Import
+tests:
+  - node --test packages/frontend-web/tests/poi-import.browser.cjs
+risks:
+  - Kein Nachweis der Karteninteraktion
+external_gates:
+  - E2E Smoke und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Ebenen und Fehlerpositionen
+  architektur_vertrag: Originalparser in Chromium
+  daten_vertrag: Synthetische Daten
+  test_vertrag: Node und Browser
+  security_vertrag: Keine externen Anfragen
+  betriebs_vertrag: Vorhandener Smoke-Job
+  dokumentations_vertrag: Handoff mit Restabnahme
