@@ -131,6 +131,8 @@ prozesse:
       - tests/test_warehouse_transfer_booking.py::test_transfer_bucht_chargenpaar_hoechstens_einmal
       - tests/test_warehouse_transfer_booking.py::test_parallele_transferbuchung_hat_genau_einen_schreiber
       - tests/test_warehouse_transfer_booking.py::test_transfer_lehnt_fremden_und_deaktivierten_artikel_ab
+      - tests/test_bestandssperre_gleichzeitig.py::test_umlagerung_und_abgang_ueber_den_buchungsdienst
+      - tests/test_bestandssperre_gleichzeitig.py::test_zwei_umlagerungen_aus_demselben_bestand
     status: teilweise
     befund: >-
       Backend: POST /warehouses/transfers mit Positionen und /post, das je Position einen Abgang im Quelllager und
@@ -144,9 +146,15 @@ prozesse:
       (Hauptlager Aurich -> Aussenlager Leer, KAS-27 ueber die Artikelsuche, 4000 kg, Charge CH-2026-11) und gebucht;
       201/200, je eine Ab- und Zubuchung mit Charge und Bediener. Gefunden und behoben: Liste und Detail zeigten die
       Lager als UUID, die Positionen die Artikel-ID - jetzt Lagernamen, Artikelnummer und Bezeichnung.
+      Stand 27.12.2026 (gleichzeitiger Zugriff): Jeder Weg, der ins Bestandsbuch schreibt (Buchungsdienst, Umlagerung,
+      Lagerbewegung, Korrektur, Wareneingang und Storno, Inventur-Zaehlzeile, mobile Zaehlung, Lagerplatzbuchung),
+      sperrt das Lager vor dem Lesen des Saldos (app/services/bestandssperre.py, sortiert je Mandant und Lager).
+      Vorher lasen Umlagerung und Abgang denselben Saldo und buchten 6 kg mit 2 x 4 kg auf -2 kg. Zugleich prueft die
+      Umlagerung neben dem Saldo der Charge den Eigenbestand des Artikels im Quelllager; ein Abgang ohne Charge
+      senkte ihn, ohne die Charge zu beruehren. PostgreSQL-Wettlauftests mit erzwungener Ueberlappung.
     luecken:
-      - text: Gleichzeitigen Zugriff über andere bestandsbuchende Wege und Mengenreservierungen je Lager in einer gemeinsamen Abnahme prüfen
-        prio: P1
+      - text: Mengenreservierungen je Lager gibt es nicht - die Bewegungsart reservation ist registriert und wird in der Artikelauskunft gelesen, aber kein Weg legt eine an oder loest sie auf; Reservierung aus Auftrag oder Kontrakt als eigene Funktion bauen und dann in die Verfuegbarkeit der Umlagerung aufnehmen
+        prio: P2
       - text: L3-Felder Lkw-Nr., Bediener, Lagerfach, Summe Gefahrgutpunkte und Nachh. Biomasse im Transferbeleg fehlen
         prio: P2
   - id: LG-06

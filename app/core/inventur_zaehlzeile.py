@@ -64,6 +64,9 @@ def erfasse_zaehlzeile(db: Session, tenant_id: str, count_id: str, artikel_ref: 
         raise HTTPException(409, f"Inventur ist {inventur.status} und nimmt keine Zaehlzeilen mehr an")
     artikel = _artikel(db, tenant_id, artikel_ref)
     charge = (charge or "").strip() or None
+    from app.services.bestandssperre import sperre_lager
+
+    sperre_lager(db, tenant_id, [inventur.warehouse_id])  # Sollbestand unter der Lagersperre (LG-05)
     soll = Decimal(str(current_stock(db, tenant_id=tenant_id, article_id=artikel,
                                      warehouse_id=str(inventur.warehouse_id))))
     zeile = db.query(InventoryCountLine).filter(

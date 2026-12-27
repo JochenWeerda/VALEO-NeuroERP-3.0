@@ -758,6 +758,9 @@ async def create_lagerbewegung(
     if not article:
         raise HTTPException(status_code=404, detail="Artikel nicht gefunden")
 
+    from app.services.bestandssperre import sperre_lager
+
+    sperre_lager(db, t_id, [payload.warehouse_id])  # Saldo erst unter der Lagersperre lesen (LG-05)
     # previous_stock und new_stock sind NOT NULL in der Tabelle. Saldo und
     # Vorzeichen kommen aus derselben Quelle wie alle anderen Aggregationen.
     prev_stock_row = current_stock(

@@ -18,6 +18,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
   Einzahlung vor dem Anfangsbestand. Jetzt Identitaetsspalte `lfd` (Erfassungsfolge) in
   `domain_pos.pos_kassenbewegungen`, Kassenbuch und Geldtransit sortieren danach. Test mit simuliertem Uhrsprung
   (`test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt`), ohne Korrektur rot.
+## M4-EK07-RUECKFORDERUNG-EINHEIT-20261226 — zur CI-Abnahme, Codex (M4)
+
+Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, Slice und Handoff. Abnahme: Gemischte Mengeneinheiten führen für die betroffene Bestellposition zur manuellen Prüfung.
+
+Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
 
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
@@ -143,6 +148,14 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
 - `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
+## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
+
+- LG-05 P1 (gleichzeitiger Zugriff): Umlagerung sperrte nur ihren Beleg; Umlagerung und Abgang ueber den
+  Buchungsdienst lasen denselben Saldo und buchten das Lager negativ. Jetzt eine Sperre je Mandant und Lager vor
+  jedem Saldo-Lesen in allen acht Bestandsbuchungswegen (`app/services/bestandssperre.py`); die Umlagerung prueft
+  zusaetzlich den Eigenbestand des Artikels (ein Abgang ohne Charge senkte ihn an der Charge vorbei).
+  Wettlauftests `tests/test_bestandssperre_gleichzeitig.py`. Reservierungen je Lager gibt es nicht - als P2 notiert.
 
 ## M4-AKTION-ZUSAMMENFASSUNG-20261227 — zur CI-Abnahme, Claude (M4)
 

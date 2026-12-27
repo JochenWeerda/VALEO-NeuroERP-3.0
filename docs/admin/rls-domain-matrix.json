@@ -2875,6 +2875,7 @@
     "app/api/v1/endpoints/quality_lot_binding.py",
     "app/api/v1/endpoints/reklamation_api.py",
     "app/api/v1/endpoints/tax_keys.py",
+    "app/api/v1/endpoints/warehouse_transfers.py",
     "app/core/beleg_maske_parent.py",
     "app/core/chargen_kette.py",
     "app/core/inventur_zaehlzeile.py",
