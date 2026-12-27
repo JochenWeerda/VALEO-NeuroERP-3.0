@@ -11,11 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## DOC-520-20261226 — zur CI-Abnahme, Codex
+## M4-EK07-RUECKFORDERUNG-EINHEIT-20261226 — zur CI-Abnahme, Codex (M4)
 
-**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 und MUSE #552. **Dateibesitz:** READMEs, Changelog, Portal, Handbuch, Entwickler-, Admin- und Runtime-Übersicht. **Stand:** 13 Fachkapitel und Testanmeldung aktualisiert. **Nächster Schritt:** Docs Build und MUSE-Pilot mit 20 Masken prüfen.
+Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, Slice und Handoff. Abnahme: Gemischte Mengeneinheiten führen für die betroffene Bestellposition zur manuellen Prüfung.
 
-Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
+Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
 
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
@@ -141,6 +141,12 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
 - `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
+## M4-AKTION-ZUSAMMENFASSUNG-20261227 — zur CI-Abnahme, Claude (M4)
+
+- Erfolgsmeldung zeigt die Zusammenfassung des Servers: der Adapter `resource.v1` reicht `summary` (Klartext, hoechstens
+  500 Zeichen) durch; vorher stand nach "Firmenangaben bearbeiten" nur "Bearbeiten erfolgreich" statt "Für Rechnungen
+  fehlt noch: ...". Test `resource-zusammenfassung.test.ts`.
 
 ## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
 
@@ -1410,3 +1416,11 @@ Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/
 ## USTVA-KZ42-AUSFUEHRUNGSMONAT-20261222 — abgeschlossen (#490 gemergt), Claude (M3)
 
 Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 UStG), die Fibu-Buchung bleibt im Rechnungsmonat. Fachpruefung 23.12. mit 10 Punkten umgesetzt (Belegkette statt Fenster, Direktbuchungen einzeln, Zuordnung periodengenau, Paragraf 18b/17 getrennt, Sperre bis zur Uebermittlung, Fassungskette mit ELSTER Kz 10, Abgleich Monat/Quartal/Jahr/ZM). Erneute Abnahme 23.12.: Grenzen 1, 3, 4 akzeptiert, **Grenze 2 beseitigt** - abweichender Meldemonat ist Klaerungsfall mit Sperre; Aufloesung nur ueber begruendete Festlegung (Begruendung, Nachweis, Benutzer, Zeitstempel) mit Freigabe im Vier-Augen-Prinzip, gebunden an die Nachweisfassung, ohne Ueberschreiben historischer Nachweise; Berichtigungsbedarf aller betroffenen uebermittelten Perioden in den Pruefkorb; Uebermittlung transaktional unter Meldesperre; Migration mit Diagnosebericht bei mehrfachen Uebermittlungen. Abnahme auf `valeo_probe`: Steuertests 121 (106 bisherige + 15 neue in `tests/test_ustva_kz42_regression.py`), betroffene Regression 1715 + Vertraege 1322 gruen, Migration down/up geprueft. Merge nach gruener CI freigegeben (Nutzer 23.12.).
+
+## DOC-520-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 und MUSE #552. **Dateibesitz:** READMEs, Changelog, Portal, Handbuch, Entwickler-, Admin- und Runtime-Übersicht. **Stand:** 13 Fachkapitel und Testanmeldung aktualisiert. **Nächster Schritt:** Docs Build und MUSE-Pilot mit 20 Masken prüfen.
+
+Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
+
+27.12.2026: 10 Prüfungen auf 4a446932f grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
