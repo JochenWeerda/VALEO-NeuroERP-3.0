@@ -54,6 +54,26 @@ def list_open_positions(
     return {"items": O2CChainService(db, tenant_id).list_open_positions(skip=skip, limit=limit)}
 
 
+@router.get(
+    "/o2c/delivery-comparison",
+    response_model=OpenOrderPositionsOut,
+    summary="Lieferscheinzuordnung je Position freigegebener Aufträge inklusive Entwürfen",
+    dependencies=[
+        Depends(require_roles(*sorted(rollen_fuer("lesen", "sales_order")))),
+        Depends(require_roles(*sorted(rollen_fuer("lesen", "sales_delivery")))),
+    ],
+)
+def delivery_comparison(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = _db_session,
+    tenant_id: str = Depends(get_tenant_id),
+) -> dict[str, Any]:
+    return {"items": O2CChainService(db, tenant_id).list_open_positions(
+        skip=skip, limit=limit, include_allocated=True,
+    )}
+
+
 @router.get("/o2c/orders", response_model=TypedObjectOut, summary="Aufträge mit O2C-Vollständigkeit (Picker)")
 def list_orders(
     limit: int = Query(50, ge=1, le=500),

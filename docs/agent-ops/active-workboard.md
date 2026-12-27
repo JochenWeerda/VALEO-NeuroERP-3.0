@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-VK-LIEFERABGLEICH-20261227 — reserviert, Codex (M4)
+## M4-VK-LIEFERABGLEICH-20261227 — zur CI-Abnahme, Codex (M4)
 
 Besitz: Verkaufsabgleich in Batch 15, O2C-Positionsabfrage und Tests, Abgleichtexte im selben Arbeitszweig. Mengenbezug zum Auftrag statt Rahmenauftragsliste.
 

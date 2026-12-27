@@ -387,17 +387,18 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Route:** `/sales/auftrag-lieferschein-abgleich` · **Modul:** `@/pages/sales/auftrag-lieferschein-abgleich`
 
-**Ziel:** Den Status eines Eintrags nachschlagen. Die Liste zeigt keine Gegenüberstellung von Auftrags- und Liefermengen.
+**Ziel:** Bestellmenge und Lieferscheinzuordnung je Position eines freigegebenen Auftrags vergleichen.
 
 **Schritte:**
 
-1. Öffnen Sie **Auftrag Lieferschein Abgleich**. Filtern Sie nach **Id** oder **Name** und prüfen Sie **Status** und **Updated At**.
-2. Öffnen Sie den zugehörigen Auftrag und die Lieferscheine separat. Vergleichen Sie Belegbezug, Artikel und Einheit. Berücksichtigen Sie alle gültigen Teillieferungen und Stornos.
-3. Unverbindliches Rechenbeispiel mit synthetischen Daten: Von 5 t Mischfutter wurden 3 t und 1,5 t geliefert. Ohne weitere Bewegungen bleiben 0,5 t offen.
+1. Öffnen Sie **Auftrag und Lieferschein abgleichen**. Suchen Sie nach **Auftrag** und prüfen Sie **Pos.**, **Artikel-Nr.** und **Einheit**.
+2. Vergleichen Sie **Bestellt** mit **Zugeordnet**. Zugeordnet zählt auch Lieferscheinentwürfe. Stornierte, rückgängig gemachte und gelöschte Lieferscheine zählen nicht mit.
+3. Unverbindliches Beispiel mit synthetischen Daten: Von 5 t Mischfutter sind 3 t und 1,5 t in Lieferscheinen erfasst. Es bleiben 0,5 t Restmenge. Ist der zweite Lieferschein nur ein Entwurf, belegt er noch keine Auslieferung.
+4. Öffnen Sie bei Unklarheiten den zugehörigen Auftrag über die Position. Vergleichen Sie die Lieferscheine mit den tatsächlichen Versandnachweisen.
 
-**Ergebnis:** Sie haben die Restmenge anhand der Belege ermittelt. Die Liste selbst ändert den Auftrag nicht.
+**Ergebnis:** Die Restmenge entspricht der bestellten abzüglich der zugeordneten Menge. Null bedeutet vollständig zugeordnet. Prüfen Sie den Lieferstatus separat.
 
-**Bei Abweichungen:** Prüfen Sie zuerst, ob eine Lieferung in Kilogramm erfasst wurde. 500 kg entsprechen 0,5 t. Lässt sich ein Beleg nicht eindeutig zuordnen, klären Sie die Zuordnung vor einer Nachlieferung.
+**Bei Abweichungen:** Eine negative Restmenge weist auf eine Überzuordnung hin. Vor einer weiteren Lieferung Entwürfe, Stornos und Einheiten prüfen. 500 kg entsprechen 0,5 t.
 
 ### Auftragskette
 
