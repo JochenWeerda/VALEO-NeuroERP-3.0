@@ -55,4 +55,5 @@ export const entries: AutoGroupRouteEntry[] = [
   { "module": "@/pages/compliance/sanktionspruefung", "path": "sanktionspruefung" },
   { "module": "@/pages/compliance/verarbeitungsverzeichnis", "path": "verarbeitungsverzeichnis" },
   { "module": "@/pages/compliance/datenpannen", "path": "datenpannen" },
+  { "module": "@/pages/compliance/portal-unterlagen", "path": "portal-unterlagen" },
 ]

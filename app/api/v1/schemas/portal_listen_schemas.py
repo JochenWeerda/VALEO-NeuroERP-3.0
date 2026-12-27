@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Annotated, Any
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 
 def _als_text(wert: Any) -> str | None:
@@ -53,6 +53,13 @@ class PortalDokumentZeile(_Zeile):
     datum: Text = None
     groesse: int | None = None
     typ: Text = None
+    erntejahr: int | None = None
+    herkunft: Text = None
+
+
+class PortalUnterlageInhalt(BaseModel):
+    pdf: str = Field(..., description="PDF, Base64-kodiert")
+    dateiname: str
 
 
 class PortalFeldbuchZeile(_Zeile):
@@ -103,6 +110,9 @@ class PortalVertragZeile(_Zeile):
 class PortalZertifikatZeile(_Zeile):
     id: Text = None
     art: Text = None
+    bezeichnung: Text = None
     nummer: Text = None
+    aussteller: Text = None
+    gueltigVon: Text = None  # noqa: N815
     gueltigBis: Text = None  # noqa: N815
     status: Text = None

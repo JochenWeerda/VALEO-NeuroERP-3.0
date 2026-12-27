@@ -925,6 +925,10 @@
       "path": "compliance/zulassungen-register"
     },
     {
+      "module": "@/pages/compliance/portal-unterlagen",
+      "path": "compliance/portal-unterlagen"
+    },
+    {
       "module": "@/pages/controlling/dashboard-verwaltung",
       "path": "controlling/dashboard-verwaltung"
     },

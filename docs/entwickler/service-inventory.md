@@ -318,6 +318,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `portal_lohndienst_service` | — |
 | `portal_preisspiegel_service` | — |
 | `portal_tenant_directory` | Read-only directory of the authenticated person's own portal trade partners. |
+| `portal_unterlagen` | Unterlagen fuer das Kundenportal (Auftrag 27.12.2026, Migration ``portal_unterlagen_20261227``). |
 | `pos_accounting_service` | — |
 | `pos_ebeleg` | Elektronischer Beleg der Kasse (ADR-FIN-CASH-001, BON-02; Paragraf 6 Satz 2 KassenSichV). |
 | `pos_fiscal_document_service` | — |

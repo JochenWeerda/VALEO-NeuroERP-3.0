@@ -1643,26 +1643,30 @@ def build_portal_whatsapp_simulator_screen_definition() -> dict[str, Any]:
 
 def build_portal_zertifikate_screen_definition() -> dict[str, Any]:
     columns = [
-        {"key": "id", "label": "ID", "sortable": True, "filterable": True, "width": 160},
-        {"key": "art", "label": "Art", "sortable": True, "filterable": True, "width": 160},
-        {"key": "nummer", "label": "Nummer", "sortable": True, "filterable": True, "width": 160},
-        {"key": "gueltigBis", "label": "Gültig bis", "sortable": True, "filterable": True, "width": 160},
-        {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160},
+        {"key": "bezeichnung", "label": "Zertifikat", "sortable": True, "filterable": True, "width": 260},
+        {"key": "art", "label": "System", "sortable": True, "filterable": True, "width": 130},
+        {"key": "nummer", "label": "Nummer", "sortable": True, "filterable": True, "width": 180},
+        {"key": "aussteller", "label": "Zertifizierungsstelle", "sortable": True, "filterable": True, "width": 200},
+        {"key": "gueltigVon", "label": "Gültig von", "sortable": True, "renderKind": "date", "width": 120},
+        {"key": "gueltigBis", "label": "Gültig bis", "sortable": True, "renderKind": "date", "width": 120},
+        {"key": "status", "label": "Stand", "sortable": True, "filterable": True, "width": 140},
     ]
+    from app.core.screen_definitions_cluster_portal import _PORTAL_HERUNTERLADEN  # noqa: PLC0415
+
     return build_stamm_list_screen(
         screen_id="portal/zertifikate",
         domain="portal",
         title="Zertifikate",
-        subtitle="Zertifikate des zugeordneten Kundenkontos",
+        subtitle="Zertifikate des Landhandels (QS, REDcert, VLOG ...) mit Gültigkeit",
         endpoint="/api/v1/portal/zertifikate",
         row_route=None,
         columns=columns,
         actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Zertifikate des zugeordneten Kundenkontos finden und auswerten.",
-        prompts=["Zeige meine Zertifikate.", "Filtere die Zertifikate."],
+        row_actions=[_PORTAL_HERUNTERLADEN],
+        purpose="Zertifikate des Landhandels einsehen und herunterladen, etwa als Nachweis für die eigene Zertifizierung.",
+        prompts=["Ist das REDcert-Zertifikat noch gültig?", "Lade das QS-Zertifikat herunter."],
         bundle="portal",
-        no_workflow="Das Portal zeigt nur dem Kundenkonto zugeordnete Zertifikate; ein Detailweg braucht eine gesicherte Dokumentzuordnung.",
+        no_workflow="Downloadliste; der Landhandel stellt seine Zertifikate ein (Maske compliance/portal-unterlagen).",
     )
 
 

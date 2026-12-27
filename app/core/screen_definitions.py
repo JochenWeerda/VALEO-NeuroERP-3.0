@@ -696,6 +696,7 @@ def _unterlagen_register(definition: dict[str, Any]) -> None:
                         {"key": "angelegt_am", "label": "Abgelegt", "renderKind": "date", "width": 110,
                          "sortable": True},
                         {"key": "angelegt_von", "label": "Von", "width": 140},
+                        {"key": "im_portal", "label": "Im Portal", "width": 100, "filterable": True},
                     ],
                     "rowActions": [
                         {"key": "unterlage_ansehen", "label": "Ansehen", "dangerLevel": "safe",
@@ -703,6 +704,15 @@ def _unterlagen_register(definition: dict[str, Any]) -> None:
                          "download": {"endpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/inhalt",
                                       "contentField": "pdf", "filenameField": "dateiname",
                                       "mediaType": "application/pdf", "contentEncoding": "base64"}},
+                        # Der Kunde sieht die Unterlage danach im Kundenportal unter "Dokumente" (27.12.2026).
+                        {"key": "unterlage_portal_zeigen", "label": "Im Portal zeigen", "dangerLevel": "low",
+                         "permission": "crm.customer.update",
+                         "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen",
+                         "method": "POST", "requiresConfirmation": True},
+                        {"key": "unterlage_portal_verbergen", "label": "Im Portal verbergen", "dangerLevel": "low",
+                         "permission": "crm.customer.update",
+                         "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen",
+                         "method": "POST", "requiresConfirmation": False},
                         {"key": "unterlage_entfernen", "label": "Entfernen", "dangerLevel": "moderate",
                          "permission": "crm.customer.update",
                          "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen",

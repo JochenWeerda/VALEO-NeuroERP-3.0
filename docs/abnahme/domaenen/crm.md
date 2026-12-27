@@ -79,7 +79,7 @@ Bereiche im Inventar: benachrichtigungen, crm, marketing, prospecting, termine. 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 0.
 
 
-Aktionen der Domaenenmasken: 160, davon serverwirksam 86; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 164, davon serverwirksam 90; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

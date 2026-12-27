@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1156,
-    "screens_with_actions": 517,
+    "actions": 1163,
+    "screens_with_actions": 518,
     "domains": 52
   },
   "actions": [
@@ -7884,6 +7884,75 @@
       }
     },
     {
+      "id": "mask:compliance/portal-unterlagen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (compliance/portal-unterlagen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/portal-unterlagen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/portal-unterlagen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:compliance/portal-unterlagen:portal_unterlage_ablegen",
+      "label": "Unterlage einstellen",
+      "description": "Unterlage einstellen (compliance/portal-unterlagen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/portal-unterlagen",
+      "intent_phrases": [
+        "Unterlage einstellen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "compliance/portal-unterlagen",
+        "actionKey": "portal_unterlage_ablegen",
+        "commandEndpoint": "/api/v1/portal-unterlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "compliance.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:compliance/portal-unterlagen:portal_unterlage_zurueckziehen",
+      "label": "Zurückziehen",
+      "description": "Zurückziehen (compliance/portal-unterlagen)",
+      "category": "mask-action",
+      "domain": "compliance",
+      "mask": "compliance/portal-unterlagen",
+      "intent_phrases": [
+        "Zurückziehen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "compliance/portal-unterlagen",
+        "actionKey": "portal_unterlage_zurueckziehen",
+        "commandEndpoint": "/api/v1/portal-unterlagen/{entity_id}/actions/zurueckziehen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "compliance.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:compliance/qs-checkliste-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (compliance/qs-checkliste-liste)",
@@ -9171,6 +9240,56 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:unterlage_portal_verbergen",
+      "label": "Im Portal verbergen",
+      "description": "Im Portal verbergen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Im Portal verbergen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "unterlage_portal_verbergen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "low"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:unterlage_portal_zeigen",
+      "label": "Im Portal zeigen",
+      "description": "Im Portal zeigen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Im Portal zeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "unterlage_portal_zeigen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "low"
+      }
+    },
+    {
       "id": "mask:crm/dsgvo-anfragen-liste:ablehnen",
       "label": "Ablehnen",
       "description": "Ablehnen (crm/dsgvo-anfragen-liste)",
@@ -10255,6 +10374,56 @@
         "permission": "crm.customer.update",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:unterlage_portal_verbergen",
+      "label": "Im Portal verbergen",
+      "description": "Im Portal verbergen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Im Portal verbergen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "unterlage_portal_verbergen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "low"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:unterlage_portal_zeigen",
+      "label": "Im Portal zeigen",
+      "description": "Im Portal zeigen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Im Portal zeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "unterlage_portal_zeigen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "low"
       }
     },
     {

@@ -1646,6 +1646,11 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/compliance/portal-unterlagen",
+      "path": "compliance/portal-unterlagen",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/compliance/qs-audits",
       "path": "compliance/qs-audits",
       "source": "alias"

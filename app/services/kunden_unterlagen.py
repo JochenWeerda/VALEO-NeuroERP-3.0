@@ -19,7 +19,7 @@ ARTEN = {"vertrag": "Vertrag", "nachweis": "Nachweis", "schriftverkehr": "Schrif
 MAX_BYTES = 10 * 1024 * 1024
 
 _SQL_KUNDE = "SELECT 1 FROM domain_crm.customers WHERE id = :kunde AND tenant_id = :t"
-_SQL_LISTE = ("SELECT id, art, bezeichnung, dateiname, groesse, sha256, angelegt_von, angelegt_am "
+_SQL_LISTE = ("SELECT id, art, bezeichnung, dateiname, groesse, sha256, angelegt_von, angelegt_am, portal_sichtbar "
               "FROM domain_crm.kunden_unterlagen WHERE tenant_id = :t AND customer_id = :kunde "
               "AND entfernt_am IS NULL ORDER BY angelegt_am DESC, id")
 _SQL_DOPPELT = ("SELECT id FROM domain_crm.kunden_unterlagen WHERE tenant_id = :t AND customer_id = :kunde "
@@ -51,7 +51,8 @@ def dateiname(wunsch: Optional[str], bezeichnung: str) -> str:
 
 
 def _zeile(z: dict[str, Any]) -> dict[str, Any]:
-    return {**z, "art_anzeige": ARTEN.get(z["art"], z["art"]), "groesse_kb": round(z["groesse"] / 1024, 1)}
+    return {**z, "art_anzeige": ARTEN.get(z["art"], z["art"]), "groesse_kb": round(z["groesse"] / 1024, 1),
+            "im_portal": "Ja" if z.get("portal_sichtbar") else "Nein"}
 
 
 def liste(db: Session, tenant_id: str, customer_id: str) -> list[dict[str, Any]]:

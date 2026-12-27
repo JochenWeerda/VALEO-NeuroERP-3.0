@@ -15,9 +15,17 @@ from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_expor
 _EXPORT = stamm_list_export_action()
 
 
+_PORTAL_HERUNTERLADEN = {
+    "key": "unterlage_herunterladen", "label": "Herunterladen", "dangerLevel": "safe", "permission": "portal.read",
+    "localEffect": "download",
+    "download": {"endpoint": "/api/v1/portal/unterlagen/{entity_id}/inhalt", "contentField": "pdf",
+                 "filenameField": "dateiname", "mediaType": "application/pdf", "contentEncoding": "base64"},
+}
+
+
 def _portal_liste(**kwargs: Any) -> dict[str, Any]:
-    return build_stamm_list_screen(domain="portal", bundle="portal", actions=[_EXPORT], row_actions=[],
-                                   row_route=None, **kwargs)
+    return build_stamm_list_screen(domain="portal", bundle="portal", actions=[_EXPORT],
+                                   row_actions=kwargs.pop("row_actions", []), row_route=None, **kwargs)
 
 
 def build_portal_anfragen() -> dict[str, Any]:
@@ -47,13 +55,17 @@ def build_portal_bestellungen() -> dict[str, Any]:
 
 def build_portal_dokumente() -> dict[str, Any]:
     return _portal_liste(
-        screen_id="portal/dokumente", title="Dokumente", subtitle="Dem Kundenkonto zugeordnete Unterlagen",
+        screen_id="portal/dokumente", title="Dokumente",
+        subtitle="Merkblätter und Rundschreiben des Landhandels und Unterlagen Ihres Kontos",
         endpoint="/api/v1/portal/dokumente",
-        columns=[text("name", "Dokument", "primary"), text("kategorie", "Kategorie", "primary"), text("typ", "Typ"),
-                 datum("datum", "Hochgeladen", "primary"), zahl("groesse", "Größe (Byte)", "tertiary")],
-        purpose="Unterlagen finden, die dem eigenen Kundenkonto zugeordnet sind.",
-        prompts=["Welche Dokumente sind neu?"],
-        no_workflow="Portalliste; nur gesichert zugeordnete Unterlagen (TENANT-DOC-001), sonst leer.",
+        columns=[text("name", "Dokument", "primary"), text("kategorie", "Kategorie", "primary"),
+                 text("herkunft", "Für", "secondary"), zahl("erntejahr", "Erntejahr", "secondary"),
+                 datum("datum", "Bereitgestellt", "primary"), zahl("groesse", "Größe (Byte)", "tertiary")],
+        row_actions=[_PORTAL_HERUNTERLADEN],
+        purpose="Merkblätter, Rundschreiben und die für das eigene Konto freigegebenen Unterlagen herunterladen.",
+        prompts=["Welche Dokumente sind neu?", "Gibt es die Qualitätsstandards zur Ernte?"],
+        no_workflow="Downloadliste; der Landhandel stellt Unterlagen bereit (Maske compliance/portal-unterlagen) "
+                    "oder gibt Unterlagen der Kundenakte frei. Nur Unterlagen dieses Mandanten und Kontos.",
     )
 
 
@@ -137,7 +149,61 @@ def build_portal_empfehlungen() -> dict[str, Any]:
     )
 
 
+def build_compliance_portal_unterlagen() -> dict[str, Any]:
+    """Innendienst: Zertifikate, Merkblaetter und Rundschreiben ins Kundenportal stellen (27.12.2026)."""
+    from app.services.portal_unterlagen import ARTEN  # noqa: PLC0415
+
+    return build_stamm_list_screen(
+        screen_id="compliance/portal-unterlagen", domain="compliance", bundle="compliance",
+        title="Unterlagen im Kundenportal",
+        subtitle="Zertifikate, Merkblätter und Rundschreiben, die alle Kunden im Portal herunterladen",
+        endpoint="/api/v1/portal-unterlagen", row_route=None,
+        columns=[text("bezeichnung", "Bezeichnung", "primary"), text("art_anzeige", "Art", "primary"),
+                 text("system", "System", "secondary"), text("nummer", "Nummer", "secondary"),
+                 datum("gueltig_bis", "Gültig bis", "primary"), text("stand_anzeige", "Stand", "primary"),
+                 zahl("erntejahr", "Erntejahr", "secondary"), text("aussteller", "Aussteller", "tertiary"),
+                 datum("angelegt_am", "Eingestellt", "tertiary"), text("angelegt_von", "Von", "tertiary")],
+        actions=[_EXPORT, {
+            "key": "portal_unterlage_ablegen", "label": "Unterlage einstellen", "kind": "primary",
+            "dangerLevel": "low", "permission": "compliance.write", "zone": "header",
+            "commandEndpoint": "/api/v1/portal-unterlagen", "method": "POST", "requiresConfirmation": True,
+            "localEffect": "refresh",
+            "inputFields": [
+                {"key": "art", "label": "Art", "type": "select", "required": True,
+                 "options": [{"value": wert, "label": anzeige} for wert, anzeige in ARTEN.items()]},
+                {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True,
+                 "helpText": "So steht die Unterlage im Portal, z. B. REDcert-EU-Zertifikat Landwirte 2026-2027."},
+                {"key": "inhalt", "label": "PDF-Datei", "type": "file", "required": True,
+                 "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
+                {"key": "system", "label": "System (beim Zertifikat Pflicht)", "type": "text",
+                 "helpText": "z. B. QS, REDcert-EU, REDcert², VLOG, GMP+"},
+                {"key": "nummer", "label": "Zertifikatsnummer", "type": "text"},
+                {"key": "aussteller", "label": "Zertifizierungsstelle", "type": "text"},
+                {"key": "gueltig_von", "label": "Gültig von", "type": "date"},
+                {"key": "gueltig_bis", "label": "Gültig bis (beim Zertifikat Pflicht)", "type": "date"},
+                {"key": "erntejahr", "label": "Erntejahr (Merkblatt/Rundschreiben)", "type": "number"},
+            ]}],
+        row_actions=[
+            {"key": "portal_unterlage_ansehen", "label": "Ansehen", "dangerLevel": "safe",
+             "permission": "compliance.read", "localEffect": "download",
+             "download": {"endpoint": "/api/v1/portal-unterlagen/{entity_id}/inhalt", "contentField": "pdf",
+                          "filenameField": "dateiname", "mediaType": "application/pdf", "contentEncoding": "base64"}},
+            {"key": "portal_unterlage_zurueckziehen", "label": "Zurückziehen", "dangerLevel": "moderate",
+             "permission": "compliance.write",
+             "commandEndpoint": "/api/v1/portal-unterlagen/{entity_id}/actions/zurueckziehen", "method": "POST",
+             "requiresConfirmation": True, "localEffect": "refresh",
+             "inputFields": [{"key": "grund", "label": "Grund", "type": "text", "required": True,
+                              "helpText": "Die Kunden sehen die Unterlage danach nicht mehr; die Datei bleibt "
+                                          "aufbewahrt (z. B. durch neue Fassung ersetzt)."}]},
+        ],
+        purpose="Zertifikate und Merkblätter für alle Kunden ins Portal stellen und ablaufende Zertifikate sehen.",
+        prompts=["Welche Zertifikate laufen bald ab?", "Stelle das neue QS-Zertifikat ins Portal."],
+        no_workflow="Ablage mit Gültigkeit; eine neue Fassung ist eine neue Unterlage, die alte wird zurückgezogen.",
+    )
+
+
 CLUSTER_PORTAL_SCREEN_BUILDERS: dict[str, Any] = {
+    "compliance/portal-unterlagen": build_compliance_portal_unterlagen,
     "portal/anfragen": build_portal_anfragen,
     "portal/bestellungen": build_portal_bestellungen,
     "portal/dokumente": build_portal_dokumente,

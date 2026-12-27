@@ -67877,6 +67877,24 @@
         "title": "ErledigtIn",
         "type": "object"
       },
+      "ErledigtOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ErledigtOut",
+        "type": "object"
+      },
       "ErloeskennzifferCreate": {
         "properties": {
           "bezeichnung": {
@@ -85142,22 +85160,6 @@
         "title": "GroupRiskLevel",
         "type": "string"
       },
-      "GrundIn": {
-        "additionalProperties": false,
-        "properties": {
-          "grund": {
-            "maxLength": 1000,
-            "minLength": 3,
-            "title": "Grund",
-            "type": "string"
-          }
-        },
-        "required": [
-          "grund"
-        ],
-        "title": "GrundIn",
-        "type": "object"
-      },
       "GrundfutterAnalyseIn": {
         "properties": {
           "adfom_ts": {
@@ -93162,6 +93164,25 @@
           }
         },
         "title": "IngredientPatch",
+        "type": "object"
+      },
+      "InhaltOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF, Base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pdf",
+          "dateiname"
+        ],
+        "title": "InhaltOut",
         "type": "object"
       },
       "InnovationsStandOut": {
@@ -136908,6 +136929,17 @@
             ],
             "title": "Datum"
           },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
           "groesse": {
             "anyOf": [
               {
@@ -136918,6 +136950,17 @@
               }
             ],
             "title": "Groesse"
+          },
+          "herkunft": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Herkunft"
           },
           "id": {
             "anyOf": [
@@ -139871,6 +139914,329 @@
         "title": "PortalShopZeile",
         "type": "object"
       },
+      "PortalUnterlageIn": {
+        "properties": {
+          "art": {
+            "enum": [
+              "zertifikat",
+              "merkblatt",
+              "rundschreiben"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "aussteller": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zertifizierungsstelle",
+            "title": "Aussteller"
+          },
+          "bezeichnung": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "dateiname": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateiname"
+          },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pflicht beim Zertifikat",
+            "title": "Gueltig Bis"
+          },
+          "gueltig_von": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Von"
+          },
+          "inhalt": {
+            "description": "PDF als Base64",
+            "maxLength": 13981016,
+            "minLength": 8,
+            "title": "Inhalt",
+            "type": "string"
+          },
+          "nummer": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nummer"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z. B. QS, REDcert-EU, VLOG (Pflicht beim Zertifikat)",
+            "title": "System"
+          }
+        },
+        "required": [
+          "art",
+          "bezeichnung",
+          "inhalt"
+        ],
+        "title": "PortalUnterlageIn",
+        "type": "object"
+      },
+      "PortalUnterlageInhalt": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF, Base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pdf",
+          "dateiname"
+        ],
+        "title": "PortalUnterlageInhalt",
+        "type": "object"
+      },
+      "PortalUnterlageOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "art_anzeige": {
+            "title": "Art Anzeige",
+            "type": "string"
+          },
+          "aussteller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aussteller"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "erntejahr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erntejahr"
+          },
+          "groesse": {
+            "title": "Groesse",
+            "type": "integer"
+          },
+          "groesse_kb": {
+            "title": "Groesse Kb",
+            "type": "number"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "gueltig_von": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Von"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nummer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "stand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stand"
+          },
+          "stand_anzeige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stand Anzeige"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          },
+          "zurueckgezogen_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zurueckgezogen Am"
+          },
+          "zurueckgezogen_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zurueckgezogen Grund"
+          },
+          "zurueckgezogen_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zurueckgezogen Von"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "art_anzeige",
+          "bezeichnung",
+          "dateiname",
+          "groesse",
+          "groesse_kb",
+          "sha256",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "PortalUnterlageOut",
+        "type": "object"
+      },
       "PortalVertragZeile": {
         "properties": {
           "id": {
@@ -139956,6 +140322,28 @@
             ],
             "title": "Art"
           },
+          "aussteller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aussteller"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
           "gueltigBis": {
             "anyOf": [
               {
@@ -139966,6 +140354,17 @@
               }
             ],
             "title": "Gueltigbis"
+          },
+          "gueltigVon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltigvon"
           },
           "id": {
             "anyOf": [
@@ -182385,6 +182784,16 @@
             "title": "Id",
             "type": "string"
           },
+          "im_portal": {
+            "default": "Nein",
+            "title": "Im Portal",
+            "type": "string"
+          },
+          "portal_sichtbar": {
+            "default": false,
+            "title": "Portal Sichtbar",
+            "type": "boolean"
+          },
           "sha256": {
             "title": "Sha256",
             "type": "string"
@@ -198904,6 +199313,22 @@
         "title": "ConnectorOut",
         "type": "object"
       },
+      "app__api__v1__endpoints__agent_autonomie__GrundIn": {
+        "additionalProperties": false,
+        "properties": {
+          "grund": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "GrundIn",
+        "type": "object"
+      },
       "app__api__v1__endpoints__agrar_p0__StornoIn": {
         "properties": {
           "grund": {
@@ -202476,6 +202901,21 @@
           "erwartete_version"
         ],
         "title": "StatusWechselBody",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__portal_unterlagen__GrundIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "GrundIn",
         "type": "object"
       },
       "app__api__v1__endpoints__pos_kassentag__BewegungOut": {
@@ -223741,7 +224181,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GrundIn"
+                "$ref": "#/components/schemas/app__api__v1__endpoints__agent_autonomie__GrundIn"
               }
             }
           },
@@ -223930,7 +224370,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GrundIn"
+                "$ref": "#/components/schemas/app__api__v1__endpoints__agent_autonomie__GrundIn"
               }
             }
           },
@@ -288452,6 +288892,102 @@
         "tags": [
           "crm",
           "customers"
+        ]
+      }
+    },
+    "/api/v1/crm/kunden-unterlagen/{unterlage_id}/actions/portal-verbergen": {
+      "post": {
+        "operationId": "portal_verbergen_api_v1_crm_kunden_unterlagen__unterlage_id__actions_portal_verbergen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unterlage_id",
+            "required": true,
+            "schema": {
+              "title": "Unterlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErledigtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage der Kundenakte im Kundenportal wieder verbergen",
+        "tags": [
+          "portal",
+          "unterlagen"
+        ]
+      }
+    },
+    "/api/v1/crm/kunden-unterlagen/{unterlage_id}/actions/portal-zeigen": {
+      "post": {
+        "operationId": "portal_zeigen_api_v1_crm_kunden_unterlagen__unterlage_id__actions_portal_zeigen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unterlage_id",
+            "required": true,
+            "schema": {
+              "title": "Unterlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErledigtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage der Kundenakte im Kundenportal zeigen",
+        "tags": [
+          "portal",
+          "unterlagen"
         ]
       }
     },
@@ -384193,6 +384729,206 @@
         ]
       }
     },
+    "/api/v1/portal-unterlagen": {
+      "get": {
+        "operationId": "liste_api_v1_portal_unterlagen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "auch_zurueckgezogene",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Auch Zurueckgezogene",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalUnterlageOut"
+                  },
+                  "title": "Response Liste Api V1 Portal Unterlagen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlagen fuer alle Kunden im Portal",
+        "tags": [
+          "portal",
+          "unterlagen"
+        ]
+      },
+      "post": {
+        "operationId": "ablegen_api_v1_portal_unterlagen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalUnterlageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalUnterlageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Abgelehnt"
+          },
+          "422": {
+            "description": "Datei kein gueltiges Base64"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage ins Portal stellen (Zertifikat, Merkblatt, Rundschreiben)",
+        "tags": [
+          "portal",
+          "unterlagen"
+        ]
+      }
+    },
+    "/api/v1/portal-unterlagen/{unterlage_id}/actions/zurueckziehen": {
+      "post": {
+        "operationId": "zurueckziehen_api_v1_portal_unterlagen__unterlage_id__actions_zurueckziehen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unterlage_id",
+            "required": true,
+            "schema": {
+              "title": "Unterlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__portal_unterlagen__GrundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErledigtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Portalunterlage zurueckziehen (im Portal ausblenden, nicht loeschen)",
+        "tags": [
+          "portal",
+          "unterlagen"
+        ]
+      }
+    },
+    "/api/v1/portal-unterlagen/{unterlage_id}/inhalt": {
+      "get": {
+        "operationId": "ansehen_api_v1_portal_unterlagen__unterlage_id__inhalt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unterlage_id",
+            "required": true,
+            "schema": {
+              "title": "Unterlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhaltOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Portalunterlage ansehen (PDF)",
+        "tags": [
+          "portal",
+          "unterlagen"
+        ]
+      }
+    },
     "/api/v1/portal/anfragen": {
       "get": {
         "operationId": "portal_anfragen_api_v1_portal_anfragen_get",
@@ -384426,6 +385162,7 @@
     },
     "/api/v1/portal/dokumente": {
       "get": {
+        "description": "Bis 27.12.2026 bewusst leer (TENANT-DOC-001); jetzt Mandantenunterlagen und Kontounterlagen mit Freigabe.",
         "operationId": "portal_dokumente_api_v1_portal_dokumente_get",
         "parameters": [
           {
@@ -384476,7 +385213,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Dokumente portal",
+        "summary": "Merkblaetter, Rundschreiben und freigegebene Unterlagen des Kundenkontos",
         "tags": [
           "compat"
         ]
@@ -389160,6 +389897,69 @@
         ]
       }
     },
+    "/api/v1/portal/unterlagen/{kennung}/inhalt": {
+      "get": {
+        "operationId": "portal_unterlage_inhalt_api_v1_portal_unterlagen__kennung__inhalt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennung",
+            "required": true,
+            "schema": {
+              "title": "Kennung",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Kundenkonto",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Kundenkonto"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalUnterlageInhalt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage aus dem Portal herunterladen (PDF)",
+        "tags": [
+          "compat"
+        ]
+      }
+    },
     "/api/v1/portal/vertraege": {
       "get": {
         "operationId": "portal_vertraege_api_v1_portal_vertraege_get",
@@ -389270,7 +390070,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Zertifikate portal",
+        "summary": "Zertifikate des Landhandels (QS, REDcert, VLOG ...) mit Gueltigkeit",
         "tags": [
           "compat"
         ]

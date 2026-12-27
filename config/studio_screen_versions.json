@@ -3246,6 +3246,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "compliance/portal-unterlagen": {
+      "definition_hash": "7c68cbac6f00c529c775e13309f918121bc8f539f73abeed7172760ef723dd9a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "compliance/qs-audits": {
       "definition_hash": "2504f2ab171ff9d0d602f2742752a071536ca523532b8a75aa4261c8e79b018d",
       "gates_passed": [
@@ -3841,14 +3852,14 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "dd8bb2e1c461adefb21f92476cb5e5ee4eb99963dee724c45c6a80358a14cac1",
+      "definition_hash": "bef8694322d57b4546a5c54ed71754beeb2dd84955d06aab9aaf27e1f19393e1",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": true,
+      "studio_draft_clean": false,
       "version": "1.0.0"
     },
     "crm/dokumente-kunden": {
@@ -4028,14 +4039,14 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "a47d0eea795912e1481fdbd2368bcdd6e98d900d8345982e363c52125f693e0a",
+      "definition_hash": "a5dcc99027b977b0cc50f078e762af9f6006582e9cf43d403df4a29875117e1d",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": true,
+      "studio_draft_clean": false,
       "version": "1.0.0"
     },
     "crm/kunden-liste": {
@@ -7313,7 +7324,7 @@
       "version": "1.0.0"
     },
     "portal/dokumente": {
-      "definition_hash": "d67e01aa21dbd725e1eb9d4ce503deea9c67e47cf55c80762207e4ae69aabf32",
+      "definition_hash": "880c8cf32ebafbac47d7f6680de610f596bfd406c0a39866ce52f4d95944a044",
       "gates_passed": [
         "A",
         "B",
@@ -7456,7 +7467,7 @@
       "version": "1.0.0"
     },
     "portal/zertifikate": {
-      "definition_hash": "14b29970c88c1ed2a6d096be2953793efc4109dbeb1ebf991f836918cd04d94e",
+      "definition_hash": "b92b2367cccfbb2521f8b31eed491ca2f4c73b3ca23799af75e15202fa14e5ae",
       "gates_passed": [
         "A",
         "B",

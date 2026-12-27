@@ -294,6 +294,8 @@
   "mask:bestellvorschlag/rohware:speichern",
   "mask:bestellvorschlag/verkauf:speichern",
   "mask:charge/chargen-verfolgung:kette",
+  "mask:compliance/portal-unterlagen:portal_unterlage_ablegen",
+  "mask:compliance/portal-unterlagen:portal_unterlage_zurueckziehen",
   "mask:crm/aktivitaet:delete",
   "mask:crm/aktivitaet:update",
   "mask:crm/bestell-inbox:bestaetigen",
@@ -330,6 +332,8 @@
   "mask:crm/customer-360:steuerstatus",
   "mask:crm/customer-360:unterlage_ablegen",
   "mask:crm/customer-360:unterlage_entfernen",
+  "mask:crm/customer-360:unterlage_portal_verbergen",
+  "mask:crm/customer-360:unterlage_portal_zeigen",
   "mask:crm/dsgvo-anfragen-liste:ablehnen",
   "mask:crm/dsgvo-anfragen-liste:pruefen",
   "mask:crm/gdpr-request:delete",
@@ -357,6 +361,8 @@
   "mask:crm/kunden-cockpit:steuerstatus",
   "mask:crm/kunden-cockpit:unterlage_ablegen",
   "mask:crm/kunden-cockpit:unterlage_entfernen",
+  "mask:crm/kunden-cockpit:unterlage_portal_verbergen",
+  "mask:crm/kunden-cockpit:unterlage_portal_zeigen",
   "mask:crm/lead:bearbeiten",
   "mask:crm/lead:qualifizieren",
   "mask:crm/lieferanten-liste:abgleichstoleranz",
@@ -691,7 +697,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 795,
+  "kein_endpunkt": 799,
   "pfadparameter": 16
  }
 }

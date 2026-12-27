@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-27
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-27T02:21:55Z'
+generated_at: '2026-12-27T07:38:48Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -865,6 +865,7 @@ domains:
     - portal_lohndienst_service
     - portal_preisspiegel_service
     - portal_tenant_directory
+    - portal_unterlagen
     - sales_credit_service
     - sales_invoice_mask
     - sales_match_service
@@ -933,6 +934,7 @@ domains:
     - portal_lohndienst
     - portal_preisspiegel
     - portal_shop
+    - portal_unterlagen
     - prospecting
     - sales_blanket_orders
     - sales_credit
@@ -1033,6 +1035,7 @@ domains:
     - /compliance/pcn-liste
     - /compliance/pcn-ufi
     - /compliance/pflanzenschutz-nachweis
+    - /compliance/portal-unterlagen
     - /compliance/qs-audits
     - /compliance/qs-checkliste
     - /compliance/saatgut-nachbau
@@ -2565,12 +2568,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1181
-  frontend_routes_mapped: 1181
-  backend_services_total: 420
-  backend_services_mapped: 420
-  backend_endpoints_total: 518
-  backend_endpoints_mapped: 518
+  frontend_routes_total: 1182
+  frontend_routes_mapped: 1182
+  backend_services_total: 421
+  backend_services_mapped: 421
+  backend_endpoints_total: 519
+  backend_endpoints_mapped: 519
 unmapped:
   frontend_routes: []
   backend_services: []

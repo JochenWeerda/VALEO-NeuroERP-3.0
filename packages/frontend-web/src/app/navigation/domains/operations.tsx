@@ -948,6 +948,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'compliance', scope: 'compliance:read' },
       },
       {
+        id: 'portal-unterlagen',
+        label: 'Unterlagen im Kundenportal',
+        icon: FileText,
+        module: '@/pages/compliance/portal-unterlagen',
+        path: '/compliance/portal-unterlagen',
+        keywords: ['zertifikat', 'redcert', 'qs', 'vlog', 'merkblatt', 'downloadcenter', 'portal'],
+        mcp: { businessDomain: 'compliance', scope: 'compliance:read' },
+      },
+      {
         id: 'meldewesen',
         label: 'Meldewesen',
         icon: FileText,

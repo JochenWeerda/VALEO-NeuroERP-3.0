@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 3.0.0
 description: Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -386,6 +386,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `portal_lohndienst` | — |
 | `portal_preisspiegel` | PORTAL-PREISSPIEGEL-001 — Getreidekurs-API fuer Kundenportal und Innendienst. |
 | `portal_shop` | Kundenportal Shop API Endpunkte |
+| `portal_unterlagen` | Portalunterlagen pflegen (Innendienst): Zertifikate, Merkblaetter und Rundschreiben fuer alle Kunden im Portal |
 | `pos_dsfinvk` | DSFinV-K-Exporte: eigener, anbieterneutraler Export (``/dsfinvk/export-datei``) und der Weg ueber den Provider. |
 | `pos_fiscalization` | — |
 | `pos_gutscheine` | Gutscheine der Kasse: verkaufen, pruefen, auflisten (ADR kasse-neuaufbau-20261221, Schritt K6a). |

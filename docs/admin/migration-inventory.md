@@ -476,6 +476,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `portal_kundenzugaenge_20261014` | Portal: gepruefte Zuordnung einer Anmeldung zu Kundenkonten (TENANT-DOC-001). |
 | `portal_lohndienst_persistenz_20261014` | Portal: Lohndienst-Auftraege und Empfehlungen in PostgreSQL; Portalrollen (PORTAL-CONTEXT-001). |
 | `portal_order_idempotency_20261014` | Portal-Bestellungen: Spalte idempotency_key, eindeutig je Mandant und Kunde. |
+| `portal_unterlagen_20261227` | Unterlagen fuer das Kundenportal: Zertifikate, Merkblaetter und Rundschreiben des Mandanten, dazu die Freigabe von |
 | `pos_ebelege_20261223` | Elektronischer Beleg der Kasse mit Zustimmung des Empfaengers (ADR-FIN-CASH-001, BON-02). |
 | `pos_fiscal_providers_20260609` | POS fiscal provider abstraction and evidence tables. |
 | `pos_geldtransit_20261223` | Abgleich des Geldtransits zwischen Kasse und Bank (ADR-FIN-CASH-001, GT-01 bis GT-04). |
