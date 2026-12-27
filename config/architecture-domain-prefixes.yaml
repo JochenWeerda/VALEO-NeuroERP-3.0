@@ -37,6 +37,7 @@ domains:
       - o2c_
       - notification_
       - kunden_
+      - kundenerklaerungen
       - lieferschein_
       - milchvieh_crosssell_
       - whatsapp_
@@ -50,6 +51,7 @@ domains:
       - crm
       - kunden_stamm_pflege
       - kunden_unterlagen
+      - kundenerklaerungen
       - business_partner
       - verkauf
       - sales_

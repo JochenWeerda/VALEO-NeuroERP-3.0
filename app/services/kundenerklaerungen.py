@@ -75,6 +75,25 @@ _ERKL_SPALTEN = ("e.id, e.customer_id, e.art_id, e.schluessel, e.fassung, e.ernt
                  "e.widerrufen_von, e.widerrufen_grund")
 
 
+# Feste Abfragen (nur Spaltenlisten eingesetzt, keine Eingaben im SQL).
+_SQL_ARTEN = (f"SELECT {_ART_SPALTEN} FROM domain_portal.erklaerungsarten WHERE tenant_id = :t "
+              "AND (:alle OR abgeloest_am IS NULL) ORDER BY abgeloest_am NULLS FIRST, bezeichnung, fassung DESC")
+_SQL_AKTIVE_ART = (f"SELECT {_ART_SPALTEN} FROM domain_portal.erklaerungsarten WHERE tenant_id = :t "
+                   "AND schluessel = :s AND abgeloest_am IS NULL")
+_SQL_ART_ID = f"SELECT {_ART_SPALTEN} FROM domain_portal.erklaerungsarten WHERE id = :id"
+_SQL_GUELTIGE = (
+    f"SELECT {_ERKL_SPALTEN} FROM domain_portal.kundenerklaerungen e WHERE e.tenant_id = :t "
+    "AND e.customer_id = :k AND e.schluessel = :s AND e.widerrufen_am IS NULL "
+    "AND (NOT :nur_fassung OR e.fassung = :f) AND (NOT :je_jahr OR e.erntejahr = :j) "
+    "ORDER BY e.erklaert_am DESC, e.erfasst_am DESC LIMIT 1")
+_SQL_ERKLAERUNG = (f"SELECT {_ERKL_SPALTEN}, a.bezeichnung FROM domain_portal.kundenerklaerungen e "
+                   "JOIN domain_portal.erklaerungsarten a ON a.id = e.art_id WHERE e.id = :id AND e.tenant_id = :t "
+                   "AND (CAST(:k AS text) IS NULL OR e.customer_id = :k)")
+_SQL_VERLAUF = (f"SELECT {_ERKL_SPALTEN}, a.bezeichnung FROM domain_portal.kundenerklaerungen e "
+                "JOIN domain_portal.erklaerungsarten a ON a.id = e.art_id WHERE e.tenant_id = :t "
+                "AND e.customer_id = :k ORDER BY e.widerrufen_am NULLS FIRST, e.erklaert_am DESC, e.erfasst_am DESC")
+
+
 def _text(wert: Optional[str], feld: str, laenge: int, *, pflicht: bool = True) -> Optional[str]:
     bereinigt = (wert or "").strip()
     if not bereinigt:
@@ -100,17 +119,12 @@ def _art_zeile(z: dict[str, Any]) -> dict[str, Any]:
 
 
 def arten(db: Session, tenant_id: str, *, alle_fassungen: bool = False) -> list[dict[str, Any]]:
-    zeilen = db.execute(text(
-        f"SELECT {_ART_SPALTEN} FROM domain_portal.erklaerungsarten WHERE tenant_id = :t "
-        "AND (:alle OR abgeloest_am IS NULL) ORDER BY abgeloest_am NULLS FIRST, bezeichnung, fassung DESC"),
-        {"t": tenant_id, "alle": alle_fassungen}).mappings().all()
+    zeilen = db.execute(text(_SQL_ARTEN), {"t": tenant_id, "alle": alle_fassungen}).mappings().all()
     return [_art_zeile(z) for z in zeilen]
 
 
 def _aktive_art(db: Session, tenant_id: str, schluessel: str) -> dict[str, Any]:
-    z = db.execute(text(f"SELECT {_ART_SPALTEN} FROM domain_portal.erklaerungsarten WHERE tenant_id = :t "
-                        "AND schluessel = :s AND abgeloest_am IS NULL"),
-                   {"t": tenant_id, "s": schluessel}).mappings().first()
+    z = db.execute(text(_SQL_AKTIVE_ART), {"t": tenant_id, "s": schluessel}).mappings().first()
     if not z:
         raise EntityNotFoundError("Erklaerungsart", schluessel)
     return _art_zeile(z)
@@ -159,8 +173,7 @@ def art_anlegen(db: Session, tenant_id: str, akteur: str, *, vordruck: str, wort
         {"t": tenant_id, "s": schluessel, "f": (alt["fassung"] + 1) if alt else 1, "b": bez, "v": vordruck,
          "w": wortlaut, "sha": hashlib.sha256(wortlaut.encode("utf-8")).hexdigest(), "g": gueltigkeit,
          "wi": wirkung, "e": bool(erneut_einholen), "von": akteur}).scalar_one()
-    return _art_zeile(db.execute(text(f"SELECT {_ART_SPALTEN} FROM domain_portal.erklaerungsarten WHERE id = :id"),
-                                 {"id": neu_id}).mappings().one())
+    return _art_zeile(db.execute(text(_SQL_ART_ID), {"id": neu_id}).mappings().one())
 
 
 def art_beenden(db: Session, tenant_id: str, art_id: str, akteur: str) -> None:
@@ -198,11 +211,7 @@ def _gueltige(db: Session, tenant_id: str, customer_id: str, art: dict[str, Any]
     """Juengste nicht widerrufene Erklaerung, die fuer diese Art (und das Erntejahr) gilt."""
     if art["gueltigkeit"] == "erntejahr" and erntejahr is None:
         return None
-    z = db.execute(text(
-        f"SELECT {_ERKL_SPALTEN} FROM domain_portal.kundenerklaerungen e WHERE e.tenant_id = :t "
-        "AND e.customer_id = :k AND e.schluessel = :s AND e.widerrufen_am IS NULL "
-        "AND (NOT :nur_fassung OR e.fassung = :f) AND (NOT :je_jahr OR e.erntejahr = :j) "
-        "ORDER BY e.erklaert_am DESC, e.erfasst_am DESC LIMIT 1"),
+    z = db.execute(text(_SQL_GUELTIGE),
         {"t": tenant_id, "k": customer_id, "s": art["schluessel"], "nur_fassung": bool(art["erneut_einholen"]),
          "f": art["fassung"], "je_jahr": art["gueltigkeit"] == "erntejahr", "j": erntejahr}).mappings().first()
     return _erklaerung_zeile(z) if z else None
@@ -361,9 +370,7 @@ def abgeben(db: Session, tenant_id: str, customer_id: str, akteur: str, *, schlu
 
 
 def erklaerung(db: Session, tenant_id: str, erklaerung_id: str, *, customer_id: Optional[str] = None) -> dict[str, Any]:
-    z = db.execute(text(f"SELECT {_ERKL_SPALTEN}, a.bezeichnung FROM domain_portal.kundenerklaerungen e "
-                        "JOIN domain_portal.erklaerungsarten a ON a.id = e.art_id WHERE e.id = :id AND e.tenant_id = :t "
-                        "AND (CAST(:k AS text) IS NULL OR e.customer_id = :k)"),
+    z = db.execute(text(_SQL_ERKLAERUNG),
                    {"id": erklaerung_id, "t": tenant_id, "k": customer_id}).mappings().first()
     if not z:
         raise EntityNotFoundError("Kundenerklaerung", erklaerung_id)
@@ -372,10 +379,7 @@ def erklaerung(db: Session, tenant_id: str, erklaerung_id: str, *, customer_id: 
 
 def verlauf(db: Session, tenant_id: str, customer_id: str) -> list[dict[str, Any]]:
     """Alle Erklaerungen des Kunden, auch widerrufene - der Nachweis, wer wann was erklaert hat."""
-    zeilen = db.execute(text(f"SELECT {_ERKL_SPALTEN}, a.bezeichnung FROM domain_portal.kundenerklaerungen e "
-                             "JOIN domain_portal.erklaerungsarten a ON a.id = e.art_id WHERE e.tenant_id = :t "
-                             "AND e.customer_id = :k ORDER BY e.widerrufen_am NULLS FIRST, e.erklaert_am DESC, "
-                             "e.erfasst_am DESC"), {"t": tenant_id, "k": customer_id}).mappings().all()
+    zeilen = db.execute(text(_SQL_VERLAUF), {"t": tenant_id, "k": customer_id}).mappings().all()
     return [_erklaerung_zeile(z) for z in zeilen]
 
 
