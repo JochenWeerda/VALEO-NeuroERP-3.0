@@ -1,0 +1,27 @@
+slice_id: M4-CRM-POI-SICHT-20261227
+title: CRM Kartenvorschau visuell prüfen
+owner: Codex
+status: zur CI-Abnahme
+goal: Fehlbedienung und unerwünschtes Rendering erkennen
+file_ownership:
+  - docs/agent-ops/active-workboard.md
+  - packages/frontend-web/tests/poi-visual.cjs
+  - .github/workflows/e2e-smoke.yml
+  - docs/agent-ops/handshakes/codex-poi-sicht-20261227.md
+acceptance:
+  - Markup bleibt Text
+  - Keine externen Anfragen vor Zustimmung
+tests:
+  - node packages/frontend-web/tests/poi-visual.cjs
+risks:
+  - Isolierte Komponente ohne CRM-Navigation
+external_gates:
+  - Sichtprüfung beider PNGs
+ai_harness:
+  fachlicher_vertrag: Ebenenwechsel und Fehleranzeige
+  architektur_vertrag: Vite und Playwright
+  daten_vertrag: Synthetische Dateien
+  test_vertrag: Zwei Fensterbreiten
+  security_vertrag: Externe Anfragen sperren
+  betriebs_vertrag: Bestehender CRM-Smoke
+  dokumentations_vertrag: Handoff mit Restprüfung
