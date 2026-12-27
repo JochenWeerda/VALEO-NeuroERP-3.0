@@ -307,6 +307,13 @@ class WarehouseService:
                     self.db.commit()
                 return vorhanden
 
+        from app.services.bestandssperre import sperre_lager
+
+        # Lagersperre vor der Platzzeile, wie jeder andere Buchungsweg (LG-05).
+        lager = self.db.execute(text("SELECT warehouse_id FROM domain_inventory.warehouse_bins "
+                                     "WHERE id = :bid AND tenant_id = :tid"),
+                                {"bid": bin_id, "tid": self.tenant_id}).scalar()
+        sperre_lager(self.db, self.tenant_id, [lager])
         # Upsert bin_stock
         existing = self.db.execute(text("""
             SELECT id, quantity_kg FROM domain_inventory.bin_stock

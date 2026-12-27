@@ -136,6 +136,14 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
 
+## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
+
+- LG-05 P1 (gleichzeitiger Zugriff): Umlagerung sperrte nur ihren Beleg; Umlagerung und Abgang ueber den
+  Buchungsdienst lasen denselben Saldo und buchten das Lager negativ. Jetzt eine Sperre je Mandant und Lager vor
+  jedem Saldo-Lesen in allen acht Bestandsbuchungswegen (`app/services/bestandssperre.py`); die Umlagerung prueft
+  zusaetzlich den Eigenbestand des Artikels (ein Abgang ohne Charge senkte ihn an der Charge vorbei).
+  Wettlauftests `tests/test_bestandssperre_gleichzeitig.py`. Reservierungen je Lager gibt es nicht - als P2 notiert.
+
 ## M4-AKTION-ZUSAMMENFASSUNG-20261227 — zur CI-Abnahme, Claude (M4)
 
 - Erfolgsmeldung zeigt die Zusammenfassung des Servers: der Adapter `resource.v1` reicht `summary` (Klartext, hoechstens
