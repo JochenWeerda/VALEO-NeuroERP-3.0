@@ -353,3 +353,17 @@ def test_sandbox_tse_ist_testbetrieb_und_produktion_laesst_nur_live_zu(k, monkey
     with pytest.raises(RuntimeError, match="nur mit LIVE-TSE"):
         dienst.provider()
     assert dienst.readiness()["ready"] is False
+
+
+def test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt(echt, monkeypatch):
+    """27.12.2026: Das Kassenbuch sortierte nach ``erstellt_am`` (Serveruhr). Sprang die Uhr zurueck - die Docker-VM
+    stellt sie unter Last ruckartig nach -, stand die erste Einzahlung vor dem Anfangsbestand (test_pos_geldtransit
+    kippte so selten). Hier springt die Uhr fuer die zweite Bewegung eine Stunde zurueck."""
+    from app.services import pos_kassentag as modul
+
+    zurueck = modul._SQL_BEWEGUNG_NEU.replace("erstellt_von)", "erstellt_von, erstellt_am)").replace(
+        ":wer)", ":wer, now() - interval '1 hour')")
+    assert zurueck != modul._SQL_BEWEGUNG_NEU  # das Muster muss die echte Anweisung treffen
+    monkeypatch.setattr(modul, "_SQL_BEWEGUNG_NEU", zurueck)
+    stand = _bewegen(echt, "entnahme", 150)  # echt hat den Tag mit Anfangsbestand eroeffnet
+    assert [b["art"] for b in stand["tag"]["bewegungen"]] == ["anfangsbestand", "entnahme"]

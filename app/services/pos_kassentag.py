@@ -92,7 +92,7 @@ _SQL_JOURNAL = (
     "FROM domain_docflow.pos_fiscal_transactions f LEFT JOIN domain_docflow.document_headers h "
     "ON h.tenant_id = f.tenant_id AND h.id::text = f.transaction_id WHERE f.tenant_id = :t "
     "AND (CAST(:tag AS date) IS NULL OR f.business_date = :tag) ORDER BY f.started_at DESC LIMIT :grenze")
-_SQL_BEWEGUNGEN_DES_TAGS = _SQL_BEWEGUNGEN + "AND b.kassentag_id = CAST(:tag AS uuid) ORDER BY b.erstellt_am"
+_SQL_BEWEGUNGEN_DES_TAGS = _SQL_BEWEGUNGEN + "AND b.kassentag_id = CAST(:tag AS uuid) ORDER BY b.lfd"  # Erfassungsfolge statt Serveruhr
 _SQL_BEWEGUNG_ZUM_VORGANG = _SQL_BEWEGUNGEN + "AND b.vorgang = :vorgang"
 _SQL_BEWEGUNG_NACH_ID = _SQL_BEWEGUNGEN + "AND b.id = CAST(:id AS uuid)"
 
