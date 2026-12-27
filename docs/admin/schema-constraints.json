@@ -21831,25 +21831,6 @@
     ]
    ]
   },
-  "domain_shared.fibu_periodische_buchungen": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "fibu_periodische_buchungen_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "fibu_periodische_buchungen_pkey",
-     "CREATE UNIQUE INDEX fibu_periodische_buchungen_pkey ON domain_shared.fibu_periodische_buchungen USING btree (id)"
-    ],
-    [
-     "ix_fibu_periodb_tenant",
-     "CREATE INDEX ix_fibu_periodb_tenant ON domain_shared.fibu_periodische_buchungen USING btree (tenant_id)"
-    ]
-   ]
-  },
   "domain_shared.fibu_zahlungsmeldungen": {
    "regeln": [
     [
@@ -24543,6 +24524,21 @@
   },
   "domain_shared.periodische_buchungen": {
    "regeln": [
+    [
+     "check",
+     "ck_periodische_buchungen_betrag",
+     "CHECK ((betrag > (0)::numeric)) NOT VALID"
+    ],
+    [
+     "check",
+     "ck_periodische_buchungen_laufzeit",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_bis >= gueltig_ab))) NOT VALID"
+    ],
+    [
+     "check",
+     "ck_periodische_buchungen_turnus",
+     "CHECK ((turnus = ANY (ARRAY['monatlich'::text, 'quartalsweise'::text, 'halbjaehrlich'::text, 'jaehrlich'::text, 'einmalig'::text]))) NOT VALID"
+    ],
     [
      "primaerschluessel",
      "periodische_buchungen_pkey",

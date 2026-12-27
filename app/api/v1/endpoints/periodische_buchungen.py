@@ -14,13 +14,17 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from app.core.database import get_db
 from app.core.dependencies import get_tenant_id
+from app.core.business_time import business_today
+from app.core.exceptions import DomainError
+from app.core.fibu_audit import log_fibu_audit
 from app.core.uuid7 import uuid7
+from app.services import periodische_buchungen as wza
 
 from app.api.v1.schemas.base import BaseSchema, IDResponse
 
@@ -71,6 +75,28 @@ class PeriodischeBuchungOut(BaseModel):
     kostenstelle: Optional[str]
     aktiv: bool
     created_at: datetime
+    gebucht_bis: Optional[date] = None
+    anzahl_erzeugte_belege: int = 0
+    naechster_termin: Optional[date] = None
+
+
+class BuchenIn(BaseModel):
+    stichtag: Optional[date] = Field(None, description="Bis zu diesem Tag faellige Termine buchen; leer = heute.")
+
+
+class BuchenOut(BaseModel):
+    id: str
+    erzeugte_belege: int
+    termine: list[date]
+    journal_entry_ids: list[str]
+    entry_numbers: list[str]
+    gebucht_bis: Optional[date]
+    message: str
+
+
+def _aus(zeile) -> "PeriodischeBuchungOut":
+    daten = dict(zeile._mapping)
+    return PeriodischeBuchungOut(**daten, naechster_termin=wza.naechster_termin(daten))
 
 
 class FaelligBelegOut(BaseModel):
@@ -82,6 +108,7 @@ class FaelligBelegOut(BaseModel):
     vorgangsklasse: str
     turnus: str
     gueltig_ab: date
+    termine: list[date] = []
 
 
 # ── CRUD ──────────────────────────────────────────────────────────────────────
@@ -106,7 +133,7 @@ def list_periodische_buchungen(
         params["turnus"] = turnus
     sql += " ORDER BY bezeichnung"
     rows = db.execute(text(sql), params).fetchall()
-    return [PeriodischeBuchungOut(**dict(r._mapping)) for r in rows]
+    return [_aus(r) for r in rows]
 
 
 @router.get("/faellig", response_model=list[FaelligBelegOut], summary="Faellige buchungen abrufen", dependencies=[Depends(finance_read)])
@@ -115,18 +142,23 @@ def get_faellige_buchungen(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    """Gibt alle zum Stichtag fälligen, nicht gesperrten Buchungen zurück."""
-    check_date = stichtag or date.today()
+    """Gibt alle zum Stichtag fälligen, nicht gesperrten Buchungen mit ihren noch nicht gebuchten Terminen zurück."""
+    check_date = stichtag or business_today()
     rows = db.execute(text("""
         SELECT * FROM domain_shared.periodische_buchungen
         WHERE tenant_id = :tid
           AND aktiv = true
           AND gesperrt = false
           AND gueltig_ab <= :stichtag
-          AND (gueltig_bis IS NULL OR gueltig_bis >= :stichtag)
         ORDER BY bezeichnung
     """), {"tid": tenant_id, "stichtag": check_date}).fetchall()
-    return [FaelligBelegOut(**dict(r._mapping)) for r in rows]
+    faellig = []
+    for zeile in rows:
+        daten = dict(zeile._mapping)
+        offen = wza.termine(daten, check_date)
+        if offen:
+            faellig.append(FaelligBelegOut(**daten, termine=offen))
+    return faellig
 
 
 @router.post("", response_model=PeriodischeBuchungOut, status_code=201, summary="Periodische buchung anlegen", dependencies=[Depends(finance_write)])
@@ -152,7 +184,42 @@ def create_periodische_buchung(
     row = db.execute(text(
         "SELECT * FROM domain_shared.periodische_buchungen WHERE id = :id"
     ), {"id": new_id}).fetchone()
-    return PeriodischeBuchungOut(**dict(row._mapping))
+    return _aus(row)
+
+
+@router.post("/{buchung_id}/buchen", response_model=BuchenOut, summary="Faellige Termine als Buchungsentwuerfe anlegen",
+             dependencies=[Depends(finance_write)])
+def faellige_buchen(
+    buchung_id: str,
+    request: Request,
+    payload: Optional[BuchenIn] = None,
+    db=Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+):
+    """Je faelligem Termin bis zum Stichtag ein Buchungsentwurf (eigene Konten, Periodensperre, Belegbezug).
+
+    Bis 27.12.2026 buchte keiner der beiden Wege: Diese Maske schlug nur vor, ``/fibu/geschaeftsjahre/periodisch``
+    zaehlte beim "Ausfuehren" einen Zaehler hoch.
+    """
+    stichtag = (payload.stichtag if payload else None) or business_today()
+    try:
+        ergebnis = wza.faellige_buchen(db, tenant_id, buchung_id, stichtag)
+        for eintrag_id, nummer in zip(ergebnis.journal_entry_ids, ergebnis.entry_numbers):
+            log_fibu_audit(db, tenant_id, "create", "journal_entry", eintrag_id,
+                           {"source": "periodische_buchung", "periodische_buchung_id": buchung_id,
+                            "entry_number": nummer}, request=request, commit=False)
+    except DomainError as fehler:
+        db.rollback()
+        raise HTTPException(status_code=fehler.http_status, detail=str(fehler)) from fehler
+    db.commit()
+    anzahl = len(ergebnis.termine)
+    return BuchenOut(
+        id=buchung_id, erzeugte_belege=anzahl, termine=ergebnis.termine,
+        journal_entry_ids=ergebnis.journal_entry_ids, entry_numbers=ergebnis.entry_numbers,
+        gebucht_bis=ergebnis.gebucht_bis,
+        message=(f"{anzahl} Buchungsentwurf/-entwuerfe angelegt bis {ergebnis.gebucht_bis:%d.%m.%Y}."
+                 if anzahl else f"Keine faelligen Termine bis {stichtag:%d.%m.%Y}."),
+    )
 
 
 @router.patch("/{buchung_id}/sperren", summary="Buchung sperren",

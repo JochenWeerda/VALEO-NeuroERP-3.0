@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 774 Tabellen, 10126 Spalten.**
+**31 Schemas, 773 Tabellen, 10113 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 189 | 2324 |
+| `domain_shared` | `platform` | 188 | 2311 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -691,7 +691,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.feeding_feed_analysis_values` | `app/services/feeding_feed_analysis_service.py` | `app/services/feeding_feed_analysis_service.py` | — |
 | `domain_shared.fibu_geschaeftsjahre` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py`, `app/finance/geschaeftsjahr.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
 | `domain_shared.fibu_perioden` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
-| `domain_shared.fibu_periodische_buchungen` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
 | `domain_shared.fibu_zahlungsmeldungen` | `app/api/v1/endpoints/fibu_zahlungsmeldungen.py` | `app/api/v1/endpoints/fibu_zahlungsmeldungen.py` | `fibu/zahlungsmeldungen` |
 | `domain_shared.finance_followup_exports` | `app/api/v1/endpoints/finance_followup.py` | `app/api/v1/endpoints/finance_followup.py` | — |
 | `domain_shared.forderungsgruppen` | `app/api/v1/endpoints/forderungsgruppen.py` | `app/api/v1/endpoints/forderungsgruppen.py` | — |
@@ -759,7 +758,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.open_items` | `app/agents/workflows/skonto_optimizer.py`, `app/api/v1/endpoints/crm_kim.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/finance_followup.py`, `app/api/v1/endpoints/liquidity.py` | — | — |
 | `domain_shared.partiegruppen` | `app/api/v1/endpoints/partiestamm.py` | `app/api/v1/endpoints/partiestamm.py` | — |
 | `domain_shared.partiestamm` | `app/api/v1/endpoints/partiestamm.py` | `app/api/v1/endpoints/partiestamm.py` | — |
-| `domain_shared.periodische_buchungen` | `app/api/v1/endpoints/periodische_buchungen.py` | `app/api/v1/endpoints/periodische_buchungen.py` | — |
+| `domain_shared.periodische_buchungen` | `app/api/v1/endpoints/periodische_buchungen.py`, `app/services/calendar_projection_service.py`, `app/services/periodische_buchungen.py` | `app/api/v1/endpoints/periodische_buchungen.py`, `app/services/periodische_buchungen.py` | — |
 | `domain_shared.policy_rules` | `app/infrastructure/models/__init__.py` | — | — |
 | `domain_shared.portal_interessenten` | `app/services/portal_interessent_service.py` | `app/services/portal_interessent_service.py` | — |
 | `domain_shared.portal_preise` | `app/services/portal_preisspiegel_service.py` | `app/services/portal_preisspiegel_service.py` | — |
@@ -1605,7 +1604,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `feeding_feed_analysis_values` | `platform` | native | `id` | id, tenant_id, analysis_id, nutrient_code, original_value, original_unit_code, canonical_value, canonical_unit_code, basis, value_status, method, detection_limit, confidence, source_ref, revision, created_at, created_by |
 | `fibu_geschaeftsjahre` | `platform` | native | `id` | id, tenant_id, jahr_nr, bezeichnung, datum_beginn, datum_ende, kleinstes_datum, groesstes_datum, warndatum_von, warndatum_bis, anzahl_perioden_ware, anzahl_perioden_fibu, journal_nummernkreis, status, created_at |
 | `fibu_perioden` | `platform` | native | `id` | id, tenant_id, jahr_nr, periode_nr, bezeichnung, datum_von, datum_bis, typ, gesperrt, created_at |
-| `fibu_periodische_buchungen` | `platform` | native | `id` | id, tenant_id, bezeichnung, soll_konto, haben_konto, betrag_eur, buchungstext, intervall, naechste_buchung, buchung_bis, alle_belege_erzeugen, anzahl_erzeugte_belege, letzter_beleg_datum, aktiv, created_at |
 | `fibu_zahlungsmeldungen` | `platform` | native | `id` | id, tenant_id, meldungs_nr, kunden_nr, rechnungs_nr, zahlungsdatum, zahlungsbetrag_eur, skonto_betrag_eur, skonto_erlaubt, teilzahlung, aus_fibu, status, verarbeitet_am, created_at |
 | `finance_followup_exports` | `platform` | native | `id` | id, tenant_id, kind, run_id, record_count, dms_document_id, dms_view_url, params_json, created_at |
 | `forderungsgruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, konto_forderungen, konto_verbindlichkeiten, konto_sammel_1, konto_sammel_2, konto_sammel_3, aktiv, created_at |
@@ -1681,7 +1679,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `open_items` | `platform` | native | `id` | id, tenant_id, type, partner_id, partner_name, document_number, document_date, due_date, amount, paid_amount, currency, status, created_at, updated_at |
 | `partiegruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, aktiv, created_at |
 | `partiestamm` | `platform` | native | `id` | id, tenant_id, partie_nr, bezeichnung, artikel_nr, lager_nr, partie_typ, gruppe_id, erntejahr, herkunftsland, status, aktiv, created_at |
-| `periodische_buchungen` | `platform` | native | `id` | id, tenant_id, bezeichnung, vorgangsklasse, konto, gegenkonto, buchungstext, betrag, turnus, gueltig_ab, gueltig_bis, gesperrt, kostenstelle, aktiv, created_at |
+| `periodische_buchungen` | `platform` | native | `id` | id, tenant_id, bezeichnung, vorgangsklasse, konto, gegenkonto, buchungstext, betrag, turnus, gueltig_ab, gueltig_bis, gesperrt, kostenstelle, aktiv, created_at, gebucht_bis, anzahl_erzeugte_belege |
 | `policy_rules` | `platform` | native | `id` | id, tenant_id, when_kpi_id, when_severity, action, params, limits, window, approval, auto_execute, auto_suggest, created_at, updated_at |
 | `portal_interessenten` | `platform` | native | `interessent_id` | interessent_id, tenant_id, status, vorname, nachname, email, telefon, betrieb_name, betrieb_typ, flaeche_ha, hauptkulturen, tiere_anzahl, tierart, plz, ort, interesse_themen, anmerkung, zugewiesen_an, kunden_nr, qualifiziert_am, konvertiert_am, erstellt_am, aktualisiert_am |
 | `portal_preise` | `platform` | native | `preis_id` | preis_id, tenant_id, artikel_id, artikel_name, frucht_gruppe, variante, preis_eur_dt, basis_qualitaet, ernte_jahr, liefermonat, aufschlag_eur_dt, quelle, gueltig_ab, gueltig_bis, hinweis, gepflegt_von, abgeloest_am, erstellt_am, aktualisiert_am |

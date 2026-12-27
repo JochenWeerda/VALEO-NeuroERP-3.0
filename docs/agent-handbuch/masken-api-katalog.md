@@ -15894,7 +15894,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `fibu/periodische-buchungen` — Periodische Buchungen
 
-**Zweck:** Wiederkehrende Buchungen pruefen: Konten, Betrag, Turnus und Sperren.
+**Zweck:** Wiederkehrende Buchungen pruefen und faellige Termine als Buchungsentwuerfe anlegen.
 
 | | |
 |---|---|
@@ -15911,7 +15911,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche periodischen Buchungen sind gesperrt?
-- Wie hoch ist die monatliche Summe?
+- Welche Termine sind noch nicht gebucht?
 
 **Actions:**
 

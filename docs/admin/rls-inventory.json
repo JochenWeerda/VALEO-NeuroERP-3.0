@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 853,
+  "tables": 852,
   "by_class": {
-   "A": 793,
+   "A": 792,
    "B": 22,
    "C": 8,
    "D": 30
   },
-  "rls_enabled": 761,
+  "rls_enabled": 760,
   "tenant_types": {
-   "character varying": 334,
+   "character varying": 333,
    "character varying(100)": 9,
    "character varying(120)": 62,
    "character varying(128)": 1,
@@ -5268,14 +5268,6 @@
   },
   {
    "table": "domain_shared.fibu_perioden",
-   "class": "A",
-   "tenant_type": "character varying",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
-   "table": "domain_shared.fibu_periodische_buchungen",
    "class": "A",
    "tenant_type": "character varying",
    "rls": true,

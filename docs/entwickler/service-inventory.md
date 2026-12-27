@@ -308,6 +308,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `payment_run_freigabe` | Freigabe eines Zahlungslaufs: Mandant und Vier-Augen-Prinzip. |
 | `pdf_service` | PDF Service |
 | `pdf_template_service` | PDF Template Service |
+| `periodische_buchungen` | Periodische Buchungen [WZA] buchen: je faelligem Termin ein Buchungsentwurf (27.12.2026). |
 | `personal_organisation_service` | Organigramm und Arbeitszeitkonto — eine Wahrheit uber Baum und Saldo. |
 | `personal_service` | Service layer for HR/Personal domain queries (Mitarbeiter, Zeiterfassung, Abwesenheiten). |
 | `pii_detector` | PII Detector + Masker — NC-C1/C2 |
