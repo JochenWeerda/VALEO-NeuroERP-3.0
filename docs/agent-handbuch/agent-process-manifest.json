@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -9516,6 +9516,46 @@
       "readiness_url": "/api/v1/masks/compliance/pflanzenschutz-nachweis/readiness",
       "risk_summary": "low",
       "actions": [],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "compliance.gate.status",
+        "compliance.sanctions.check"
+      ]
+    },
+    {
+      "mask_id": "compliance/portal-unterlagen",
+      "title": "Unterlagen im Kundenportal",
+      "domain": "compliance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/compliance__portal-unterlagen/:entityId",
+      "agent_contract_url": "/api/v1/masks/compliance/portal-unterlagen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/compliance/portal-unterlagen/screen-definition",
+      "readiness_url": "/api/v1/masks/compliance/portal-unterlagen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        },
+        {
+          "key": "portal_unterlage_ablegen",
+          "label": "Unterlage einstellen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "compliance.write",
+          "commandEndpoint": "/api/v1/portal-unterlagen",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "compliance.gate.status",

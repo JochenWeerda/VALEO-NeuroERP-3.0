@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (852 Masken).
+> Generiert aus `app/core/screen_definitions.py` (853 Masken).
 
 ## Übersicht
 
@@ -326,6 +326,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `compliance/pcn-liste` | PCN-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/pcn-liste/agent-contract` |
 | `compliance/pcn-ufi` | PCN / UFI-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/pcn-ufi/agent-contract` |
 | `compliance/pflanzenschutz-nachweis` | Pflanzenschutz nachweis | compliance | niedrig | — | `GET /api/v1/masks/compliance/pflanzenschutz-nachweis/agent-contract` |
+| `compliance/portal-unterlagen` | Unterlagen im Kundenportal | compliance | niedrig | — | `GET /api/v1/masks/compliance/portal-unterlagen/agent-contract` |
 | `compliance/qs-audits` | Qs audits | compliance | niedrig | — | `GET /api/v1/masks/compliance/qs-audits/agent-contract` |
 | `compliance/qs-checkliste-liste` | QS-Checkliste | compliance | niedrig | — | `GET /api/v1/masks/compliance/qs-checkliste-liste/agent-contract` |
 | `compliance/saatgut-nachbau-liste` | Saatgut-Nachbau | compliance | niedrig | — | `GET /api/v1/masks/compliance/saatgut-nachbau-liste/agent-contract` |
@@ -9369,6 +9370,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige offene Pflanzenschutz nachweis.
 - Was ist in Pflanzenschutz nachweis faellig?
+
+---
+
+### `compliance/portal-unterlagen` — Unterlagen im Kundenportal
+
+**Zweck:** Zertifikate und Merkblätter für alle Kunden ins Portal stellen und ablaufende Zertifikate sehen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/compliance/portal-unterlagen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/compliance/portal-unterlagen/agent-contract` |
+| Readiness | `GET /api/v1/masks/compliance/portal-unterlagen/readiness` |
+| Rollout-Route | `/mask-rollout/compliance__portal-unterlagen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/portal-unterlagen`
+
+**MCP-Tools (Domäne):**
+
+- `compliance.gate.status` — scope `compliance:read`, Risiko niedrig
+- `compliance.sanctions.check` — scope `compliance:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Zertifikate laufen bald ab?
+- Stelle das neue QS-Zertifikat ins Portal.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `portal_unterlage_ablegen` | Unterlage einstellen | safe | nein | `/api/v1/portal-unterlagen` |
 
 ---
 
@@ -25308,7 +25344,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `portal/dokumente` — Dokumente
 
-**Zweck:** Unterlagen finden, die dem eigenen Kundenkonto zugeordnet sind.
+**Zweck:** Merkblätter, Rundschreiben und die für das eigene Konto freigegebenen Unterlagen herunterladen.
 
 | | |
 |---|---|
@@ -25325,6 +25361,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Dokumente sind neu?
+- Gibt es die Qualitätsstandards zur Ernte?
 
 **Actions:**
 
@@ -25622,7 +25659,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `portal/zertifikate` — Zertifikate
 
-**Zweck:** Zertifikate des zugeordneten Kundenkontos finden und auswerten.
+**Zweck:** Zertifikate des Landhandels einsehen und herunterladen, etwa als Nachweis für die eigene Zertifizierung.
 
 | | |
 |---|---|
@@ -25638,8 +25675,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige meine Zertifikate.
-- Filtere die Zertifikate.
+- Ist das REDcert-Zertifikat noch gültig?
+- Lade das QS-Zertifikat herunter.
 
 **Actions:**
 
