@@ -99,6 +99,7 @@ domains:
     service_prefixes:
       - finance_
       - finanz
+      - periodische_
       - accounting_
       - closing_
       - ap_invoice

@@ -6015,6 +6015,20 @@
             "priority": "secondary"
           },
           {
+            "key": "naechster_termin",
+            "label": "Nächster Termin",
+            "renderKind": "date",
+            "sortable": true,
+            "priority": "primary"
+          },
+          {
+            "key": "gebucht_bis",
+            "label": "Gebucht bis",
+            "renderKind": "date",
+            "sortable": true,
+            "priority": "secondary"
+          },
+          {
             "key": "gueltig_ab",
             "label": "Gültig ab",
             "renderKind": "date",
@@ -6050,15 +6064,41 @@
             "priority": "secondary"
           }
         ],
-        "rowActions": []
+        "rowActions": [
+          {
+            "key": "faellige_buchen",
+            "label": "Fällige buchen",
+            "dangerLevel": "moderate",
+            "permission": "fibu.write",
+            "visibleWhen": {
+              "field": "gesperrt",
+              "values": [
+                false
+              ]
+            },
+            "commandEndpoint": "/api/v1/fibu/periodische-buchungen/{entity_id}/buchen",
+            "method": "POST",
+            "requiresConfirmation": true,
+            "forbiddenForAgents": true,
+            "description": "Legt je faelligem Termin bis zum Stichtag einen Buchungsentwurf an; die Buchhaltung bucht.",
+            "inputFields": [
+              {
+                "key": "stichtag",
+                "label": "Stichtag",
+                "type": "date",
+                "helpText": "Leer lassen: alle Termine bis heute."
+              }
+            ]
+          }
+        ]
       }
     ],
-    "noWorkflowReason": "Stammdaten- bzw. Auswertungsliste ohne eigenen Ablauf; Aenderungen in der jeweiligen Fachmaske.",
+    "noWorkflowReason": "Stammliste; \"Fällige buchen\" legt Entwuerfe an, gebucht wird in der Buchungserfassung.",
     "agentContract": {
-      "businessPurpose": "Wiederkehrende Buchungen pruefen: Konten, Betrag, Turnus und Sperren.",
+      "businessPurpose": "Wiederkehrende Buchungen pruefen und faellige Termine als Buchungsentwuerfe anlegen.",
       "examplePrompts": [
         "Welche periodischen Buchungen sind gesperrt?",
-        "Wie hoch ist die monatliche Summe?"
+        "Welche Termine sind noch nicht gebucht?"
       ],
       "sensitiveFields": [],
       "testSelectors": {

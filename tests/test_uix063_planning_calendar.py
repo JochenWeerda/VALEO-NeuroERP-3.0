@@ -50,10 +50,10 @@ class _CalendarDb:
     def execute(self, statement: Any, params: dict[str, Any] | None = None) -> _Result:
         sql = str(statement)
         params = params or {}
-        if "FROM domain_erp.periodische_buchungen" in sql:
+        if "FROM domain_shared.periodische_buchungen" in sql:
             return _Result([{
-                "id": "pb-1", "buchung_nr": "PB-1", "bezeichnung": "Abo-Rechnung",
-                "naechste_ausfuehrung": NOW + timedelta(days=3), "betrag": 120, "rhythmus": "monthly",
+                "id": "pb-1", "bezeichnung": "Abo-Rechnung", "betrag": 120, "turnus": "monatlich",
+                "gueltig_ab": (NOW + timedelta(days=3)).date(), "gueltig_bis": None, "gebucht_bis": None,
             }])
         if "FROM domain_erp.open_items" in sql:
             return _Result([{

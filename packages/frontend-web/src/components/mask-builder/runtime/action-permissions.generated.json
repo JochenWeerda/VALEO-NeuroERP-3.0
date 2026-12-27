@@ -2404,6 +2404,15 @@
         ]
       ]
     },
+    "fibu/periodische-buchungen": {
+      "fibu.write": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "fibu/stammdaten": {
       "fibu.zahlungsformular.create": [
         [

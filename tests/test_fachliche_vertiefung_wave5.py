@@ -109,44 +109,33 @@ class TestGeschaeftsjahre:
 # ── Periodische Buchungen ─────────────────────────────────────────────────────
 
 class TestPeriodischeBuchungen:
-    def test_intervall_validierung(self):
-        from app.api.v1.endpoints.fibu_geschaeftsjahre import PeriodischeBuchungCreate
-        pb = PeriodischeBuchungCreate(
-            bezeichnung="Miete",
-            soll_konto="6900",
-            haben_konto="3500",
-            betrag_eur=Decimal("1500.00"),
-            intervall="monatlich",
-        )
-        assert pb.intervall == "monatlich"
+    """Termine des fuehrenden Wegs ``/fibu/periodische-buchungen`` (der Zweitweg ``/fibu/geschaeftsjahre/periodisch``
+    entfiel am 27.12.2026)."""
 
-    def test_ungueltiges_intervall(self):
-        from app.api.v1.endpoints.fibu_geschaeftsjahre import PeriodischeBuchungCreate
-        with pytest.raises((ValueError, Exception)):
-            PeriodischeBuchungCreate(
-                bezeichnung="Test",
-                soll_konto="6900",
-                haben_konto="3500",
-                betrag_eur=Decimal("100.00"),
-                intervall="wöchentlich",
-            )
+    @staticmethod
+    def _zeile(**mehr):
+        return {"turnus": "monatlich", "gueltig_ab": date(2024, 1, 31), "gueltig_bis": None, "gebucht_bis": None,
+                **mehr}
 
-    def test_naechstes_buchungsdatum_monatlich(self):
-        aktuell = date(2024, 1, 15)
-        monat = aktuell.month + 1
-        jahr = aktuell.year + (monat - 1) // 12
-        monat = ((monat - 1) % 12) + 1
-        naechstes = aktuell.replace(year=jahr, month=monat)
-        assert naechstes == date(2024, 2, 15)
+    def test_ankertag_bleibt_am_monatsende(self):
+        from app.services.periodische_buchungen import termine
+        assert termine(self._zeile(), date(2024, 4, 30)) == [
+            date(2024, 1, 31), date(2024, 2, 29), date(2024, 3, 31), date(2024, 4, 30)]
 
-    def test_naechstes_buchungsdatum_jaehrlich(self):
-        aktuell = date(2024, 3, 1)
-        naechstes = aktuell.replace(year=aktuell.year + 1)
-        assert naechstes == date(2025, 3, 1)
+    def test_gebucht_bis_und_laufzeit(self):
+        from app.services.periodische_buchungen import naechster_termin, termine
+        zeile = self._zeile(turnus="quartalsweise", gueltig_ab=date(2024, 1, 15), gueltig_bis=date(2024, 12, 31),
+                            gebucht_bis=date(2024, 4, 15))
+        assert termine(zeile, date(2026, 1, 1)) == [date(2024, 7, 15), date(2024, 10, 15)]
+        assert naechster_termin(zeile) == date(2024, 7, 15)
+        assert naechster_termin({**zeile, "gebucht_bis": date(2024, 10, 15)}) is None
 
-    def test_abgrenzungsdatum(self):
-        heute = date(2024, 6, 1)
-        abgrenzung = date(2024, 12, 31)
-        naechste = date(2024, 5, 1)
-        soll_buchen = naechste <= min(heute, abgrenzung)
-        assert soll_buchen is True
+    def test_einmalig_und_jaehrlich(self):
+        from app.services.periodische_buchungen import naechster_termin, termine
+        einmal = self._zeile(turnus="einmalig", gueltig_ab=date(2024, 3, 1))
+        assert termine(einmal, date(2024, 2, 1)) == []
+        assert termine(einmal, date(2024, 3, 1)) == [date(2024, 3, 1)]
+        assert naechster_termin({**einmal, "gebucht_bis": date(2024, 3, 1)}) is None
+        jahr = self._zeile(turnus="jaehrlich", gueltig_ab=date(2024, 2, 29))
+        assert termine(jahr, date(2026, 3, 1)) == [date(2024, 2, 29), date(2025, 2, 28), date(2026, 2, 28)]
+

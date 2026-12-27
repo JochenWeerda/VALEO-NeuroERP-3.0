@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1180,
+    "actions": 1181,
     "screens_with_actions": 521,
     "domains": 52
   },
@@ -14947,6 +14947,32 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:fibu/periodische-buchungen:faellige_buchen",
+      "label": "Fällige buchen",
+      "description": "Legt je faelligem Termin bis zum Stichtag einen Buchungsentwurf an; die Buchhaltung bucht.",
+      "category": "mask-action",
+      "domain": "fibu",
+      "mask": "fibu/periodische-buchungen",
+      "intent_phrases": [
+        "Fällige buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "fibu/periodische-buchungen",
+        "actionKey": "faellige_buchen",
+        "commandEndpoint": "/api/v1/fibu/periodische-buchungen/{entity_id}/buchen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fibu.write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
