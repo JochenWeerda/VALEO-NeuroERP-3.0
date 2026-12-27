@@ -11,12 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M3-M7-ABNAHME-BEFUNDE-20261226 — zur CI-Abnahme, Codex (M3–M7)
+## M4-KASSENBUCH-ERFASSUNGSFOLGE-20261227 — zur CI-Abnahme, Claude (M4)
 
-Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scripts/simulate_external_assessors.py`, zugehöriger DB-freier Regressionstest, eigener Slice und Handoff. Abnahme: fehlende Nachweise und fehlgeschlagene Inhaltsprüfungen stehen im Markdown-Bericht beim jeweiligen Prüffall. Externe Freigaben bleiben separat sichtbar.
-
-27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #532 in der CI.
-
+- Ursache des seltenen Rots in `test_pos_geldtransit` gefunden (27.12., 1 von 10 Dateilaeufen reproduziert): das
+  Kassenbuch sortierte Bewegungen nach `erstellt_am` (Serveruhr); springt die Uhr der Docker-VM zurueck, steht die
+  Einzahlung vor dem Anfangsbestand. Jetzt Identitaetsspalte `lfd` (Erfassungsfolge) in
+  `domain_pos.pos_kassenbewegungen`, Kassenbuch und Geldtransit sortieren danach. Test mit simuliertem Uhrsprung
+  (`test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt`), ohne Korrektur rot.
 ## M4-VK05-LAUFVORPRUEFUNG-20261226 — zur CI-Abnahme, Codex (M4)
 
 Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.
@@ -31,6 +32,12 @@ Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, 
 
 Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
 
+## M5-RESTORE-EVIDENZ-ZEIT-20261226 — zur CI-Abnahme, Codex (M5)
+
+Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser Workboard-Eintrag, Slice und Handoff. Abnahme: Zukunftsdaten, fehlende Zeitzone und fehlerhafte Protokolle werden als ungültige Evidenz gemeldet. Die reale Restore-Probe bleibt ein Betreibertor.
+
+27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #537 in der CI.
+
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
@@ -44,6 +51,18 @@ Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 i
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M3-M7-ABNAHME-BEFUNDE-20261226 — zur CI-Abnahme, Codex (M3–M7)
+
+Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scripts/simulate_external_assessors.py`, zugehöriger DB-freier Regressionstest, eigener Slice und Handoff. Abnahme: fehlende Nachweise und fehlgeschlagene Inhaltsprüfungen stehen im Markdown-Bericht beim jeweiligen Prüffall. Externe Freigaben bleiben separat sichtbar.
+
+27.12.2026: Zehn Prüfungen auf b853b30fd grün. #537 und #539 in main integriert. Nach dem Workboard-Abgleich CI für #532 erneut prüfen. Reale Wiederherstellungsprobe bleibt offen.
+
+## M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226 — zur CI-Abnahme, Codex (M4)
+
+Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, eigener Slice und Handoff. Abnahme: Bei ungültiger Prozessevidenz bleiben vorhandene Abnahmeblätter und Übersicht erhalten.
+
+27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
+
 ## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
