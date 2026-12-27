@@ -54,4 +54,4 @@ def test_merge_rejects_identical():
     with pytest.raises(MergeError):
         svc.preview("K1", "K1")
     with pytest.raises(MergeError):
-        svc.merge("K1", "K1")
+        svc.merge("K1", "K1", "qs@test")
