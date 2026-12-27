@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M7-HANDBUCH-ABGLEICH-20261227 — reserviert, Codex (M7)
+## M7-HANDBUCH-ABGLEICH-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Handbuch Verkauf und Einkauf für zwei Abgleichlisten, eigener Generatorbaustein und Tests. Keine Änderung der Flow-Spine-Texte.
 

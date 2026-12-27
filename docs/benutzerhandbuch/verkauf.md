@@ -387,27 +387,17 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Route:** `/sales/auftrag-lieferschein-abgleich` · **Modul:** `@/pages/sales/auftrag-lieferschein-abgleich`
 
-**Ziel:** Auftrag Lieferschein Abgleich in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Auftrag Lieferschein Abgleich — Bedienoberfläche](img/sales__auftrag-lieferschein-abgleich.webp)
-
+**Ziel:** Den Status eines Eintrags nachschlagen. Die Liste zeigt keine Gegenüberstellung von Auftrags- und Liefermengen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Auftrag Lieferschein Abgleich** öffnen (`/sales/auftrag-lieferschein-abgleich`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie **Auftrag Lieferschein Abgleich**. Filtern Sie nach **Id** oder **Name** und prüfen Sie **Status** und **Updated At**.
+2. Öffnen Sie den zugehörigen Auftrag und die Lieferscheine separat. Vergleichen Sie Belegbezug, Artikel und Einheit. Berücksichtigen Sie alle gültigen Teillieferungen und Stornos.
+3. Unverbindliches Rechenbeispiel mit synthetischen Daten: Von 5 t Mischfutter wurden 3 t und 1,5 t geliefert. Ohne weitere Bewegungen bleiben 0,5 t offen.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie haben die Restmenge anhand der Belege ermittelt. Die Liste selbst ändert den Auftrag nicht.
 
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei Abweichungen:** Prüfen Sie zuerst, ob eine Lieferung in Kilogramm erfasst wurde. 500 kg entsprechen 0,5 t. Lässt sich ein Beleg nicht eindeutig zuordnen, klären Sie die Zuordnung vor einer Nachlieferung.
 
 ### Auftragskette
 
