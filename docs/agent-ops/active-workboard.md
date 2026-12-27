@@ -333,6 +333,10 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
 
+## M6-SPIEGEL-BELEG-EVIDENZ-20261227 — reserviert, Codex (M6)
+
+**Dateibesitz:** Eingabevalidierung und Eindeutigkeit in `app/services/spiegel_beleg_abgleich.py`, Regressionen in `tests/test_spiegel_beleg_abgleich.py`, eigener Slice und Handoff. Keine Änderung der Adapterstrecke, Buchungen oder Migrationen. **Abnahme:** Ungültige Daten und nicht endliche Beträge ergeben Fehler; doppelte Quellreferenzen werden nicht in die Summen eingerechnet. **Stand:** 27.12.2026, Claim.
+
 ### M6-SPIEGEL-NULLBETRAG — zur Abnahme, Codex
 
 Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische Null bleibt ein Vergleichswert. Fehlende Beträge bleiben leer.
