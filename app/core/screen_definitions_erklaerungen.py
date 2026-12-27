@@ -54,7 +54,7 @@ def _eingang_aktionen() -> list[dict[str, Any]]:
         {"key": "scan", "label": "Scan (beim Eingang Scan)", "type": "file",
          "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
     ]
-    return [{"key": f"erklaerung_eingang_{schluessel}", "label": "Eingang erfassen", "dangerLevel": "low",
+    return [{"key": f"erklaerung_eingang_{schluessel}", "label": "Eingang erfassen", "dangerLevel": "moderate",
              "permission": "crm.customer.update", "visibleWhen": {"field": "vordruck", "values": vordrucke},
              "commandEndpoint": "/api/v1/crm/kundenerklaerungen/{entity_id}/actions/eingang-erfassen",
              "method": "POST", "requiresConfirmation": False, "inputFields": gemeinsam + felder}
@@ -132,7 +132,7 @@ def build_compliance_erklaerungsarten() -> dict[str, Any]:
                  text("wortlaut", "Wortlaut", "tertiary")],
         actions=[_EXPORT, {
             "key": "erklaerungsart_anlegen", "label": "Erklärungsart anlegen", "kind": "primary",
-            "dangerLevel": "low", "permission": "compliance.write", "zone": "header",
+            "dangerLevel": "moderate", "permission": "compliance.write", "zone": "header",
             "commandEndpoint": "/api/v1/kundenerklaerungen/arten", "method": "POST", "requiresConfirmation": True,
             "localEffect": "refresh",
             "inputFields": [
@@ -187,7 +187,7 @@ def build_portal_erklaerungen() -> dict[str, Any]:
         {"key": "bestaetigt", "label": "Ich habe den Wortlaut (Vordruck) gelesen und gebe diese Erklärung ab",
          "type": "boolean", "required": True},
     ]
-    abgeben = [{"key": f"erklaerung_abgeben_{schluessel}", "label": "Elektronisch abgeben", "dangerLevel": "low",
+    abgeben = [{"key": f"erklaerung_abgeben_{schluessel}", "label": "Elektronisch abgeben", "dangerLevel": "moderate",
                 "permission": "portal.write", "visibleWhen": {"field": "vordruck", "values": vordrucke},
                 "commandEndpoint": "/api/v1/portal/erklaerungen/{entity_id}/abgeben", "method": "POST",
                 "requiresConfirmation": True, "localEffect": "refresh", "inputFields": felder + abgeben_gemeinsam}

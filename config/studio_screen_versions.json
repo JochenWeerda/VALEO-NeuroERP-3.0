@@ -3104,7 +3104,7 @@
       "version": "1.0.0"
     },
     "compliance/erklaerungsarten": {
-      "definition_hash": "a7f1d1de01e837c8485bb18c654c48a810b63cd5d33cf963fce028040deb756a",
+      "definition_hash": "995085ea807a54729263089cbdd5fb7bd244069f2a1bf9eccd74a9991310a016",
       "gates_passed": [
         "A",
         "B",
@@ -3269,7 +3269,7 @@
       "version": "1.0.0"
     },
     "compliance/portal-unterlagen": {
-      "definition_hash": "7c68cbac6f00c529c775e13309f918121bc8f539f73abeed7172760ef723dd9a",
+      "definition_hash": "f466cb86a847473f07add59006e65d2ea3d311f671f701801dfe78af882b29e2",
       "gates_passed": [
         "A",
         "B",
@@ -3874,14 +3874,14 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "f2a150c26934019d6244d69662ef44f75ef5c89abf7dce93636a50626fe4469a",
+      "definition_hash": "5ab2831e5b2542b0785b4c49a6167e4a6fb542c497f4cbbf8ee5268d9329072c",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": false,
+      "studio_draft_clean": true,
       "version": "1.0.0"
     },
     "crm/dokumente-kunden": {
@@ -4061,14 +4061,14 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "e7f65edc4bc3f4ed8a39d33889e56703e19b5ee6b7f59be9fc84ef2f64db6cf8",
+      "definition_hash": "9292ec48083490bbb355457ac40cf55276b1132a1590861f66024566987c6975",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": false,
+      "studio_draft_clean": true,
       "version": "1.0.0"
     },
     "crm/kunden-liste": {
@@ -7368,14 +7368,14 @@
       "version": "1.0.0"
     },
     "portal/erklaerungen": {
-      "definition_hash": "60e04157f1056d3532fe822a9ee8a1d059a0084c6c5315957d0957ca1316d746",
+      "definition_hash": "e0aa4341494e32ba130279a157b654ceab701aaa7a4e558f2e2065e183fc84ea",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": false,
+      "studio_draft_clean": true,
       "version": "1.0.0"
     },
     "portal/feldbuch": {

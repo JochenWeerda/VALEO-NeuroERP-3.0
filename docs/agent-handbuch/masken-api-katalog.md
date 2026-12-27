@@ -313,7 +313,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `compliance/duenge-bilanz` | Duenge bilanz | compliance | niedrig | — | `GET /api/v1/masks/compliance/duenge-bilanz/agent-contract` |
 | `compliance/enni-meldungen-liste` | ENNI-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/enni-meldungen-liste/agent-contract` |
 | `compliance/erklaerungen-offen` | Fehlende Kundenerklärungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/erklaerungen-offen/agent-contract` |
-| `compliance/erklaerungsarten` | Erklärungsarten | compliance | niedrig | — | `GET /api/v1/masks/compliance/erklaerungsarten/agent-contract` |
+| `compliance/erklaerungsarten` | Erklärungsarten | compliance | mittel | — | `GET /api/v1/masks/compliance/erklaerungsarten/agent-contract` |
 | `compliance/eudr-compliance-liste` | EUDR Compliance | compliance | niedrig | — | `GET /api/v1/masks/compliance/eudr-compliance-liste/agent-contract` |
 | `compliance/eudr-meldungen` | Eudr meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/eudr-meldungen/agent-contract` |
 | `compliance/export-pruefprotokoll` | Export-Pruefprotokoll | compliance | niedrig | — | `GET /api/v1/masks/compliance/export-pruefprotokoll/agent-contract` |
@@ -328,7 +328,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `compliance/pcn-liste` | PCN-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/pcn-liste/agent-contract` |
 | `compliance/pcn-ufi` | PCN / UFI-Meldungen | compliance | niedrig | — | `GET /api/v1/masks/compliance/pcn-ufi/agent-contract` |
 | `compliance/pflanzenschutz-nachweis` | Pflanzenschutz nachweis | compliance | niedrig | — | `GET /api/v1/masks/compliance/pflanzenschutz-nachweis/agent-contract` |
-| `compliance/portal-unterlagen` | Unterlagen im Kundenportal | compliance | niedrig | — | `GET /api/v1/masks/compliance/portal-unterlagen/agent-contract` |
+| `compliance/portal-unterlagen` | Unterlagen im Kundenportal | compliance | mittel | — | `GET /api/v1/masks/compliance/portal-unterlagen/agent-contract` |
 | `compliance/qs-audits` | Qs audits | compliance | niedrig | — | `GET /api/v1/masks/compliance/qs-audits/agent-contract` |
 | `compliance/qs-checkliste-liste` | QS-Checkliste | compliance | niedrig | — | `GET /api/v1/masks/compliance/qs-checkliste-liste/agent-contract` |
 | `compliance/saatgut-nachbau-liste` | Saatgut-Nachbau | compliance | niedrig | — | `GET /api/v1/masks/compliance/saatgut-nachbau-liste/agent-contract` |
@@ -9006,7 +9006,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
-| `erklaerungsart_anlegen` | Erklärungsart anlegen | safe | nein | `/api/v1/kundenerklaerungen/arten` |
+| `erklaerungsart_anlegen` | Erklärungsart anlegen | moderate | nein | `/api/v1/kundenerklaerungen/arten` |
 
 ---
 
@@ -9475,7 +9475,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
-| `portal_unterlage_ablegen` | Unterlage einstellen | safe | nein | `/api/v1/portal-unterlagen` |
+| `portal_unterlage_ablegen` | Unterlage einstellen | moderate | nein | `/api/v1/portal-unterlagen` |
 
 ---
 

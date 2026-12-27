@@ -165,7 +165,7 @@ def build_compliance_portal_unterlagen() -> dict[str, Any]:
                  datum("angelegt_am", "Eingestellt", "tertiary"), text("angelegt_von", "Von", "tertiary")],
         actions=[_EXPORT, {
             "key": "portal_unterlage_ablegen", "label": "Unterlage einstellen", "kind": "primary",
-            "dangerLevel": "low", "permission": "compliance.write", "zone": "header",
+            "dangerLevel": "moderate", "permission": "compliance.write", "zone": "header",
             "commandEndpoint": "/api/v1/portal-unterlagen", "method": "POST", "requiresConfirmation": True,
             "localEffect": "refresh",
             "inputFields": [

@@ -7756,7 +7756,7 @@
         "method": "POST",
         "permission": "compliance.write",
         "requiresConfirmation": true,
-        "dangerLevel": "safe"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -8014,7 +8014,7 @@
         "method": "POST",
         "permission": "compliance.write",
         "requiresConfirmation": true,
-        "dangerLevel": "safe"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -9097,7 +9097,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -9122,7 +9122,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -9147,7 +9147,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -9451,7 +9451,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -9476,7 +9476,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": true,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10334,7 +10334,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10359,7 +10359,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10384,7 +10384,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10688,7 +10688,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10713,7 +10713,7 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "requiresConfirmation": true,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -23317,7 +23317,7 @@
         "method": "POST",
         "permission": "portal.write",
         "requiresConfirmation": true,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -23342,7 +23342,7 @@
         "method": "POST",
         "permission": "portal.write",
         "requiresConfirmation": true,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -23367,7 +23367,7 @@
         "method": "POST",
         "permission": "portal.write",
         "requiresConfirmation": true,
-        "dangerLevel": "low"
+        "dangerLevel": "moderate"
       }
     },
     {

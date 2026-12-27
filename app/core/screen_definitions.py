@@ -707,11 +707,11 @@ def _unterlagen_register(definition: dict[str, Any]) -> None:
                                       "contentField": "pdf", "filenameField": "dateiname",
                                       "mediaType": "application/pdf", "contentEncoding": "base64"}},
                         # Der Kunde sieht die Unterlage danach im Kundenportal unter "Dokumente" (27.12.2026).
-                        {"key": "unterlage_portal_zeigen", "label": "Im Portal zeigen", "dangerLevel": "low",
+                        {"key": "unterlage_portal_zeigen", "label": "Im Portal zeigen", "dangerLevel": "moderate",
                          "permission": "crm.customer.update",
                          "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-zeigen",
                          "method": "POST", "requiresConfirmation": True},
-                        {"key": "unterlage_portal_verbergen", "label": "Im Portal verbergen", "dangerLevel": "low",
+                        {"key": "unterlage_portal_verbergen", "label": "Im Portal verbergen", "dangerLevel": "moderate",
                          "permission": "crm.customer.update",
                          "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/portal-verbergen",
                          "method": "POST", "requiresConfirmation": False},
