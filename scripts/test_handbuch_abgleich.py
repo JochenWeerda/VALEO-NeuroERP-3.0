@@ -8,6 +8,31 @@ class AbgleichTest(unittest.TestCase):
         import re
         from handbuch_beleglinks import BELEGLINKS
 
+        expected_by_module = {
+            "anfrage-native": "Einkaufsanfrage",
+            "anfrage-erfassung": "Einkaufsanfrage",
+            "angebot-native": "Lieferantenangebot",
+            "angebot-stamm": "Lieferantenangebot",
+            "anlieferavis-native": "Anlieferavis",
+            "auftragsbestaetigung-native": "Auftragsbestätigung",
+            "auftragsbestaetigung": "Auftragsbestätigung",
+            "bestellung-native": "Einkaufsbestellung",
+            "bestellung-stamm": "Einkaufsbestellung",
+            "frachtauftraege-eingang": "Frachtauftrag",
+            "gutschriften-belastungen": "Gutschrift",
+            "lieferanten-stamm": "Lieferantenstamm",
+            "rechnung-eingang-erfassung": "Eingangsrechnung",
+            "rechnungseingang": "Eingangsrechnung",
+            "retouren": "Retoure",
+            "rfq-bids": "Angebote zu einer Anfrage",
+            "wareneingang": "Wareneingang",
+            "angebot-erstellen": "Verkaufsangebot",
+            "lieferschein-native": "Lieferschein",
+            "invoice-editor": "Ausgangsrechnung",
+            "kunden-stamm": "Kundenstamm",
+            "kunden-stamm-enhanced": "Kundenstamm",
+            "lieferschein-erfassung": "Lieferschein"
+        }
         found = set()
         for chapter in ("verkauf", "einkauf"):
             book = (HANDBUCH / (chapter + ".md")).read_text(encoding="utf-8")
@@ -16,6 +41,7 @@ class AbgleichTest(unittest.TestCase):
                 if path not in BELEGLINKS:
                     continue
                 found.add(path)
+                self.assertTrue(title.startswith(expected_by_module[module.rsplit("/", 1)[-1]]), path)
                 self.assertEqual(title, BELEGLINKS[path][0])
                 section = render_mask_section(RouteEntry(path, module, "", title))
                 self.assertIn("Synthetisches Beispiel", section)
