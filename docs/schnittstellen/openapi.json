@@ -119907,17 +119907,6 @@
       },
       "MergeIn": {
         "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "duplicateNr": {
             "title": "Duplicatenr",
             "type": "string"
