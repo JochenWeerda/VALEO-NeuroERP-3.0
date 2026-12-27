@@ -11,6 +11,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CR11-DUBLETTEN-MANDANT-20261227 — zur CI-Abnahme, Claude (M4)
+
+- CR-11: Dublettenpruefung (`GET /crm/duplicates`) las `public.kunden` ohne Mandantenbedingung und zeigte fremde
+  Kunden als Kandidaten - jetzt `KUNDE_GEHOERT_MANDANT`. Merge-Bediener aus dem geprueften Token statt aus dem Body.
+  Merge lief auf frischer Installation nie (Altmodell `kunden_email_verteiler` fehlt): fehlende Tabellen
+  uebersprungen, `_count` schluckt nichts mehr; `kunden_freitext` (1:1) nicht mehr umgehaengt; Satelliten mit
+  tenant_id zusaetzlich mandantenbegrenzt. HTTP-Kette gegen PostgreSQL belegt; offen nur Browserabnahme (P2).
+
 ## M4-KASSENBUCH-ERFASSUNGSFOLGE-20261227 — zur CI-Abnahme, Claude (M4)
 
 - Ursache des seltenen Rots in `test_pos_geldtransit` gefunden (27.12., 1 von 10 Dateilaeufen reproduziert): das
@@ -51,6 +59,12 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M3-M7-ABNAHME-BEFUNDE-20261226 — zur CI-Abnahme, Codex (M3–M7)
+
+Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scripts/simulate_external_assessors.py`, zugehöriger DB-freier Regressionstest, eigener Slice und Handoff. Abnahme: fehlende Nachweise und fehlgeschlagene Inhaltsprüfungen stehen im Markdown-Bericht beim jeweiligen Prüffall. Externe Freigaben bleiben separat sichtbar.
+
+27.12.2026: Zehn Prüfungen auf b853b30fd grün. #537 und #539 in main integriert. Nach dem Workboard-Abgleich CI für #532 erneut prüfen. Reale Wiederherstellungsprobe bleibt offen.
+
 ## M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226 — zur CI-Abnahme, Codex (M4)
 
 Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, eigener Slice und Handoff. Abnahme: Bei ungültiger Prozessevidenz bleiben vorhandene Abnahmeblätter und Übersicht erhalten.
@@ -358,6 +372,12 @@ Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische
 
 Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
 
+
+
+## M6-SPIEGEL-BELEG-EVIDENZ-20261227 — zur CI-Abnahme, Codex (M6)
+
+**Dateibesitz:** Eingabevalidierung/Eindeutigkeit in `app/services/spiegel_beleg_abgleich.py`, Regressionen in `tests/test_spiegel_beleg_abgleich.py`, eigener Slice und Handoff. Keine Änderung der Adapterstrecke, Buchungen oder Migrationen.
+**Stand 27.12.2026:** Ungültige Datumsangaben, nicht endliche Beträge, leere Belegnummern und doppelte Belegreferenzen werden als Fehler behandelt. Doppelte Zeilen verändern Summen und Zeitraum nicht. Drei lokale isolierte Testgruppen (einschließlich synthetischem Lauf, ohne DB) und Python-Syntax grün. PostgreSQL-Regression in PR-CI offen. Reale Monatsabnahme bleibt Betreibertor.
 
 ## ADAPTIVE-WORKSPACE-20261022 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Cursor Grok (Phase-1 Lead)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.

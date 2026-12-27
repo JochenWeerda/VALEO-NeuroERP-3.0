@@ -1,0 +1,28 @@
+slice_id: M3-M7-ABNAHME-BEFUNDE-20261226
+title: Fehlende Nachweise im Abnahmebericht ausweisen
+owner: Codex
+status: zur CI-Abnahme
+goal: Fehlende Dateien und fehlgeschlagene Inhaltsprüfungen im Markdown-Bericht direkt dem jeweiligen Prüffall zuordnen.
+file_ownership:
+  - scripts/simulate_external_assessors.py
+  - scripts/test_simulate_external_assessors.py
+  - docs/agent-ops/slices/M3-M7-ABNAHME-BEFUNDE-20261226.yaml
+  - docs/agent-ops/handshakes/codex-abnahme-befunde-20261226.md
+acceptance:
+  - Ein fehlender Nachweis nennt den betroffenen Pfad im Markdown.
+  - Eine fehlgeschlagene Inhaltsprüfung erscheint zusätzlich beim betroffenen Prüffall.
+  - Externe Prüfschritte bleiben auch bei fehlender Repository-Evidenz sichtbar.
+tests:
+  - python -B scripts/test_simulate_external_assessors.py
+risks:
+  - Die Prüfer-Simulation belegt nur Repository-Nachweise. Die reale Abnahme erfordert eigene Belege.
+ai_harness:
+  fachlicher_vertrag: Repository-Befunde und externe Freigaben erscheinen beim jeweiligen Prüffall.
+  architektur_vertrag: Vorhandene Prüfergebnisse für die Markdown-Ausgabe verwenden.
+  daten_vertrag: Temporäre synthetische Dateien im Regressionstest.
+  test_vertrag: Regression für fehlende Datei, fehlenden Inhalt, externes Gate und bestandenen Fall.
+  security_vertrag: Bestehende Statusbewertung und CI-Exitcodes bleiben verbindlich.
+  betriebs_vertrag: Bestehende Pipeline erzeugt den Markdown-Bericht.
+  dokumentations_vertrag: Workboard, Slice und Handoff halten Stand und offene Abnahme fest.
+external_gates:
+  - Reale externe Betriebs- und Fachabnahmen gemäß Fahrplan mit separaten Nachweisen belegen.

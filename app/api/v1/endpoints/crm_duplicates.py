@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.akteur import gepruefter_akteur_aus_request
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services.crm_duplicate_service import CrmDuplicateService
@@ -32,9 +33,10 @@ def duplicates(
 
 
 class MergeIn(BaseModel):
+    # Kein Bediener-Feld: wer zusammenfuehrt, steht im geprueften Token (CR-11). Ein mitgeschicktes "bediener"
+    # ignoriert Pydantic als unbekanntes Feld.
     masterNr: str
     duplicateNr: str
-    bediener: str | None = None
 
 
 @router.post("/duplicates/merge-preview", response_model=TypedObjectOut, summary="Zusammenführung vorschauen (read-only)", dependencies=SCHREIBEN["CRM"])
@@ -52,10 +54,12 @@ def merge_preview(
 @router.post("/duplicates/merge", response_model=TypedObjectOut, summary="Dublette in Master zusammenführen", dependencies=SCHREIBEN["CRM"])
 def merge(
     body: MergeIn,
+    request: Request,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     try:
-        return CrmMergeService(db, tenant_id).merge(body.masterNr, body.duplicateNr, body.bediener or "KIM")
+        bediener = gepruefter_akteur_aus_request(request)
+        return CrmMergeService(db, tenant_id).merge(body.masterNr, body.duplicateNr, bediener)
     except MergeError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
