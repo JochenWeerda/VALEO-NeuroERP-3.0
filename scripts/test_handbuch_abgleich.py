@@ -4,6 +4,25 @@ from handbuch_abgleich import render_abgleich
 
 
 class AbgleichTest(unittest.TestCase):
+    def test_beleglinks(self):
+        import re
+        from handbuch_beleglinks import BELEGLINKS
+
+        found = set()
+        for chapter in ("verkauf", "einkauf"):
+            book = (HANDBUCH / (chapter + ".md")).read_text(encoding="utf-8")
+            self.assertNotRegex(book, r"(?m)^### :")
+            for title, path, module in re.findall(r"(?m)^\| ([^|]+) \| `/([^`]+)` \| `([^`]+)` \|", book):
+                if path not in BELEGLINKS:
+                    continue
+                found.add(path)
+                self.assertEqual(title, BELEGLINKS[path][0])
+                section = render_mask_section(RouteEntry(path, module, "", title))
+                self.assertIn("Synthetisches Beispiel", section)
+                self.assertIn(section, book)
+        self.assertEqual(found, set(BELEGLINKS))
+        self.assertEqual(len(found), 26)
+
     def test_published_lists(self):
         for chapter, path, title, result in [
             ("verkauf", "sales/auftrag-lieferschein-abgleich", "Auftrag Lieferschein Abgleich", "0,5 t"),

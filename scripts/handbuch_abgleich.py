@@ -1,13 +1,17 @@
-"""Geprüfte Hinweise zu den beiden Abgleichlisten."""
+"""Hinweise für Abgleichlisten und Beleglinks."""
+
+
+from handbuch_beleglinks import BELEGLINKS
 
 
 ABGLEICH_TITEL = {
+    **{route: info[0] for route, info in BELEGLINKS.items()},
     "sales/order-editor/:id": "Bestehenden Verkaufsauftrag prüfen",
     "einkauf/rechnung-abgleich/:invoiceId": "Rechnungsabgleich über einen Beleglink",
 }
 
 
-def render_abgleich(path: str, label: str, module: str) -> str | None:
+def render_abgleich(path: str, label: str, module: str, shot: str = "") -> str | None:
     if path == "sales/auftrag-lieferschein-abgleich":
         body = """**Ziel:** Bestellmenge und Lieferscheinzuordnung je Position eines freigegebenen Auftrags vergleichen.
 
@@ -49,6 +53,9 @@ def render_abgleich(path: str, label: str, module: str) -> str | None:
 3. Synthetisches Beispiel: Bei 5 t Mischfutter und 4,5 t Zuordnung bleiben 500 kg offen. Ändern Sie die Auftragsmenge nicht auf 500 kg. Prüfen Sie zuerst die zugehörigen Lieferscheine und Entwürfe.
 
 **Ergebnis:** Sie können die Restmenge erklären. Bei einem falschen Auftrag schließen Sie die Ansicht ohne Änderung und prüfen die Auswahl erneut."""
+    elif path in BELEGLINKS:
+        _, check, example, result = BELEGLINKS[path]
+        body = f"{shot}1. {check}\n2. Synthetisches Beispiel: {example}\n3. {result}"
     else:
         return None
     label = ABGLEICH_TITEL.get(path, label)

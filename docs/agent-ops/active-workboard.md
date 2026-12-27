@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M7-HANDBUCH-BELEGLINKS-20261227 — in Arbeit, Codex (M7)
+## M7-HANDBUCH-BELEGLINKS-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: 26 parametrisierte Routen in Verkauf und Einkauf, Handbuchbausteine und Tests im Zweig #575. Keine Maskenänderung. Abnahme durch Generatorvergleich und Sichtprüfung.
 

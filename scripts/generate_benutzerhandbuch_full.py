@@ -323,7 +323,7 @@ def screenshot_markdown(path: str, label: str) -> str:
 def render_mask_section(r: RouteEntry) -> str:
     anchor = re.sub(r"[^a-z0-9]+", "-", r.path.lower()).strip("-") or "start"
     shot = screenshot_markdown(r.path, r.label)
-    guide = render_abgleich(r.path, r.label, r.module)
+    guide = render_abgleich(r.path, r.label, r.module, shot)
     if guide:
         return guide
     route_hint = f"`/{r.path}`" if r.path else "Startseite"

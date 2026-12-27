@@ -63,7 +63,7 @@ Vollständige Abdeckung: **57** App-Routen
 |-------|-------|-------|
 | Sales | `/sales` | `@/pages/sales/auftraege-liste` |
 | Angebot Erstellen | `/sales/angebot-erstellen` | `@/pages/sales/angebot-erstellen` |
-| :Id | `/sales/angebot/:id` | `@/pages/sales/angebot-erstellen` |
+| Gutschrift oder Belastung zuordnen | `/sales/angebot/:id` | `@/pages/sales/angebot-erstellen` |
 | Neu | `/sales/angebot/neu` | `@/pages/sales/angebot-erstellen` |
 | Angebote | `/sales/angebote` | `@/pages/sales/angebot-erstellen` |
 | Angebote Liste | `/sales/angebote-liste` | `@/pages/sales/angebote-liste` |
@@ -79,10 +79,10 @@ Vollständige Abdeckung: **57** App-Routen
 | Delivery | `/sales/delivery` | `@/pages/verkauf/lieferschein-erfassung` |
 | Delivery Editor | `/sales/delivery-editor` | `@/pages/sales/delivery-editor` |
 | Delivery Editor New | `/sales/delivery-editor-new` | `@/pages/sales/delivery-editor-new` |
-| :Id | `/sales/delivery-note/:id` | `@/pages/verkauf/lieferschein-native` |
+| Lieferantenstamm prüfen | `/sales/delivery-note/:id` | `@/pages/verkauf/lieferschein-native` |
 | Invoice | `/sales/invoice` | `@/pages/sales/invoice-editor` |
 | Invoice Editor | `/sales/invoice-editor` | `@/pages/sales/invoice-editor` |
-| :Id | `/sales/invoice/:id` | `@/pages/sales/invoice-editor` |
+| Lieferantenstamm prüfen | `/sales/invoice/:id` | `@/pages/sales/invoice-editor` |
 | New | `/sales/invoices/new` | `@/pages/sales/invoice-editor` |
 | Neu | `/sales/kalkulationen/neu` | `@/pages/preise/kalkulation` |
 | Kreditlimit Pruefung | `/sales/kreditlimit-pruefung` | `@/pages/sales/kreditlimit-pruefung` |
@@ -104,17 +104,17 @@ Vollständige Abdeckung: **57** App-Routen
 | Dauerauftraege | `/verkauf/dauerauftraege` | `@/pages/verkauf/dauerauftraege` |
 | Kommissions Auftraege | `/verkauf/kommissions-auftraege` | `@/pages/verkauf/kommissions-auftraege` |
 | Kunde Neu | `/verkauf/kunde-neu` | `@/pages/verkauf/kunde-neu` |
-| :Id | `/verkauf/kunde/:id` | `@/pages/verkauf/kunden-stamm` |
+| Eingangsrechnung prüfen | `/verkauf/kunde/:id` | `@/pages/verkauf/kunden-stamm` |
 | Neu | `/verkauf/kunde/neu` | `@/pages/verkauf/kunden-stamm` |
 | Kunden Liste | `/verkauf/kunden-liste` | `@/pages/verkauf/kunden-liste` |
 | Kunden Stamm | `/verkauf/kunden-stamm` | `@/pages/verkauf/kunden-stamm` |
 | Kunden Stamm Enhanced | `/verkauf/kunden-stamm-enhanced` | `@/pages/verkauf/kunden-stamm-enhanced` |
-| :Id | `/verkauf/kunden-stamm-enhanced/:id` | `@/pages/verkauf/kunden-stamm-enhanced` |
-| :Id | `/verkauf/kunden-stamm/:id` | `@/pages/verkauf/kunden-stamm` |
+| Eingangsrechnung prüfen | `/verkauf/kunden-stamm-enhanced/:id` | `@/pages/verkauf/kunden-stamm-enhanced` |
+| Retoure zum Wareneingang finden | `/verkauf/kunden-stamm/:id` | `@/pages/verkauf/kunden-stamm` |
 | Lieferschein Erfassung | `/verkauf/lieferschein-erfassung` | `@/pages/verkauf/lieferschein-erfassung` |
-| :Id | `/verkauf/lieferschein-erfassung/:id` | `@/pages/verkauf/lieferschein-erfassung` |
+| Angebote zu einer Anfrage vergleichen | `/verkauf/lieferschein-erfassung/:id` | `@/pages/verkauf/lieferschein-erfassung` |
 | Rechnungen | `/verkauf/rechnungen` | `@/pages/sales/rechnungen-liste` |
-| :Id | `/verkauf/rechnungen/:id` | `@/pages/sales/invoice-editor` |
+| Wareneingang zur Bestellung finden | `/verkauf/rechnungen/:id` | `@/pages/sales/invoice-editor` |
 | Neu | `/verkauf/rechnungen/neu` | `@/pages/sales/invoice-editor` |
 | Unerledigte Auftrags Positionen | `/verkauf/unerledigte-auftrags-positionen` | `@/pages/verkauf/unerledigte-auftrags-positionen` |
 | Kundenumsatz | `/vertrieb/kundenumsatz` | `@/pages/vertrieb/kundenumsatz` |
@@ -175,31 +175,15 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Gutschrift oder Belastung zuordnen
 
 **Route:** `/sales/angebot/:id` · **Modul:** `@/pages/sales/angebot-erstellen`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Gutschrift oder Belastung zuordnen — Bedienoberfläche](img/sales__angebot__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/sales__angebot__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/sales/angebot/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Prüfen Sie in der Liste Belegart und Bezug zur Eingangsrechnung.
+2. Synthetisches Beispiel: Eine Preisminderung von 2 €/t für 10 t entlastet den Einkauf um 20 € netto.
+3. Prüfen Sie die Richtung der Korrektur am Ursprungsbeleg. Der Link allein bestätigt die Belegart nicht.
 
 ### Neu
 
@@ -582,31 +566,15 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Lieferantenstamm prüfen
 
 **Route:** `/sales/delivery-note/:id` · **Modul:** `@/pages/verkauf/lieferschein-native`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Lieferantenstamm prüfen — Bedienoberfläche](img/sales__delivery-note__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/sales__delivery-note__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/sales/delivery-note/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Vergleichen Sie Lieferantennummer, Firmierung und Ort mit der Bestellung.
+2. Synthetisches Beispiel: TEST-L-17 und TEST-L-71 sind zwei verschiedene Lieferanten.
+3. Klären Sie Abweichungen vor der Belegzuordnung. Übernehmen Sie keine geänderten Zahlungsdaten ungeprüft.
 
 ### Invoice
 
@@ -660,31 +628,15 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Lieferantenstamm prüfen
 
 **Route:** `/sales/invoice/:id` · **Modul:** `@/pages/sales/invoice-editor`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Lieferantenstamm prüfen — Bedienoberfläche](img/sales__invoice__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/sales__invoice__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/sales/invoice/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Vergleichen Sie Lieferantennummer, Firmierung und Ort mit der Bestellung.
+2. Synthetisches Beispiel: TEST-L-17 und TEST-L-71 sind zwei verschiedene Lieferanten.
+3. Klären Sie Abweichungen vor der Belegzuordnung. Übernehmen Sie keine geänderten Zahlungsdaten ungeprüft.
 
 ### New
 
@@ -1218,31 +1170,15 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Eingangsrechnung prüfen
 
 **Route:** `/verkauf/kunde/:id` · **Modul:** `@/pages/verkauf/kunden-stamm`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Eingangsrechnung prüfen — Bedienoberfläche](img/verkauf__kunde__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/verkauf__kunde__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/verkauf/kunde/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Vergleichen Sie externe Rechnungsnummer, Lieferant und Positionen mit Bestellung und Wareneingang.
+2. Synthetisches Beispiel: Berechnet sind 10 t zu 320 €/t. Für 8 t liegen Wareneingänge vor.
+3. Prüfen Sie die fehlenden 2 t im Wert von 640 € netto vor der Zahlungsfreigabe.
 
 ### Neu
 
@@ -1348,57 +1284,25 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Eingangsrechnung prüfen
 
 **Route:** `/verkauf/kunden-stamm-enhanced/:id` · **Modul:** `@/pages/verkauf/kunden-stamm-enhanced`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Eingangsrechnung prüfen — Bedienoberfläche](img/verkauf__kunden-stamm-enhanced__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/verkauf__kunden-stamm-enhanced__demo-1.webp)
+1. Vergleichen Sie externe Rechnungsnummer, Lieferant und Positionen mit Bestellung und Wareneingang.
+2. Synthetisches Beispiel: Berechnet sind 10 t zu 320 €/t. Für 8 t liegen Wareneingänge vor.
+3. Prüfen Sie die fehlenden 2 t im Wert von 640 € netto vor der Zahlungsfreigabe.
 
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/verkauf/kunden-stamm-enhanced/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
-
-### :Id
+### Retoure zum Wareneingang finden
 
 **Route:** `/verkauf/kunden-stamm/:id` · **Modul:** `@/pages/verkauf/kunden-stamm`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Retoure zum Wareneingang finden — Bedienoberfläche](img/verkauf__kunden-stamm__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/verkauf__kunden-stamm__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/verkauf/kunden-stamm/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Prüfen Sie in der Retourenliste den Bezug zum Wareneingang und vergleichen Sie Artikel und Menge.
+2. Synthetisches Beispiel: Von 20 Säcken zu 25 kg gehen 2 Säcke zurück.
+3. Gleichen Sie 50 kg Rücksendung mit dem Rücksendebeleg ab. Prüfen Sie vor einer Neuerfassung auf vorhandene Retouren.
 
 ### Lieferschein Erfassung
 
@@ -1426,31 +1330,15 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Angebote zu einer Anfrage vergleichen
 
 **Route:** `/verkauf/lieferschein-erfassung/:id` · **Modul:** `@/pages/verkauf/lieferschein-erfassung`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Angebote zu einer Anfrage vergleichen — Bedienoberfläche](img/verkauf__lieferschein-erfassung__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/verkauf__lieferschein-erfassung__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/verkauf/lieferschein-erfassung/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Ordnen Sie die Angebote in der Liste derselben Anfrage zu. Prüfen Sie Lieferort und Preisbasis.
+2. Synthetisches Beispiel: 310 €/t ab Werk plus 15 €/t Fracht ergeben 325 €/t frei Ziel.
+3. Vergleichen Sie mit einem Frei-Haus-Angebot nur bei gleicher Ware, Menge und Lieferfrist.
 
 ### Rechnungen
 
@@ -1478,31 +1366,15 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Wareneingang zur Bestellung finden
 
 **Route:** `/verkauf/rechnungen/:id` · **Modul:** `@/pages/sales/invoice-editor`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Wareneingang zur Bestellung finden — Bedienoberfläche](img/verkauf__rechnungen__demo-1.webp)
 
-![:Id — Bedienoberfläche](img/verkauf__rechnungen__demo-1.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/verkauf/rechnungen/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+1. Prüfen Sie in der Liste die Bestellreferenz. Vergleichen Sie die zugehörigen Eingänge mit den Lieferscheinen.
+2. Synthetisches Beispiel: Zur Bestellung TEST-B-17 über 10 t liegen Eingänge über 6 t und 2 t vor.
+3. Prüfen Sie die offenen 2 t gegen weitere Belege. Erfassen Sie die erwartete Restmenge erst bei tatsächlichem Eingang.
 
 ### Neu
 
