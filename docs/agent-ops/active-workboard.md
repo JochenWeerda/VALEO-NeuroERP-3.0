@@ -71,9 +71,9 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
-## M7-MUSE-FORTSCHRITT-20261227 — reserviert, Codex (M7)
+## M7-MUSE-FORTSCHRITT-20261227 — zur CI-Abnahme, Codex (M7)
 
-Besitz: Fortschrittsmeldungen der Handbuch-Spec, eigener Test, Slice und Handoff. Ziel: Zwischenstände bei kurzen Aufnahmen ohne Maskeninhalte oder Zugangsdaten protokollieren.
+Besitz: Fortschrittsmeldungen der Handbuch-Spec, eigener Test, Slice und Handoff. Ziel: Zwischenstände bei kurzen Aufnahmen ohne Maskeninhalte oder Zugangsdaten protokollieren. Vier isolierte Node-Proben bestanden. Nächster Schritt ist die Kontrolle der Zwischenstände im nächsten Lauf nach Merge.
 
 ## MUSE-PILOT-IMPORT-20261227 — zur CI-Abnahme, Codex (M7)
 
