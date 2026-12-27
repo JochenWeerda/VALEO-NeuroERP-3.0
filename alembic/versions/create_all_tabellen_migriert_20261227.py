@@ -10,7 +10,7 @@ NaWaRo-Flaechen-/Kontraktblattzeilen, Raps-Bilanzen und -Zertifikate, Read-Model
 verlor sie bei jedem Lauf auf dem Pruefstand.
 
 Das DDL ist aus den Modellen erzeugt und als Literal festgeschrieben, ``IF NOT EXISTS`` fuer Datenbanken, in denen
-create_all sie schon angelegt hat. Tabellen mit ``tenant_id`` bekommen die Mandantenrichtlinien wie im RLS-Rollout.
+create_all sie schon angelegt hat. Tabellen mit ``tenant_id`` bekommen die getrennten Mandantenrichtlinien (Lesen nur im eigenen Mandanten).
 Kontakte und die beiden Artikeltabellen haben keine Mandantenspalte - sie gehoeren ueber Kunde bzw. Artikel zum
 Mandanten (offen im Lueckenregister).
 
@@ -175,7 +175,7 @@ DROP POLICY IF EXISTS tenant_isolation_insert ON public.read_model_snapshots;
 DROP POLICY IF EXISTS tenant_isolation_update ON public.read_model_snapshots;
 DROP POLICY IF EXISTS tenant_isolation_delete ON public.read_model_snapshots;
 CREATE POLICY tenant_isolation_select ON public.read_model_snapshots FOR SELECT
-    USING (tenant_id = public.rls_current_tenant() OR (tenant_id = 'system' AND public.rls_current_tenant() IS NOT NULL));
+    USING (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_insert ON public.read_model_snapshots FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_update ON public.read_model_snapshots FOR UPDATE
     USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
@@ -187,7 +187,7 @@ DROP POLICY IF EXISTS tenant_isolation_insert ON domain_inventory.nawaro_area_sh
 DROP POLICY IF EXISTS tenant_isolation_update ON domain_inventory.nawaro_area_sheet_rows;
 DROP POLICY IF EXISTS tenant_isolation_delete ON domain_inventory.nawaro_area_sheet_rows;
 CREATE POLICY tenant_isolation_select ON domain_inventory.nawaro_area_sheet_rows FOR SELECT
-    USING (tenant_id = public.rls_current_tenant() OR (tenant_id = 'system' AND public.rls_current_tenant() IS NOT NULL));
+    USING (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_insert ON domain_inventory.nawaro_area_sheet_rows FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_update ON domain_inventory.nawaro_area_sheet_rows FOR UPDATE
     USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
@@ -199,7 +199,7 @@ DROP POLICY IF EXISTS tenant_isolation_insert ON domain_inventory.nawaro_contrac
 DROP POLICY IF EXISTS tenant_isolation_update ON domain_inventory.nawaro_contract_sheet_rows;
 DROP POLICY IF EXISTS tenant_isolation_delete ON domain_inventory.nawaro_contract_sheet_rows;
 CREATE POLICY tenant_isolation_select ON domain_inventory.nawaro_contract_sheet_rows FOR SELECT
-    USING (tenant_id = public.rls_current_tenant() OR (tenant_id = 'system' AND public.rls_current_tenant() IS NOT NULL));
+    USING (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_insert ON domain_inventory.nawaro_contract_sheet_rows FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_update ON domain_inventory.nawaro_contract_sheet_rows FOR UPDATE
     USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
@@ -211,7 +211,7 @@ DROP POLICY IF EXISTS tenant_isolation_insert ON domain_inventory.nawaro_raps_ba
 DROP POLICY IF EXISTS tenant_isolation_update ON domain_inventory.nawaro_raps_balances;
 DROP POLICY IF EXISTS tenant_isolation_delete ON domain_inventory.nawaro_raps_balances;
 CREATE POLICY tenant_isolation_select ON domain_inventory.nawaro_raps_balances FOR SELECT
-    USING (tenant_id = public.rls_current_tenant() OR (tenant_id = 'system' AND public.rls_current_tenant() IS NOT NULL));
+    USING (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_insert ON domain_inventory.nawaro_raps_balances FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_update ON domain_inventory.nawaro_raps_balances FOR UPDATE
     USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
@@ -223,7 +223,7 @@ DROP POLICY IF EXISTS tenant_isolation_insert ON domain_inventory.nawaro_raps_ce
 DROP POLICY IF EXISTS tenant_isolation_update ON domain_inventory.nawaro_raps_certificates;
 DROP POLICY IF EXISTS tenant_isolation_delete ON domain_inventory.nawaro_raps_certificates;
 CREATE POLICY tenant_isolation_select ON domain_inventory.nawaro_raps_certificates FOR SELECT
-    USING (tenant_id = public.rls_current_tenant() OR (tenant_id = 'system' AND public.rls_current_tenant() IS NOT NULL));
+    USING (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_insert ON domain_inventory.nawaro_raps_certificates FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant());
 CREATE POLICY tenant_isolation_update ON domain_inventory.nawaro_raps_certificates FOR UPDATE
     USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
