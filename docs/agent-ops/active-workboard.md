@@ -71,6 +71,14 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## MUSE-PILOT-IMPORT-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Import des gemeinsamen Anmeldehelfers in der Handbuch-Spec, eigener Slice und Handoff. Ziel: Startfehler aus Lauf 52082858457 beheben und Pilot mit 20 Routen prüfen. Keine Änderungen an Authentifizierung oder Freigaberegeln.
+
+Node-Syntax und isolierte CommonJS-Ladeprobe grün. Nach Merge auf main Pilot mit Limit 20, skip_existing=false und create_pr=false wiederholen. Bild-QC offen.
+
+27.12.2026: Service Security nach Wiederholung grün. Frontend-Test zur reservierten Belegnummer nach 5 Sekunden abgebrochen. Nach Übernahme von #561 auf 7a4b4dd7b erneute CI ohne Änderung der Grenzwerte prüfen.
+
 ## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.

@@ -6,7 +6,7 @@
  *   python scripts/handbuch_screenshot_qc.py review-html
  *   python scripts/generate_benutzerhandbuch_full.py
  */
-import { loginToPage, TEST_USERS } from '../../../../playwright-tests/helpers/api'
+import { createRequire } from 'node:module'
 import { test, expect } from '@playwright/test'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
@@ -208,6 +208,10 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 })
     await page.context().route('**/*', route =>
       new URL(route.request().url()).origin === 'http://127.0.0.1:3001' ? route.continue() : route.abort())
+    // Playwright lädt den gemeinsamen Helfer außerhalb des ESM-Pakets als CommonJS.
+    const { loginToPage, TEST_USERS } = createRequire(import.meta.url)(
+      '../../../../playwright-tests/helpers/api.ts',
+    ) as typeof import('../../../../playwright-tests/helpers/api')
     await loginToPage(page, TEST_USERS.admin, process.env.FRONTEND_BASE_URL)
   } else {
     await page.addInitScript(() => {
