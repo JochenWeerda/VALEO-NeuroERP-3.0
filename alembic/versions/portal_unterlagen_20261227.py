@@ -28,16 +28,15 @@ down_revision = "pos_kassenbewegung_lfd_20261227"
 branch_labels = None
 depends_on = None
 
-ARTEN = ("zertifikat", "merkblatt", "rundschreiben")
-_ARTEN_SQL = "(" + ", ".join(f"'{a}'" for a in ARTEN) + ")"
+# Als Literal (kein f-String): vor_push liest die Tabellennamen statisch aus dem DDL.
 
 
 def upgrade() -> None:
-    op.execute(f"""
+    op.execute("""
         CREATE TABLE domain_portal.mandant_unterlagen (
             id varchar(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
             tenant_id varchar(64) NOT NULL,
-            art varchar(20) NOT NULL CONSTRAINT ck_mandant_unterlagen_art CHECK (art IN {_ARTEN_SQL}),
+            art varchar(20) NOT NULL CONSTRAINT ck_mandant_unterlagen_art CHECK (art IN ('zertifikat', 'merkblatt', 'rundschreiben')),
             bezeichnung varchar(200) NOT NULL CONSTRAINT ck_mandant_unterlagen_bezeichnung
                 CHECK (length(btrim(bezeichnung)) > 0),
             system varchar(80),
