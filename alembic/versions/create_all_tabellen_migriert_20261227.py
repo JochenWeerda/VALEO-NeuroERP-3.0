@@ -233,3 +233,5 @@ CREATE POLICY tenant_isolation_delete ON domain_inventory.nawaro_raps_certificat
 
 def downgrade() -> None:
     """Absichtlich leer: Die Tabellen bestanden vorher (create_all) - ein Downgrade darf ihre Daten nicht loeschen."""
+    # irreversibel: Vor dieser Migration legte init_db dieselben Tabellen per create_all an; ein Downgrade, das sie
+    # loescht, vernichtete Kontakte und NaWaRo-Daten gewachsener Datenbanken. Zurueck bleibt der Stand mit Tabellen.
