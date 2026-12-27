@@ -376,7 +376,7 @@ EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung 
 
 Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis sowie Testaufruf nach Chromium-Installation in e2e-smoke.yml. Keine Änderungen an Claudes Kartenkomponenten.
 
-## M4-CRM-POI-BEDIENUNG-20261227 — reserviert, Codex (M4)
+## M4-CRM-POI-BEDIENUNG-20261227 — zur CI-Abnahme, Codex (M4)
 
 Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben, Dateiauswahl und Schaltflächen klar trennen.
 
