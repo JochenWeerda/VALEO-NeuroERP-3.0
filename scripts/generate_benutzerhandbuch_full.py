@@ -21,7 +21,7 @@ _SCRIPT_DIR = Path(__file__).parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
-from handbuch_abgleich import render_abgleich
+from handbuch_abgleich import ABGLEICH_TITEL, render_abgleich
 from handbuch_screenshot_slug import route_to_img_slug
 
 REPO = Path(__file__).parent.parent
@@ -256,7 +256,7 @@ def assign_routes(routes: list[RouteEntry], labels: dict[str, str]) -> dict[str,
         seen.add(r.path)
         if r.path.startswith(ADMIN_PREFIXES):
             continue
-        r.label = labels.get(r.path, path_to_label(r.path))
+        r.label = ABGLEICH_TITEL.get(r.path, labels.get(r.path, path_to_label(r.path)))
         ch = match_chapter(r.path)
         if ch:
             by_chapter[ch[0]].append(r)

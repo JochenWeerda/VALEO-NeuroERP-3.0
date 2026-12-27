@@ -14,8 +14,17 @@ class AbgleichTest(unittest.TestCase):
             self.assertIn(section, (HANDBUCH / (chapter + ".md")).read_text(encoding="utf-8"))
             self.assertNotIn("Datensatz gespeichert", section)
 
-    def test_detail_route_not_overwritten(self):
-        self.assertIsNone(render_abgleich("einkauf/rechnung-abgleich/:invoiceId", "", ""))
+    def test_link_targets(self):
+        for chapter, path, example in [
+            ("einkauf", "einkauf/rechnung-abgleich/:invoiceId", "TEST-EK-017"),
+            ("verkauf", "sales/order-editor/:id", "500 kg"),
+        ]:
+            section = render_mask_section(RouteEntry(path, "@/pages/" + path.split(":")[0].rstrip("/"), "", ":Id"))
+            self.assertIn(example, section)
+            self.assertNotIn("### :", section)
+            self.assertNotIn("Datensatz gespeichert", section)
+            self.assertIn(section, (HANDBUCH / (chapter + ".md")).read_text(encoding="utf-8"))
+        self.assertIsNone(render_abgleich("sales/unbekannt", "", ""))
 
 
 if __name__ == "__main__":

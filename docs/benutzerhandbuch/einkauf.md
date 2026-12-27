@@ -144,7 +144,7 @@ Vollständige Abdeckung: **82** App-Routen
 | Lieferschein Erfassung | `/einkauf/lieferschein-erfassung` | `@/pages/einkauf/lieferschein-erfassung` |
 | Lieferschein Frachtauftrag | `/einkauf/lieferschein-frachtauftrag` | `@/pages/einkauf/lieferschein-frachtauftrag` |
 | Rechnung Abgleich | `/einkauf/rechnung-abgleich` | `@/pages/einkauf/rechnung-abgleich` |
-| :Invoiceid | `/einkauf/rechnung-abgleich/:invoiceId` | `@/pages/einkauf/rechnung-abgleich` |
+| Rechnungsabgleich über einen Beleglink | `/einkauf/rechnung-abgleich/:invoiceId` | `@/pages/einkauf/rechnung-abgleich` |
 | Rechnung Eingang Erfassung | `/einkauf/rechnung-eingang-erfassung` | `@/pages/einkauf/rechnung-eingang-erfassung` |
 | :Id | `/einkauf/rechnungen/:id` | `@/pages/einkauf/rechnung-eingang-erfassung` |
 | Rechnungseingaenge | `/einkauf/rechnungseingaenge` | `@/pages/einkauf/rechnungseingaenge-liste` |
@@ -1771,31 +1771,17 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Bei Abweichungen:** Suchen Sie nach weiteren Wareneingängen und prüfen Sie die Preiseinheit. Bleibt die Differenz bestehen, klären Sie sie mit Einkauf und Lager vor der Freigabe.
 
-### :Invoiceid
+### Rechnungsabgleich über einen Beleglink
 
 **Route:** `/einkauf/rechnung-abgleich/:invoiceId` · **Modul:** `@/pages/einkauf/rechnung-abgleich`
 
-**Ziel:** :Invoiceid in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+**Ziel:** Die richtige Rechnung nach dem Öffnen eines Beleglinks identifizieren.
 
-![:Invoiceid — Bedienoberfläche](img/einkauf__rechnung-abgleich__demo-1.webp)
+1. Der Link führt zur Abgleichliste. Prüfen Sie die **Rechnung-Nr.** und den **Lieferanten**. Verlassen Sie sich nicht auf eine automatische Vorauswahl.
+2. Suchen Sie die Rechnung bei Bedarf über die Listenfilter. Beispiel mit synthetischen Daten: Rechnung TEST-EK-017 des Lieferanten Musterhandel Nord über 10 t Dünger.
+3. Fehlt der Beleg oder weicht der Lieferant ab, prüfen Sie den Mandanten und die Rechnungsvorlage. Geben Sie keine ähnlich nummerierte Rechnung frei.
 
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Invoiceid** öffnen (`/einkauf/rechnung-abgleich/:invoiceId`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Ergebnis:** Die Rechnung ist eindeutig identifiziert oder zur Klärung zurückgestellt. Der Link allein bestätigt keinen Wareneingang.
 
 ### Rechnung Eingang Erfassung
 

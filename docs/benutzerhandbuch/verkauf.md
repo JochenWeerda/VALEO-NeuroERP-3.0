@@ -92,7 +92,7 @@ Vollständige Abdeckung: **57** App-Routen
 | Neu | `/sales/lieferungen/neu` | `@/pages/sales/lieferungen-liste` |
 | Order | `/sales/order` | `@/pages/sales/order-editor` |
 | Order Editor | `/sales/order-editor` | `@/pages/sales/order-editor` |
-| :Id | `/sales/order-editor/:id` | `@/pages/sales/order-editor` |
+| Bestehenden Verkaufsauftrag prüfen | `/sales/order-editor/:id` | `@/pages/sales/order-editor` |
 | Orders Modern | `/sales/orders-modern` | `@/pages/sales/orders-modern` |
 | New | `/sales/orders/new` | `@/pages/sales/order-editor` |
 | Rechnungen | `/sales/rechnungen` | `@/pages/sales/rechnungen-liste` |
@@ -920,31 +920,17 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### :Id
+### Bestehenden Verkaufsauftrag prüfen
 
 **Route:** `/sales/order-editor/:id` · **Modul:** `@/pages/sales/order-editor`
 
-**Ziel:** :Id in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+**Ziel:** Eine Restmenge im zugehörigen Verkaufsauftrag nachvollziehen.
 
-![:Id — Bedienoberfläche](img/sales__order-editor__demo-1.webp)
+1. Öffnen Sie den Auftrag aus dem Auftrag-Lieferschein-Abgleich und vergleichen Sie Belegnummer und Kunde mit dem erwarteten Auftrag.
+2. Suchen Sie die Position anhand von Positionsnummer und Artikelnummer. Vergleichen Sie Menge und Einheit mit der Abgleichliste.
+3. Synthetisches Beispiel: Bei 5 t Mischfutter und 4,5 t Zuordnung bleiben 500 kg offen. Ändern Sie die Auftragsmenge nicht auf 500 kg. Prüfen Sie zuerst die zugehörigen Lieferscheine und Entwürfe.
 
-
-**Schritte:**
-
-1. Sidebar oder Suche: **:Id** öffnen (`/sales/order-editor/:id`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Ergebnis:** Sie können die Restmenge erklären. Bei einem falschen Auftrag schließen Sie die Ansicht ohne Änderung und prüfen die Auswahl erneut.
 
 ### Orders Modern
 
