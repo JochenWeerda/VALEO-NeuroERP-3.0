@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -482,6 +482,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `pos_geldtransit_storno_20261223` | Geldtransit Kasse/Bank nach ABN-01: Kontenbezeichnung, Storno einer Bankbestaetigung (GoBD). |
 | `pos_gutscheine_20261222` | Gutscheine der Kasse (ADR kasse-neuaufbau-20261221, Schritt K6a). |
 | `pos_kartenverrechnung_20261223` | Kartenzahlungen der Kasse auf eigenem Verrechnungskonto (ADR-FIN-CASH-001, FIBU-03). |
+| `pos_kassenbewegung_lfd_20261227` | Kassenbewegungen: laufende Erfassungsnummer ``lfd`` statt Uhrzeit als Reihenfolge. |
 | `pos_kassentag_20261221` | Kassentag mit Anfangsbestand, Kassensturz und Kassenbewegungen (ADR kasse-neuaufbau-20261221, Schritt K4). |
 | `pos_notbetrieb_20261221` | TSE-Ausfall und Notbetrieb der Kasse (ADR kasse-neuaufbau-20261221, Schritt K5). |
 | `pos_tagesabschluss_lifecycle_20260623` | DOM-POS-004 — POS Tagesabschluss Lifecycle Tabellen |
