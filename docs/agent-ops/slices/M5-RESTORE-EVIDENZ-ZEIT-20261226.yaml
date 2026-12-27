@@ -1,0 +1,25 @@
+slice_id: M5-RESTORE-EVIDENZ-ZEIT-20261226
+title: Zeitstempel im Restore-Nachweis prüfen
+owner: Codex
+status: zur CI-Abnahme
+goal: Nur zeitlich plausible und lesbare Restore-Protokolle als Evidenz berücksichtigen.
+file_ownership:
+  - scripts/check_restore_drill_evidence.py
+  - scripts/test_check_restore_drill_evidence.py
+acceptance:
+  - Zukunftsdatum, fehlende Zeitzone, Nicht-Objekt und ungültiges UTF-8 führen zu Exitcode 1.
+  - Ein aktuelles gültiges Protokoll mit erfülltem RTO besteht.
+tests:
+  - python -B scripts/test_check_restore_drill_evidence.py
+risks:
+  - Die Zeitprüfung verwendet die Uhr des ausführenden Systems.
+external_gates:
+  - Betreiber führt die reale Restore-Probe im vorgesehenen Zielbetrieb durch.
+ai_harness:
+  fachlicher_vertrag: Gültiger Zeitstempel mit Zeitzone und erfülltes RTO für den Nachweis.
+  architektur_vertrag: Bestehender Evidenzchecker bleibt der Einstiegspunkt.
+  daten_vertrag: Ausschließlich synthetische temporäre Protokolle im Test.
+  test_vertrag: Positivfall und vier ungültige Protokolle.
+  security_vertrag: Fehlerhafte Protokolle blockieren den Nachweis.
+  betriebs_vertrag: Der reale Restore-Drill bleibt separat nachzuweisen.
+  dokumentations_vertrag: Workboard, Slice und Handoff beschreiben den Stand.

@@ -43,8 +43,12 @@ def main() -> int:
     latest = protocols[-1]
     try:
         data = json.loads(latest.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         print(f"FEHLER: Drill-Protokoll {latest.name} unlesbar: {exc}")
+        return 1
+
+    if not isinstance(data, dict):
+        print(f"FEHLER: {latest.name}: Drill-Protokoll muss ein JSON-Objekt sein")
         return 1
 
     executed_raw = str(data.get("executed_at", ""))
@@ -54,7 +58,16 @@ def main() -> int:
         print(f"FEHLER: {latest.name}: executed_at fehlt oder ist kein ISO-Datum")
         return 1
 
-    age_days = (dt.datetime.now(dt.timezone.utc) - executed).days
+    if executed.utcoffset() is None:
+        print(f"FEHLER: {latest.name}: executed_at braucht eine Zeitzone")
+        return 1
+
+    age = dt.datetime.now(dt.timezone.utc) - executed
+    if age < dt.timedelta(0):
+        print(f"FEHLER: {latest.name}: executed_at liegt in der Zukunft")
+        return 1
+
+    age_days = age.days
     status = data.get("status")
     rto_met = data.get("rto_met") is True
 
