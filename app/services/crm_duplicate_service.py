@@ -73,12 +73,17 @@ class CrmDuplicateService:
         self.tenant_id = tenant_id
 
     def find_duplicates(self, limit_groups: int = 100) -> dict:
+        from app.core.public_kunden_mandant import KUNDE_GEHOERT_MANDANT
+
+        # Nur Kunden des eigenen Mandanten (CR-11, 27.12.2026): ohne die Bedingung zeigte die Pruefung fremde Kunden
+        # mit gleichem Namen/Telefon/E-Mail als Dublettenkandidaten - samt Anschrift.
         rows = self.db.execute(
             text(
-                "SELECT kunden_nr, name1, name2, plz, ort, tel, email "
-                "FROM public.kunden "
-                "WHERE COALESCE(geloescht, false) = false"
-            )
+                "SELECT k.kunden_nr, k.name1, k.name2, k.plz, k.ort, k.tel, k.email "
+                "FROM public.kunden k "
+                f"WHERE COALESCE(k.geloescht, false) = false AND {KUNDE_GEHOERT_MANDANT}"  # nosec B608  # reviewed-safe: Modulkonstante, Werte gebunden
+            ),
+            {"tid": self.tenant_id},
         ).mappings().all()
 
         by_email: dict[str, list[str]] = {}

@@ -20,11 +20,14 @@ from typing import Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-# 1:n-Historientabellen, deren kunden_nr auf den Master umgehängt wird.
+# 1:n-Historientabellen, deren kunden_nr auf den Master umgehängt wird. kunden_freitext ist ein 1:1-Satellit
+# (Primaerschluessel kunden_nr) und bleibt am Verlierer - umhaengen brach mit Schluesselkonflikt ab, sobald der
+# Master selbst Freitext hatte. kunden_email_verteiler legt nur das Altmodell an (keine Migration): in einer
+# frischen Installation fehlt die Tabelle, sie wird dann uebersprungen statt den ganzen Merge abzubrechen.
 _MOVABLE = [
     "kunden_kontakte", "kunden_ansprechpartner", "crm_gifts", "crm_capture_inbox",
     "crm_notifications", "crm_contact_marketing_prefs", "tapi_calls",
-    "whatsapp_bestellungen", "kunden_adressen", "kunden_email_verteiler", "kunden_freitext",
+    "whatsapp_bestellungen", "kunden_adressen", "kunden_email_verteiler",
 ]
 
 
@@ -45,15 +48,26 @@ class CrmMergeService:
 
         return public_kunde_im_mandanten(db=self.db, kunden_nr=nr, tenant_id=self.tenant_id)
 
-    def _count(self, table: str, nr: str) -> int:
-        try:
-            # reviewed-safe: table comes exclusively from the module-owned _MOVABLE allowlist.
-            return int(self.db.execute(
-                text(f"SELECT count(*) FROM public.{table} WHERE kunden_nr = :nr"), {"nr": nr}  # nosec B608  # reviewed-safe: Bezeichner stammen aus einer Allowlist im Code, Werte sind gebunden
-            ).scalar() or 0)
-        except Exception:
-            self.db.rollback()
-            return 0
+    def _vorhandene(self) -> dict[str, str]:
+        """Die Tabellen aus _MOVABLE, die dieses Schema hat, je mit ihrer Mandantenbedingung. Fehlt eine Tabelle, ist
+        das ein bekannter Installationsstand (Altmodell ohne Migration) - kein Fehler, der verschluckt werden muesste.
+        Satelliten mit ``tenant_id`` (seit kunden_satelliten_mandant_20261226) werden zusaetzlich am Mandanten
+        begrenzt; die Kundennummer ist zwar systemweit eindeutig, die Grenze soll aber nicht allein daran haengen."""
+        zeilen = self.db.execute(text(
+            "SELECT c.relname, EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid "
+            "AND a.attname = 'tenant_id' AND NOT a.attisdropped) FROM pg_class c "
+            "JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname = ANY(:t)"),
+            {"t": _MOVABLE}).all()
+        mit_mandant = dict(zeilen)
+        return {t: (" AND tenant_id::text = :tid" if mit_mandant[t] else "") for t in _MOVABLE if t in mit_mandant}
+
+    def _count(self, table: str, grenze: str, nr: str) -> int:
+        # reviewed-safe: table/grenze stammen ausschliesslich aus der Allowlist _MOVABLE bzw. _vorhandene. Ein
+        # SQL-Fehler hier ist echt (Vorschau und Merge sehen dieselben Tabellen) und wird nicht als 0 verschluckt.
+        return int(self.db.execute(
+            text(f"SELECT count(*) FROM public.{table} WHERE kunden_nr = :nr{grenze}"),  # nosec B608  # reviewed-safe: Bezeichner stammen aus einer Allowlist im Code, Werte sind gebunden
+            {"nr": nr, "tid": self.tenant_id},
+        ).scalar() or 0)
 
     def _validate(self, master_nr: str, duplicate_nr: str) -> tuple[dict, dict]:
         if master_nr == duplicate_nr:
@@ -72,7 +86,7 @@ class CrmMergeService:
 
     def preview(self, master_nr: str, duplicate_nr: str) -> dict:
         master, dup = self._validate(master_nr, duplicate_nr)
-        moved = {t: self._count(t, duplicate_nr) for t in _MOVABLE}
+        moved = {t: self._count(t, grenze, duplicate_nr) for t, grenze in self._vorhandene().items()}
         return {
             "ok": True,
             "master": master, "duplicate": dup,
@@ -80,15 +94,18 @@ class CrmMergeService:
             "summe_datensaetze": sum(moved.values()),
         }
 
-    def merge(self, master_nr: str, duplicate_nr: str, bediener: str = "KIM") -> dict:
+    def merge(self, master_nr: str, duplicate_nr: str, bediener: str) -> dict:
+        """``bediener`` ist der gepruefte Urheber aus dem Token (nie aus dem Anfragekoerper)."""
+        if not (bediener or "").strip():
+            raise MergeError("Gepruefter Bearbeiter fehlt.")
         master, dup = self._validate(master_nr, duplicate_nr)
         moved: dict[str, int] = {}
         try:
-            for table in _MOVABLE:
-                # reviewed-safe: table comes exclusively from the module-owned _MOVABLE allowlist.
+            for table, grenze in self._vorhandene().items():
+                # reviewed-safe: table/grenze come exclusively from the module-owned _MOVABLE allowlist.
                 res = self.db.execute(
-                    text(f"UPDATE public.{table} SET kunden_nr = :m WHERE kunden_nr = :d"),  # nosec B608  # reviewed-safe: Bezeichner stammen aus einer Allowlist im Code, Werte sind gebunden
-                    {"m": master_nr, "d": duplicate_nr},
+                    text(f"UPDATE public.{table} SET kunden_nr = :m WHERE kunden_nr = :d{grenze}"),  # nosec B608  # reviewed-safe: Bezeichner stammen aus einer Allowlist im Code, Werte sind gebunden
+                    {"m": master_nr, "d": duplicate_nr, "tid": self.tenant_id},
                 )
                 if res.rowcount:
                     moved[table] = int(res.rowcount)

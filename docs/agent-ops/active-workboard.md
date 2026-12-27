@@ -11,6 +11,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CR11-DUBLETTEN-MANDANT-20261227 — zur CI-Abnahme, Claude (M4)
+
+- CR-11: Dublettenpruefung (`GET /crm/duplicates`) las `public.kunden` ohne Mandantenbedingung und zeigte fremde
+  Kunden als Kandidaten - jetzt `KUNDE_GEHOERT_MANDANT`. Merge-Bediener aus dem geprueften Token statt aus dem Body.
+  Merge lief auf frischer Installation nie (Altmodell `kunden_email_verteiler` fehlt): fehlende Tabellen
+  uebersprungen, `_count` schluckt nichts mehr; `kunden_freitext` (1:1) nicht mehr umgehaengt; Satelliten mit
+  tenant_id zusaetzlich mandantenbegrenzt. HTTP-Kette gegen PostgreSQL belegt; offen nur Browserabnahme (P2).
+
 ## M4-KASSENBUCH-ERFASSUNGSFOLGE-20261227 — zur CI-Abnahme, Claude (M4)
 
 - Ursache des seltenen Rots in `test_pos_geldtransit` gefunden (27.12., 1 von 10 Dateilaeufen reproduziert): das

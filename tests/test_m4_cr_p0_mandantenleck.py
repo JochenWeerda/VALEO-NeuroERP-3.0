@@ -302,3 +302,79 @@ def test_verkauf_kundenstamm_ist_an_den_mandanten_gebunden(client, engine, zwei_
     finally:
         with engine.begin() as v:
             v.execute(text("DELETE FROM public.kunden WHERE kunden_nr = :n"), {"n": neu})
+
+
+@pytest.fixture()
+def dublette_im_mandanten(engine, zwei_mandanten):
+    """Zweiter Kunde in Haus A mit einem Ansprechpartner - die Dublette, die in Kunde A aufgeht (gleicher Name, gleiche
+    PLZ). Dazu ein Spiegel mit denselben Daten in Haus B, den die Dublettenpruefung von Haus A nie zeigen darf."""
+    partner, partner_spiegel = str(uuid.uuid4()), str(uuid.uuid4())
+    nr = f"D-{uuid.uuid4().hex[:6].upper()}"
+    spiegel = f"S-{uuid.uuid4().hex[:6].upper()}"
+    andere_flags = [f for f in _BP_FLAGS if f != "is_customer"]
+    bp_cols = ", ".join(["partner_id", "tenant_id", "partner_number", "name_1", "status", "is_customer", *andere_flags])
+    bp_vals = ", ".join([":pid", ":tid", ":pn", ":name", "'active'", "TRUE", *("FALSE" for _ in andere_flags)])
+    with engine.begin() as v:
+        for kunden_nr, pid, haus in ((nr, partner, HAUS_A), (spiegel, partner_spiegel, HAUS_B)):
+            v.execute(text(f"INSERT INTO domain_crm.business_partners ({bp_cols}) VALUES ({bp_vals})"),
+                      {"pid": pid, "tid": haus, "pn": f"BP-{kunden_nr}", "name": "Kunde A"})
+            v.execute(text("INSERT INTO public.kunden (kunden_nr, name1, strasse, plz, ort, land, tel, "
+                           "business_partner_id, tenant_id) "
+                           "VALUES (:nr, 'Kunde A', 'Weg 1', '12345', 'Ort', 'DE', '040-1', :pid, :tid)"),
+                      {"nr": kunden_nr, "pid": pid, "tid": haus})
+        v.execute(text("INSERT INTO public.kunden_ansprechpartner (id, kunden_nr, nachname, tenant_id) "
+                       "VALUES (:id, :nr, 'Meyer', :tid)"),
+                  {"id": 1_000_000_000 + uuid.uuid4().int % 1_000_000_000, "nr": nr, "tid": HAUS_A})  # id ohne Default
+    yield {"nr": nr, "spiegel": spiegel}
+    with engine.begin() as v:
+        v.execute(text("DELETE FROM public.crm_merge_log WHERE tenant_id = :t"), {"t": HAUS_A})
+        v.execute(text("DELETE FROM public.kunden_ansprechpartner WHERE kunden_nr = ANY(:n)"),
+                  {"n": [nr, zwei_mandanten["nr_a"]]})
+        v.execute(text("DELETE FROM public.kunden WHERE kunden_nr = ANY(:n)"), {"n": [nr, spiegel]})
+
+
+def test_merge_bediener_kommt_aus_dem_token_nicht_aus_dem_koerper(client, engine, zwei_mandanten,
+                                                                  dublette_im_mandanten):
+    """CR-11 (27.12.2026): Dublettenpruefung zeigte Kunden fremder Mandanten; der Merge nahm den Bediener aus dem
+    Anfragekoerper (jeder Client konnte unter fremdem Namen zusammenfuehren) und brach auf dem frischen Schema ab,
+    weil das Altmodell kunden_email_verteiler dort fehlt. Jetzt: eigener Mandant, Urheber aus dem Token (im Test sub
+    "dev"), fehlende Alttabellen uebersprungen."""
+    master, dublette = zwei_mandanten["nr_a"], dublette_im_mandanten["nr"]
+    koerper = {"masterNr": master, "duplicateNr": dublette, "bediener": "Mallory"}
+
+    gefunden = client.get("/api/v1/crm/duplicates?limit=500", headers=_kopf(HAUS_A))
+    assert gefunden.status_code == 200, gefunden.text
+    gruppen = [{m["kunden_nr"] for m in g["mitglieder"]} for g in gefunden.json()["groups"]]
+    assert any({master, dublette} <= g for g in gruppen)
+    assert not any(dublette_im_mandanten["spiegel"] in g or zwei_mandanten["nr_b"] in g for g in gruppen)
+
+    vorschau = client.post("/api/v1/crm/duplicates/merge-preview", headers=_kopf(HAUS_A), json=koerper)
+    assert vorschau.status_code == 200, vorschau.text
+    assert vorschau.json()["verschiebt"] == {"kunden_ansprechpartner": 1}
+
+    antwort = client.post("/api/v1/crm/duplicates/merge", headers=_kopf(HAUS_A), json=koerper)
+    assert antwort.status_code == 200, antwort.text
+    assert antwort.json()["verschoben"] == {"kunden_ansprechpartner": 1}
+    with engine.connect() as v:
+        bediener = v.execute(text("SELECT bediener FROM public.crm_merge_log WHERE tenant_id = :t AND duplicate_nr = :d"),
+                             {"t": HAUS_A, "d": dublette}).scalar()
+        umgehaengt = v.execute(text("SELECT count(*) FROM public.kunden_ansprechpartner WHERE kunden_nr = :m"),
+                               {"m": master}).scalar()
+        geloescht = v.execute(text("SELECT geloescht, merged_into FROM public.kunden WHERE kunden_nr = :d"),
+                              {"d": dublette}).one()
+    assert bediener == "dev"
+    assert umgehaengt == 1
+    assert tuple(geloescht) == (True, master)
+
+
+def test_merge_ohne_geprueften_bearbeiter_scheitert(engine, zwei_mandanten, dublette_im_mandanten):
+    from sqlalchemy.orm import sessionmaker
+
+    from app.services.crm_merge_service import CrmMergeService, MergeError
+
+    db = sessionmaker(bind=engine)()
+    try:
+        with pytest.raises(MergeError, match="Bearbeiter"):
+            CrmMergeService(db, HAUS_A).merge(zwei_mandanten["nr_a"], dublette_im_mandanten["nr"], "  ")
+    finally:
+        db.close()
