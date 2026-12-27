@@ -71,6 +71,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## M4-CRM-POI-SICHT-20261227 — reserviert, Codex (M4)
+
+Besitz: isolierte Sichtprüfung der gerenderten Kartenvorschau in tests/poi-visual.cjs und eigener Schritt im CRM-Smoke-Job. Kein Eingriff in Claudes Komponenten.
+
 ## M7-MUSE-WEBP-VALIDIERUNG-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vorschlagsjob. Vor Einbindung WebP vollständig dekodieren, defekte und abgelehnte Bilder ausschließen.
