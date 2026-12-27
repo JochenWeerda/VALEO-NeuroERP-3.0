@@ -113,6 +113,10 @@ dass niemand es mehr wählt, zum Beispiel `_NICHT_VERWENDEN_<alter Name>`.
 Ändern Sie ein Konto des gemeinsamen Rahmens oder die Kontenart, weist die Maske auf die Wirkung hin
 und verlangt einen zweiten Klick auf **Ja, ändern**. Erst dann wird gespeichert.
 
+## Bareinzahlungen abstimmen
+
+Öffnen Sie **Geldtransit Kasse/Bank** unter `/finance/geldtransit`. Suchen Sie die Transitreferenz der Bargeldabgabe und vergleichen Sie Betrag und Bankzeile vor der Bestätigung. Fehlt der Gegenposten, lassen Sie den Vorgang offen und prüfen Sie den Prüfkorb. Kontrollieren Sie bei einem Storno auch die Gegenbewegung.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **123** App-Routen

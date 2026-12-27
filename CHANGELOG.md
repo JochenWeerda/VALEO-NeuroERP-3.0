@@ -7,6 +7,15 @@ die Versionierung an [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Dezember 2026
+
+- Seit Dezember können Anwender gebuchte Lieferscheine je Kunde und Währung fakturieren, Rückforderungen aus dem Rechnungsabgleich ableiten und Rohwaren bis zum Abnehmer einer Fertigcharge verfolgen. Die Kundenakte verbindet Angebote, Aufträge und offene Posten. Die Info-Karte zeigt lokale KML- und GeoJSON-Ebenen.
+- Z-Saatgut mit Partie, Anerkennung und Lizenzabrechnung. Inventur in Lagereinheiten und Frachtabrechnung über mehrere Touren.
+- Geldtransit mit Bankbestätigung, getrennte Kartenverrechnung und DSFinV-K-Export 2.4.
+- MUSE erstellt Handbuchbilder mit Testanmeldung und separatem Teilmanifest.
+
+[Anleitungen und zugehörige Pull Requests](docs/benutzerhandbuch/release-notes.md)
+
 ### Added
 
 - Docs-as-Code-Fundament: MkDocs + Material, Diátaxis-Taxonomie, Frontmatter-Standard,

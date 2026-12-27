@@ -10,6 +10,10 @@ version: 3.3.0
 
 # Entwicklerdokumentation
 
+## Änderungen an Fachmasken
+
+Prüfen Sie Feldgrößen, Fokus und Scrollverhalten bei normaler und geringer Fensterhöhe. Aktualisieren Sie den manuell gepflegten Abschnitt vor `## Maskenregister` im Fachkapitel. Prüfen Sie danach den [MUSE-Bildlauf](../agent-ops/muse-handbuch.md) für die betroffenen Routen.
+
 Einstieg für Entwickler:innen in Architektur, Setup und Konventionen.
 
 ## Erste Schritte

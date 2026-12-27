@@ -110,6 +110,10 @@ Details für Betreiber: [Agent-Runbook Mask Runtime](../agent-docs/runbooks/mask
 | Legacy statt native Maske | Feature-Flag aus oder `temporary=true` | Flag prüfen; Admin kontaktieren |
 | Rollout-Route 404 | Flag `VITE_ENABLE_UNIVERSAL_MASK_ROLLOUTS` aus | Flag setzen |
 
+## Scrollverhalten prüfen
+
+Bei ausreichend Platz scrollen Sie in entsprechend konfigurierten Belegen nur die Positionen. Bei geringer Höhe übernimmt die Seite das Scrollen. Melden Sie verdeckte Eingabefelder oder verschachtelte vertikale Scrollbereiche mit Maskenname, Fenstergröße und Zoomstufe.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **1** App-Routen

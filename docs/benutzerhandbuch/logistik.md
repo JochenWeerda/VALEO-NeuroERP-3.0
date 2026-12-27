@@ -23,6 +23,10 @@ bis zu Speichern, Freigabe und Folgebelegen.
 - Modul für diesen Fachbereich ist installiert (siehe Administration → Module).
 - Ihre Rolle hat Lese- bzw. Schreibberechtigung für die jeweilige Maske.
 
+## Touren und Frachtabrechnung
+
+Vergleichen Sie nach einer Touränderung Fahrer, Verladung und Frachtbrief. Bei bestehendem Frachtbrief ist das Löschen der Verladung gesperrt. Prüfen Sie für eine Sammelabrechnung Spediteur, Tarif und Summe der ausgewählten Touren vor Erstellung der Gutschrift.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **16** App-Routen

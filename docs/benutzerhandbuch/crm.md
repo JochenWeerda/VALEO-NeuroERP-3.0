@@ -111,6 +111,12 @@ Vertriebssteuerung und Kampagnen.
 - **Workflow-Panel rot:** Kunde hat einen aktiven Sperrgrund. Details im Panel
   aufklappen und den genannten Klärungsschritt durchführen.
 
+## Kundenakte und Info-Karte
+
+Öffnen Sie bestehende Aufträge über **Belege**. Prüfen Sie bei neuen Angeboten und Aufträgen den übernommenen Kunden. Für Zahlungsfragen wechseln Sie zu seinen offenen Posten. Ansprechpartner, Unterlagen, Leads und Standort ergänzen die Akte.
+
+Öffnen Sie unter **CRM & Außendienst** die **Info-Karte**. Wählen Sie eine lokale KML- oder GeoJSON-Datei. Schalten Sie die Ebenen einzeln oder gemeinsam um und wählen Sie einen Punkt für die Textansicht seiner Attribute. Prüfen Sie bei verworfenen Punkten Position und Grund. Die Vorschau speichert keine Kundenstammdaten.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **91** App-Routen
