@@ -17,6 +17,14 @@ Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegen
 
 O2C-Test mit Geschäftsdatum und Prüfung auf unveränderten Rechnungsbestand zusammengeführt. Python-Syntax geprüft, PostgreSQL-CI offen.
 
+27.12.2026: 11 Prüfungen auf 3922e92e1 grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
+
+## M4-EK07-RUECKFORDERUNG-EINHEIT-20261226 — zur CI-Abnahme, Codex (M4)
+
+Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, Slice und Handoff. Abnahme: Gemischte Mengeneinheiten führen für die betroffene Bestellposition zur manuellen Prüfung.
+
+Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
+
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
@@ -141,6 +149,12 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
 - `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
+## M4-AKTION-ZUSAMMENFASSUNG-20261227 — zur CI-Abnahme, Claude (M4)
+
+- Erfolgsmeldung zeigt die Zusammenfassung des Servers: der Adapter `resource.v1` reicht `summary` (Klartext, hoechstens
+  500 Zeichen) durch; vorher stand nach "Firmenangaben bearbeiten" nur "Bearbeiten erfolgreich" statt "Für Rechnungen
+  fehlt noch: ...". Test `resource-zusammenfassung.test.ts`.
 
 ## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
 
