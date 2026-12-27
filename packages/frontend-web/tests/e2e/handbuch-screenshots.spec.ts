@@ -27,7 +27,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '../../../..')
-const OUTPUT_ROOT = process.env.MUSE_CAPTURE === '1' ? path.join(REPO_ROOT, 'muse-output') : REPO_ROOT
+const OUTPUT_ROOT = process.env.MUSE_CAPTURE === '1' ? path.join(REPO_ROOT, 'muse-output', process.env.MUSE_OFFSET && /^\d+$/.test(process.env.MUSE_OFFSET) ? process.env.MUSE_OFFSET : '') : REPO_ROOT
 const MANIFEST_PATH = path.join(OUTPUT_ROOT, 'docs/benutzerhandbuch/screenshot-manifest.json')
 const ROUTES = loadCaptureRoutes()
 
@@ -241,7 +241,14 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   }
   if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Ungültiges Limit')
   batch = batch.slice(0, limit)
-  if (muse) console.log(`[handbuch] Start: 0/${batch.length}`)
+  if (muse && process.env.MUSE_OFFSET !== undefined) {
+    const offset = Number(process.env.MUSE_OFFSET)
+    if (!Number.isSafeInteger(offset) || offset < 0) throw new Error('Ungültiger Startwert')
+    fs.mkdirSync(OUTPUT_ROOT, { recursive: true })
+    fs.writeFileSync(path.join(OUTPUT_ROOT, 'count.txt'), String(batch.length))
+    batch = batch.slice(offset, offset + 5)
+    console.log(`[handbuch] Start bei ${offset}, Stapelgröße ${batch.length}`)
+  } else if (muse) console.log(`[handbuch] Start: 0/${batch.length}`)
   if (muse && !batch.length && !slugFilter?.length) {
     writeManifest([])
     return

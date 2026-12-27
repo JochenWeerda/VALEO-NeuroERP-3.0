@@ -1,0 +1,33 @@
+slice_id: M7-MUSE-STAPEL-HANDBUCH-20261227
+title: MUSE Handbuchbilder in Stapeln sichern
+owner: Codex
+status: zur CI-Abnahme
+goal: Fehlende Abbildungen routengenau ergänzen
+file_ownership:
+  - packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts
+  - .github/workflows/handbuch-screenshots.yml
+  - scripts/muse_batches.cjs
+  - scripts/muse_handbook.py
+  - scripts/test_muse_handbook.py
+  - scripts/muse_batches.test.cjs
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/muse-handbuch.md
+  - docs/agent-ops/handshakes/codex-muse-stapel-20261227.md
+acceptance:
+  - Bestehende Bilder bleiben erhalten
+  - Fehlende Aufnahmen führen zum Fehler
+tests:
+  - python scripts/test_muse_handbook.py
+  - node --test scripts/muse_batches.test.cjs
+risks:
+  - Abbruch vor dem ersten Upload
+external_gates:
+  - GitHub Actions Pilot und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Abbildung vor den Bedienschritten
+  architektur_vertrag: Sequentielle Fünferstapel
+  daten_vertrag: Eindeutige Routen und Slugs
+  test_vertrag: Wiederholung und Teilfehler
+  security_vertrag: Nur geprüfte Artefakte und keine Dienstlogs
+  betriebs_vertrag: Getrennter optionaler Entwurfs-PR
+  dokumentations_vertrag: Betriebsanleitung und Handoff
