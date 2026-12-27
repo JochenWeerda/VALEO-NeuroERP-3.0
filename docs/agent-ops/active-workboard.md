@@ -75,6 +75,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vorschlagsjob. Vor Einbindung WebP vollständig dekodieren, defekte und abgelehnte Bilder ausschließen.
 
+## M7-HANDBUCH-BEISPIELE-20261227 — reserviert, Codex (M7)
+
+Besitz: Handbuch-Spec, synthetische Beispiele für POS und Rechnungstapel, Tests und Handoff. Keine produktiven Daten.
+
 ## M7-MUSE-STAPEL-HANDBUCH-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Handbuch-Workflow, Spec, Stapelverarbeitung, Handbuchergänzung, Tests und Betriebsanleitung. Ziel: Teilaufnahmen sichern und ausschließlich fehlende freigegebene Abbildungen an der passenden Route ergänzen. Sechs lokale Tests grün. Offen sind CI, Pilot und Sichtprüfung für POS und FiBu.
