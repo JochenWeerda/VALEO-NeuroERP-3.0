@@ -386,7 +386,7 @@
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:727",
-    "app/services/calendar_projection_service.py:911"
+    "app/services/calendar_projection_service.py:914"
    ],
    "null_stellen": [],
    "gemeinsam_stellen": [],
@@ -3223,7 +3223,7 @@
     "standardmandant": 1
    },
    "standardmandant_stellen": [
-    "app/services/calendar_projection_service.py:911"
+    "app/services/calendar_projection_service.py:914"
    ],
    "null_stellen": [],
    "gemeinsam_stellen": [],

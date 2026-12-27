@@ -19,6 +19,8 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # destruktiv: fibu_periodische_buchungen ist leer und ohne Leser (Zweitweg entfaellt); der DO-Block haelt an,
+    # wenn ein bestehender Mandant dort Zeilen hat, und downgrade legt die Tabelle mit RLS wieder an.
     op.execute(r"""
 DO $$
 DECLARE anzahl integer;
