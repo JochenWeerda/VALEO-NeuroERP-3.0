@@ -16,6 +16,7 @@ im Zeitraum des Abzugs, die der Abzug nicht enthaelt. Summen je Belegart fuer de
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -40,7 +41,10 @@ def _betrag(roh: Any) -> Decimal | None:
     if "," in wert and "." not in wert:
         wert = wert.replace(",", ".")
     try:
-        return Decimal(wert).quantize(Decimal("0.01"))
+        betrag = Decimal(wert)
+        if not betrag.is_finite():
+            raise ValueError(f"Betrag {roh!r} ist nicht endlich")
+        return betrag.quantize(Decimal("0.01"))
     except InvalidOperation as fehler:
         raise ValueError(f"Betrag {roh!r} ist keine Zahl") from fehler
 
@@ -50,8 +54,15 @@ def _datum(roh: Any) -> str | None:
     if not wert:
         return None
     if len(wert) >= 10 and wert[2] == "." and wert[5] == ".":
-        return f"{wert[6:10]}-{wert[3:5]}-{wert[0:2]}"
-    return wert[:10]
+        wert = f"{wert[6:10]}-{wert[3:5]}-{wert[0:2]}{wert[10:]}"
+    try:
+        if len(wert) == 10:
+            return date.fromisoformat(wert).isoformat()
+        if len(wert) > 10 and wert[10] in ("T", " "):
+            return datetime.fromisoformat(wert).date().isoformat()
+    except ValueError as fehler:
+        raise ValueError(f"Datum {roh!r} ist ungueltig") from fehler
+    raise ValueError(f"Datum {roh!r} ist ungueltig")
 
 
 def _valeo_beleg(db: Session, tenant_id: str, art: str, nr: str) -> dict[str, Any] | None:
@@ -96,6 +107,10 @@ class _Lauf:
         art, nr = str(p.get("belegart") or "").strip(), str(p.get("belegnummer") or "").strip()
         if art not in BELEGARTEN:
             raise ValueError(f"Belegart {art or '-'} ist nicht zugeordnet")
+        if not nr:
+            raise ValueError("Belegnummer fehlt")
+        if (art, nr) in self.gesehen:
+            raise ValueError(f"Beleg {art} {nr} ist im L3-Abzug doppelt")
         l3 = {"datum": _datum(p.get("datum")), "netto": _betrag(p.get("netto")), "brutto": _betrag(p.get("brutto"))}
         if l3["datum"]:
             self.zeitraum.append(l3["datum"])

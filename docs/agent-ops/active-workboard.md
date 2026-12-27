@@ -333,16 +333,18 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
 
-## M6-SPIEGEL-BELEG-EVIDENZ-20261227 — reserviert, Codex (M6)
-
-**Dateibesitz:** Eingabevalidierung und Eindeutigkeit in `app/services/spiegel_beleg_abgleich.py`, Regressionen in `tests/test_spiegel_beleg_abgleich.py`, eigener Slice und Handoff. Keine Änderung der Adapterstrecke, Buchungen oder Migrationen. **Abnahme:** Ungültige Daten und nicht endliche Beträge ergeben Fehler; doppelte Quellreferenzen werden nicht in die Summen eingerechnet. **Stand:** 27.12.2026, Claim.
-
 ### M6-SPIEGEL-NULLBETRAG — zur Abnahme, Codex
 
 Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische Null bleibt ein Vergleichswert. Fehlende Beträge bleiben leer.
 
 Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
 
+
+
+## M6-SPIEGEL-BELEG-EVIDENZ-20261227 — zur CI-Abnahme, Codex (M6)
+
+**Dateibesitz:** Eingabevalidierung/Eindeutigkeit in `app/services/spiegel_beleg_abgleich.py`, Regressionen in `tests/test_spiegel_beleg_abgleich.py`, eigener Slice und Handoff. Keine Änderung der Adapterstrecke, Buchungen oder Migrationen.
+**Stand 27.12.2026:** Ungültige Datumsangaben, nicht endliche Beträge, leere Belegnummern und doppelte Belegreferenzen werden als Fehler behandelt. Doppelte Zeilen verändern Summen und Zeitraum nicht. Drei lokale isolierte Testgruppen (einschließlich synthetischem Lauf, ohne DB) und Python-Syntax grün. PostgreSQL-Regression in PR-CI offen. Reale Monatsabnahme bleibt Betreibertor.
 
 ## ADAPTIVE-WORKSPACE-20261022 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Cursor Grok (Phase-1 Lead)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.

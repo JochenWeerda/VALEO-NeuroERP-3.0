@@ -1,0 +1,28 @@
+slice_id: M6-SPIEGEL-BELEG-EVIDENZ-20261227
+title: Belastbarer täglicher Spiegel-Belegabgleich
+owner: Codex
+status: zur CI-Abnahme
+goal: Fehlerhafte L3-Belegzeilen dürfen den Abgleich nicht verfälschen.
+file_ownership:
+  - app/services/spiegel_beleg_abgleich.py
+  - tests/test_spiegel_beleg_abgleich.py
+acceptance:
+  - Ungültige Datumsangaben und nicht endliche Beträge ergeben Fehlerzeilen.
+  - Fehlende Belegnummer und doppelte Belegschlüssel werden abgewiesen.
+  - Eine Dublette verändert weder Summen noch Zeitraum.
+  - Ein Tagesabgleich mit fehlerhafter Zeile ist nicht abweichungsfrei.
+tests:
+  - python -m pytest tests/test_spiegel_beleg_abgleich.py
+risks:
+  - Lokale Cloud ohne gemeinsamen PostgreSQL-Prüfstand; CI-Nachweis notwendig.
+  - Die Duplikatprüfung gilt für die Kombination aus Belegart und Belegnummer im selben Lauf.
+external_gates:
+  - Echter L3-Abzug und abweichungsfreier Monatsabschluss bleiben offen.
+ai_harness:
+  fachlicher_vertrag: Abgleich fehlerhafter Belege ist nicht abweichungsfrei.
+  architektur_vertrag: Bestehende lesende Spiegelstrecke und Fehlerprotokoll bleiben erhalten.
+  daten_vertrag: Keine Migration; synthetische Belegzeilen in Tests.
+  test_vertrag: Ungültige Eingaben und Summenintegrität werden mit Gegenproben geprüft.
+  security_vertrag: Bestehender Mandantenfilter bleibt unverändert.
+  betriebs_vertrag: Kein Eingriff in Prüfstand oder L3.
+  dokumentations_vertrag: Workboard, Slice und Handoff dokumentieren Grenzen.
