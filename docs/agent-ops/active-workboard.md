@@ -63,6 +63,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## MUSE-PILOT-IMPORT-20261227 — reserviert, Codex (M7)
+
+Besitz: Import des gemeinsamen Anmeldehelfers in der Handbuch-Spec, eigener Slice und Handoff. Ziel: Startfehler aus Lauf 52082858457 beheben und Pilot mit 20 Routen prüfen. Keine Änderungen an Authentifizierung oder Freigaberegeln.
+
 ## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
