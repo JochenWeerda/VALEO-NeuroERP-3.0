@@ -14,8 +14,18 @@ from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parents[1]
 
+#: Altlast ohne Mandantenspalte an ``public.kunden`` (app/verkauf/models.py, Router eingebunden, ueberall 0 Zeilen).
+#: Bewusst NICHT migriert: eine Migration truege mandantenlose Kundendaten in jede Neuinstallation. Entscheidung
+#: offen (Register): auf den Kundenstamm umziehen oder Router samt Modellen entfernen. Die Liste darf nur schrumpfen.
+ALTLAST_OHNE_MANDANT = frozenset({
+    "kunden_betriebsgemeinschaften", "kunden_cpd_konto", "kunden_datenschutz", "kunden_email_verteiler",
+    "kunden_freitext", "kunden_genossenschaft", "kunden_lieferung_zahlung", "kunden_preise_detail", "kunden_profil",
+    "kunden_rabatte_detail", "kunden_versand",
+})
+
 
 def _modelltabellen() -> dict[str, tuple[str | None, str]]:
+    import app.api.v1.api  # noqa: F401 - bindet alle Router und damit alle Modelle, unabhaengig vom conftest
     import app.infrastructure.models as modelle
     from app.core.database import Base
 
@@ -24,23 +34,36 @@ def _modelltabellen() -> dict[str, tuple[str | None, str]]:
     return {t.fullname: (t.schema, t.name) for t in Base.metadata.tables.values()}
 
 
-def _migrationstext() -> str:
-    teile = [p.read_text(encoding="utf-8", errors="replace") for p in (WURZEL / "alembic" / "versions").glob("*.py")]
-    teile += [p.read_text(encoding="utf-8", errors="replace") for p in (WURZEL / "alembic" / "versions").glob("*.sql")]
-    return "\n".join(teile)
+def _migrationen() -> list[str]:
+    ordner = WURZEL / "alembic" / "versions"
+    return [p.read_text(encoding="utf-8", errors="replace") for muster in ("*.py", "*.sql") for p in ordner.glob(muster)]
 
 
 def angelegt(text: str, schema: str | None, name: str) -> bool:
+    """Eine Migration (ein Dateitext) legt die Tabelle an - auch ueber eine Namenskonstante (``TABLE = "x"``)."""
     n = re.escape(name)
     praefix = rf"(?:\"?{re.escape(schema)}\"?\.)?" if schema else r"(?:\"?public\"?\.)?"
-    return bool(re.search(rf"create_table\(\s*[\"']{n}[\"']", text)
-                or re.search(rf"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{praefix}\"?{n}\"?\s*\(", text, re.I))
+    if re.search(rf"create_table\(\s*[\"']{n}[\"']", text) or re.search(
+            rf"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{praefix}\"?{n}\"?\s*\(", text, re.I):
+        return True
+    konstanten = re.findall(rf"^\s*([A-Z_][A-Z0-9_]*)\s*=\s*[\"']{n}[\"']\s*$", text, re.M)
+    return any(re.search(rf"create_table\(\s*{k}\b", text) or re.search(
+        rf"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{praefix}\{{{k}\}}\s*\(", text, re.I) for k in konstanten)
 
 
 def test_jede_modelltabelle_hat_eine_anlegende_migration():
-    text = _migrationstext()
-    fehlend = sorted(voll for voll, (schema, name) in _modelltabellen().items() if not angelegt(text, schema, name))
+    migrationen = _migrationen()
+    fehlend = sorted(voll for voll, (schema, name) in _modelltabellen().items()
+                     if voll not in ALTLAST_OHNE_MANDANT and not any(angelegt(m, schema, name) for m in migrationen))
     assert fehlend == [], f"Nur per create_all angelegt - Migration fehlt: {fehlend}"
+
+
+def test_altlast_liste_ist_nicht_veraltet():
+    """Bekommt eine Altlast-Tabelle ihre Migration oder entfaellt ihr Modell, muss sie aus der Liste."""
+    migrationen, modelle = _migrationen(), _modelltabellen()
+    erledigt = sorted(name for name in ALTLAST_OHNE_MANDANT
+                      if name not in modelle or any(angelegt(m, None, name) for m in migrationen))
+    assert erledigt == []
 
 
 def test_wache_erkennt_beide_schreibweisen():
@@ -48,3 +71,7 @@ def test_wache_erkennt_beide_schreibweisen():
     assert angelegt("CREATE TABLE IF NOT EXISTS domain_crm.contacts (", "domain_crm", "contacts")
     assert not angelegt("CREATE TABLE domain_crm.contacts_alt (", "domain_crm", "contacts")
     assert not angelegt("SELECT * FROM domain_crm.contacts", "domain_crm", "contacts")
+    assert angelegt('TABLE = "belege"\n\nop.create_table(TABLE, sa.Column("id"))', "domain_ops", "belege")
+    assert not angelegt('TABLE = "belege"\n\nop.drop_table(TABLE)', "domain_ops", "belege")
+    assert angelegt('TABLE = "belege"\nop.execute(f"CREATE TABLE IF NOT EXISTS domain_ops.{TABLE} (id text)")',
+                    "domain_ops", "belege")
