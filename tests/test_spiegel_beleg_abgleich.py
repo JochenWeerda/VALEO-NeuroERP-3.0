@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from app.core.database import SessionLocal
 from app.services.legacy_interface_adapter_service import LegacyInterfaceAdapterService
-from app.services.spiegel_beleg_abgleich import _Lauf, abgleichen
+from app.services.spiegel_beleg_abgleich import _Lauf, _betrag, _datum, abgleichen
 
 pytestmark = pytest.mark.integration
 
@@ -29,6 +29,41 @@ def test_belegabgleich_meldet_numerischen_nullbetrag(monkeypatch, nullbetrag):
     )
     assert status == "geaendert"
     assert differenzen == {"brutto": {"valeo": "42.00", "l3": "0.00"}}
+
+
+@pytest.mark.parametrize("wert", ["NaN", "sNaN", "Infinity", "-Infinity", float("nan")])
+def test_belegabgleich_lehnt_nicht_endlichen_betrag_ab(wert):
+    with pytest.raises(ValueError, match="nicht endlich"):
+        _betrag(wert)
+
+
+@pytest.mark.parametrize("wert", ["31.02.2026", "2026-02-31", "2026-11-20 kaputt", "2026-11-20x", "2026"])
+def test_belegabgleich_lehnt_ungueltiges_datum_ab(wert):
+    with pytest.raises(ValueError, match="Datum .* ungueltig"):
+        _datum(wert)
+
+
+@pytest.mark.parametrize("wert", ["20.11.2026", "2026-11-20", "2026-11-20T13:00:00", "20.11.2026 00:00:00"])
+def test_belegabgleich_normalisiert_gueltiges_datum(wert):
+    assert _datum(wert) == "2026-11-20"
+
+
+def test_belegabgleich_dublette_veraendert_summen_nicht(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.spiegel_beleg_abgleich._valeo_beleg",
+        lambda *_: {"datum": "2026-11-20", "netto": Decimal("100.00"), "brutto": Decimal("119.00")},
+    )
+    lauf = _Lauf()
+    beleg = {"belegart": "sales_invoice", "belegnummer": "VR-1", "datum": "2026-11-20",
+             "netto": "100", "brutto": "119"}
+    assert lauf.bewerte(None, "probe", beleg) == ("unveraendert", {})
+    with pytest.raises(ValueError, match="doppelt"):
+        lauf.bewerte(None, "probe", {**beleg, "brutto": "999"})
+    with pytest.raises(ValueError, match="Belegnummer fehlt"):
+        lauf.bewerte(None, "probe", {**beleg, "belegnummer": " "})
+    assert lauf.summen["sales_invoice"] == {"l3": Decimal("119.00"), "valeo": Decimal("119.00")}
+    assert lauf.zeitraum == ["2026-11-20"]
+    assert lauf.gesehen == {("sales_invoice", "VR-1")}
 
 
 @pytest.fixture
@@ -105,3 +140,15 @@ def test_abweichungsfreier_tagesabgleich(mandant):
 
     assert ergebnis["unveraendert"] == 2
     assert ergebnis["abweichungsfrei"] is True
+
+
+def test_ungueltiger_beleg_macht_tagesabgleich_nicht_abweichungsfrei(mandant):
+    batch = _batch(mandant, [_beleg("sales_invoice", "VR-1", "2026-11-20", "100", "119"),
+                             _beleg("sales_invoice", "VR-2", "31.11.2026", "50", "59.50")])
+    with SessionLocal() as db:
+        ergebnis = abgleichen(db, mandant, batch, actor="test", reason="M6")
+    assert ergebnis["unveraendert"] == 1
+    assert ergebnis["fehler"] == 1
+    assert ergebnis["abweichungsfrei"] is False
+    assert ergebnis["zeitraum"] == ["2026-11-20", "2026-11-20"]
+    assert ergebnis["summen"]["sales_invoice"] == {"l3": "119.00", "valeo": "119.00"}

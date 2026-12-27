@@ -69,6 +69,8 @@ Besitz: Import des gemeinsamen Anmeldehelfers in der Handbuch-Spec, eigener Slic
 
 Node-Syntax und isolierte CommonJS-Ladeprobe grün. Nach Merge auf main Pilot mit Limit 20, skip_existing=false und create_pr=false wiederholen. Bild-QC offen.
 
+27.12.2026: Service Security nach Wiederholung grün. Frontend-Test zur reservierten Belegnummer nach 5 Sekunden abgebrochen. Nach Übernahme von #561 auf 7a4b4dd7b erneute CI ohne Änderung der Grenzwerte prüfen.
+
 ## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
@@ -351,6 +353,12 @@ Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische
 
 Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
 
+
+
+## M6-SPIEGEL-BELEG-EVIDENZ-20261227 — zur CI-Abnahme, Codex (M6)
+
+**Dateibesitz:** Eingabevalidierung/Eindeutigkeit in `app/services/spiegel_beleg_abgleich.py`, Regressionen in `tests/test_spiegel_beleg_abgleich.py`, eigener Slice und Handoff. Keine Änderung der Adapterstrecke, Buchungen oder Migrationen.
+**Stand 27.12.2026:** Ungültige Datumsangaben, nicht endliche Beträge, leere Belegnummern und doppelte Belegreferenzen werden als Fehler behandelt. Doppelte Zeilen verändern Summen und Zeitraum nicht. Drei lokale isolierte Testgruppen (einschließlich synthetischem Lauf, ohne DB) und Python-Syntax grün. PostgreSQL-Regression in PR-CI offen. Reale Monatsabnahme bleibt Betreibertor.
 
 ## ADAPTIVE-WORKSPACE-20261022 — offen (Reservierung aufgehoben 15.12.2026) (M2)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Cursor Grok (Phase-1 Lead)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
