@@ -268,13 +268,13 @@ def test_vk05_storno_und_direktrechnung(k):
 def test_sammelfakturierung_nimmt_gebuchte_und_abgeschlossene_lieferscheine(k):
     """VK-05 Browserabnahme 26.12.2026: ein gebuchter Lieferschein (Warenausgang, Status posted) fehlte im
     Sammellauf - die Auswahl nahm nur 'completed' (Abschluss ueber die Pickliste). Offene bleiben draussen."""
-    from datetime import date
+    from app.core.business_time import business_today
 
     from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
     from app.services.o2c_chain_service import O2CChainService
 
     def vorschau():
-        heute = date.today()
+        heute = business_today()  # Geschaeftsdatum wie der Dienst; date.today() ist auf dem Runner UTC
         return O2CChainService(k["db"], k["t"]).invoice_preview(
             user={"roles": ["SALES_BEARBEITEN"]}, customer_id=k["customer"], branch_number=0,
             start=heute.replace(day=1), end=heute)
@@ -296,14 +296,14 @@ def test_sammelfakturierung_nimmt_gebuchte_und_abgeschlossene_lieferscheine(k):
 def test_sammellauf_erzeugt_eine_rechnung_und_ist_idempotent(k):
     """VK-05 Sammellauf (26.12.2026): zwei gebuchte Teillieferungen -> eine ungebuchte Rechnung; derselbe Schluessel
     liefert dieselbe Rechnung, eine veraltete Auswahl wird abgelehnt."""
-    from datetime import date
+    from app.core.business_time import business_today
 
     from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
     from app.core.exceptions import ConflictError
     from app.services.o2c_chain_service import O2CChainService
 
     nutzer = {"roles": ["SALES_BEARBEITEN"]}
-    heute = date.today()
+    heute = business_today()  # Geschaeftsdatum wie der Dienst; date.today() ist auf dem Runner UTC
     filter_ = {"customer_id": k["customer"], "branch_number": 0, "start": heute.replace(day=1), "end": heute}
     dienst = O2CChainService(k["db"], k["t"])
 
@@ -346,7 +346,7 @@ def test_sammellauf_erzeugt_eine_rechnung_und_ist_idempotent(k):
 def test_fakturierungslauf_ueber_alle_kunden_einer_niederlassung(k, monkeypatch):
     """VK-05 Fakturierungslauf (L3 F8, 26.12.2026): aufbereiten ueber alle Kunden, je Kunde eine ungebuchte Rechnung;
     ein abgelehnter Kunde haelt die anderen nicht auf, derselbe Laufschluessel erzeugt nichts doppelt."""
-    from datetime import date
+    from app.core.business_time import business_today
 
     from stammsaetze import lege_kunden_an
 
@@ -357,7 +357,7 @@ def test_fakturierungslauf_ueber_alle_kunden_einer_niederlassung(k, monkeypatch)
     # Testtransaktion auf der Strecke (commit ist flush). Die Ablehnung faellt vor jedem Schreiben.
     monkeypatch.setattr(k["db"], "rollback", lambda: None)
     nutzer = {"roles": ["SALES_BEARBEITEN"]}
-    heute = date.today()
+    heute = business_today()  # Geschaeftsdatum wie der Dienst; date.today() ist auf dem Runner UTC
     zeitraum = {"branch_number": 0, "start": heute.replace(day=1), "end": heute}
     dienst = O2CChainService(k["db"], k["t"])
     zweiter = str(uuid.uuid4())

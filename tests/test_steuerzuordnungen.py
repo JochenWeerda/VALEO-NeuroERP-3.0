@@ -168,3 +168,18 @@ def test_freigabe_legt_steuerschluessel_an_und_beleg_uebernimmt_ihn(sitzung):
     position = db.execute(text("SELECT tax_code, tax_rate FROM domain_docflow.document_items WHERE header_id = :h"),
                           {"h": beleg}).one()
     assert (position[0], float(position[1])) == ("10", 0.0)
+
+    # 26.12.2026: ein mitgegebener Satz ohne Schluessel ist keine Steuerentscheidung. 0 % (leeres Feld) bekommt den
+    # Schluessel der Zuordnung; 19 % fuer die ig. Lieferung widerspricht ihm - vorher ging er still durch.
+    def anlegen(satz):
+        return DocflowService(db, a, "verkauf-1").create_document(DocflowCreateRequest.model_validate({
+            "doc_type": "sales_invoice", "doc_number": f"RE-{uuid.uuid4().hex[:6]}", "customer_id": f"{a}-kd",
+            "document_date": "2026-12-04T10:00:00", "warenbewegung__bestimmungsland": "NL",
+            "items": [{"article_number": "DU-9", "quantity": 10, "unit_price": 100, "tax_rate": satz}]}))
+
+    mit_null = anlegen(0)
+    mit_null = mit_null["id"] if isinstance(mit_null, dict) else mit_null
+    assert db.execute(text("SELECT tax_code FROM domain_docflow.document_items WHERE header_id = :h"),
+                      {"h": mit_null}).scalar() == "10"
+    with pytest.raises(ValidationFailedError, match="widerspricht dem Steuerschl"):
+        anlegen(19)

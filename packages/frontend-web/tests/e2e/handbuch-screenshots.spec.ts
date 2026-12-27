@@ -6,6 +6,7 @@
  *   python scripts/handbuch_screenshot_qc.py review-html
  *   python scripts/generate_benutzerhandbuch_full.py
  */
+import { loginToPage, TEST_USERS } from '../../../../playwright-tests/helpers/api'
 import { test, expect } from '@playwright/test'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
@@ -26,7 +27,8 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(__dirname, '../../../..')
-const MANIFEST_PATH = path.join(REPO_ROOT, 'docs/benutzerhandbuch/screenshot-manifest.json')
+const OUTPUT_ROOT = process.env.MUSE_CAPTURE === '1' ? path.join(REPO_ROOT, 'muse-output') : REPO_ROOT
+const MANIFEST_PATH = path.join(OUTPUT_ROOT, 'docs/benutzerhandbuch/screenshot-manifest.json')
 const ROUTES = loadCaptureRoutes()
 
 interface ManifestEntry {
@@ -49,12 +51,13 @@ function safeUnlink(filePath: string): void {
 }
 
 function loadExistingManifest(): ManifestEntry[] {
-  if (!fs.existsSync(MANIFEST_PATH)) return []
+  const source = path.join(REPO_ROOT, "docs/benutzerhandbuch/screenshot-manifest.json")
+  if (!fs.existsSync(source)) return []
   try {
-    const data = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8')) as { entries?: ManifestEntry[] }
+    const data = JSON.parse(fs.readFileSync(source, 'utf-8')) as { entries?: ManifestEntry[] }
     return data.entries ?? []
   } catch {
-    return []
+    throw new Error("Unlesbares Handbuchmanifest")
   }
 }
 
@@ -85,23 +88,25 @@ async function captureRoute(
   route: CaptureRoute,
   skipExisting: boolean,
 ): Promise<ManifestEntry> {
-  const { png, webp } = imgOutputPaths(REPO_ROOT, route.slug)
+  const { png, webp } = imgOutputPaths(OUTPUT_ROOT, route.slug)
   if (skipExisting && fs.existsSync(webp)) {
     return {
       path: route.path,
       slug: route.slug,
       module: route.module,
       status: 'skipped',
-      approval: 'approved',
+      approval: 'pending',
     }
   }
 
   const url = route.urlPath ? `/${route.urlPath}` : '/'
   try {
-    await page.setExtraHTTPHeaders({
-      Authorization: 'Bearer dev-token',
-      'X-Tenant-ID': '00000000-0000-0000-0000-000000000001',
-    })
+    if (process.env.MUSE_CAPTURE !== '1') {
+      await page.setExtraHTTPHeaders({
+        Authorization: 'Bearer dev-token',
+        'X-Tenant-ID': '00000000-0000-0000-0000-000000000001',
+      })
+    }
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45_000 })
 
     const renderState = await waitUntilRenderable(
@@ -128,6 +133,7 @@ async function captureRoute(
       }
     }
 
+    if (/^\/(auth\/)?login(?:\/|$)/.test(new URL(page.url()).pathname)) throw new Error('Login erforderlich')
     const qc = await assessContentQuality(page)
     if (qc.approval === 'rejected') {
       safeUnlink(png)
@@ -185,7 +191,7 @@ async function captureRoute(
       module: route.module,
       status: 'error',
       approval: 'rejected',
-      detail: error instanceof Error ? error.message.slice(0, 200) : String(error),
+      detail: process.env.MUSE_CAPTURE === '1' ? 'Aufnahme fehlgeschlagen' : error instanceof Error ? error.message.slice(0, 200) : String(error),
     }
   }
 }
@@ -195,10 +201,20 @@ test.describe.configure({ mode: 'serial' })
 test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   test.setTimeout(Math.max(ROUTES.length * 15_000, 3_600_000))
 
-  await page.addInitScript(() => {
-    localStorage.setItem('access_token', 'dev-token')
-    localStorage.setItem('tenant_id', '00000000-0000-0000-0000-000000000001')
-  })
+  const muse = process.env.MUSE_CAPTURE === '1'
+  if (muse) {
+    if (process.env.FRONTEND_BASE_URL !== 'http://127.0.0.1:3001' || !process.env.VALEO_PASS_ADMIN)
+      throw new Error('Lokale CI-Testanmeldung fehlt')
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await page.context().route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:3001' ? route.continue() : route.abort())
+    await loginToPage(page, TEST_USERS.admin, process.env.FRONTEND_BASE_URL)
+  } else {
+    await page.addInitScript(() => {
+      localStorage.setItem('access_token', 'dev-token')
+      localStorage.setItem('tenant_id', '00000000-0000-0000-0000-000000000001')
+    })
+  }
 
   const skipExisting = process.env.HANDBUCH_SKIP_EXISTING !== '0'
   const slugFilter = process.env.HANDBUCH_SLUGS?.split(',').map((s) => s.trim()).filter(Boolean)
@@ -211,11 +227,21 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
     const allowed = new Set(slugFilter)
     batch = ROUTES.filter((r) => allowed.has(r.slug))
   }
+  const previous = loadExistingManifest()
+  const bySlug = new Map(previous.map(entry => [entry.slug, entry]))
+  if (muse && slugFilter?.some(slug => !batch.some(route => route.slug === slug)))
+    throw new Error('Unbekannte Maskenkennung')
+  if (muse && skipExisting) {
+    batch = batch.filter(r => bySlug.get(r.slug)?.approval !== 'approved' ||
+      !fs.existsSync(imgOutputPaths(REPO_ROOT, r.slug).webp))
+  }
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Ungültiges Limit')
   batch = batch.slice(0, limit)
-
-  const manifest: ManifestEntry[] = slugFilter?.length
-    ? loadExistingManifest().filter((e) => !slugFilter.includes(e.slug))
-    : []
+  if (muse && !batch.length && !slugFilter?.length) {
+    writeManifest([])
+    return
+  }
+  const manifest: ManifestEntry[] = muse ? [] : previous
   let ok = 0
   let approved = 0
   let pending = 0
@@ -224,8 +250,10 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   let skipped = 0
 
   for (const [index, route] of batch.entries()) {
-    const entry = await captureRoute(page, route, skipExisting)
-    manifest.push(entry)
+    const entry = await captureRoute(page, route, !muse && skipExisting)
+    const idx = manifest.findIndex(old => old.slug === route.slug)
+    if (idx < 0) manifest.push(entry)
+    else if (entry.status !== 'skipped') manifest[idx] = entry
     if (entry.status === 'ok') ok += 1
     if (entry.approval === 'approved') approved += 1
     else if (entry.approval === 'pending') pending += 1
@@ -246,5 +274,6 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
     `[handbuch] done — ok=${ok} approved=${approved} pending=${pending} rejected=${rejected} errors=${errors} skipped=${skipped}`,
   )
 
+  if (muse) expect(errors + rejected).toBe(0)
   expect(ok + skipped).toBeGreaterThan(0)
 })

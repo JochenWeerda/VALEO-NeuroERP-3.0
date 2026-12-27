@@ -2839,8 +2839,9 @@ const COCKPIT_CASES: CockpitCase[] = [
     label: 'setup/firma',
     path: '/setup/firma',
     screenId: 'setup/firma',
-    testId: 'screen-setup/firma',
-    title: 'Firma',
+    testId: 'setup-firma',
+    title: 'Firmenangaben',
+    runtime: 'native',
   },
   {
     label: 'system/live-monitor',

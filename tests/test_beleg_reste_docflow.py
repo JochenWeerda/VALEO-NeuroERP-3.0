@@ -82,7 +82,8 @@ def test_ueberlieferung_wird_erfasst_und_gutgeschrieben(k):
     dienst = ProcurementMatchService(k["db"], k["t"])
     zeile = dienst.match_three_way(nummer)["positionen"][0]
     assert (zeile["status"], float(zeile["geliefert"])) == ("ueberliefert", 22.0)
-    assert dienst.preview_ers(nummer)["ers_preview"]["betrag_netto"] == 960.0  # 2 t zu 480
+    # Die Mehrmenge kam und wird aus dem Wareneingang berechnet - keine Rueckforderung (EK-07 26.12.2026).
+    assert dienst.match_three_way(nummer)["rueckforderung"]["berechtigt"] is False
 
 
 def test_bestellfall_innovation_wird_nachgeschaut_und_geprueft(k):

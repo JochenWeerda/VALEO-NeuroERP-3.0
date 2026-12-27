@@ -43,7 +43,7 @@ class TestProcurementMatchIntegration:
         assert [r["quelle"] for r in data["rechnungen"]] == ["docflow"]
         assert [z["status"] for z in data["positionen"]] == ["vollstaendig", "teilgeliefert"]
 
-    def test_three_way_demo_po_002_ers_preview_960(self):
+    def test_three_way_demo_po_002_ueberberechnet_aus_dem_postfach(self):
         r = client.get(
             "/api/v1/procurement/match/three-way",
             params={"bestellung": PO_OVER},
@@ -57,9 +57,10 @@ class TestProcurementMatchIntegration:
         assert data["three_way"]["status"] == "wertabweichung"
         assert data["summary"]["drei_wege_abgeglichen"] is False
         assert data["rechnungen"][0]["quelle"] == "e-rechnung-postfach"
-        preview = data["ers_preview"]
-        assert preview["berechtigt"] is True
-        assert preview["betrag_netto"] == 960.0
+        # Rueckforderung nur je Position im Belegfluss; die Postfach-Rechnung bekommt einen Hinweis (EK-07 26.12.2026).
+        preview = data["rueckforderung"]
+        assert preview["berechtigt"] is False
+        assert any("E-Rechnungs-Eingang" in h for h in preview["hinweise"])
 
     def test_follow_up_append_only_and_eskalation_stufe(self):
         r1 = client.post(
@@ -102,34 +103,6 @@ class TestProcurementMatchIntegration:
         assert items[1]["id"] == r1.json()["id"]
         assert items[0]["eskalationsstufe"] >= items[1]["eskalationsstufe"]
 
-    def test_ers_credit_create_and_list(self):
-        preview = client.get(
-            "/api/v1/procurement/match/ers/preview",
-            params={"bestellung": PO_OVER},
-            headers=AUTH_HEADERS,
-        )
-        assert preview.status_code == 200
-        assert preview.json()["ers_preview"]["betrag_netto"] == 960.0
-
-        created = client.post(
-            "/api/v1/procurement/match/ers",
-            json={"bestellnummer": PO_OVER, "grund": "IT-ERS Überlieferung"},
-            headers=AUTH_HEADERS,
-        )
-        assert created.status_code == 201
-        body = created.json()
-        assert body["betrag_netto"] == 960.0
-        assert body["status"] == "entwurf"
-        assert body["gutschrift_nummer"].startswith(f"ERS-{PO_OVER}-")
-
-        listed = client.get(
-            "/api/v1/procurement/match/ers",
-            params={"bestellung": PO_OVER},
-            headers=AUTH_HEADERS,
-        )
-        assert listed.status_code == 200
-        assert any(x["id"] == body["id"] for x in listed.json()["items"])
-
     def test_follow_up_invalid_action_422(self):
         r = client.post(
             "/api/v1/procurement/match/follow-up",
@@ -142,13 +115,14 @@ class TestProcurementMatchIntegration:
         )
         assert r.status_code == 422
 
-    def test_ers_not_eligible_422(self):
-        r = client.post(
-            "/api/v1/procurement/match/ers",
-            json={"bestellnummer": PO_OK, "grund": "IT-sollte scheitern"},
-            headers=AUTH_HEADERS,
-        )
-        assert r.status_code == 422
+    def test_rueckforderung_ohne_grundlage_422(self):
+        for bestellung in (PO_OK, PO_OVER):
+            r = client.post(
+                f"/api/v1/procurement/match/orders/{bestellung}/rueckforderung",
+                json={"grund": "IT-sollte scheitern"},
+                headers=AUTH_HEADERS,
+            )
+            assert r.status_code == 422, r.text
 
 
 @pytest.mark.parametrize('credential', [None, 'dev-token'])

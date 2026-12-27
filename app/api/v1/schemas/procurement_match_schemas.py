@@ -118,30 +118,55 @@ class ThreeWayValueOut(BaseSchema):
     drei_wege_abgeglichen: Optional[bool] = None
 
 
-class ErsPreviewLineOut(BaseSchema):
-    """Zeile der ERS-Gutschriftvorschau.
+class RueckforderungZeileOut(BaseSchema):
+    """Rechnungsposition, die ueber erhaltener Menge oder Bestellpreis berechnet ist (EK-07, 26.12.2026)."""
 
-    Zwei Auspraegungen: ``ueberlieferung`` (mit Position/Menge/Preis) und
-    ``rechnungsueberzahlung`` (mit Bezug/Fakturiert).
-    """
-
-    typ: Optional[str] = Field(default=None, description="ueberlieferung | rechnungsueberzahlung")
-    pos_nr: Optional[Any] = None
-    artikel_nr: Optional[str] = None
+    art: Optional[str] = Field(default=None, description="menge | preis")
+    rechnung_id: Optional[str] = None
+    rechnung: Optional[str] = None
+    rechnungsposition_id: Optional[str] = None
+    rechnungsposition: Optional[int] = None
+    bestellposition: Optional[int] = None
     menge: Optional[float] = None
-    einzelpreis: Optional[float] = None
+    einheit: Optional[str] = None
+    preis: Optional[float] = Field(default=None, description="Rechnungspreis (Menge) bzw. Preisdifferenz (Preis)")
     betrag_netto: Optional[float] = None
-    bezug: Optional[float] = None
-    fakturiert: Optional[float] = None
+    text: Optional[str] = None
 
 
-class ErsPreviewOut(BaseSchema):
-    """Berechnete ERS-Gutschrift (rein rechnerisch, nicht persistiert)."""
+class RueckforderungVorschauOut(BaseSchema):
+    """Was der Lieferant zu viel berechnet hat (rechnerisch, noch kein Beleg)."""
 
     betrag_netto: Optional[float] = None
-    positionen: list[ErsPreviewLineOut] = Field(default_factory=list)
+    positionen: list[RueckforderungZeileOut] = Field(default_factory=list)
+    hinweise: list[str] = Field(default_factory=list)
     berechtigt: Optional[bool] = None
     anzahl_zeilen: Optional[int] = None
+
+
+class RueckforderungBelegOut(BaseSchema):
+    """Eingangsgutschrift (Docflow ``purchase_credit_memo``) zu einer Rechnung der Bestellung."""
+
+    id: Optional[str] = None
+    belegnummer: Optional[str] = None
+    status: Optional[str] = None
+    betrag_netto: Optional[float] = None
+    rechnung: Optional[str] = None
+    erstellt_von: Optional[str] = None
+    erstellt_am: Optional[str] = None
+
+
+class RueckforderungOut(BaseSchema):
+    """``POST /procurement/match/orders/{id}/rueckforderung``"""
+
+    bestellnummer: Optional[str] = None
+    betrag_netto: Optional[float] = None
+    positionen: list[RueckforderungZeileOut] = Field(default_factory=list)
+    hinweise: list[str] = Field(default_factory=list)
+    belege: list[RueckforderungBelegOut] = Field(default_factory=list)
+    #: Zur Rechnung bestand die Gutschrift schon - zurueck kommt sie, keine zweite.
+    bereits_erfasst: bool = False
+    summary: Optional[str] = None
 
 
 class FollowUpOut(BaseSchema):
@@ -157,22 +182,6 @@ class FollowUpOut(BaseSchema):
     eskalationsstufe: Optional[int] = None
     created_at: Optional[str] = Field(default=None, description="ISO-Zeitstempel")
     created_by: Optional[str] = None
-
-
-class ErsCreditOut(BaseSchema):
-    """Persistierte ERS-Gutschrift."""
-
-    id: Optional[str] = None
-    gutschrift_nummer: Optional[str] = None
-    betrag_netto: Optional[float] = None
-    grund: Optional[str] = None
-    ausnahme_code: Optional[str] = None
-    status: Optional[str] = None
-    positionen: list[ErsPreviewLineOut] = Field(default_factory=list)
-    created_at: Optional[str] = None
-    created_by: Optional[str] = None
-    #: Dieselbe Abweichung war schon gutgeschrieben - zurueck kommt die vorhandene Gutschrift, keine zweite.
-    bereits_erfasst: bool = False
 
 
 class OrderPickerItemOut(BaseSchema):
@@ -224,9 +233,9 @@ class InvoicePositionValueOut(ThreeWayValueOut):
 
 
 class ThreeWayMatchOut(MatchOut):
-    """``GET /procurement/match/three-way`` und ``.../match/ers/preview``.
+    """``GET /procurement/match/three-way``.
 
-    Erweitert den Basis-Match um Rechnungsstufe, Folgeaktionen und ERS.
+    Erweitert den Basis-Match um Rechnungsstufe, Folgeaktionen und Rueckforderung.
     """
 
     rechnungen: list[InvoiceOut] = Field(default_factory=list)
@@ -234,20 +243,14 @@ class ThreeWayMatchOut(MatchOut):
     three_way: Optional[ThreeWayValueOut] = None
     ausnahmen: list[MatchHinweisOut] = Field(default_factory=list)
     follow_ups: list[FollowUpOut] = Field(default_factory=list)
-    ers_preview: Optional[ErsPreviewOut] = None
-    ers_credits: list[ErsCreditOut] = Field(default_factory=list)
+    rueckforderung: Optional[RueckforderungVorschauOut] = None
+    rueckforderungen: list[RueckforderungBelegOut] = Field(default_factory=list)
 
 
 class FollowUpListOut(BaseSchema):
     """``GET /procurement/match/follow-up``"""
 
     items: list[FollowUpOut] = Field(default_factory=list)
-
-
-class ErsCreditListOut(BaseSchema):
-    """``GET /procurement/match/ers``"""
-
-    items: list[ErsCreditOut] = Field(default_factory=list)
 
 
 class ToleranceCheckOut(BaseSchema):
@@ -259,6 +262,8 @@ class ToleranceCheckOut(BaseSchema):
     value_delta_pct: Optional[float] = None
     price_tolerance_pct: Optional[float] = None
     value_ok: Optional[bool] = None
+    #: Woher die Toleranz kam: eingabe (Abgleich), lieferant (Vorgabe) oder standard.
+    tolerance_source: Optional[str] = None
     missing_context: list[str] = Field(
         default_factory=list,
         description="Fehlende Belegstufen, z. B. Wareneingang / Eingangsrechnung",

@@ -1492,6 +1492,15 @@
         ]
       ]
     },
+    "crm/lieferanten-liste": {
+      "einkauf.drei_wege_abgleich.schreiben": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "crm/mail-arbeitsplatz": {
       "crm.mail.write": [
         [
@@ -3658,6 +3667,13 @@
           "PERSONAL_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "setup/firma": {
+      "admin.firmenangaben.write": [
+        [
           "admin"
         ]
       ]
