@@ -166,7 +166,9 @@ jobs:
           pattern: muse-handbuch-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: batch
       - name: Nur freigegebene Bilder zusammenführen
-        run: python scripts/muse_handbook.py batch
+        run: |
+          python -m pip install Pillow
+          python scripts/muse_handbook.py batch
       - name: Pull Request erstellen (optional)
         if: inputs.create_pr
         env:

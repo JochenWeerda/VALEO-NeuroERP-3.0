@@ -5,7 +5,22 @@ import shutil
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 from handbuch_screenshot_slug import route_to_img_slug
+
+
+def valid_webp(path: Path) -> bool:
+    if path.is_symlink() or not path.is_file():
+        return False
+    try:
+        with Image.open(path, formats=["WEBP"]) as image:
+            if image.is_animated:
+                return False
+            image.load()
+            return True
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return False
 
 
 def supplement(root: Path, batches: Path) -> int:
@@ -34,10 +49,8 @@ def supplement(root: Path, batches: Path) -> int:
             source = manifest.parent / "img" / dest.name
             if source.is_symlink() or not item.get("imageQc", {}).get("ok"):
                 raise ValueError("Bildprüfung fehlt")
-            with source.open("rb") as stream:
-                header = stream.read(12)
-            if header[:4] != b"RIFF" or header[8:] != b"WEBP":
-                raise ValueError("Kein WebP")
+            if not valid_webp(source):
+                raise ValueError("Ungültiges WebP")
             shutil.copyfile(source, dest)
             entries[slug] = item
             changed = True
@@ -60,7 +73,7 @@ def supplement(root: Path, batches: Path) -> int:
             if entry.get("approval") != "approved" or entry.get("status") != "ok" or entry.get("path") != routes[0]:
                 continue
             image = images / (slug + ".webp")
-            if not image.is_file() or image.is_symlink() or not image.stat().st_size:
+            if entry.get("imageQc", {}).get("ok") is False or not valid_webp(image):
                 continue
             title = section.splitlines()[0][4:].replace("[", "(").replace("]", ")")
             newline = "\r\n" if "\r\n" in section else "\n"

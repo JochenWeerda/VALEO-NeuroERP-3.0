@@ -1,0 +1,27 @@
+slice_id: M7-MUSE-WEBP-VALIDIERUNG-20261227
+title: Handbuchbilder vollständig dekodieren
+owner: Codex
+status: zur CI-Abnahme
+goal: Defekte Bilder vor der Einbindung erkennen
+file_ownership:
+  - scripts/muse_handbook.py
+  - scripts/test_muse_handbook.py
+  - .github/workflows/handbuch-screenshots.yml
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/codex-muse-webp-20261227.md
+acceptance:
+  - Abgeschnittene WebP werden nicht eingebunden
+tests:
+  - python scripts/test_muse_handbook.py
+risks:
+  - Vorhandene defekte Bilder brauchen manuelle Korrektur
+external_gates:
+  - Sichtprüfung der Pilotbilder
+ai_harness:
+  fachlicher_vertrag: Nur lesbare Abbildungen
+  architektur_vertrag: Pillow vor Übernahme
+  daten_vertrag: Statische WebP
+  test_vertrag: Defekte und vollständige Dateien
+  security_vertrag: Keine externen Bildquellen
+  betriebs_vertrag: Separater Vorschlagsjob
+  dokumentations_vertrag: Handoff mit Artefaktnachweis
