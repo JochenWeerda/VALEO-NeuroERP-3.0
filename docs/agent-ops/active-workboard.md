@@ -209,6 +209,10 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   `compliance/erklaerungen-offen`. Nebenbei: Portalmenue Dokumente/Zertifikate auf Recht `unterlagen`, und
   `portal.*`-Aktionen waren fuer Portalkunden wirkungslos (kein Scope) - jetzt freigegeben, der Server prueft.
   Tests `tests/test_kundenerklaerungen.py`.
+- Browserabnahme 27.12. (Skill run-valeo-abnahme, Portalsicht ueber Kundenzugang der Abnahme-Anmeldung): Arten,
+  Arbeitsliste, Unterlagen, Kundenakte und Portal geprueft; Vordruck-Download, Portalabgabe und Papiereingang
+  durchgespielt. Behoben: Zeilenaktionen der Detailmasken auf Fachwege ohne Ergebnisumschlag meldeten trotz 201
+  "fehlgeschlagen" und luden nicht neu (traf auch "Unterlage entfernen"); Erntejahr "2.026"; Verlauf zeigte "gueltig".
 
 ## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
 

@@ -68521,6 +68521,10 @@
             "title": "Stand",
             "type": "string"
           },
+          "stand_anzeige": {
+            "title": "Stand Anzeige",
+            "type": "string"
+          },
           "vordruck": {
             "title": "Vordruck",
             "type": "string"
@@ -68562,6 +68566,7 @@
           "erneut_einholen",
           "felder",
           "stand",
+          "stand_anzeige",
           "angelegt_von",
           "angelegt_am"
         ],
@@ -107008,6 +107013,10 @@
             "title": "Stand",
             "type": "string"
           },
+          "stand_anzeige": {
+            "title": "Stand Anzeige",
+            "type": "string"
+          },
           "unterzeichner": {
             "title": "Unterzeichner",
             "type": "string"
@@ -107060,7 +107069,8 @@
           "erfasst_von",
           "erfasst_am",
           "hat_scan",
-          "stand"
+          "stand",
+          "stand_anzeige"
         ],
         "title": "KundenerklaerungOut",
         "type": "object"

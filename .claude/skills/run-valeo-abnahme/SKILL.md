@@ -118,6 +118,13 @@ Dieselben zwei Starts; im Browser `http://127.0.0.1:3011` und in der Konsole
 - **`agrar_saatgut.artikelnummer` ist systemweit eindeutig**, nicht je Mandant; der Seed setzt den Mandanten in die
   Artikelnummer (`HY-<MANDANT>`). Weitere Mandanten: `ABNAHME_MANDANT=abnahme-2` fuer Seed, Server und Browser.
 - **Freigabe braucht `idempotency_key`** im Rumpf; `-d '{}'` gibt 422.
+- **Portalmasken (`portal/...`) brauchen ein Kundenkonto der Anmeldung `abnahme`:** sonst antwortet das Portal 400
+  "Kundenkonto im Kopf angeben" bzw. 403. Einmalig auf valeo_probe `INSERT INTO domain_portal.kundenzugaenge (id,
+  tenant_id, subject, customer_id, rolle, angelegt_von) VALUES (gen_random_uuid(), 'abnahme', 'abnahme', '<kunde>',
+  'inhaber', 'abnahme')` (Zugaenge lassen sich nicht loeschen, nur widerrufen). Danach zeigt `browser.mjs` die
+  Portalsicht dieses Kunden; die internen Masken laufen weiter als `admin`.
+- **Zeilenaktionen pruefen, nicht nur ansehen:** ein 201 im Netz heisst nicht, dass die Maske Erfolg meldet. Toast und
+  Neuladen der Tabelle nach der Aktion im Bild nachsehen (Kundenakte meldete bis 27.12.2026 trotz 201 "fehlgeschlagen").
 - **Server laedt Code nicht nach.** Nach Code- oder Branchwechsel neu starten; Vite laedt Frontend-Aenderungen selbst.
 - **Gebuchte Belege sind unveraenderbar** (Trigger). Daten des Abnahme-Mandanten bleiben auf dem Pruefstand liegen; fuer
   einen sauberen Stand einen neuen Mandanten nehmen, nie Trigger abschalten.

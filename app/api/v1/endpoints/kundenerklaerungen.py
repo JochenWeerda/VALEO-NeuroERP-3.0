@@ -70,6 +70,7 @@ class ErklaerungsartOut(BaseModel):
     erneut_einholen: bool
     felder: list[ErklaerungsFeldOut]
     stand: str
+    stand_anzeige: str
     angelegt_von: str
     angelegt_am: datetime
     abgeloest_am: Optional[datetime] = None
@@ -114,6 +115,7 @@ class KundenerklaerungOut(BaseModel):
     hat_scan: bool
     scan_dateiname: Optional[str] = None
     stand: str
+    stand_anzeige: str
     widerrufen_am: Optional[datetime] = None
     widerrufen_von: Optional[str] = None
     widerrufen_grund: Optional[str] = None

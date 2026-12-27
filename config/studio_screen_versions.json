@@ -3093,7 +3093,7 @@
       "version": "1.0.0"
     },
     "compliance/erklaerungen-offen": {
-      "definition_hash": "de0b075e07aa2427040e1b8f0b7314ebb5e0a23866eff7cb7bbbfb0842c5a46e",
+      "definition_hash": "79832eb9c2eea7f64eac1692a3b795ba45a5c406c117de615fa0359c82777496",
       "gates_passed": [
         "A",
         "B",
@@ -3269,7 +3269,7 @@
       "version": "1.0.0"
     },
     "compliance/portal-unterlagen": {
-      "definition_hash": "f466cb86a847473f07add59006e65d2ea3d311f671f701801dfe78af882b29e2",
+      "definition_hash": "ec2ea95c332e38a3fdbfab274157fb427f2ceecb04c64229ef7e574066d18373",
       "gates_passed": [
         "A",
         "B",
@@ -3874,7 +3874,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "5ab2831e5b2542b0785b4c49a6167e4a6fb542c497f4cbbf8ee5268d9329072c",
+      "definition_hash": "fa68f283114cf48551a87c4dbef117f91ca541308c75d140d64f5c05c89c3b29",
       "gates_passed": [
         "A",
         "B",
@@ -4061,7 +4061,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "9292ec48083490bbb355457ac40cf55276b1132a1590861f66024566987c6975",
+      "definition_hash": "69c90180046b3c86727b87bcec49cb75a8d6988ec5517c05bcd879b631277b01",
       "gates_passed": [
         "A",
         "B",
@@ -7346,7 +7346,7 @@
       "version": "1.0.0"
     },
     "portal/dokumente": {
-      "definition_hash": "880c8cf32ebafbac47d7f6680de610f596bfd406c0a39866ce52f4d95944a044",
+      "definition_hash": "15b5e9c630f863f632ff3df48cd75b83818b4bc8dccaffcd99636fae3ea9997e",
       "gates_passed": [
         "A",
         "B",
@@ -7368,7 +7368,7 @@
       "version": "1.0.0"
     },
     "portal/erklaerungen": {
-      "definition_hash": "e0aa4341494e32ba130279a157b654ceab701aaa7a4e558f2e2065e183fc84ea",
+      "definition_hash": "92652af3a176a3694255349e801e301aa2b337a4477d86e25cbaaa126977713d",
       "gates_passed": [
         "A",
         "B",

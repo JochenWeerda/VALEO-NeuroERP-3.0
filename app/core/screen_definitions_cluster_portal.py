@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.core.cluster_spalten import betrag, datum, janein, menge, status, text, zahl
+from app.core.cluster_spalten import betrag, datum, jahr, janein, menge, status, text, zahl
 from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_export_action
 
 _EXPORT = stamm_list_export_action()
@@ -59,7 +59,7 @@ def build_portal_dokumente() -> dict[str, Any]:
         subtitle="Merkblätter und Rundschreiben des Landhandels und Unterlagen Ihres Kontos",
         endpoint="/api/v1/portal/dokumente",
         columns=[text("name", "Dokument", "primary"), text("kategorie", "Kategorie", "primary"),
-                 text("herkunft", "Für", "secondary"), zahl("erntejahr", "Erntejahr", "secondary"),
+                 text("herkunft", "Für", "secondary"), jahr("erntejahr", "Erntejahr", "secondary"),
                  datum("datum", "Bereitgestellt", "primary"), zahl("groesse", "Größe (Byte)", "tertiary")],
         row_actions=[_PORTAL_HERUNTERLADEN],
         purpose="Merkblätter, Rundschreiben und die für das eigene Konto freigegebenen Unterlagen herunterladen.",
@@ -161,7 +161,7 @@ def build_compliance_portal_unterlagen() -> dict[str, Any]:
         columns=[text("bezeichnung", "Bezeichnung", "primary"), text("art_anzeige", "Art", "primary"),
                  text("system", "System", "secondary"), text("nummer", "Nummer", "secondary"),
                  datum("gueltig_bis", "Gültig bis", "primary"), text("stand_anzeige", "Stand", "primary"),
-                 zahl("erntejahr", "Erntejahr", "secondary"), text("aussteller", "Aussteller", "tertiary"),
+                 jahr("erntejahr", "Erntejahr", "secondary"), text("aussteller", "Aussteller", "tertiary"),
                  datum("angelegt_am", "Eingestellt", "tertiary"), text("angelegt_von", "Von", "tertiary")],
         actions=[_EXPORT, {
             "key": "portal_unterlage_ablegen", "label": "Unterlage einstellen", "kind": "primary",
