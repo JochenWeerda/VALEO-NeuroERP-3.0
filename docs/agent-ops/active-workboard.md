@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M7-HANDBUCH-BELEGLINKS-20261227 — in Arbeit, Codex (M7)
+## M7-HANDBUCH-BELEGLINKS-20261227 — zur CI-Abnahme, Codex (M7)
 
 Erweiterung: .github/workflows/docs-governance.yml für den Beleglinktest.
 

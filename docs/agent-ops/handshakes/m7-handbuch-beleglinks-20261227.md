@@ -15,3 +15,5 @@ Der erste Abgleich mit den erzeugten Daten erkannte die vertauschte Kapitelreihe
 ## CI-Erweiterung
 
 Codex ergänzt die Ausführung des Beleglinktests in Docs Governance auf #575. Kein Eingriff in Prüfstand oder Fachdaten.
+
+Beide Pfadfilter enthalten Generator, Abgleich, Beleglinks, Bildnamen, Regressionstest, Manifest und WebP. Der neue Schritt startet alle drei Tests mit python3 und ausführlicher Ausgabe. Statischer Rückvergleich des bisherigen Workflows ohne Abweichung. Nächster Schritt ist der Nachweis im Jobprotokoll.
