@@ -12,6 +12,11 @@ vi.mock('@/components/mask-builder/UniversalNativeCockpitPage', () => ({
     <div data-testid={testId ?? screenId}>{screenId}</div>
   ),
 }))
+vi.mock('@/components/mask-builder/NativeListPage', () => ({
+  NativeListPage: ({ screenId, testId }: { screenId: string; testId?: string }) => (
+    <div data-testid={testId ?? screenId}>{screenId}</div>
+  ),
+}))
 vi.mock('@/components/mask-builder', async () => {
   const actual = await vi.importActual<typeof import('@/components/mask-builder')>('@/components/mask-builder')
   return {

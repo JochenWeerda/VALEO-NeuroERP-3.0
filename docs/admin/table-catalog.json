@@ -66413,7 +66413,6 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/compat.py",
             "app/core/produktivmarke.py",
             "app/finance/steuerschluessel.py",
             "app/infrastructure/models/l3c_models.py",
@@ -66422,7 +66421,6 @@
             "app/services/freigabe_engine.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/compat.py",
             "app/finance/steuerschluessel.py",
             "app/services/branchenprofil_warengruppen.py",
             "app/services/studio_process_simulation.py"

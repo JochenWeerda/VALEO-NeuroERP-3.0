@@ -1194,7 +1194,7 @@ def build_admin_control_center_agent_ops_workbench() -> dict[str, Any]:
                 "zone": "header",
                 "dangerLevel": "safe",
                 "permission": "studio.admin-control-center.read",
-                "localEffect": "refetch",
+                "localEffect": "refresh",
             },
         ],
         "specialized": {"type": "admin_workbench", "id": "admin/control-center/agent-ops"},
@@ -1252,7 +1252,7 @@ def build_admin_control_center_superglue_workbench() -> dict[str, Any]:
                 "zone": "header",
                 "dangerLevel": "safe",
                 "permission": "studio.admin-control-center.read",
-                "localEffect": "refetch",
+                "localEffect": "refresh",
             },
             {
                 "key": "connector_override",
@@ -4825,7 +4825,7 @@ def build_compliance_saatgut_nachbau_liste() -> dict[str, Any]:
             {"key": "sorte", "label": "Sorte", "filterable": True, "priority": "primary"},
             {"key": "kultur", "label": "Kultur", "filterable": True, "priority": "secondary"},
             {"key": "flaeche", "label": "Flaeche (ha)", "numeric": True, "sortable": True, "priority": "primary"},
-            {"key": "erntejahr", "label": "Erntejahr", "numeric": True, "sortable": True, "priority": "secondary"},
+            {"key": "erntejahr", "label": "Erntejahr", "sortable": True, "filterable": True, "priority": "secondary"},  # Kennung, kein Tausenderpunkt
             {"key": "gebuehr", "label": "Gebuehr", "numeric": True, "renderKind": "currency", "sortable": True,
              "priority": "secondary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
@@ -5208,7 +5208,7 @@ def build_agrar_schlaege_kulturhistorie_liste() -> dict[str, Any]:
         columns=[
             {"key": "schlag", "label": "Schlag", "filterable": True, "priority": "primary"},
             {"key": "kultur", "label": "Kultur", "filterable": True, "priority": "primary"},
-            {"key": "jahr", "label": "Jahr", "sortable": True, "numeric": True, "priority": "secondary"},
+            {"key": "jahr", "label": "Jahr", "sortable": True, "filterable": True, "priority": "secondary"},  # Kennung, kein Tausenderpunkt
         ],
         actions=[_EXPORT],
         row_actions=[],

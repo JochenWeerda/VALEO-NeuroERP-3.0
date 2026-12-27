@@ -15,6 +15,8 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 und MUSE #552. **Dateibesitz:** READMEs, Changelog, Portal, Handbuch, Entwickler-, Admin- und Runtime-Übersicht. **Stand:** 13 Fachkapitel und Testanmeldung aktualisiert. **Nächster Schritt:** Docs Build und MUSE-Pilot mit 20 Masken prüfen.
 
+Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
+
 ## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
 - Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
@@ -139,6 +141,20 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
 - `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
+## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Zwei Quellen fuer Firmendaten aufgeloest: `/setup/firma` (freies JSON in `system_properties`, `firma.stammdaten`,
+  von keinem Beleg gelesen, in der Entwicklungs-DB leer) entfernt. Maske `setup/firma` ist jetzt eine Objektseite
+  ueber `/mandant/firmenangaben` (tenants.settings - Quelle von Etikett, NaWaRo-Selbsterklaerung, Streckendruck, CRM)
+  mit "Bearbeiten" ueber `POST /mandant/firmenangaben/actions/pflegen` (flache Felder, gleiche Schreibfunktion wie PUT);
+  der Kopf zeigt, was fuer Rechnungen fehlt. Test `tests/test_mandant_firmenangaben_maske.py`.
+- KS-22 im Browser abgenommen (27.12.): Zeilendownload in `NativeListPage` reicht die Zeilenkennung durch und speichert
+  PDF direkt (vorher leerer Dialog ohne Abruf); Jahresspalten ohne Tausenderpunkt (`jahr()`); Navigationslabels mit
+  Umlauten. Beim Suchen: 133 Cockpit-Knoepfe "Aktualisieren" trugen `localEffect: "refetch"` (Frontend kennt nur
+  `refresh`) und luden nie neu; neun Seiten renderten das nackte Cockpit ohne Aktionsbehandlung, Kopfaktionen liefen
+  ins Leere (u. a. TSE-Konfiguration, KI-Anbieter, Konnektoren, Kurse abrufen, Kalender projizieren) - jetzt
+  `NativeListPage`. Wache `tests/test_maskenaktion_erreicht_seite.py`.
 
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 

@@ -4,7 +4,7 @@
   "stats": {
     "actions": 1156,
     "screens_with_actions": 517,
-    "domains": 53
+    "domains": 52
   },
   "actions": [
     {
@@ -24679,23 +24679,25 @@
       }
     },
     {
-      "id": "mask:setup/firma:export",
-      "label": "CSV-Export",
-      "description": "CSV-Export (setup/firma)",
+      "id": "mask:setup/firma:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (setup/firma)",
       "category": "mask-action",
-      "domain": "setup",
+      "domain": "admin",
       "mask": "setup/firma",
       "intent_phrases": [
-        "CSV-Export"
+        "Bearbeiten"
       ],
       "required_data": [],
       "source": {
         "screenId": "setup/firma",
-        "actionKey": "export",
-        "commandEndpoint": null,
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/mandant/firmenangaben/actions/pflegen",
         "navigationRoute": null,
-        "command": "list.exportCsv",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "admin.firmenangaben.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },

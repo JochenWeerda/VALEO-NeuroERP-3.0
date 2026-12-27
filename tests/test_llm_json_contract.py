@@ -105,7 +105,7 @@ def test_crm_consumers_accept_valid_fences(monkeypatch, consumer):
 
 
 def test_fallback_betreff_nennt_die_eigene_firma_des_mandanten(monkeypatch):
-    """Kein fest eingetragener Firmenname im Entwurf (26.12.2026): Betreff aus setup/firma."""
+    """Kein fest eingetragener Firmenname im Entwurf (26.12.2026): Betreff aus den Firmenangaben (tenants.settings)."""
     crm_boundary(monkeypatch)
     reply(monkeypatch, "[]")
     result = crm_kim.draft_email(crm_kim.DraftEmailIn(customerId="PROBE"), None, "probe-a")

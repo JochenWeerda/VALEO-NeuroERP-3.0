@@ -3671,6 +3671,13 @@
         ]
       ]
     },
+    "setup/firma": {
+      "admin.firmenangaben.write": [
+        [
+          "admin"
+        ]
+      ]
+    },
     "stammdaten/artikel-stoffstrom": {
       "stammdaten.stoffstrom.create": [
         [

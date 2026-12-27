@@ -651,6 +651,7 @@
   "mask:schnittstelle/mde-inbox:process_pending",
   "mask:schnittstelle/mde-inbox:retry_event",
   "mask:service/anfrage:edit",
+  "mask:setup/firma:edit",
   "mask:stammdaten/hausbank:edit",
   "mask:stammdaten/individuelle-artikelnummer:edit",
   "mask:stammdaten/mengeneinheit:edit",
@@ -690,7 +691,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 796,
+  "kein_endpunkt": 795,
   "pfadparameter": 16
  }
 }
