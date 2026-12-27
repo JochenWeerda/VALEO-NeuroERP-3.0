@@ -250,7 +250,6 @@ domains:
       - commodity_
       - charges
       - ernte_
-      - ers_settlement
       - farm_
       - feed_
       - feeding_
@@ -300,6 +299,7 @@ domains:
       - bestandsbuchung_
       - gebinde_
       - bestandsbewertung
+      - bestandssperre
       - produktionsbewertung
       - produktion_rohwarenchargen
       - futtermittel_etikett

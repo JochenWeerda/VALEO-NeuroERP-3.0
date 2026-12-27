@@ -44,6 +44,7 @@ prozesse:
     rolle: SCHREIBEN CRM (Anlage, Pflegeaktionen); Mandant aus Token/Header, Body-Mandant fremd wird mit 403 abgewiesen
     nachweise:
       - tests/test_m4_crm_p1_vertraege.py::test_kundenliste_oeffnet_die_kundenakte
+      - tests/test_kunden_satelliten_mandant.py::test_satellit_nur_im_eigenen_mandanten
       - tests/test_debitor_anlage_kundenstamm_postgres.py::test_created_debtor_is_listed_and_opens_in_detail
       - tests/test_debitor_anlage_kundenstamm_postgres.py::test_legacy_route_uses_the_same_action_and_numbers_are_unique_per_tenant
       - tests/test_debitor_anlage_kundenstamm_postgres.py::test_creation_needs_finance_write_role
@@ -71,12 +72,12 @@ prozesse:
       Anlage ueber verkauf/kunde/neu ist als Route vorhanden; eine Browserkette Anlegen > in der Liste finden >
       Akte oeffnen gegen echtes Backend fehlt.
       Stand 26.12.2026 (CR-01): public.kunden traegt den Mandanten selbst (Migration kunden_mandant_20261226: Zuordnung ueber Partner, sonst eindeutige Kundennummer, Rest - auf der gewachsenen DB alle 463 L3-Kunden - nach der Entscheidung vom 28.10.2026 einmalig an den Default Tenant; NOT NULL, Vorgabe aus dem Kontext, Fremdschluessel, Zeilensicherheit). kunden_lookup fuehrt tenant_id; KUNDE_GEHOERT_MANDANT ist k.tenant_id = :tid. Der L3-Pflegeweg /verkauf/kunden (Liste, Lesen, Gesamtstamm, Anlage, Aenderung, Loeschen, Ansprechpartner, Profil) listete und aenderte bis dahin Kunden aller Mandanten; jetzt ist jeder Weg an den Token-Mandanten gebunden, ein fremder Kunde ist 404, eine vergebene Nummer 409. Lead-Umwandlung, KIM-Pflege, Dublettenzusammenfuehrung und Partner-Nachtrag schreiben bzw. aendern nur im Mandanten.
+      Stand 26.12.2026 (Satelliten): die neun Satelliten von public.kunden (adressen, aggregates, allgemein_erweitert,
+      ansprechpartner, crm360, external_refs, geo, milchvieh_profil, zahlung) tragen den Mandanten des Kunden
+      (Migration kunden_satelliten_mandant_20261226): Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
+      Schluessel (kunden_nr, tenant_id) auf public.kunden, Zeilensicherheit. Geprueft als valeo_app je Satellit.
     luecken:
       - text: Browserkette Kunde anlegen > Liste > Akte oeffnen > Feld aendern gegen echtes Backend fehlt
-        prio: P2
-      - text: "Satelliten von public.kunden (adressen, aggregates, allgemein_erweitert, ansprechpartner, crm360, external_refs,
-          geo, milchvieh_profil, zahlung) ohne eigene tenant_id und ohne Zeilensicherheit; Grenze nur ueber die Verbindung
-          zu public.kunden (rls-exceptions: position). Ziel: tenant_id aus public.kunden uebernehmen, dann RLS"
         prio: P2
   - id: CR-02
     name: Lieferant anlegen und im Stamm pflegen

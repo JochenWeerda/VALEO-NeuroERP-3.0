@@ -76,29 +76,36 @@ export type FollowUpCreate = {
   created_by?: string | null
 }
 
-export type ErsPreview = {
+/** Was der Lieferant zu viel berechnet hat - je Rechnungsposition (EK-07, ersetzt die ERS-Vorschau). */
+export type RueckforderungZeile = {
+  art: 'menge' | 'preis'
+  rechnung: string
+  rechnungsposition: number
+  bestellposition: number
+  menge: number
+  einheit: string | null
+  preis: number
   betrag_netto: number
-  positionen: Array<Record<string, unknown>>
+  text: string
+}
+
+export type RueckforderungVorschau = {
+  betrag_netto: number
+  positionen: RueckforderungZeile[]
+  hinweise: string[]
   berechtigt: boolean
   anzahl_zeilen: number
 }
 
-export type ErsCredit = {
+/** Eingangsgutschrift (Docflow purchase_credit_memo) zu einer Rechnung der Bestellung. */
+export type RueckforderungBeleg = {
   id: string
-  gutschrift_nummer: string
-  betrag_netto: number
-  grund: string
-  ausnahme_code: string | null
+  belegnummer: string
   status: string
-  positionen: Array<Record<string, unknown>>
-  created_at: string | null
-  created_by: string | null
-}
-
-export type ErsCreditCreate = {
-  bestellnummer: string
-  grund?: string | null
-  created_by?: string | null
+  betrag_netto: number
+  rechnung: string
+  erstellt_von: string | null
+  erstellt_am: string | null
 }
 
 export type MatchResult = {
@@ -114,8 +121,8 @@ export type MatchResult = {
   three_way?: ThreeWaySummary
   ausnahmen?: MatchException[]
   follow_ups?: MatchFollowUp[]
-  ers_preview?: ErsPreview
-  ers_credits?: ErsCredit[]
+  rueckforderung?: RueckforderungVorschau
+  rueckforderungen?: RueckforderungBeleg[]
   summary?: {
     positionen: number
     wareneingaenge: number
@@ -155,21 +162,6 @@ export function useCreateFollowUp(bestellung: string | null) {
   return useMutation({
     mutationFn: async (body: FollowUpCreate) => {
       const res = await apiClient.post<MatchFollowUp>('/api/v1/procurement/match/follow-up', body)
-      return res.data
-    },
-    onSuccess: () => {
-      if (bestellung) {
-        void qc.invalidateQueries({ queryKey: ['procurement-match', 'three-way', bestellung] })
-      }
-    },
-  })
-}
-
-export function useCreateErsCredit(bestellung: string | null) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (body: ErsCreditCreate) => {
-      const res = await apiClient.post<ErsCredit>('/api/v1/procurement/match/ers', body)
       return res.data
     },
     onSuccess: () => {

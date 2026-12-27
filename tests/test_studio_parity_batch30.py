@@ -22,7 +22,9 @@ API = ROOT / "packages/frontend-web/src/lib/api/fuhrpark.ts"
 @pytest.mark.unit
 def test_admin_suite_connectoren_route_and_cockpit():
     src = (PAGES / "admin-suite/connectoren.tsx").read_text(encoding="utf-8")
-    assert "UniversalNativeCockpitPage" in src
+    # NativeListPage rendert das Cockpit und fuehrt dessen Kopfaktionen aus; das nackte Cockpit liess sie ins Leere
+    # laufen (Abnahme 27.12.2026, tests/test_maskenaktion_erreicht_seite.py).
+    assert "NativeListPage" in src
     assert 'screenId="admin-suite/connectoren"' in src
     auto = ADMIN_SUITE_AUTO.read_text(encoding="utf-8")
     assert "connectoren" in auto

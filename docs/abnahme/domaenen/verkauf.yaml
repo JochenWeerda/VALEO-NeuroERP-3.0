@@ -88,6 +88,8 @@ prozesse:
     nachweise:
       - tests/test_o2c_kette_docflow.py::test_sammelfakturierung_nimmt_gebuchte_und_abgeschlossene_lieferscheine
       - tests/test_o2c_kette_docflow.py::test_sammellauf_erzeugt_eine_rechnung_und_ist_idempotent
+      - tests/test_o2c_kette_docflow.py::test_fakturierungslauf_ueber_alle_kunden_einer_niederlassung
+      - packages/frontend-web/src/__tests__/pages/belege/invoice-run-all.test.tsx
       - packages/frontend-web/src/__tests__/pages/belege/invoice-control.test.tsx
       - tests/test_vk05_routen.py
       - tests/test_vk05_api.py
@@ -95,7 +97,7 @@ prozesse:
       - tests/test_vk05_kontrolldruck.py
       - tests/test_o2c_kette_docflow.py::test_vk05_auslieferung_teilrechnung_und_mandant
       - tests/test_o2c_kette_docflow.py::test_vk05_storno_und_direktrechnung
-    status: teilweise
+    status: abgenommen
     befund: >-
       Stand 13.12.2026: O2CChainService.list_invoice_candidates liest abgeschlossene Lieferscheinpositionen
       nach Mandant, Kunde, Niederlassung und Belegdatum in Betriebszeit. Aktive Teilrechnungen belegen Mengen,
@@ -117,9 +119,13 @@ prozesse:
       Rechnung, auch nach Abbruch mittendrin (abgeleiteter Schluessel je Schritt). Veraltete Version: 409, nichts
       erzeugt. Browser (SALES_BEARBEITEN): Auswahl erneut pruefen -> Rechnung erzeugen -> SIV-2026-000001
       (450,00 EUR netto, ungebucht, ein Lieferschein verknuepft) -> Rechnung oeffnen.
-    luecken:
-      - text: Der Lauf rechnet je Kunde ab; L3 bereitet alle Kunden einer Niederlassung und eines Zeitraums in einem Lauf auf
-        prio: P2
+      Fakturierungslauf 26.12.2026 (L3 F8): POST /api/v1/sales/o2c/invoice-run-all/overview bereitet alle Kunden einer
+      Niederlassung und eines Zeitraums auf (je Kunde und Waehrung die offenen Lieferscheine mit Versionen, nur
+      lesend, hoechstens 5000 Positionen); POST /api/v1/sales/o2c/invoice-run-all rechnet genau diese Liste ab - je
+      Gruppe ein idempotenter Einzellauf, abgelehnte Kunden stehen mit Grund im Ergebnis und halten die anderen nicht
+      auf. Browser (SALES_BEARBEITEN): Fakturierungslauf -> Aufbereiten (zwei Kunden) -> Lauf starten ->
+      SIV-2026-000002 (315,00 EUR) und SIV-2026-000003 (540,00 EUR), beide ungebucht.
+    luecken: []
   - id: VK-06
     name: Rechnungsausgangsbuch
     l3: DATEI > Hauptmodule > Rechnungsausgangsbuch (F9) — Filter, Storno anzeigen, Uebergabe Fibu, EUR/sFr

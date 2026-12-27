@@ -11,6 +11,10 @@ description: Maschinenlesbarer Projektstand der Human+Agent Mask Runtime (UIX-02
 
 # Universal Mask Runtime — Plattformstatus
 
+## Scrollverhalten und Felddichte im Dezember 2026
+
+Für konfigurierte Masken gilt ein vertikaler Scrollbereich. Prüfen Sie kurze Belege zuerst, dann lange Positionslisten und den Wechsel zum Seitenscrollen bei geringer Höhe. Kontrollieren Sie semantische Feldbreiten, Fokus, Registerwechsel und fixierte Bereiche separat. [Scrollsteuerung](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/459) · [Layout-Hinweise](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/470)
+
 **Testmigration 13.11.2026:** Die [Studio-Teststrategie](../../quality-assurance/studio-teststrategie.md)
 setzt auf gemeinsame Klassenvertraege, exakte Variantenbindung und fachliche
 Kanalparitaet. Die Waagenliste ersetzt drei erwartete Fehlschlaege durch fuenf

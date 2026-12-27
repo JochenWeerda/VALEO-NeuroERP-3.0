@@ -23,6 +23,10 @@ bis zu Speichern, Freigabe und Folgebelegen.
 - Modul für diesen Fachbereich ist installiert (siehe Administration → Module).
 - Ihre Rolle hat Lese- bzw. Schreibberechtigung für die jeweilige Maske.
 
+## Partie und Anerkennung
+
+Unterscheiden Sie die Stammdaten der Sorte von der Anerkennung einer konkreten Saatgutpartie. Prüfen Sie bei weiteren Lieferungen derselben Sorte die Partie, bevor Sie einen Nachweis zuordnen.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **18** App-Routen

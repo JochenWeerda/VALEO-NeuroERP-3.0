@@ -116,22 +116,28 @@ def test_einkaufs_kpis_aus_docflow(k):
     assert kpis["avg_lead_time_days"] == 0.0
     assert kpis["top_5_suppliers_by_spend"] == [{"supplier_id": k["lieferant"], "total_spend": 250.0}]
     assert kpis["abc_analysis"]["C"]["count"] == 1  # ein Lieferant mit 100 %
+    assert kpis["price_variance"] is None  # noch kein Abgleich gespeichert
+
+    # Preisabweichung aus dem Drei-Wege-Abgleich (26.12.2026): je Bestellung zaehlt das juengste Ergebnis.
+    for wert, wann in ((275.0, "2026-12-01"), (260.0, "2026-12-20")):
+        k["db"].execute(sa.text(
+            "INSERT INTO domain_procurement.procurement_match_results (tenant_id, po_id, match_status, price_po, "
+            "price_ap, matched_at) VALUES (:t, :po, 'MISMATCH', 250, :ap, CAST(:wann AS timestamptz))"),
+            {"t": k["t"], "po": kennung, "ap": wert, "wann": wann})
+    assert get_kpis(None, None, k["db"], k["t"])["price_variance"] == pytest.approx(0.04)
+    assert get_kpis("2026-12-01", "2026-12-01", k["db"], k["t"])["price_variance"] == pytest.approx(0.10)
 
 
-def test_ordrsp_und_rechnungspruefung_lesen_die_docflow_belege(k):
+def test_ordrsp_liest_die_docflow_bestellpositionen(k):
     from app.api.v1.endpoints.einkauf_ab_erfassung import _bestellpositionen
-    from app.api.v1.endpoints.purchase_invoice_verification import (
-        _fetch_gr_amount, _fetch_invoice_amount, _fetch_po_amount)
 
     kennung, _, position = _bestellung(k)
     positionen = _bestellpositionen(k["db"], k["t"], {"id": kennung, "herkunft": "docflow"})
     assert [(p["pos_nr"], p["artikel_nr"], float(p["menge"])) for p in positionen] == [(1, "WEI-S3", 10.0)]
     assert _bestellpositionen(k["db"], k["t"], {"id": kennung, "herkunft": "dokumentspeicher"}) is None
 
-    wareneingang = _wareneingang(k, kennung, position, 10)
-    assert _fetch_po_amount(k["db"], kennung, k["t"]) == 250.0
-    assert _fetch_gr_amount(k["db"], wareneingang, k["t"]) == 250.0
-    assert _fetch_invoice_amount(k["db"], kennung, k["t"]) is None  # eine Bestellung ist keine Rechnung
+    # Rechnungspruefung: der Altweg /einkauf/invoice-verification ist entfernt (26.12.2026); den Abgleich mit
+    # Docflow-Wareneingang prueft tests/test_drei_wege_abgleich_docflow.py.
 
 
 def test_lieferantenreiter_und_portal_zeigen_die_docflow_bestellung(k):

@@ -22,6 +22,8 @@ Lernen (Tutorials), Aufgaben (How-to), Nachschlagen (Reference) und Verstehen
 
 ## Deutsch
 
+Seit Dezember können Anwender gebuchte Lieferscheine je Kunde und Währung fakturieren, Rückforderungen aus dem Rechnungsabgleich ableiten und Rohwaren bis zum Abnehmer einer Fertigcharge verfolgen. Die Kundenakte verbindet Angebote, Aufträge und offene Posten. Die Info-Karte zeigt lokale KML- und GeoJSON-Ebenen. [Änderungen und Arbeitsabläufe](benutzerhandbuch/release-notes.md)
+
 Aktueller Entwicklungsstand, Lieferungen und offene Abnahmen: [Projektübersicht](README.md). Für den L3-Spiegelbetrieb, On-Premises und später SaaS gilt der [Fahrplan](roadmap/fahrplan-verkaufsprodukt.md). Die Freigabe erfolgt pro vollständiger Prozesskette, nicht allein anhand der Zahl vorhandener Masken.
 
 ### Wohin möchten Sie?
@@ -51,6 +53,8 @@ Aktueller Entwicklungsstand, Lieferungen und offene Abnahmen: [Projektübersicht
     [Migrationsplan](dokumentation/migrationsplan.md).
 
 ## English
+
+Users can now invoice posted delivery notes by customer and currency, request credits after invoice matching and trace raw materials to finished batches and customers. The customer file links quotes, orders and open items. The map previews local KML and GeoJSON layers. [Workflow changes (German)](benutzerhandbuch/release-notes.md)
 
 VALEO NeuroERP is a multi-tenant ERP for agricultural merchants and cooperatives. This portal organizes documentation according to the Diátaxis framework: tutorials, how-to guides, reference and explanation. The detailed guides may be in German.
 

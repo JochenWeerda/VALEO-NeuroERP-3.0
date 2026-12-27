@@ -2394,6 +2394,32 @@
       "mcp_tool_ids": []
     },
     {
+      "mask_id": "setup/firma",
+      "title": "Firmenangaben",
+      "domain": "admin",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/setup__firma/:entityId",
+      "agent_contract_url": "/api/v1/masks/setup/firma/agent-contract",
+      "screen_definition_url": "/api/v1/masks/setup/firma/screen-definition",
+      "readiness_url": "/api/v1/masks/setup/firma/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "edit",
+          "label": "Bearbeiten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "admin.firmenangaben.write",
+          "commandEndpoint": "/api/v1/mandant/firmenangaben/actions/pflegen",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
       "mask_id": "agrar/annahmen-qualitaet-nachtrag",
       "title": "Qualitaets-Nachtrag",
       "domain": "agrar",
@@ -28468,32 +28494,6 @@
       "agent_contract_url": "/api/v1/masks/service/rueckmeldung/agent-contract",
       "screen_definition_url": "/api/v1/masks/service/rueckmeldung/screen-definition",
       "readiness_url": "/api/v1/masks/service/rueckmeldung/readiness",
-      "risk_summary": "low",
-      "actions": [
-        {
-          "key": "export",
-          "label": "CSV-Export",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
-        }
-      ],
-      "sensitive_fields": [],
-      "mcp_tool_ids": []
-    },
-    {
-      "mask_id": "setup/firma",
-      "title": "Firma",
-      "domain": "setup",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/setup__firma/:entityId",
-      "agent_contract_url": "/api/v1/masks/setup/firma/agent-contract",
-      "screen_definition_url": "/api/v1/masks/setup/firma/screen-definition",
-      "readiness_url": "/api/v1/masks/setup/firma/readiness",
       "risk_summary": "low",
       "actions": [
         {

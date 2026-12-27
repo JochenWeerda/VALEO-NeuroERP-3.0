@@ -197,7 +197,7 @@ Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
 | `self_billing_docflow` + `domain_finance.self_billing_invoices` | Gutschriftsverfahren mit Docflow-`purchase_invoice` als führendem Beleg; Vereinbarung (§ 14 Abs. 2 S. 2 UStG, `require_self_billing_agreement`, Gültigkeit am Liefertag) und Steuerprofil inkl. § 24 UStG; Buchung über `self_billing_buchung` → `buche_eingangsrechnung` | Erntefreigabe, `/self-billing` | **kanonisch** |
 | `/einkauf/ers` + `domain_einkauf.ers_invoices`, `ers_suppliers` | „ERS-Lauf“: eigene Rechnungstabelle, Kreditoren-OP **ohne Buchung** (Altlast der OP-Ratsche), eigene Qualifikation statt Vereinbarung | keine Maske | Parallelstruktur → entfernen |
 | `/einkauf/invoice-verification` + `domain_einkauf.invoice_verification` | eigener Drei-Wege-Abgleich, Kreditoren-OP **ohne Buchung** bei Freigabe | `einkauf_kpis` (Kennzahl) | Parallelstruktur → entfernen; Kennzahl aus Docflow/Freigabe |
-| `procurement_match_service.calculate_ers_credit` / `procurement_ers_credits` | Berechnungshilfe | prüfen | zusammenführen oder entfernen |
+| `procurement_match_service.calculate_ers_credit` / `procurement_ers_credits` | Berechnungshilfe | prüfen | **entfernt 26.12.2026 (EK-07):** addierte Überlieferung (Lieferant bekommt Geld) und Rechnungsüberzahlung (Lieferant schuldet Geld) zu einer „Gutschrift“ ohne Beleg. Ersetzt durch die Rückforderung je Rechnungsposition als Docflow-`purchase_credit_memo` aus der Eingangsrechnung (`POST /procurement/match/orders/{id}/rueckforderung`), gebucht über `buche_einkaufsgutschrift`. Tabelle bleibt bis zur Folgemigration |
 | Docflow-Freigabe | Abweichung Rechnung ↔ Bestellung/Wareneingang (Preis/Menge), Dublette → Vier-Augen-Freigabe (R3) | Eingangsrechnung | **kanonische Rechnungsprüfung** |
 
 **Ziel:**
@@ -214,6 +214,14 @@ Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
    die nicht berechnete Restmenge der WE/RE-Position (Feuchte, Besatz, Gewichtsdifferenz) wird mit der Buchung
    ausgeglichen – WE/RE an Wareneinsatz der Lieferung, Position `verrechnet`; Abzüge nachvollziehbar an der Position.
 4. Ratsche: `ers_settlement.py` und `purchase_invoice_verification.py` aus `OFFEN_Z2C` – danach ist die Altlastenliste leer.
+   Stand 26.12.2026: `ers_settlement.py` (Weg `/einkauf/ers`) entfernt, aus `OFFEN_Z2C` gestrichen; die Tabellen
+   `ers_invoices`/`ers_suppliers` bleiben bis zur Folgemigration. Ebenfalls 26.12.2026:
+   `purchase_invoice_verification.py` (Weg `/einkauf/invoice-verification`, legte bei der Freigabe einen Kreditoren-OP
+   ohne Buchung an; kein Leser in Masken oder Frontend) entfernt - `OFFEN_Z2C` ist leer. Die Tabelle
+   `domain_einkauf.invoice_verification` bleibt bis zur Folgemigration mit den ERS-Alttabellen.
+   Folgemigration `ers_alttabellen_entfernen_20261226`: `procurement_ers_credits`, `ers_invoices`, `ers_suppliers` und
+   `invoice_verification` entfernt (Abbruch, wenn ein Mandant mit Produktivmarke darin Zeilen hat). Z2c ist damit
+   abgeschlossen.
 
 ## 9. Generisches Mengen- und Qualitätsabrechnungsmodell (Analyse 08.12.2026, Plan)
 

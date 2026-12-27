@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.core.cluster_spalten import betrag, datum, janein, menge, status, text, zahl
+from app.core.cluster_spalten import betrag, datum, jahr, janein, menge, status, text, zahl
 from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_export_action
 
 _EXPORT = stamm_list_export_action()
@@ -317,7 +317,7 @@ def _nawaro_uebersicht(screen_id: str, title: str, subtitle: str, *, actions: li
         screen_id=screen_id, domain="agrar", bundle="agrar", title=title, subtitle=subtitle,
         endpoint=f"{_NAWARO}/uebersicht",
         columns=[text("erzeuger_nr", "Erzeuger-Nr.", "primary"), text("erzeuger", "Erzeuger", "primary"),
-                 zahl("erntejahr", "Erntejahr", "primary"), text("artikel", "Artikel", "secondary"),
+                 jahr("erntejahr", "Erntejahr", "primary"), text("artikel", "Artikel", "secondary"),
                  text("artikel_name", "Bezeichnung", "tertiary"), zahl("lieferungen", "Lieferungen", "secondary"),
                  menge("menge_dt", "Menge dt", summe=True, prioritaet="primary"),
                  text("herkuenfte", "Herkunft NUTS-2", "secondary")],
@@ -360,7 +360,7 @@ def build_strecke_nawaro_lieferungen() -> dict[str, Any]:
         screen_id="strecke/nawaro-lieferungen", domain="agrar", bundle="agrar", title="NaWaRo-Lieferungen",
         subtitle="Ernteannahmen mit Kennzeichen nachhaltige Biomasse", endpoint=f"{_NAWARO}/lieferungen",
         columns=[text("annahme_nr", "Annahme", "primary"), datum("datum", "Datum", "primary"),
-                 zahl("erntejahr", "Erntejahr", "secondary"), text("erzeuger_nr", "Erzeuger-Nr.", "secondary"),
+                 jahr("erntejahr", "Erntejahr", "secondary"), text("erzeuger_nr", "Erzeuger-Nr.", "secondary"),
                  text("erzeuger", "Erzeuger", "primary"), text("artikel", "Artikel", "secondary"),
                  menge("menge_dt", "Menge dt", summe=True, prioritaet="primary"),
                  text("nuts2", "NUTS-2", "secondary"), text("herkunft_ort", "Herkunft", "tertiary"),

@@ -1,0 +1,24 @@
+slice_id: MUSE-HANDBUCH-20261226
+title: MUSE Handbuchaufnahmen
+owner: Codex
+status: zur CI-Abnahme
+goal: Isolierte monatliche Aufnahmen mit der Testanmeldung.
+file_ownership:
+  - .github/workflows/handbuch-screenshots.yml
+  - packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts
+acceptance:
+  - Bestehendes Manifest unverändert und Teilmanifest mit WebP und Review.
+tests:
+  - YAML, Shell, TypeScript-Parser und Bild-QC mit Artikelmaske.
+risks:
+  - Live-Anmeldung und visuelle Ergebnisse prüfen.
+external_gates:
+  - Workflow-Rechte, PR und Pilot auf main.
+ai_harness:
+  fachlicher_vertrag: Handbuchmasken in begrenzten Stapeln erfassen.
+  architektur_vertrag: E2E Smoke und Playwright-Helfer nutzen.
+  daten_vertrag: Nur isolierte CI-Fixtures.
+  test_vertrag: Bild-QC und Teilmanifest prüfen.
+  security_vertrag: Nur Lesezugriff und keine Browsertraces veröffentlichen.
+  betriebs_vertrag: Monatlicher Lauf mit sieben Tagen Aufbewahrung.
+  dokumentations_vertrag: Anleitung in docs/agent-ops/muse-handbuch.md.

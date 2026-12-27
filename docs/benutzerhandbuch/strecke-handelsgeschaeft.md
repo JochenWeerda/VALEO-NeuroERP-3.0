@@ -23,6 +23,10 @@ bis zu Speichern, Freigabe und Folgebelegen.
 - Modul für diesen Fachbereich ist installiert (siehe Administration → Module).
 - Ihre Rolle hat Lese- bzw. Schreibberechtigung für die jeweilige Maske.
 
+## Streckenakte und Marge
+
+Vergleichen Sie unter der gemeinsamen Streckennummer `STR-JJJJ-NNNN` Be- und Entladestelle, Tour und Spedition. Kontrollieren Sie bei einer abweichenden Marge die geplante Fracht. Prüfen Sie beim Druck die Zuordnung von Lieferschein, Rechnung und Frachtauftrag zur Akte.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **12** App-Routen

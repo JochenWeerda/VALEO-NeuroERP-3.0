@@ -11,7 +11,26 @@ version: 3.1.0
 
 # Release Notes — VALEO NeuroERP 3.0
 
-> Manuell gepflegt · Stand: 2026-07-08
+## Änderungen bis 26. Dezember 2026
+
+Der [Vergleich von 520 Commits](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/compare/640e874ae7c78a2e2e9c6cc0a471423a209ffcfa...6ac57a3e97a6636ed5619764f16aeeec87eef9c6) endet mit #549. Die folgenden Kapitel beschreiben den integrierten Stand. Die fachliche Freigabe erfolgt je Prozesskette.
+
+- [Sammelfakturierung](verkauf.md) · [#542](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/542)
+- [Rückforderungen im Rechnungsabgleich](einkauf.md) · [#546](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/546)
+- [Kundenakte und Info-Karte](crm.md) · [#549](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/549)
+- [Chargen und Inventur](lager.md) · [#531](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/531)
+- [Touren und Frachtabrechnung](logistik.md) · [#534](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/534)
+- [Bon und Geldtransit](pos-kasse.md) · [#508](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/508)
+- [Bareinzahlungen abstimmen](finanzbuchhaltung.md) · [#501](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/501)
+- [Mischfutter zurückverfolgen](futtermittel-produktion.md) · [#533](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/533)
+- [Partie und Anerkennung](artikel-stammdaten.md) · [#461](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/461)
+- [Lizenzabrechnung für Z-Saatgut](agrar-warenwirtschaft.md) · [#462](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/462)
+- [Scrollverhalten prüfen](masken-plattform.md) · [#459](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/459)
+- [Streckenakte und Marge](strecke-handelsgeschaeft.md) · [#538](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/538)
+- [Zweitwiegung in der Hofliste](annahme.md)
+
+Für die Kartenebenen siehe auch [#458](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/458). Anschließend kam die [Screenshot-Pipeline MUSE](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/552) hinzu. Der erste Bildlauf braucht eine gesonderte Sichtprüfung.
+
 
 ## Version 3.2.0 — 2026-07-08 — Moderne Bedienung (Omnibox, Sprache, Workspaces)
 

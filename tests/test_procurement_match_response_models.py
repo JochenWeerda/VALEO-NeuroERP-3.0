@@ -14,15 +14,15 @@ import pytest
 from app.api.v1.endpoints import procurement_match as endpoint_module
 from app.api.v1.schemas.procurement_match_schemas import (
     AutoMatchOut,
-    ErsPreviewOut,
     MatchPositionOut,
+    RueckforderungVorschauOut,
     ThreeWayMatchOut,
     ThreeWayValueOut,
 )
 from app.services.procurement_match_service import (
-    calculate_ers_credit,
     match_position,
     match_three_way_value,
+    rueckforderung_berechnen,
 )
 
 pytestmark = pytest.mark.unit
@@ -34,9 +34,7 @@ TYPED_ROUTES = {
     ("/procurement/match/three-way", "GET"): "ThreeWayMatchOut",
     ("/procurement/match/follow-up", "GET"): "FollowUpListOut",
     ("/procurement/match/follow-up", "POST"): "FollowUpOut",
-    ("/procurement/match/ers/preview", "GET"): "ThreeWayMatchOut",
-    ("/procurement/match/ers", "GET"): "ErsCreditListOut",
-    ("/procurement/match/ers", "POST"): "ErsCreditOut",
+    ("/procurement/match/orders/{entity_id}/rueckforderung", "POST"): "RueckforderungOut",
     ("/procurement/match/auto", "POST"): "AutoMatchOut",
     ("/procurement/match/results", "GET"): "MatchResultListOut",
     ("/procurement/bestellungen/{bestellung_id}/wareneingang", "POST"): "WareneingangOut",
@@ -123,12 +121,17 @@ def test_wertabgleich_behaelt_alle_felder(wertabgleich):
     assert dumped["differenz"] == 200.0
 
 
-def test_ers_vorschau_behaelt_alle_felder(position, wertabgleich):
-    preview = calculate_ers_credit([position], wertabgleich)
-    dumped = _assert_kein_feldverlust(ErsPreviewOut, preview)
+_RECHNUNGSZEILE = {"bestellposition": 1, "status": "wertabweichung", "abweichung": True, "rechnung": "PI-1",
+                   "rechnung_id": "r1", "rechnungsposition": 1, "rechnungsposition_id": "i1", "rechnungsmenge": 8,
+                   "rechnungseinheit": "dt", "rechnungspreis": 30, "rechnungspreiseinheit": 1, "rechnungsrabatt": 0,
+                   "bestelleinheit": "dt", "bestellpreis": 30, "bestellpreiseinheit": 1}
+
+
+def test_rueckforderung_behaelt_alle_felder():
+    preview = rueckforderung_berechnen([{"pos_nr": 1, "geliefert": 6}], [_RECHNUNGSZEILE])
+    dumped = _assert_kein_feldverlust(RueckforderungVorschauOut, preview)
     assert dumped["berechtigt"] is True
-    typen = {zeile["typ"] for zeile in dumped["positionen"]}
-    assert typen == {"ueberlieferung", "rechnungsueberzahlung"}
+    assert {zeile["art"] for zeile in dumped["positionen"]} == {"menge"}
 
 
 def _voller_match(position, wertabgleich):
@@ -186,18 +189,16 @@ def _voller_match(position, wertabgleich):
                 "created_by": "u",
             }
         ],
-        "ers_preview": calculate_ers_credit([position], wertabgleich),
-        "ers_credits": [
+        "rueckforderung": rueckforderung_berechnen([{"pos_nr": 1, "geliefert": 6}], [_RECHNUNGSZEILE]),
+        "rueckforderungen": [
             {
-                "id": "e1",
-                "gutschrift_nummer": "ERS-B-1-001",
-                "betrag_netto": 200.0,
-                "grund": "Abweichung",
-                "ausnahme_code": "rechnungswert_abweichung",
-                "status": "entwurf",
-                "positionen": [],
-                "created_at": "2026-08-23T00:00:00",
-                "created_by": "u",
+                "id": "g1",
+                "belegnummer": "PCM-2026-000001",
+                "status": "draft",
+                "betrag_netto": 60.0,
+                "rechnung": "PI-1",
+                "erstellt_von": "u",
+                "erstellt_am": "2026-08-23T00:00:00",
             }
         ],
     }
@@ -210,7 +211,7 @@ def test_three_way_match_behaelt_alle_felder(position, wertabgleich):
         assert feld in dumped["positionen"][0]
     assert dumped["summary"]["hat_ausnahme"] is True
     assert dumped["follow_ups"][0]["eskalationsstufe"] == 1
-    assert dumped["ers_credits"][0]["gutschrift_nummer"] == "ERS-B-1-001"
+    assert dumped["rueckforderungen"][0]["belegnummer"] == "PCM-2026-000001"
 
 
 def test_three_way_match_traegt_den_nichttrefferfall():

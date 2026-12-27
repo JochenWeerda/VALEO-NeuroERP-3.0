@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -232,6 +232,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `entity_notes_uix062` | UIX-062 entity notes for collab rail. |
 | `erp_gutscheinkonto_20260928` | Gutscheine bekommen ein eigenes Konto. |
 | `erp_kontenrahmen_skr03_20260927` | Der Kontenrahmen bekommt die Konten, gegen die gebucht wird. |
+| `ers_alttabellen_entfernen_20261226` | Alttabellen von ERS und Rechnungspruefung entfernen (Z2c-Abschluss, 26.12.2026). |
 | `ers_altweg_abbau_20261215` | ERS: Altweg der Gutschrift entfernen (Plan 15.12.2026, Paket 1, PR 2; Entscheidung 10.12. ERS ueber Docflow). |
 | `esg_charge_footprint_uix082` | UIX-082 ESG charge footprint read-model. |
 | `eudr_chargenkennzeichnung_20261001` | Eine Charge sagt, welche Sorgfaltserklaerung sie deckt. |
@@ -383,6 +384,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `kunden_mandant_20261226` | public.kunden bekommt einen eigenen Mandanten (M4 CR-01, 26.12.2026). |
 | `kunden_milchvieh_profil_20260602` | Milchvieh-Profil je Kunde (Herde/Leistung/Zellzahl) — Agrar-Anreicherung. |
 | `kunden_produktgruppen_bezug_20260603` | Ist-Bezug je Betrieb × Produktgruppe (rollierend 12 M) — Durchdringungs-CRM. |
+| `kunden_satelliten_mandant_20261226` | Satelliten von public.kunden bekommen den Mandanten und Zeilensicherheit (M4 CR-01, 26.12.2026). |
 | `kunden_unterlagen_20261224` | Unterlagen in der Kundenakte (M4 CRM-Paritaet "Unterlagen ablegen, ansehen und entfernen", 24.12.2026). |
 | `kundennummer_mandant_20261101` | Kundennummer (= Debitorennummer) je Mandant eindeutig statt systemweit. |
 | `l3_deep_mask_parity_20260822` | Tenant-safe L3 deep-mask parity foundations. |
@@ -393,6 +395,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `lagercode_mandant_20261008` | Lagercode je Mandant eindeutig statt systemweit. |
 | `lastschrift_mandant_20260930` | Eine Lastschrift gehoert einem Haus. |
 | `lead_pdf_archive_20261007` | Lead qualification reference and persistent PDF content in PostgreSQL. |
+| `lieferanten_abgleichstoleranzen_20261226` | EK-07: Abgleichstoleranzen je Lieferant (Satellit zu business_partners). |
 | `lieferavis_beleg_tour_20261225` | Lieferavis mit Lieferschein, Tour und Zustellung (M4 LO-08, 25.12.2026). |
 | `lieferschein_abgleich_20261007` | Eingangslieferschein: gegen welche Bestellung abgeglichen, und wann. |
 | `lieferschein_status_bedingung_20260929` | Die Statusbedingung des Lieferscheins kennt die Zustaende, die es gibt. |

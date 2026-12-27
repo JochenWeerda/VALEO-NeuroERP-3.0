@@ -21,6 +21,7 @@ from app.core.stamm_list_parent import build_stamm_list_screen, stamm_list_expor
 from app.core.stamm_object_page_parent import (
     build_stamm_object_page,
     stamm_entity_source,
+    stamm_entity_tab,
     stamm_kopf_tab,
 )
 
@@ -109,11 +110,20 @@ def build_einkauf_wareneingangsabgleich_screen_definition() -> dict[str, Any]:
              "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
              "forbiddenForAgents": True, "commandEndpoint": endpoint + "/{entity_id}/record", "method": "POST",
              "inputFields": [
-                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (Standard 2)", "type": "number"},
-                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (Standard 1)", "type": "number"},
+                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (leer: Vorgabe des Lieferanten, sonst 2)",
+                  "type": "number"},
+                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (leer: Vorgabe des Lieferanten, sonst 1)",
+                  "type": "number"},
              ]},
+            # EK-07 26.12.2026: zu viel Berechnetes als Eingangsgutschrift-Entwurf zur Rechnung (statt ERS-Gutschrift).
+            {"key": "rueckforderung_erfassen", "label": "Rückforderung als Eingangsgutschrift erfassen",
+             "dangerLevel": "moderate", "permission": "einkauf.drei_wege_abgleich.schreiben",
+             "requiresConfirmation": True, "forbiddenForAgents": True,
+             "commandEndpoint": endpoint + "/{entity_id}/rueckforderung", "method": "POST",
+             "inputFields": [{"key": "grund", "label": "Begründung", "type": "text", "required": True}]},
         ],
-        purpose="Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.",
+        purpose="Prüfdetails zu Mengen und Wert lesen, Abgleichergebnis speichern und zu viel Berechnetes "
+                "als Eingangsgutschrift zurückfordern.",
         prompts=["Zeige die Prüfdetails zu einer Bestellung.", _FILTER_LIST_PROMPT],
         bundle="einkauf",
         no_workflow="Der Abgleich speichert ein Prüfergebnis. Die verknüpften Belege behalten ihren Status.",
@@ -2420,21 +2430,60 @@ def build_service_rueckmeldung_screen_definition() -> dict[str, Any]:
 
 
 def build_setup_firma_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
-    return build_stamm_list_screen(
+    """Firmenangaben des Mandanten (26.12.2026): eine Quelle ``tenants.settings`` ueber ``/mandant/firmenangaben``.
+
+    Bisher eine Platzhalterliste (Id/Name/Status) ueber ein freies JSON in ``system_properties``, das kein Beleg las.
+    Rechnung (XRechnung BR-DE-2/5/6/7), Futtermitteletikett (PM-13) und NaWaRo-Selbsterklaerung (KS-22) lesen diese
+    Angaben; was fuer Rechnungen fehlt, zeigt der Kopf.
+    """
+    firma = [
+        {"key": "firmenname", "label": "Firma", "type": "text", "required": True,
+         "helpText": "Name, wie er auf Rechnungen und Etiketten steht."},
+        {"key": "strasse", "label": "Straße", "type": "text"},
+        {"key": "plz", "label": "PLZ", "type": "text"},
+        {"key": "ort", "label": "Ort", "type": "text"},
+        {"key": "ust_id", "label": "USt-IdNr.", "type": "text", "helpText": "z. B. DE123456789"},
+    ]
+    kontakt = [
+        {"key": "rechnungskontakt_name", "label": "Rechnungskontakt", "type": "text"},
+        {"key": "rechnungskontakt_telefon", "label": "Telefon", "type": "text"},
+        {"key": "rechnungskontakt_email", "label": "E-Mail", "type": "text"},
+        {"key": "elektronische_adresse", "label": "Elektronische Adresse (XRechnung)", "type": "text",
+         "helpText": "Adresse, unter der Sie elektronische Rechnungen empfangen (BT-34)."},
+    ]
+    nachweise = [
+        {"key": "futtermittel_registriernummer", "label": "Futtermittel-Registriernummer", "type": "text",
+         "helpText": "Registrier-/Zulassungsnummer nach VO (EG) 183/2005; steht auf dem Futtermitteletikett."},
+        {"key": "nawaro_zertifizierungssystem", "label": "Zertifizierungssystem nachhaltige Biomasse", "type": "text",
+         "helpText": "z. B. REDcert-DE oder ISCC EU; steht auf der Selbsterklärung zur Ernte."},
+    ]
+    eingaben = [*firma, *kontakt, *nachweise]
+    return build_stamm_object_page(
         screen_id="setup/firma",
-        domain="setup",
-        title="Firma",
-        subtitle="setup",
-        endpoint="/api/v1/setup/firma",
-        row_route=None,
-        columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Firma im setup-Bereich finden und auswerten.",
-        prompts=["Zeige Firma.", _FILTER_LIST_PROMPT],
-        bundle="setup",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        domain="admin",
+        title="Firmenangaben",
+        subtitle="Pflichtangaben für Rechnungen, Etiketten und Erklärungen",
+        identity_field="firmenname",
+        data_sources=[stamm_entity_source("/api/v1/mandant/firmenangaben")],
+        tabs=[
+            stamm_kopf_tab([*[{**f, "readOnly": True} for f in firma],
+                            {"key": "vollstaendig", "label": "Für Rechnungen vollständig", "type": "boolean",
+                             "readOnly": True}], label="Firma"),
+            stamm_entity_tab(key="rechnungskontakt", label="Rechnungskontakt",
+                             fields=[{**f, "readOnly": True} for f in kontakt]),
+            stamm_entity_tab(key="nachweise", label="Registrierungen und Zertifizierung",
+                             fields=[{**f, "readOnly": True} for f in nachweise]),
+        ],
+        edit_permission="admin.firmenangaben.write",
+        edit_action_overrides={"commandEndpoint": "/api/v1/mandant/firmenangaben/actions/pflegen", "method": "POST",
+                               "forbiddenForAgents": True, "responseAdapter": "resource.v1",
+                               "inputPrefill": "entity", "inputFields": eingaben},
+        summary=[{"key": "fehlend_text", "label": "Für Rechnungen fehlt", "tone": "warning"}],
+        no_workflow_reason="Einstellung des Mandanten ohne eigenen Ablauf.",
+        business_purpose="Firmenangaben des Mandanten pflegen, die Rechnungen, Etiketten und Erklärungen tragen.",
+        example_prompts=["Welche Firmenangaben fehlen für Rechnungen?", "Welches Zertifizierungssystem ist hinterlegt?"],
+        test_id="setup-firma",
+        bundle_group="admin",
     )
 
 

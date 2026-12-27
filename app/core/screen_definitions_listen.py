@@ -1194,7 +1194,7 @@ def build_admin_control_center_agent_ops_workbench() -> dict[str, Any]:
                 "zone": "header",
                 "dangerLevel": "safe",
                 "permission": "studio.admin-control-center.read",
-                "localEffect": "refetch",
+                "localEffect": "refresh",
             },
         ],
         "specialized": {"type": "admin_workbench", "id": "admin/control-center/agent-ops"},
@@ -1252,7 +1252,7 @@ def build_admin_control_center_superglue_workbench() -> dict[str, Any]:
                 "zone": "header",
                 "dangerLevel": "safe",
                 "permission": "studio.admin-control-center.read",
-                "localEffect": "refetch",
+                "localEffect": "refresh",
             },
             {
                 "key": "connector_override",
@@ -2738,7 +2738,7 @@ def build_einkauf_katalogquellen_liste() -> dict[str, Any]:
                      ("speicherung", "Speicherung"), ("verarbeitung", "Verarbeitung (auch KI)"),
                      ("veraenderung", "Veraenderung"), ("weitergabe", "Weitergabe"))),
                  {"key": "datenlizenz_kennung", "label": "Datenlizenz (Kennung)", "type": "text"},
-                 {"key": "begruendung", "label": "Begruendung (Nachweis, Fundstelle)", "type": "textarea",
+                 {"key": "begruendung", "label": "Begründung (Nachweis, Fundstelle)", "type": "textarea",
                   "required": True}]},
         ],
         purpose="Sehen, welche externe Quelle mit welchen Rechten genutzt werden darf, sie freischalten und "
@@ -4618,8 +4618,19 @@ def build_crm_lieferanten_liste() -> dict[str, Any]:
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
         ],
         actions=[_neu("Neuer Lieferant", "/crm/lieferanten/stamm/new"), _EXPORT],
-        row_actions=[],
-        purpose="Lieferanten finden und Stammdaten oeffnen.",
+        row_actions=[
+            # EK-07 26.12.2026: Vorgabe fuer den 3-Wege-Abgleich; ohne Vorgabe gilt Menge 2 %, Wert 1 %.
+            {"key": "abgleichstoleranz", "label": "Abgleichstoleranz festlegen", "dangerLevel": "moderate",
+             "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
+             "forbiddenForAgents": True,
+             "commandEndpoint": "/api/v1/procurement/match/suppliers/{entity_id}/tolerance", "method": "PUT",
+             "inputFields": [
+                 {"key": "menge_pct", "label": "Mengentoleranz in %", "type": "number", "required": True},
+                 {"key": "wert_pct", "label": "Werttoleranz in %", "type": "number", "required": True},
+                 {"key": "begruendung", "label": "Begründung", "type": "text", "required": True},
+             ]},
+        ],
+        purpose="Lieferanten finden, Stammdaten oeffnen und die Abgleichstoleranz je Lieferant festlegen.",
         prompts=["Welche Lieferanten sind aktiv?", "Zeige Lieferanten mit Skonto."],
         no_workflow="Stammdatenliste ohne eigenen Ablauf.",
     )
@@ -4814,7 +4825,7 @@ def build_compliance_saatgut_nachbau_liste() -> dict[str, Any]:
             {"key": "sorte", "label": "Sorte", "filterable": True, "priority": "primary"},
             {"key": "kultur", "label": "Kultur", "filterable": True, "priority": "secondary"},
             {"key": "flaeche", "label": "Flaeche (ha)", "numeric": True, "sortable": True, "priority": "primary"},
-            {"key": "erntejahr", "label": "Erntejahr", "numeric": True, "sortable": True, "priority": "secondary"},
+            {"key": "erntejahr", "label": "Erntejahr", "sortable": True, "filterable": True, "priority": "secondary"},  # Kennung, kein Tausenderpunkt
             {"key": "gebuehr", "label": "Gebuehr", "numeric": True, "renderKind": "currency", "sortable": True,
              "priority": "secondary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
@@ -5197,7 +5208,7 @@ def build_agrar_schlaege_kulturhistorie_liste() -> dict[str, Any]:
         columns=[
             {"key": "schlag", "label": "Schlag", "filterable": True, "priority": "primary"},
             {"key": "kultur", "label": "Kultur", "filterable": True, "priority": "primary"},
-            {"key": "jahr", "label": "Jahr", "sortable": True, "numeric": True, "priority": "secondary"},
+            {"key": "jahr", "label": "Jahr", "sortable": True, "filterable": True, "priority": "secondary"},  # Kennung, kein Tausenderpunkt
         ],
         actions=[_EXPORT],
         row_actions=[],
