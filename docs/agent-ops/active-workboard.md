@@ -18,6 +18,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
   Einzahlung vor dem Anfangsbestand. Jetzt Identitaetsspalte `lfd` (Erfassungsfolge) in
   `domain_pos.pos_kassenbewegungen`, Kassenbuch und Geldtransit sortieren danach. Test mit simuliertem Uhrsprung
   (`test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt`), ohne Korrektur rot.
+## M4-VK05-LAUFVORPRUEFUNG-20261226 — zur CI-Abnahme, Codex (M4)
+
+Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.
+
+O2C-Test mit Geschäftsdatum und Prüfung auf unveränderten Rechnungsbestand zusammengeführt. Python-Syntax geprüft, PostgreSQL-CI offen.
+
+27.12.2026: 11 Prüfungen auf 3922e92e1 grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
+
 ## M4-EK07-RUECKFORDERUNG-EINHEIT-20261226 — zur CI-Abnahme, Codex (M4)
 
 Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, Slice und Handoff. Abnahme: Gemischte Mengeneinheiten führen für die betroffene Bestellposition zur manuellen Prüfung.
@@ -1431,3 +1439,11 @@ Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/
 ## USTVA-KZ42-AUSFUEHRUNGSMONAT-20261222 — abgeschlossen (#490 gemergt), Claude (M3)
 
 Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 UStG), die Fibu-Buchung bleibt im Rechnungsmonat. Fachpruefung 23.12. mit 10 Punkten umgesetzt (Belegkette statt Fenster, Direktbuchungen einzeln, Zuordnung periodengenau, Paragraf 18b/17 getrennt, Sperre bis zur Uebermittlung, Fassungskette mit ELSTER Kz 10, Abgleich Monat/Quartal/Jahr/ZM). Erneute Abnahme 23.12.: Grenzen 1, 3, 4 akzeptiert, **Grenze 2 beseitigt** - abweichender Meldemonat ist Klaerungsfall mit Sperre; Aufloesung nur ueber begruendete Festlegung (Begruendung, Nachweis, Benutzer, Zeitstempel) mit Freigabe im Vier-Augen-Prinzip, gebunden an die Nachweisfassung, ohne Ueberschreiben historischer Nachweise; Berichtigungsbedarf aller betroffenen uebermittelten Perioden in den Pruefkorb; Uebermittlung transaktional unter Meldesperre; Migration mit Diagnosebericht bei mehrfachen Uebermittlungen. Abnahme auf `valeo_probe`: Steuertests 121 (106 bisherige + 15 neue in `tests/test_ustva_kz42_regression.py`), betroffene Regression 1715 + Vertraege 1322 gruen, Migration down/up geprueft. Merge nach gruener CI freigegeben (Nutzer 23.12.).
+
+## DOC-520-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 und MUSE #552. **Dateibesitz:** READMEs, Changelog, Portal, Handbuch, Entwickler-, Admin- und Runtime-Übersicht. **Stand:** 13 Fachkapitel und Testanmeldung aktualisiert. **Nächster Schritt:** Docs Build und MUSE-Pilot mit 20 Masken prüfen.
+
+Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
+
+27.12.2026: 10 Prüfungen auf 4a446932f grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.

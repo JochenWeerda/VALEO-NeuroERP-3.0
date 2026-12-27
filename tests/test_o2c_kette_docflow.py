@@ -375,6 +375,15 @@ def test_fakturierungslauf_ueber_alle_kunden_einer_niederlassung(k, monkeypatch)
     veraltet = {**veraltet, "deliveries": [{**veraltet["deliveries"][0],
                                             "expected_version": veraltet["deliveries"][0]["expected_version"] + 1}]}
 
+    with pytest.raises(ValueError, match="doppelte Kundengruppe"):
+        dienst.invoice_run_all(user=nutzer, akteur="verkauf-1", idempotency_key="fl-lauf-0002",
+                               groups=[erste, erste], **zeitraum)
+    assert k["db"].execute(sa.text(
+        "SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t "
+        "AND doc_type = 'sales_invoice'"
+    ), {"t": k["t"]}).scalar_one() == 0
+    assert dienst.invoice_run_overview(user=nutzer, **zeitraum) == uebersicht
+
     lauf = dienst.invoice_run_all(user=nutzer, akteur="verkauf-1", idempotency_key="fl-lauf-0001",
                                   groups=[erste, veraltet], **zeitraum)
     assert (lauf["erzeugt"], lauf["abgelehnt"]) == (1, 1)
@@ -394,7 +403,3 @@ def test_fakturierungslauf_ueber_alle_kunden_einer_niederlassung(k, monkeypatch)
         "AND deleted_at IS NULL"), {"t": k["t"]}).scalars().all()
     assert sorted(rechnungen) == sorted([k["customer"], zweiter])
     assert dienst.invoice_run_overview(user=nutzer, **zeitraum) == []
-
-    with pytest.raises(ValueError):
-        dienst.invoice_run_all(user=nutzer, akteur="verkauf-1", idempotency_key="fl-lauf-0002",
-                               groups=[erste, erste], **zeitraum)

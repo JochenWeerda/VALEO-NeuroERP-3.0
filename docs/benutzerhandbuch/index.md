@@ -52,72 +52,9 @@ Muster: Ziel, Voraussetzungen, Schritte, Ergebnis und haeufige Fehler.
 
 ## Screenshots
 
-Screenshots liegen als **WebP** unter `benutzerhandbuch/img/` und werden so
-eingebunden:
+Unter GitHub Actions **Handbuch-Screenshots** auf `main` auswählen. Für den ersten Test `limit=20`, `skip_existing=false` und `create_pr=false` setzen. Die Anmeldung erfolgt über Test-Keycloak. Für den gezielten Nachlauf `slugs=planung__kalender,workspace__lager` verwenden.
 
-```markdown
-![Dashboard](img/einstieg-dashboard.webp)
-```
-
-**Automatische Vollaufnahme** (~830 Endnutzer-Routen aus `route-inventory.gen.json`):
-
-```bash
-# Terminal 1 — Backend
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# Terminal 2 — Frontend mit Universal-Mask-Flags
-cd packages/frontend-web
-set VITE_ENABLE_UNIVERSAL_MASK_ROLLOUTS=true
-set VITE_ENABLE_UNIVERSAL_MASK_CUSTOMER=true
-set VITE_ENABLE_UNIVERSAL_MASK_SALES_ORDER=true
-set VITE_ENABLE_UNIVERSAL_MASK_AGRAR_KONTRAKT=true
-pnpm run dev -- --host 127.0.0.1 --port 3001
-
-# Terminal 3 — Playwright-Screenshots (Desktop 1440×900)
-set PLAYWRIGHT_SKIP_WEBSERVER=1
-set FRONTEND_BASE_URL=http://127.0.0.1:3001
-pnpm run handbuch:screenshots
-
-# WebP komprimieren + Handbuch neu generieren (Repo-Root)
-python scripts/handbuch_screenshot_qc.py process
-python scripts/handbuch_screenshot_qc.py review-html
-python scripts/compress_screenshots.py
-python scripts/generate_benutzerhandbuch_full.py
-```
-
-**Sichtkontrolle:** `docs/benutzerhandbuch/screenshot-review.html` im Browser öffnen.
-Nur `approval=approved` wird ins Handbuch eingebunden. Freigabe z. B.:
-
-```bash
-python scripts/handbuch_screenshot_qc.py approve --slug einkauf__bestellungen
-python scripts/handbuch_screenshot_qc.py approve --all-pending
-```
-
-**Zuschnitt:** Playwright erfasst nur den Masken-Kern (`main`, ObjectPage, Native Runtime) —
-kein Sidebar-/Header-Chrome. `process` trimmt zusätzlich weiße Ränder.
-
-Dateiname-Schema: Route `einkauf/bestellungen` → `img/einkauf__bestellungen.webp`.
-Manifest: `docs/benutzerhandbuch/screenshot-manifest.json`.
-
-**Manuelles Verfahren** (Einzelmasken):
-
-1. Frontend oeffnen (Docker: `valeo-neuro-erp-frontend`, Port 3000).
-2. Dev-Session aktivieren: Im Browser `localStorage.setItem('access_token','dev-token')`
-   setzen und neu laden. Der `AuthService` erzeugt damit einen Mock-Admin und
-   umgeht den OIDC-Login (siehe `src/lib/auth.ts`); das Backend akzeptiert den
-   Wert aus `API_DEV_TOKEN`.
-3. Zielmaske oeffnen, dem ersten Aufruf genuegend Zeit geben (Vite kompiliert
-   Lazy-Chunks on-demand, bis etwa 20 Sekunden), dann Screenshot erstellen.
-4. Rohbild (PNG) als `img/<bereich>-<maske>.png` ablegen und mit
-   `python scripts/compress_screenshots.py` zu WebP komprimieren
-   (ersetzt die PNG, etwa 60 bis 80 Prozent kleiner, Text bleibt scharf).
-5. WebP-Bild in der jeweiligen How-to einbinden.
-
-!!! note "Aktueller Stand"
-    Automatisierte Screenshot-Pipeline für alle App-Routen:
-    `tests/e2e/handbuch-screenshots.spec.ts` + `scripts/generate_benutzerhandbuch_full.py`.
-    Legacy-Kernscreenshots (Dashboard, Rohware-Annahme, …) bleiben unter den
-    bisherigen Dateinamen erhalten; neue Masken nutzen das `__`-Pfadschema.
+Das Artefakt entpacken und `screenshot-review.html` öffnen. Prüfen Sie Daten, Zuschnitt und Ladezustand. Das Teilmanifest darf das Gesamtmanifest nicht ersetzen. Nur geprüfte Bilder mit `approval=approved` übernehmen. Der monatliche Lauf erfasst fehlende und ungeprüfte Bilder. [Betriebsanleitung](../agent-ops/muse-handbuch.md)
 
 ## Quellen und Reverse-Pflege
 

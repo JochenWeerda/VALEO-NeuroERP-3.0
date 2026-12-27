@@ -1,0 +1,25 @@
+slice_id: M4-VK05-LAUFVORPRUEFUNG-20261226
+title: Kundengruppen vor dem Fakturierungslauf validieren
+owner: Codex
+status: zur CI-Abnahme
+goal: Doppelte Kundengruppen vor dem ersten Einzellauf ablehnen.
+file_ownership:
+  - app/services/o2c_chain_service.py
+  - tests/test_o2c_kette_docflow.py
+acceptance:
+  - Ein Lauf mit doppelter Gruppe erzeugt keinen Rechnungsentwurf.
+  - Gültige Gruppen behalten Reihenfolge und getrennte Ergebnisse.
+tests:
+  - DB-freie Direktprobe der Aufrufreihenfolge und PostgreSQL-Gegenprobe im VK-05-Test.
+risks:
+  - Der PostgreSQL-Nachweis steht bis zur Ausführung in CI aus.
+external_gates:
+  - Vollständige PR-CI und erforderliche Freigaben.
+ai_harness:
+  fachlicher_vertrag: Gruppenliste vor der ersten Rechnung vollständig prüfen.
+  architektur_vertrag: Bestehende Einzelläufe und Idempotenz beibehalten.
+  daten_vertrag: Bestehenden isolierten PostgreSQL-Prüfstand wiederverwenden.
+  test_vertrag: Vor der gültigen Fakturierung die Ablehnung und fehlende Rechnungen prüfen.
+  security_vertrag: Bestehende Rollen und Mandantenprüfung bleiben wirksam.
+  betriebs_vertrag: Keine Änderung an Schema oder Laufzeitkonfiguration.
+  dokumentations_vertrag: Workboard, Slice und Handoff halten den Befund fest.
