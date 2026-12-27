@@ -75,7 +75,7 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vorschlagsjob. Vor Einbindung WebP vollständig dekodieren, defekte und abgelehnte Bilder ausschließen.
 
-## M7-HANDBUCH-BEISPIELE-20261227 — reserviert, Codex (M7)
+## M7-HANDBUCH-BEISPIELE-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Handbuch-Spec, synthetische Beispiele für POS und Rechnungstapel, Tests und Handoff. Keine produktiven Daten.
 
