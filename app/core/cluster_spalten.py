@@ -41,6 +41,12 @@ def zahl(key: str, label: str, prioritaet: str = "secondary") -> dict[str, Any]:
     return {"key": key, "label": label, "renderKind": "number", "numeric": True, "sortable": True, "priority": prioritaet}
 
 
+def jahr(key: str, label: str, prioritaet: str = "secondary") -> dict[str, Any]:
+    """Jahr (Ernte-, Geschaefts-, Wirtschaftsjahr) ist eine Kennung, keine Menge: ohne Tausenderpunkt ("2026", nicht
+    "2.026" - Abnahme KS-22, 27.12.2026), sortier- und filterbar."""
+    return text(key, label, prioritaet)
+
+
 def datum(key: str, label: str, prioritaet: str = "secondary") -> dict[str, Any]:
     return {"key": key, "label": label, "renderKind": "date", "sortable": True, "priority": prioritaet}
 

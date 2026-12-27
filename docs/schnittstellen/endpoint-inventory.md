@@ -321,7 +321,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `lohn_connector` | Lohn-Connector API – Lohn-Import-Läufe (LEXWARE / externe Lohnbuchhaltung). |
 | `mail_workspace` | Role-scoped ERP mail workspace API. |
 | `mailkonto` | Postfaecher des Mandanten — Einrichtung, Freigaben, Testmail, Anmeldung bei Google/Microsoft. |
-| `mandant_firmenangaben` | Firmenangaben des Mandanten: Name, Anschrift, USt-IdNr., Rechnungskontakt, Futtermittel-Registriernummer. |
+| `mandant_firmenangaben` | Firmenangaben des Mandanten: Name, Anschrift, USt-IdNr., Rechnungskontakt, Futtermittel-Registriernummer und |
 | `margenkontrolle` | Margenkontrolle: Kalkulation des Artikels, Marge des Belegs, Nebenkostenvorgaben (Spec preisbezug, PR 3). |
 | `mask_actions` | SPEC-P1-04 / UIX-053+: Mask Action CommandEndpoints mit ActionRuntime. |
 | `mask_frontend_bridges` | Frontend-Pfade, die der Maskengenerator und die Fachmasken schon rufen. |
@@ -421,7 +421,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `psm_fristen` | Pflanzenschutz-Fristen: Erfassung aus Bescheid, Arbeitsliste, Pruefung eines Verkaufsbelegs. |
 | `psm_sachkunde` | PSM-Abgabe mit Sachkundepruefung: Register je Kunde und Pruefung je Beleg (Paragraf 23 Abs. 1 PflSchG; P1). |
 | `psm_stamm` | Regulatorischer PSM-Stamm: Datenstaende, Zulassung zum Stichtag, wirkstoffgleiche Mittel, Import |
-| `purchase_invoice_verification` | Einkauf — 3-Wege-Match (Purchase Order / Goods Receipt / Invoice Receipt) |
 | `quadriga_connector` | Quadriga-Connector API – Konfiguration und Sync für Quadriga-Anbindung. |
 | `quality_evidence` | INTEGRATION-EVIDENCE-BOARD-001 — GET /admin/quality-evidence/ aggregiert Qualitätsnachweise. |
 | `quality_lot_binding` | Quality Lot Binding Endpoints — FEED-CHAIN-003. |

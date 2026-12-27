@@ -5,7 +5,7 @@
 # Status: abgenommen | teilweise | fehlt. "abgenommen" verlangt Nachweis, keine offene P0/P1-Luecke und keine
 # Platzhaltermaske; die Belegkette im Browser ist Teil der Maskenabnahme.
 # Nicht als Nachweis gezaehlt (reine Mock-/Unit-Tests ohne Datenbank oder Browserketten mit offenen Statuslisten):
-# tests/test_einkauf_3way_match_ers_rfq.py, tests/test_einkauf_3wm_001.py, tests/test_dom_proc_004.py (MagicMock-DB),
+# tests/test_einkauf_3way_match_ers_rfq.py, tests/test_dom_proc_004.py (MagicMock-DB),
 # playwright-tests/specs/procurement/proc-lifecycle-smoke.spec.ts und e2e-matrix/p2p-semantic-chain.spec.ts
 # (erwarten Statuslisten wie [200, 404, 422, 503]), einkauf/procurement-match-smoke.spec.ts (nur Ladetest).
 id: einkauf
@@ -194,7 +194,7 @@ prozesse:
       - tests/test_drei_wege_abgleich_docflow.py::test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung
       - tests/test_drei_wege_abgleich_docflow.py::test_gegenlaeufige_positionspreise_sind_trotz_gleicher_summe_eine_abweichung
       - tests/test_freigabe.py::test_abweichung_von_der_bestellung_sperrt_die_frei_erfasste_rechnung_nicht
-      - tests/test_bestell_leser_docflow.py::test_ordrsp_und_rechnungspruefung_lesen_die_docflow_belege
+      - tests/test_bestell_leser_docflow.py::test_ordrsp_liest_die_docflow_bestellpositionen
       - tests/test_drei_wege_abgleich_docflow.py::test_abgleich_nimmt_die_toleranz_des_lieferanten
       - tests/test_drei_wege_abgleich_docflow.py::test_lieferantenliste_liest_den_partnerstamm_des_mandanten
       - tests/test_drei_wege_abgleich_docflow.py::test_rueckforderung_wird_eingangsgutschrift_zur_rechnung
@@ -256,7 +256,7 @@ prozesse:
     routen: [einkauf/auftragsbestaetigungen, einkauf/auftragsbestaetigung/:id, einkauf/auftragsbestaetigung-erfassen, einkauf/auftragsbestaetigung/neu]
     rolle: EINKAUF (Pruefen, Bestaetigen)
     nachweise:
-      - tests/test_bestell_leser_docflow.py::test_ordrsp_und_rechnungspruefung_lesen_die_docflow_belege
+      - tests/test_bestell_leser_docflow.py::test_ordrsp_liest_die_docflow_bestellpositionen
     status: teilweise
     befund: >-
       Der Abgleich der Auftragsbestaetigung liest die DocFlow-Bestellung (gegen PostgreSQL belegt). Das Parsen und

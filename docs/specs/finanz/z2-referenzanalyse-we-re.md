@@ -215,7 +215,13 @@ Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
    ausgeglichen – WE/RE an Wareneinsatz der Lieferung, Position `verrechnet`; Abzüge nachvollziehbar an der Position.
 4. Ratsche: `ers_settlement.py` und `purchase_invoice_verification.py` aus `OFFEN_Z2C` – danach ist die Altlastenliste leer.
    Stand 26.12.2026: `ers_settlement.py` (Weg `/einkauf/ers`) entfernt, aus `OFFEN_Z2C` gestrichen; die Tabellen
-   `ers_invoices`/`ers_suppliers` bleiben bis zur Folgemigration. Offen: `purchase_invoice_verification.py`.
+   `ers_invoices`/`ers_suppliers` bleiben bis zur Folgemigration. Ebenfalls 26.12.2026:
+   `purchase_invoice_verification.py` (Weg `/einkauf/invoice-verification`, legte bei der Freigabe einen Kreditoren-OP
+   ohne Buchung an; kein Leser in Masken oder Frontend) entfernt - `OFFEN_Z2C` ist leer. Die Tabelle
+   `domain_einkauf.invoice_verification` bleibt bis zur Folgemigration mit den ERS-Alttabellen.
+   Folgemigration `ers_alttabellen_entfernen_20261226`: `procurement_ers_credits`, `ers_invoices`, `ers_suppliers` und
+   `invoice_verification` entfernt (Abbruch, wenn ein Mandant mit Produktivmarke darin Zeilen hat). Z2c ist damit
+   abgeschlossen.
 
 ## 9. Generisches Mengen- und Qualitätsabrechnungsmodell (Analyse 08.12.2026, Plan)
 

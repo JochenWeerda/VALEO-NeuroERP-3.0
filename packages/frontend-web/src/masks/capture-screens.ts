@@ -737,9 +737,8 @@ export const nawaroLieferungenScreen = {
         {
           "key": "erntejahr",
           "label": "Erntejahr",
-          "renderKind": "number",
-          "numeric": true,
           "sortable": true,
+          "filterable": true,
           "priority": "secondary"
         },
         {
@@ -1277,9 +1276,8 @@ export const nawaroErnterklaerungScreen = {
         {
           "key": "erntejahr",
           "label": "Erntejahr",
-          "renderKind": "number",
-          "numeric": true,
           "sortable": true,
+          "filterable": true,
           "priority": "primary"
         },
         {

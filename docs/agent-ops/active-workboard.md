@@ -15,6 +15,37 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, Slice und Handoff. Abnahme: Gemischte Mengeneinheiten führen für die betroffene Bestellposition zur manuellen Prüfung.
 
+Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
+
+## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
+  `ers_invoices`, `ers_suppliers`, `invoice_verification` entfernt - Wege entfernt mit #543/#546/#547, kein Leser mehr;
+  Abbruch bei Produktivmarke (geprueft mit nachgestellter Tabelle in zurueckgerollter Transaktion). Rueckweg legt sie
+  leer mit RLS wieder an. Tabellenkatalog, RLS-Inventar, Schemaregeln, RLS-Test Einkauf nachgezogen.
+
+## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
+  Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
+  Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
+- `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
+**Dateibesitz:** handbuch-screenshots.yml, Handbuch-Playwright-Spec, eigene MUSE-Hilfen, Tests und Doku.
+**Abnahme:** Teilmenge erhält Manifest, nur Demo-Artefakte, Pilot bis 20. **Stand:** YAML, Shell und Bild-QC geprüft. **Nächster Schritt:** Workflow-Rechte, CI und Pilot auf main prüfen.
+
+## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
+
+- **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
+  Freigabe legte einen Kreditoren-OP ohne Buchung an; kein Leser in Masken oder Frontend. `OFFEN_Z2C` ist leer. Die
+  Einkaufs-KPI Preisabweichung liest jetzt die gespeicherten Ergebnisse des Drei-Wege-Abgleichs (juengstes je
+  Bestellung) statt der verwaisten Tabelle `domain_einkauf.invoice_verification` (bleibt bis zur Folgemigration).
+- **KS-22:** Ernteerklaerung = Selbsterklaerung des Erzeugers mit den Kernaussagen nach Art. 29 Abs. 2-5 und Art. 31
+  RED II und dem Zertifizierungssystem des Aufkaeufers (Mandanteneinstellung `nawaro.zertifizierungssystem`); NaWaRo-
+  Drucke mit Umlauten. Offen: Maske fuer die Einstellung.
+- **CRM:** Fallback-Betreff des E-Mail-Entwurfs nennt die Firma des Mandanten statt eines fest eingetragenen Namens.
 
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
@@ -67,6 +98,13 @@ Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `stre
 KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
 Uebersicht, Ernteerklaerung und Druckmitteilung aus den nachhaltigen Ernteannahmen (`app/services/nawaro_ernte.py`).
 
+## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
+  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
+  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
+  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
+
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 
 KS-02 (P1): `kontrakte/positionen` als Kontraktvergleich EK/VK je Artikel (`/kontrakte/positionen/artikel`), Preis
@@ -84,12 +122,39 @@ gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstan
 `wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`). EK-05 (P1):
 Sammelrechnung aus mehreren Wareneingaengen belegt; Drei-Wege-Abgleich zaehlte sie doppelt (behoben).
 
+## M4-STEUERSATZ-OHNE-SCHLUESSEL-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `DocflowService._schluessel_aus_zuordnung`: ein mitgegebener Satz ohne Steuerschluessel ueberging die freigegebene
+  Zuordnung (per API angelegte Positionen behielten 0 %; eine ig. Lieferung mit 19 % ging still durch). Jetzt schlaegt
+  die Zuordnung auch dann den Schluessel vor; 0 % gilt als leer (Satz aus dem Schluessel), ein anderer Satz wird gegen den
+  Schluessel geprueft (Widerspruch = Fehler). Test in `tests/test_steuerzuordnungen.py`.
+
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach
 Zustellung (`/avise/{avis}/abgleichen`, `app/core/lieferavis_abgleich.py`); Maske `versand/versand-avis` legt an und
 gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag ermittelt Fracht nach Spediteurtarif
 (`/frachtauftraege/{id}/fracht-ermitteln`). Offen LO-09: Staffelzeilen der Frachttabelle im Browser.
+
+## M4-NAWARO-ZERTIFIZIERUNGSSYSTEM-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
+  die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
+  `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
+## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Zwei Quellen fuer Firmendaten aufgeloest: `/setup/firma` (freies JSON in `system_properties`, `firma.stammdaten`,
+  von keinem Beleg gelesen, in der Entwicklungs-DB leer) entfernt. Maske `setup/firma` ist jetzt eine Objektseite
+  ueber `/mandant/firmenangaben` (tenants.settings - Quelle von Etikett, NaWaRo-Selbsterklaerung, Streckendruck, CRM)
+  mit "Bearbeiten" ueber `POST /mandant/firmenangaben/actions/pflegen` (flache Felder, gleiche Schreibfunktion wie PUT);
+  der Kopf zeigt, was fuer Rechnungen fehlt. Test `tests/test_mandant_firmenangaben_maske.py`.
+- KS-22 im Browser abgenommen (27.12.): Zeilendownload in `NativeListPage` reicht die Zeilenkennung durch und speichert
+  PDF direkt (vorher leerer Dialog ohne Abruf); Jahresspalten ohne Tausenderpunkt (`jahr()`); Navigationslabels mit
+  Umlauten. Beim Suchen: 133 Cockpit-Knoepfe "Aktualisieren" trugen `localEffect: "refetch"` (Frontend kennt nur
+  `refresh`) und luden nie neu; neun Seiten renderten das nackte Cockpit ohne Aktionsbehandlung, Kopfaktionen liefen
+  ins Leere (u. a. TSE-Konfiguration, KI-Anbieter, Konnektoren, Kurse abrufen, Kalender projizieren) - jetzt
+  `NativeListPage`. Wache `tests/test_maskenaktion_erreicht_seite.py`.
 
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 

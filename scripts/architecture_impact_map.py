@@ -136,7 +136,15 @@ class ImpactMap:
 
 
 def _normalize_path(path: str) -> str:
-    return str(path).replace("\\", "/").lstrip("./")
+    """Backslashes vereinheitlichen und nur ein fuehrendes ``./`` entfernen.
+
+    ``lstrip("./")`` nahm jeden fuehrenden Punkt mit: ``.github/x`` wurde ``github/x``
+    und ``.env`` fiel mit ``env`` zusammen.
+    """
+    normalized = str(path).replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized
 
 
 def _glob_to_regex(pattern: str) -> re.Pattern[str]:

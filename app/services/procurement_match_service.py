@@ -196,7 +196,7 @@ def rueckforderung_berechnen(positionen: list[dict], zeilen: list[dict]) -> dict
     zugeteilt: dict[Any, Decimal] = {}
     zeilen_aus: list[dict[str, Any]] = []
     hinweise = [
-        f"Bestellposition {pos}: gemischte Mengeneinheiten - Rückforderung manuell prüfen."
+        f"Bestellposition {pos}: gemischte Mengeneinheiten - Rückforderung prüfen und in der Eingangsgutschrift selbst erfassen."
         for pos in sorted(manuell, key=str)
     ]
     for z in zeilen:

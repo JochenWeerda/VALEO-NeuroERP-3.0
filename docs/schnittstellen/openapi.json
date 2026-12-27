@@ -14237,6 +14237,19 @@
         "title": "ApprovePaymentRunRequest",
         "type": "object"
       },
+      "ApproveRequest": {
+        "properties": {
+          "approved_by": {
+            "title": "Approved By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approved_by"
+        ],
+        "title": "ApproveRequest",
+        "type": "object"
+      },
       "ArOpenItemAusgleichRowOut": {
         "additionalProperties": true,
         "properties": {
@@ -27592,23 +27605,6 @@
           }
         },
         "title": "BlanketOrderUpdate",
-        "type": "object"
-      },
-      "BlockRequest": {
-        "properties": {
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "title": "BlockRequest",
         "type": "object"
       },
       "BlockchainNetzwerkProfil": {
@@ -75660,6 +75656,205 @@
         "title": "FinishTransactionCommand",
         "type": "object"
       },
+      "FirmenangabenAktionOut": {
+        "properties": {
+          "anschrift": {
+            "$ref": "#/components/schemas/Anschrift",
+            "default": {
+              "ort": "",
+              "plz": "",
+              "strasse": ""
+            }
+          },
+          "elektronische_adresse": {
+            "default": "",
+            "title": "Elektronische Adresse",
+            "type": "string"
+          },
+          "fehlend": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlend",
+            "type": "array"
+          },
+          "fehlend_text": {
+            "default": "",
+            "title": "Fehlend Text",
+            "type": "string"
+          },
+          "firmenname": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmenname"
+          },
+          "futtermittel_registriernummer": {
+            "default": "",
+            "description": "Registrier-/Zulassungsnummer nach VO (EG) 183/2005",
+            "maxLength": 40,
+            "title": "Futtermittel Registriernummer",
+            "type": "string"
+          },
+          "id": {
+            "default": "current",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "description": "System, unter dem nachhaltige Biomasse in Verkehr gebracht wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
+            "type": "string"
+          },
+          "ort": {
+            "default": "",
+            "title": "Ort",
+            "type": "string"
+          },
+          "plz": {
+            "default": "",
+            "title": "Plz",
+            "type": "string"
+          },
+          "rechnungskontakt": {
+            "$ref": "#/components/schemas/Rechnungskontakt",
+            "default": {
+              "elektronische_adresse": "",
+              "email": "",
+              "name": "",
+              "telefon": ""
+            }
+          },
+          "rechnungskontakt_email": {
+            "default": "",
+            "title": "Rechnungskontakt Email",
+            "type": "string"
+          },
+          "rechnungskontakt_name": {
+            "default": "",
+            "title": "Rechnungskontakt Name",
+            "type": "string"
+          },
+          "rechnungskontakt_telefon": {
+            "default": "",
+            "title": "Rechnungskontakt Telefon",
+            "type": "string"
+          },
+          "strasse": {
+            "default": "",
+            "title": "Strasse",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "ust_id": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Ust Id",
+            "type": "string"
+          },
+          "vollstaendig": {
+            "default": false,
+            "title": "Vollstaendig",
+            "type": "boolean"
+          }
+        },
+        "title": "FirmenangabenAktionOut",
+        "type": "object"
+      },
+      "FirmenangabenFlachIn": {
+        "description": "Eingaben der Maske ``setup/firma``: dieselben Angaben ohne Verschachtelung.",
+        "properties": {
+          "elektronische_adresse": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Elektronische Adresse",
+            "type": "string"
+          },
+          "firmenname": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Firmenname",
+            "type": "string"
+          },
+          "futtermittel_registriernummer": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Futtermittel Registriernummer",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
+            "type": "string"
+          },
+          "ort": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Ort",
+            "type": "string"
+          },
+          "plz": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Plz",
+            "type": "string"
+          },
+          "rechnungskontakt_email": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Rechnungskontakt Email",
+            "type": "string"
+          },
+          "rechnungskontakt_name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Rechnungskontakt Name",
+            "type": "string"
+          },
+          "rechnungskontakt_telefon": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Rechnungskontakt Telefon",
+            "type": "string"
+          },
+          "strasse": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Strasse",
+            "type": "string"
+          },
+          "ust_id": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "firmenname"
+        ],
+        "title": "FirmenangabenFlachIn",
+        "type": "object"
+      },
       "FirmenangabenIn": {
         "properties": {
           "anschrift": {
@@ -75687,6 +75882,13 @@
             "description": "Registrier-/Zulassungsnummer nach VO (EG) 183/2005",
             "maxLength": 40,
             "title": "Futtermittel Registriernummer",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "description": "System, unter dem nachhaltige Biomasse in Verkehr gebracht wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
             "type": "string"
           },
           "rechnungskontakt": {
@@ -75718,6 +75920,24 @@
               "strasse": ""
             }
           },
+          "elektronische_adresse": {
+            "default": "",
+            "title": "Elektronische Adresse",
+            "type": "string"
+          },
+          "fehlend": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlend",
+            "type": "array"
+          },
+          "fehlend_text": {
+            "default": "",
+            "title": "Fehlend Text",
+            "type": "string"
+          },
           "firmenname": {
             "anyOf": [
               {
@@ -75737,9 +75957,31 @@
             "title": "Futtermittel Registriernummer",
             "type": "string"
           },
+          "id": {
+            "default": "current",
+            "title": "Id",
+            "type": "string"
+          },
           "name": {
             "default": "",
             "title": "Name",
+            "type": "string"
+          },
+          "nawaro_zertifizierungssystem": {
+            "default": "",
+            "description": "System, unter dem nachhaltige Biomasse in Verkehr gebracht wird (z. B. REDcert-DE, ISCC EU); Selbsterklaerung KS-22",
+            "maxLength": 80,
+            "title": "Nawaro Zertifizierungssystem",
+            "type": "string"
+          },
+          "ort": {
+            "default": "",
+            "title": "Ort",
+            "type": "string"
+          },
+          "plz": {
+            "default": "",
+            "title": "Plz",
             "type": "string"
           },
           "rechnungskontakt": {
@@ -75751,11 +75993,36 @@
               "telefon": ""
             }
           },
+          "rechnungskontakt_email": {
+            "default": "",
+            "title": "Rechnungskontakt Email",
+            "type": "string"
+          },
+          "rechnungskontakt_name": {
+            "default": "",
+            "title": "Rechnungskontakt Name",
+            "type": "string"
+          },
+          "rechnungskontakt_telefon": {
+            "default": "",
+            "title": "Rechnungskontakt Telefon",
+            "type": "string"
+          },
+          "strasse": {
+            "default": "",
+            "title": "Strasse",
+            "type": "string"
+          },
           "ust_id": {
             "default": "",
             "maxLength": 20,
             "title": "Ust Id",
             "type": "string"
+          },
+          "vollstaendig": {
+            "default": false,
+            "title": "Vollstaendig",
+            "type": "boolean"
           }
         },
         "title": "FirmenangabenOut",
@@ -116878,34 +117145,6 @@
         "title": "MatchRecordOut",
         "type": "object"
       },
-      "MatchRequest": {
-        "properties": {
-          "gr_id": {
-            "title": "Gr Id",
-            "type": "string"
-          },
-          "invoice_id": {
-            "title": "Invoice Id",
-            "type": "string"
-          },
-          "po_id": {
-            "title": "Po Id",
-            "type": "string"
-          },
-          "tolerance_percent": {
-            "default": 2.0,
-            "title": "Tolerance Percent",
-            "type": "number"
-          }
-        },
-        "required": [
-          "po_id",
-          "gr_id",
-          "invoice_id"
-        ],
-        "title": "MatchRequest",
-        "type": "object"
-      },
       "MatchResultListOut": {
         "description": "``GET /procurement/match/results``",
         "properties": {
@@ -147964,13 +148203,6 @@
         "title": "PsmProtokolleintragRequest",
         "type": "object"
       },
-      "PurchaseInvoiceVerificationOut": {
-        "additionalProperties": true,
-        "description": "Response schema for purchase invoice verification endpoints.",
-        "properties": {},
-        "title": "PurchaseInvoiceVerificationOut",
-        "type": "object"
-      },
       "PurchaseOffer": {
         "description": "Einkaufsangebot",
         "properties": {
@@ -166540,12 +166772,6 @@
           }
         },
         "title": "SettlementSummaryOut",
-        "type": "object"
-      },
-      "SetupFirmaOut": {
-        "additionalProperties": true,
-        "properties": {},
-        "title": "SetupFirmaOut",
         "type": "object"
       },
       "SetupSessionOut": {
@@ -201875,19 +202101,6 @@
         "title": "OpenItem",
         "type": "object"
       },
-      "app__api__v1__endpoints__operator_agent__ApproveRequest": {
-        "properties": {
-          "approved_by": {
-            "title": "Approved By",
-            "type": "string"
-          }
-        },
-        "required": [
-          "approved_by"
-        ],
-        "title": "ApproveRequest",
-        "type": "object"
-      },
       "app__api__v1__endpoints__payment_matching__MatchResult": {
         "description": "Result of payment matching.",
         "properties": {
@@ -202538,23 +202751,6 @@
           }
         },
         "title": "ImportIn",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__purchase_invoice_verification__ApproveRequest": {
-        "properties": {
-          "comment": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Comment"
-          }
-        },
-        "title": "ApproveRequest",
         "type": "object"
       },
       "app__api__v1__endpoints__quality_protocols__QualityProtocolOut": {
@@ -222993,7 +223189,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__operator_agent__ApproveRequest"
+                "$ref": "#/components/schemas/ApproveRequest"
               }
             }
           },
@@ -304598,242 +304794,6 @@
         ]
       }
     },
-    "/api/v1/einkauf/invoice-verification/match": {
-      "post": {
-        "description": "3-Wege-Match durchführen und Ergebnis speichern.",
-        "operationId": "match_invoice_api_v1_einkauf_invoice_verification_match_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MatchRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice match",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/pending": {
-      "get": {
-        "description": "Alle offenen Prüfvorgänge (OFFEN oder DIFFERENZ).",
-        "operationId": "list_pending_api_v1_einkauf_invoice_verification_pending_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                  },
-                  "title": "Response List Pending Api V1 Einkauf Invoice Verification Pending Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Pending auflisten",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/statistics": {
-      "get": {
-        "description": "Auswertung aller Rechnungsprüfvorgänge.",
-        "operationId": "get_statistics_api_v1_einkauf_invoice_verification_statistics_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Statistics abrufen",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/{verification_id}/approve": {
-      "patch": {
-        "description": "Manuelle Freigabe trotz Differenz.",
-        "operationId": "approve_verification_api_v1_einkauf_invoice_verification__verification_id__approve_patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "verification_id",
-            "required": true,
-            "schema": {
-              "title": "Verification Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__purchase_invoice_verification__ApproveRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurchaseInvoiceVerificationOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Verification genehmigen",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
-    "/api/v1/einkauf/invoice-verification/{verification_id}/block": {
-      "patch": {
-        "description": "Rechnungsprüfung zur Klärung blockieren.",
-        "operationId": "block_verification_api_v1_einkauf_invoice_verification__verification_id__block_patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "verification_id",
-            "required": true,
-            "schema": {
-              "title": "Verification Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BlockRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IDResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Verification blockieren",
-        "tags": [
-          "einkauf",
-          "3-wege-match",
-          "einkauf",
-          "3-wege-match"
-        ]
-      }
-    },
     "/api/v1/einkauf/kontrakte": {
       "get": {
         "operationId": "list_kontrakte_api_v1_einkauf_kontrakte_get",
@@ -305138,7 +305098,7 @@
     },
     "/api/v1/einkauf/kpis": {
       "get": {
-        "description": "Einkaufs-KPIs berechnen.\n\nBestellkennzahlen aus DocFlow; nur die Preisabweichung haengt an der Rechnungspruefung.",
+        "description": "Einkaufs-KPIs berechnen.\n\nBestellkennzahlen aus DocFlow; die Preisabweichung aus den gespeicherten Ergebnissen des Drei-Wege-Abgleichs.",
         "operationId": "get_kpis_api_v1_einkauf_kpis_get",
         "parameters": [
           {
@@ -367266,6 +367226,52 @@
         ]
       }
     },
+    "/api/v1/mandant/firmenangaben/actions/pflegen": {
+      "post": {
+        "operationId": "pflege_firmenangaben_maske_api_v1_mandant_firmenangaben_actions_pflegen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirmenangabenFlachIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirmenangabenAktionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Firmenangaben pflegen (Maske setup/firma)",
+        "tags": [
+          "Mandant"
+        ]
+      }
+    },
     "/api/v1/margenkontrolle/artikel/{artikel}/kalkulation": {
       "get": {
         "operationId": "lies_artikelkalkulation_api_v1_margenkontrolle_artikel__artikel__kalkulation_get",
@@ -422481,82 +422487,6 @@
         "tags": [
           "Service",
           "Service"
-        ]
-      }
-    },
-    "/api/v1/setup/firma": {
-      "get": {
-        "description": "Firmenstammdaten laden aus domain_shared.system_properties.",
-        "operationId": "get_firma_api_v1_setup_firma_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SetupFirmaOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Firma abrufen",
-        "tags": [
-          "compat",
-          "setup"
-        ]
-      },
-      "put": {
-        "description": "Firmenstammdaten speichern in domain_shared.system_properties (UPSERT).",
-        "operationId": "save_firma_api_v1_setup_firma_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": true,
-                "title": "Payload",
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SetupFirmaOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Firma save",
-        "tags": [
-          "compat",
-          "setup"
         ]
       }
     },

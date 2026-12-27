@@ -29,10 +29,8 @@ BUCHUNGSDIENSTE = {
     "app/api/v1/endpoints/zinsabrechnung.py",
     "app/services/finance_dunning_service.py",  # nur Mahnstufe, kein Betrag
 }
-# Altlast Z2c: legen Kreditoren-OPs ohne Buchung an - nur entfernen, nie ergaenzen. (Strecke: mit Z2d-3b entfernt.)
-OFFEN_Z2C = {
-    "app/api/v1/endpoints/purchase_invoice_verification.py",
-}
+# Altlast Z2c: legten Kreditoren-OPs ohne Buchung an - nie ergaenzen. (Strecke Z2d-3b, ERS und Rechnungspruefung 26.12.2026 entfernt.)
+OFFEN_Z2C: set[str] = set()  # leer seit 26.12.2026 (purchase_invoice_verification entfernt)
 
 
 def _schreiber() -> set[str]:

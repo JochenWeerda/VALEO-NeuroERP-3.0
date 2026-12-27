@@ -77,6 +77,18 @@ def uebersicht(db: Session, tenant_id: str, *, erntejahr: Optional[int] = None,
     return [{**g, "herkuenfte": ", ".join(sorted(g["herkuenfte"]))} for g in gruppen.values()]
 
 
+def zertifizierungssystem(db: Session, tenant_id: str) -> Optional[str]:
+    """Zertifizierungssystem des Aufkaeufers fuer nachhaltige Biomasse (Mandanteneinstellung ``nawaro``).
+
+    Steht in ``domain_shared.tenants.settings`` als ``{"nawaro": {"zertifizierungssystem": "REDcert-DE"}}``; ohne
+    Eintrag None - die Erklaerung nennt dann kein System und weist darauf hin (KS-22, 26.12.2026).
+    """
+    zeile = db.execute(text("SELECT settings FROM domain_shared.tenants WHERE id = :t"), {"t": tenant_id}).first()
+    einstellungen = (zeile[0] if zeile else None) or {}
+    wert = ((einstellungen.get("nawaro") or {}) if isinstance(einstellungen, dict) else {}).get("zertifizierungssystem")
+    return (str(wert).strip() or None) if wert else None
+
+
 def ernteerklaerung(db: Session, tenant_id: str, erzeuger: str, erntejahr: int) -> dict[str, Any]:
     """Druckdaten der Ernteerklaerung eines Erzeugers fuer ein Erntejahr. Ohne nachhaltige Lieferung 404."""
     from app.services.futtermittel_etikett import firmenangaben
@@ -87,6 +99,7 @@ def ernteerklaerung(db: Session, tenant_id: str, erzeuger: str, erntejahr: int) 
     erster = posten[0]
     return {"erzeuger": erster["erzeuger"], "erzeuger_nr": erster["erzeuger_nr"], "erntejahr": erntejahr,
             "aufkaeufer": firmenangaben(db, tenant_id)["name"] or None, "lieferungen": posten,
+            "zertifizierungssystem": zertifizierungssystem(db, tenant_id),
             "summe_dt": sum((p["menge_dt"] for p in posten), Decimal("0.00")),
             "herkuenfte": ", ".join(sorted({p["nuts2"] for p in posten if p["nuts2"]}))}
 

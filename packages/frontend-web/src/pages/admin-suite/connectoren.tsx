@@ -1,9 +1,9 @@
-import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
+import { NativeListPage } from '@/components/mask-builder/NativeListPage'
 
-/** Native Cockpit: ScreenDefinition admin-suite/connectoren */
+/** ScreenDefinition admin-suite/connectoren - NativeListPage fuehrt die Kopfaktionen ueber ihre Kommandowege aus. */
 export default function AdminSuiteConnectorenPage(): JSX.Element {
   return (
-    <UniversalNativeCockpitPage
+    <NativeListPage
       screenId="admin-suite/connectoren"
       testId="screen-admin-suite/connectoren"
     />

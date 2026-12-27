@@ -2,15 +2,15 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 71,
+  "tabellen": 62,
   "nach_klasse": {
    "A": 35,
    "B": 19,
-   "C": 17
+   "C": 8
   },
   "nach_ursache": {
    "dienst": 16,
-   "position": 15,
+   "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
    "standardmandant": 7,
@@ -61,9 +61,6 @@
    },
    "portal": {
     "position": 1
-   },
-   "public": {
-    "position": 9
    },
    "shared": {
     "abnahme_ausstehend": 1,
@@ -122,10 +119,10 @@
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582"
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578"
    ],
    "gemeinsam_stellen": [],
    "daten": {
@@ -327,10 +324,10 @@
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582"
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578"
    ],
    "gemeinsam_stellen": [],
    "daten": {
@@ -1247,10 +1244,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582",
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578",
     "app/services/mcp_execution_service.py:3138",
     "modules/agrar/services/tax_profile_service.py:159",
     "modules/agrar/services/tax_profile_service.py:175"
@@ -1411,10 +1408,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582",
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -1520,10 +1517,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582",
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -1726,7 +1723,6 @@
     "app/api/v1/endpoints/erechnung_import.py",
     "app/api/v1/endpoints/payment_matching.py",
     "app/api/v1/endpoints/payment_runs.py",
-    "app/api/v1/endpoints/purchase_invoice_verification.py",
     "app/api/v1/endpoints/rohware_sammelabrechnung.py",
     "app/api/v1/endpoints/zinsabrechnung.py",
     "app/finance/aufrechnung.py",
@@ -1745,17 +1741,17 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 1,
-    "token": 16
+    "token": 15
    },
    "standardmandant_stellen": [
     "app/finance/router.py:396",
     "app/finance/router.py:431"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582",
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -2915,10 +2911,10 @@
     "app/infrastructure/models/futtermittel_models.py:92"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1545",
-    "app/api/v1/endpoints/compat.py:1552",
-    "app/api/v1/endpoints/compat.py:1559",
-    "app/api/v1/endpoints/compat.py:1582"
+    "app/api/v1/endpoints/compat.py:1541",
+    "app/api/v1/endpoints/compat.py:1548",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1578"
    ],
    "gemeinsam_stellen": [
     "app/finance/steuerschluessel.py:293"
@@ -3084,285 +3080,6 @@
     "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
    ],
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_portal.customer_orders"
-  },
-  {
-   "table": "public.kunden_adressen",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [
-    "app/services/business_partner_service.py"
-   ],
-   "schreiber": [
-    "app/services/kunden_backfill.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_aggregates",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/kunden_backfill.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_allgemein_erweitert",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/verkauf/models.py"
-   ],
-   "leser": [
-    "app/verkauf/models.py"
-   ],
-   "schreiber": [],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_ansprechpartner",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/verkauf/models.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/crm_360_reads.py",
-    "app/verkauf/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/crm_kim.py",
-    "app/services/crm_contact_ext_service.py",
-    "app/verkauf/router.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "token": 2
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_crm360",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/api/v1/endpoints/crm_kim.py",
-    "app/services/crm_ownership_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "token": 1
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_external_refs",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [
-    "app/services/business_partner_service.py"
-   ],
-   "schreiber": [
-    "app/services/kunden_backfill.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_geo",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [
-    "app/domains/logistik/strecke.py",
-    "app/services/crm_kunden_map_service.py",
-    "app/services/customer_service.py",
-    "app/services/kunden_leads_standort.py",
-    "app/services/milchvieh_crosssell_service.py"
-   ],
-   "schreiber": [
-    "app/services/kunden_geocode_service.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_milchvieh_profil",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [
-    "app/services/bedarfsdeckung_service.py",
-    "app/services/milchvieh_crosssell_service.py"
-   ],
-   "schreiber": [],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
-  },
-  {
-   "table": "public.kunden_zahlung",
-   "domain": "public",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.kunden"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [],
-   "leser": [
-    "app/services/business_partner_service.py"
-   ],
-   "schreiber": [
-    "app/services/kunden_backfill.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden"
   },
   {
    "table": "domain_shared.admin_api_keys",
