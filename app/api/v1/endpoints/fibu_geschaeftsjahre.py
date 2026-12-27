@@ -13,7 +13,6 @@ Fachlicher Hintergrund (Referenz-ERP Wissensbasis, Domain 03 FIBU):
   Parameter "alle Belege erzeugen" ermöglicht, alle ausstehenden Buchungen bis zum
   Abgrenzungsdatum in einem Lauf zu erstellen.
 """
-import calendar
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
@@ -31,6 +30,8 @@ from app.api.v1.schemas.fibu_geschaeftsjahre_schemas import FibuGeschaeftsjahreO
 
 
 from app.auth.finance_roles import finance_admin, finance_read, finance_write
+from app.core.exceptions import ConflictError
+from app.finance.geschaeftsjahr import pruefe_grenzen
 
 router = APIRouter(prefix="/fibu/geschaeftsjahre",
                    tags=["FIBU - Geschäftsjahre & Periodische Buchungen"])
@@ -49,14 +50,36 @@ class GeschaeftsjahreCreate(BaseModel):
     groesstes_datum: Optional[date] = None
     warndatum_von: Optional[date] = None
     warndatum_bis: Optional[date] = None
-    anzahl_perioden_ware: int = Field(default=12, ge=1, le=12)
-    anzahl_perioden_fibu: int = Field(default=12, ge=1, le=12)
+    anzahl_perioden_ware: Optional[int] = Field(
+        default=None, ge=1, le=12, description="Folgt aus Beginn und Ende; abweichende Angabe wird abgewiesen.")
+    anzahl_perioden_fibu: Optional[int] = Field(
+        default=None, ge=1, le=12, description="Folgt aus Beginn und Ende; abweichende Angabe wird abgewiesen.")
     journal_nummernkreis: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_datum(self) -> "GeschaeftsjahreCreate":
+        """Dieselben Regeln, nach denen Bilanz, BWA und Saldenvortrag das Jahr spaeter lesen (app/finance/geschaeftsjahr).
+
+        Bis 27.12.2026 nahm die Maske jedes Datumspaar an; erst der Bericht wies ein Jahr vom 15. bis 14. ab.
+        """
         if self.datum_ende <= self.datum_beginn:
             raise ValueError("datum_ende muss nach datum_beginn liegen.")
+        try:
+            gj = pruefe_grenzen(self.jahr_nr, self.datum_beginn, self.datum_ende)
+        except ConflictError as exc:
+            raise ValueError(str(exc)) from exc
+        if self.jahr_nr not in (self.datum_beginn.year, self.datum_ende.year):
+            raise ValueError(f"Jahr {self.jahr_nr} passt nicht zu {self.datum_beginn:%d.%m.%Y} - "
+                             f"{self.datum_ende:%d.%m.%Y}: es ist das Jahr des Beginns oder des Endes.")
+        monate = len(gj.perioden)
+        for feld in ("anzahl_perioden_ware", "anzahl_perioden_fibu"):
+            wert = getattr(self, feld)
+            if wert is not None and wert != monate:
+                raise ValueError(f"{feld} = {wert}, das Jahr umfasst aber {monate} Monate.")
+            setattr(self, feld, monate)
+        for von, bis in (("kleinstes_datum", "groesstes_datum"), ("warndatum_von", "warndatum_bis")):
+            if getattr(self, von) and getattr(self, bis) and getattr(self, von) > getattr(self, bis):
+                raise ValueError(f"{von} liegt nach {bis}.")
         return self
 
 
@@ -87,6 +110,12 @@ class FibuPeriodeOut(BaseModel):
     typ: str
     gesperrt: bool
     created_at: datetime
+
+
+class PeriodeGesperrtOut(BaseModel):
+    jahr_nr: int
+    periode_nr: int
+    gesperrt: bool
 
 
 class PeriodischeBuchungCreate(BaseModel):
@@ -120,6 +149,19 @@ class PeriodischeBuchungOut(BaseModel):
     letzter_beleg_datum: Optional[date]
     aktiv: bool
     created_at: datetime
+
+
+_SQL_GJ_VORHANDEN = text(
+    "SELECT id FROM domain_shared.fibu_geschaeftsjahre WHERE tenant_id = :tid AND jahr_nr = :jr")
+_SQL_GJ_UEBERSCHNEIDUNG = text(
+    "SELECT jahr_nr, datum_beginn, datum_ende FROM domain_shared.fibu_geschaeftsjahre "
+    "WHERE tenant_id = :tid AND datum_beginn <= :ende AND datum_ende >= :beginn ORDER BY datum_beginn LIMIT 1")
+
+
+def _monatsletzter(jahr: int, monat: int) -> date:
+    from calendar import monthrange
+
+    return date(jahr, monat, monthrange(jahr, monat)[1])
 
 
 # ── Geschäftsjahre ────────────────────────────────────────────────────────────
@@ -157,12 +199,16 @@ def create_geschaeftsjahr(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    existing = db.execute(text("""
-        SELECT id FROM domain_shared.fibu_geschaeftsjahre
-        WHERE tenant_id = :tid AND jahr_nr = :jr
-    """), {"tid": tenant_id, "jr": payload.jahr_nr}).fetchone()
+    existing = db.execute(_SQL_GJ_VORHANDEN, {"tid": tenant_id, "jr": payload.jahr_nr}).fetchone()
     if existing:
         raise HTTPException(409, f"Geschäftsjahr {payload.jahr_nr} bereits vorhanden.")
+    ueberschneidung = db.execute(_SQL_GJ_UEBERSCHNEIDUNG, {
+        "tid": tenant_id, "beginn": payload.datum_beginn, "ende": payload.datum_ende}).fetchone()
+    if ueberschneidung:
+        nr, beginn, ende = ueberschneidung
+        raise HTTPException(409, f"Überschneidet sich mit Geschäftsjahr {nr} ({beginn:%d.%m.%Y} - {ende:%d.%m.%Y}); "
+                                 "ein Tag gehört zu genau einem Geschäftsjahr.")
+    gj = pruefe_grenzen(payload.jahr_nr, payload.datum_beginn, payload.datum_ende)
 
     new_id = uuid7()
     db.execute(text("""
@@ -182,12 +228,10 @@ def create_geschaeftsjahr(
         "pfibu": payload.anzahl_perioden_fibu,
         "jnk": payload.journal_nummernkreis,
     })
-    # Automatisch maximal 12 Monatsperioden anlegen.
-    period_count = max(1, min(payload.anzahl_perioden_ware, 12))
-    for monat in range(1, 13):
-        if monat > period_count:
-            break
-        _, letzter_tag = calendar.monthrange(payload.jahr_nr, monat)
+    # Je Monat des Geschaeftsjahres eine Periode, nummeriert ab 1 (01.07.-30.06.: Periode 1 = Juli).
+    # Bis 27.12.2026 entstanden stets Januar bis Dezember von jahr_nr - beim abweichenden Jahr die falschen Monate.
+    for nr, periode in enumerate(gj.perioden, start=1):
+        jahr, monat = (int(x) for x in periode.split("-"))
         p_id = uuid7()
         db.execute(text("""
             INSERT INTO domain_shared.fibu_perioden
@@ -196,10 +240,10 @@ def create_geschaeftsjahr(
             VALUES (:id, :tid, :jr, :pnr, :bez, :von, :bis, 'normal', false)
         """), {
             "id": p_id, "tid": tenant_id, "jr": payload.jahr_nr,
-            "pnr": monat,
-            "bez": f"{payload.jahr_nr}/{monat:02d}",
-            "von": date(payload.jahr_nr, monat, 1),
-            "bis": date(payload.jahr_nr, monat, letzter_tag),
+            "pnr": nr,
+            "bez": f"{jahr}/{monat:02d}",
+            "von": date(jahr, monat, 1),
+            "bis": _monatsletzter(jahr, monat),
         })
     db.commit()
     row = db.execute(text(
@@ -223,7 +267,7 @@ def list_perioden(
 
 
 @router.patch("/{jahr_nr}/perioden/{periode_nr}/sperren", summary="Sperren periode",
-    response_model=FibuGeschaeftsjahreOut, dependencies=[Depends(finance_admin)])
+    response_model=PeriodeGesperrtOut, dependencies=[Depends(finance_admin)])
 def periode_sperren(
     jahr_nr: int,
     periode_nr: int,
@@ -231,11 +275,14 @@ def periode_sperren(
     tenant_id: str = Depends(get_tenant_id),
 ):
     """Fibu-Periode sperren — keine weiteren Buchungen möglich."""
-    db.execute(text("""
+    getroffen = db.execute(text("""
         UPDATE domain_shared.fibu_perioden
         SET gesperrt = true
         WHERE tenant_id = :tid AND jahr_nr = :jr AND periode_nr = :pnr
-    """), {"tid": tenant_id, "jr": jahr_nr, "pnr": periode_nr})
+    """), {"tid": tenant_id, "jr": jahr_nr, "pnr": periode_nr}).rowcount
+    if not getroffen:
+        db.rollback()
+        raise HTTPException(404, f"Periode {periode_nr} des Geschaeftsjahres {jahr_nr} nicht gefunden.")
     db.commit()
     return {"jahr_nr": jahr_nr, "periode_nr": periode_nr, "gesperrt": True}
 

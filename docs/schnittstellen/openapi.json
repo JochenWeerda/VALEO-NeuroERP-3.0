@@ -84737,18 +84737,32 @@
       "GeschaeftsjahreCreate": {
         "properties": {
           "anzahl_perioden_fibu": {
-            "default": 12,
-            "maximum": 12.0,
-            "minimum": 1.0,
-            "title": "Anzahl Perioden Fibu",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Folgt aus Beginn und Ende; abweichende Angabe wird abgewiesen.",
+            "title": "Anzahl Perioden Fibu"
           },
           "anzahl_perioden_ware": {
-            "default": 12,
-            "maximum": 12.0,
-            "minimum": 1.0,
-            "title": "Anzahl Perioden Ware",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Folgt aus Beginn und Ende; abweichende Angabe wird abgewiesen.",
+            "title": "Anzahl Perioden Ware"
           },
           "bezeichnung": {
             "title": "Bezeichnung",
@@ -135860,6 +135874,29 @@
           }
         },
         "title": "PeriodUpdate",
+        "type": "object"
+      },
+      "PeriodeGesperrtOut": {
+        "properties": {
+          "gesperrt": {
+            "title": "Gesperrt",
+            "type": "boolean"
+          },
+          "jahr_nr": {
+            "title": "Jahr Nr",
+            "type": "integer"
+          },
+          "periode_nr": {
+            "title": "Periode Nr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jahr_nr",
+          "periode_nr",
+          "gesperrt"
+        ],
+        "title": "PeriodeGesperrtOut",
         "type": "object"
       },
       "PermissionsOut": {
@@ -312944,7 +312981,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FibuGeschaeftsjahreOut"
+                  "$ref": "#/components/schemas/PeriodeGesperrtOut"
                 }
               }
             },
