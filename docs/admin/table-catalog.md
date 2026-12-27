@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 774 Tabellen, 10123 Spalten.**
+**31 Schemas, 774 Tabellen, 10126 Spalten.**
 
 ## Schemas
 
@@ -46,7 +46,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_mfg` | `inventory` | 3 | 15 |
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
 | `domain_ops` | `inventory` | 74 | 1072 |
-| `domain_portal` | `crm` | 12 | 204 |
+| `domain_portal` | `crm` | 12 | 207 |
 | `domain_pos` | `finance` | 12 | 131 |
 | `domain_pricing` | `finance` | 5 | 49 |
 | `domain_procurement` | `procurement` | 5 | 52 |
@@ -1474,7 +1474,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `customer_orders` | `crm` | native | `id` | id, tenant_id, customer_id, customer_number, customer_name, order_number, order_date, status, total_net, total_gross, delivery_address, delivery_date_requested, customer_notes, internal_notes, created_at, updated_at, idempotency_key |
 | `customer_pre_purchases` | `crm` | native | `id` | id, tenant_id, customer_id, article_id, article_number, article_name, pre_purchase_number, pre_purchase_price, current_list_price, unit, total_quantity, remaining_quantity, payment_date, payment_reference, valid_until, is_active, notes, created_at, updated_at |
 | `empfehlungen` | `crm` | native | `id` | id, tenant_id, customer_id, typ, prioritaet, titel, beschreibung, cta_label, cta_ziel, kontext_schluessel, kontext_wert, artikel_id, betrag_indikativ, gueltig_bis, herkunft, modell, gesehen_am, gesehen_von, erzeugt_von, erzeugt_am |
-| `erklaerungsarten` | `crm` | native | `id` | id, tenant_id, schluessel, fassung, bezeichnung, vordruck, wortlaut, wortlaut_sha256, gueltigkeit, wirkung, erneut_einholen, angelegt_von, angelegt_am, abgeloest_am, abgeloest_von |
+| `erklaerungsarten` | `crm` | native | `id` | id, tenant_id, schluessel, fassung, bezeichnung, vordruck, wortlaut, wortlaut_sha256, gueltigkeit, wirkung, erneut_einholen, angelegt_von, angelegt_am, abgeloest_am, abgeloest_von, original, original_dateiname, original_sha256 |
 | `kundenerklaerungen` | `crm` | native | `id` | id, tenant_id, customer_id, art_id, schluessel, fassung, wortlaut_sha256, erntejahr, angaben, eingang, unterzeichner, erklaert_am, erfasst_von, erfasst_am, scan, scan_dateiname, scan_sha256, widerrufen_am, widerrufen_von, widerrufen_grund |
 | `kundenzugaenge` | `crm` | native | `id` | id, tenant_id, subject, customer_id, rolle, gueltig_bis, angelegt_von, angelegt_am, widerrufen_von, widerrufen_am, schlag_ids |
 | `lohndienst_auftraege` | `crm` | native | `id` | id, tenant_id, customer_id, typ, status, schlag_ids, schlag_beschreibung, flaeche_ha, wunsch_datum, geplant_datum, getreide_art, menge_dt, tierart, tiere_anzahl, psm_mittel, kultur, anmerkung, innendienst_notiz, preis_indikativ_eur, dienstleister_subject, version, angelegt_von, angelegt_am, geaendert_von, geaendert_am |

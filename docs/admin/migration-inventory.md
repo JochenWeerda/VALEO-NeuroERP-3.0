@@ -230,6 +230,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `ensure_finance_api_tables_20260413` | Ensure finance API tables exist on all upgrade paths |
 | `ensure_journal_entries_table_20260303` | domain_erp.journal_entries und journal_entry_lines anlegen (GoBD) |
 | `entity_notes_uix062` | UIX-062 entity notes for collab rail. |
+| `erklaerung_original_20261227` | Erklaerungsarten: Originalschreiben des Mandanten je Fassung (Entscheidung des Nutzers 27.12.2026). |
 | `erp_gutscheinkonto_20260928` | Gutscheine bekommen ein eigenes Konto. |
 | `erp_kontenrahmen_skr03_20260927` | Der Kontenrahmen bekommt die Konten, gegen die gebucht wird. |
 | `ers_alttabellen_entfernen_20261226` | Alttabellen von ERS und Rechnungspruefung entfernen (Z2c-Abschluss, 26.12.2026). |

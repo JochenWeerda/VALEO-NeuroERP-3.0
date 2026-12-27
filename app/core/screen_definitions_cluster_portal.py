@@ -167,7 +167,6 @@ def build_compliance_portal_unterlagen() -> dict[str, Any]:
             "key": "portal_unterlage_ablegen", "label": "Unterlage einstellen", "kind": "primary",
             "dangerLevel": "moderate", "permission": "compliance.write", "zone": "header",
             "commandEndpoint": "/api/v1/portal-unterlagen", "method": "POST", "requiresConfirmation": True,
-            "localEffect": "refresh",
             "inputFields": [
                 {"key": "art", "label": "Art", "type": "select", "required": True,
                  "options": [{"value": wert, "label": anzeige} for wert, anzeige in ARTEN.items()]},
@@ -191,7 +190,7 @@ def build_compliance_portal_unterlagen() -> dict[str, Any]:
             {"key": "portal_unterlage_zurueckziehen", "label": "Zurückziehen", "dangerLevel": "moderate",
              "permission": "compliance.write",
              "commandEndpoint": "/api/v1/portal-unterlagen/{entity_id}/actions/zurueckziehen", "method": "POST",
-             "requiresConfirmation": True, "localEffect": "refresh",
+             "requiresConfirmation": True,
              "inputFields": [{"key": "grund", "label": "Grund", "type": "text", "required": True,
                               "helpText": "Die Kunden sehen die Unterlage danach nicht mehr; die Datei bleibt "
                                           "aufbewahrt (z. B. durch neue Fassung ersetzt)."}]},

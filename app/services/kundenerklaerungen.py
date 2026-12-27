@@ -69,7 +69,8 @@ WIRKUNGEN = {"hinweis": "Hinweis", "sperre": "Sperrt die Abrechnung"}
 EINGAENGE = {"portal": "Portal", "scan": "Scan", "papier": "Papier"}
 
 _ART_SPALTEN = ("id, schluessel, fassung, bezeichnung, vordruck, wortlaut, wortlaut_sha256, gueltigkeit, wirkung, "
-                "erneut_einholen, angelegt_von, angelegt_am, abgeloest_am, abgeloest_von")
+                "erneut_einholen, angelegt_von, angelegt_am, abgeloest_am, abgeloest_von, original_dateiname, "
+                "original IS NOT NULL AS hat_original")
 _ERKL_SPALTEN = ("e.id, e.customer_id, e.art_id, e.schluessel, e.fassung, e.erntejahr, e.angaben, e.eingang, "
                  "e.unterzeichner, e.erklaert_am, e.erfasst_von, e.erfasst_am, e.scan_dateiname, e.widerrufen_am, "
                  "e.widerrufen_von, e.widerrufen_grund")
@@ -134,9 +135,10 @@ def _aktive_art(db: Session, tenant_id: str, schluessel: str) -> dict[str, Any]:
 def art_anlegen(db: Session, tenant_id: str, akteur: str, *, vordruck: str, wortlaut: str,
                 bezeichnung: Optional[str] = None, schluessel: Optional[str] = None,
                 gueltigkeit: Optional[str] = None, wirkung: Optional[str] = None,
-                erneut_einholen: bool = False) -> dict[str, Any]:
+                erneut_einholen: bool = False, original: Optional[str] = None) -> dict[str, Any]:
     """Neue Erklaerungsart oder neue Fassung einer bestehenden (gleicher Schluessel): die alte wird abgeloest.
-    Ohne Angabe gelten Bezeichnung, Gueltigkeit und Wirkung des Vordrucktyps."""
+    Ohne Angabe gelten Bezeichnung, Gueltigkeit und Wirkung des Vordrucktyps. ``original`` ist das eigene Schreiben
+    des Mandanten (PDF als Base64); es gehoert zur Fassung und wird nicht in die neue Fassung uebernommen."""
     if vordruck not in VORDRUCKE:
         raise ValidationFailedError(f"Vordruck muss einer von {', '.join(VORDRUCKE)} sein.")
     vorgabe = VORDRUCKE[vordruck]
@@ -155,6 +157,7 @@ def art_anlegen(db: Session, tenant_id: str, akteur: str, *, vordruck: str, wort
     if len(wortlaut) > 20000:
         raise ValidationFailedError("Wortlaut ist laenger als 20.000 Zeichen.")
     bez = _text(bezeichnung, "Bezeichnung", 200, pflicht=False) or vorgabe["bezeichnung"]
+    original_pdf = _original_pruefen(original)
 
     db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
                {"k": f"valeo.erklaerungsart:{tenant_id}:{schluessel}"})
@@ -169,12 +172,59 @@ def art_anlegen(db: Session, tenant_id: str, akteur: str, *, vordruck: str, wort
                         "WHERE id = :id AND abgeloest_am IS NULL"), {"id": alt["id"], "v": akteur})
     neu_id = db.execute(text(
         "INSERT INTO domain_portal.erklaerungsarten (tenant_id, schluessel, fassung, bezeichnung, vordruck, wortlaut, "
-        "wortlaut_sha256, gueltigkeit, wirkung, erneut_einholen, angelegt_von) VALUES (:t, :s, :f, :b, :v, :w, :sha, "
-        ":g, :wi, :e, :von) RETURNING id"),
+        "wortlaut_sha256, gueltigkeit, wirkung, erneut_einholen, angelegt_von, original, original_dateiname, "
+        "original_sha256) VALUES (:t, :s, :f, :b, :v, :w, :sha, :g, :wi, :e, :von, :o, :od, :osha) RETURNING id"),
         {"t": tenant_id, "s": schluessel, "f": (alt["fassung"] + 1) if alt else 1, "b": bez, "v": vordruck,
          "w": wortlaut, "sha": hashlib.sha256(wortlaut.encode("utf-8")).hexdigest(), "g": gueltigkeit,
-         "wi": wirkung, "e": bool(erneut_einholen), "von": akteur}).scalar_one()
+         "wi": wirkung, "e": bool(erneut_einholen), "von": akteur, "o": original_pdf,
+         "od": _original_dateiname(bez, (alt["fassung"] + 1) if alt else 1) if original_pdf else None,
+         "osha": hashlib.sha256(original_pdf).hexdigest() if original_pdf else None}).scalar_one()
     return _art_zeile(db.execute(text(_SQL_ART_ID), {"id": neu_id}).mappings().one())
+
+
+def _original_pruefen(original: Optional[str]) -> Optional[bytes]:
+    """Originalschreiben des Mandanten: PDF bis 10 MB, das sich lesen laesst (es wird spaeter angehaengt)."""
+    if not original:
+        return None
+    try:
+        daten = base64.b64decode(original, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValidationFailedError("Originalschreiben ist kein gueltiges Base64.") from exc
+    if not daten.startswith(b"%PDF-"):
+        raise ValidationFailedError("Originalschreiben muss ein PDF sein.")
+    if len(daten) > MAX_BYTES:
+        raise ValidationFailedError("Originalschreiben ist groesser als 10 MB.")
+    from pypdf import PdfReader
+    from pypdf.errors import PdfReadError
+
+    try:
+        leser = PdfReader(BytesIO(daten))
+        if leser.is_encrypted or not leser.pages:
+            raise ValidationFailedError("Originalschreiben ist verschluesselt oder leer.")
+    except (PdfReadError, ValueError, KeyError, TypeError) as exc:  # pypdf wirft bei Bruch auch Grundtypen
+        raise ValidationFailedError("Originalschreiben laesst sich nicht als PDF lesen.") from exc
+    return daten
+
+
+_UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"})
+
+
+def _dateistamm(text_: str) -> str:
+    """Dateiname ohne Sonderzeichen; Umlaute ausgeschrieben ("Qualitaetsvereinbarung", nicht "Qualit_ts...")."""
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", text_.translate(_UMLAUTE)).strip("_")
+
+
+def _original_dateiname(bezeichnung: str, fassung: int) -> str:
+    return f"{_dateistamm(bezeichnung)[:180] or 'Original'}_Fassung_{fassung}_Original.pdf"
+
+
+def original_inhalt(db: Session, tenant_id: str, art_id: str) -> tuple[bytes, str]:
+    """Originalschreiben einer Fassung (Innendienst)."""
+    z = db.execute(text("SELECT original, original_dateiname FROM domain_portal.erklaerungsarten "
+                        "WHERE id = :id AND tenant_id = :t"), {"id": art_id, "t": tenant_id}).first()
+    if not z or z[0] is None:
+        raise EntityNotFoundError("Originalschreiben", art_id)
+    return bytes(z[0]), z[1]
 
 
 def art_beenden(db: Session, tenant_id: str, art_id: str, akteur: str) -> None:
@@ -506,6 +556,23 @@ def vordruck_pdf(db: Session, tenant_id: str, customer_id: str, schluessel: str,
         Paragraph("Unterschrieben zurück an den Landhandel oder im Kundenportal elektronisch abgeben. Prüfsumme des "
                   f"Wortlauts: {art['wortlaut_sha256'][:16]}", klein),
     ]
+    if art.get("hat_original"):
+        inhalt.append(Paragraph("Dahinter folgt das Schreiben des Landhandels zu dieser Erklärung.", klein))
     doc.build(inhalt)
-    name = re.sub(r"[^A-Za-z0-9_-]+", "_", f"{art['bezeichnung']}_{kunde['customer_number']}").strip("_")
-    return stream.getvalue(), f"{name}{'_' + str(jahr) if jahr else ''}.pdf"
+    name = _dateistamm(f"{art['bezeichnung']}_{kunde['customer_number']}")
+    pdf = stream.getvalue()
+    if art.get("hat_original"):
+        pdf = _mit_original(pdf, original_inhalt(db, tenant_id, art["id"])[0])
+    return pdf, f"{name}{'_' + str(jahr) if jahr else ''}.pdf"
+
+
+def _mit_original(vordruck: bytes, original: bytes) -> bytes:
+    """Vorbefuellter Vordruck, dahinter das Originalschreiben des Mandanten unveraendert (keine Formularfelder)."""
+    from pypdf import PdfReader, PdfWriter
+
+    schreiber = PdfWriter()
+    schreiber.append(PdfReader(BytesIO(vordruck)))
+    schreiber.append(PdfReader(BytesIO(original)))
+    ziel = BytesIO()
+    schreiber.write(ziel)
+    return ziel.getvalue()

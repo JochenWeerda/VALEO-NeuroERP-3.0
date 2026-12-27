@@ -18638,6 +18638,16 @@
     ],
     [
      "check",
+     "ck_erklaerungsarten_original",
+     "CHECK ((((original IS NULL) = (original_dateiname IS NULL)) AND ((original IS NULL) = (original_sha256 IS NULL))))"
+    ],
+    [
+     "check",
+     "ck_erklaerungsarten_original_pdf",
+     "CHECK (((original IS NULL) OR ((SUBSTRING(original FROM 1 FOR 5) = '\\x255044462d'::bytea) AND (octet_length(original) <= 10485760) AND ((original_sha256)::text = encode(sha256(original), 'hex'::text)))))"
+    ],
+    [
+     "check",
      "ck_erklaerungsarten_schluessel",
      "CHECK (((schluessel)::text ~ '^[a-z][a-z0-9_]{1,59}$'::text))"
     ],

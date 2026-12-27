@@ -68394,6 +68394,19 @@
             ],
             "title": "Gueltigkeit"
           },
+          "original": {
+            "anyOf": [
+              {
+                "maxLength": 13981016,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Eigenes Schreiben des Mandanten (PDF als Base64); wird dem vorbefuellten Vordruck angehaengt. Gehoert zur Fassung.",
+            "title": "Original"
+          },
           "schluessel": {
             "anyOf": [
               {
@@ -68509,9 +68522,25 @@
             "title": "Gueltigkeit Anzeige",
             "type": "string"
           },
+          "hat_original": {
+            "default": false,
+            "title": "Hat Original",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "original_dateiname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Dateiname"
           },
           "schluessel": {
             "title": "Schluessel",
@@ -359319,6 +359348,58 @@
           }
         ],
         "summary": "Erklaerungsart nicht mehr einholen",
+        "tags": [
+          "crm",
+          "portal",
+          "erklaerungen"
+        ]
+      }
+    },
+    "/api/v1/kundenerklaerungen/arten/{art_id}/original": {
+      "get": {
+        "operationId": "art_original_api_v1_kundenerklaerungen_arten__art_id__original_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "art_id",
+            "required": true,
+            "schema": {
+              "title": "Art Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErklaerungPdfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Kein Originalschreiben"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Originalschreiben einer Fassung (PDF)",
         "tags": [
           "crm",
           "portal",

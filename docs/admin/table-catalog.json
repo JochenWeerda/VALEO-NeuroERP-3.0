@@ -49541,6 +49541,21 @@
               "name": "abgeloest_von",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "original",
+              "nullable": true,
+              "type": "bytea"
+            },
+            {
+              "name": "original_dateiname",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "original_sha256",
+              "nullable": true,
+              "type": "character"
             }
           ],
           "foreign_keys": [],
