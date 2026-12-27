@@ -15,9 +15,11 @@ description: Zweisprachiger Einstieg und aktueller Lieferstand / Bilingual entry
 
 ## Deutsch
 
+Seit Dezember können Anwender gebuchte Lieferscheine je Kunde und Währung fakturieren, Rückforderungen aus dem Rechnungsabgleich ableiten und Rohwaren bis zum Abnehmer einer Fertigcharge verfolgen. Die Kundenakte verbindet Angebote, Aufträge und offene Posten. Die Info-Karte zeigt lokale KML- und GeoJSON-Ebenen. [Änderungen und Arbeitsabläufe](benutzerhandbuch/release-notes.md)
+
 VALEO ist ein integriertes ERP für Landhandel und Agrargenossenschaften. Diese Seite ist der verbindliche Einstieg für Agenten und Mitwirkende. Das [Dokumentationsportal](index.md) bietet die Navigation nach Zielgruppe.
 
-### Aktueller Entwicklungsstand (08.12.2026)
+### Aktueller Entwicklungsstand (26.12.2026)
 
 | Bereich | In main integriert | Weiterführende Quellen |
 | --- | --- | --- |
@@ -42,9 +44,11 @@ Die Übersicht beschreibt integrierte Lieferungen, keine vollständige Abnahme. 
 
 ## English
 
+Users can now invoice posted delivery notes by customer and currency, request credits after invoice matching and trace raw materials to finished batches and customers. The customer file links quotes, orders and open items. The map previews local KML and GeoJSON layers. [Workflow changes (German)](benutzerhandbuch/release-notes.md)
+
 VALEO is an integrated ERP for agricultural merchants and cooperatives. This page is the entry point for contributors and agents. The [documentation portal](index.md) provides role-based navigation. Detailed source documents may be in German.
 
-### Current development status (8 December 2026)
+### Current development status (26 December 2026)
 
 | Area | Integrated in main | Further reading |
 | --- | --- | --- |

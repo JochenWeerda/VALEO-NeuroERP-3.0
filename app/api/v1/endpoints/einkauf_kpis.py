@@ -108,7 +108,7 @@ def get_kpis(
 ) -> dict[str, Any]:
     """Einkaufs-KPIs berechnen.
 
-    Bestellkennzahlen aus DocFlow; nur die Preisabweichung haengt an der Rechnungspruefung.
+    Bestellkennzahlen aus DocFlow; die Preisabweichung aus den gespeicherten Ergebnissen des Drei-Wege-Abgleichs.
     """
 
     date_params: dict[str, Any] = {
@@ -143,12 +143,18 @@ def get_kpis(
     try:
         with db.begin_nested():
             row = db.execute(
+                # Quelle seit 26.12.2026 der Drei-Wege-Abgleich (/procurement/match), je Bestellung das juengste
+                # gespeicherte Ergebnis; invoice_verification schrieb nur der entfernte Altweg.
                 text("""
-                    SELECT AVG((invoice_amount - po_amount) / NULLIF(po_amount, 0))
-                    FROM domain_einkauf.invoice_verification
-                    WHERE tenant_id = :tid
-                      AND created_at BETWEEN CAST(:date_from AS DATE) AND CAST(:date_to AS DATE)
-                      AND po_amount IS NOT NULL AND invoice_amount IS NOT NULL
+                    SELECT AVG((price_ap - price_po) / NULLIF(price_po, 0)) FROM (
+                        SELECT DISTINCT ON (po_id) price_po, price_ap
+                        FROM domain_procurement.procurement_match_results
+                        WHERE tenant_id = :tid
+                          AND matched_at >= CAST(:date_from AS DATE)
+                          AND matched_at < CAST(:date_to AS DATE) + 1
+                          AND price_po IS NOT NULL AND price_ap IS NOT NULL
+                        ORDER BY po_id, matched_at DESC
+                    ) juengste
                 """),
                 date_params,
             ).scalar()

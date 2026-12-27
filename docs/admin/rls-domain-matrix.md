@@ -13,7 +13,7 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 71.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 62.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
@@ -28,7 +28,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 71.
 | mfg |  |  |  | 3 |  |  |  |
 | ops | 1 |  | 1 |  | 1 |  |  |
 | portal |  | 1 |  |  |  |  |  |
-| public |  | 9 |  |  |  |  |  |
 | shared | 1 |  |  | 2 | 2 | 1 | 1 |
 
 ## agrar
@@ -78,7 +77,7 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 71.
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `domain_erp.chart_of_accounts` | B | dienst, referenzdaten, mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/api/v1/endpoints/accounts.py`, `app/api/v1/endpoints/banken.py`, `app/api/v1/endpoints/booking_templates.py`, `app/api/v1/endpoints/chart_of_accounts.py` (+9) | 51 | – | dienst 2, kopfzeile 2, nutzlast 2, standardmandant 1, token 8 | 49 Z., 3 Mand., 28 system | 28 'system'-Zeilen: gemeinsame Referenzdaten begruenden oder zuordnen | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
-| `domain_erp.offene_posten` | A | referenzdaten, mandant_nullbar, standardmandant | – | `app/api/v1/endpoints/erechnung_import.py`, `app/api/v1/endpoints/ers_settlement.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py` (+11) | 28 | `app/services/scheduler_service.py` | kopfzeile 1, nutzlast 1, standardmandant 1, token 17 | 25 Z., 2 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
+| `domain_erp.offene_posten` | A | referenzdaten, mandant_nullbar, standardmandant | – | `app/api/v1/endpoints/erechnung_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py` (+9) | 28 | `app/services/scheduler_service.py` | kopfzeile 1, nutzlast 1, standardmandant 1, token 15 | 25 Z., 2 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_erp.policy_rules` | B | mandant_nullbar | `app/infrastructure/models/__init__.py` | `app/services/policy_service.py` | 1 | – | – | – | Datenbefund fehlt (Tabelle nicht in der gewachsenen Datenbank) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 
 ## finance
@@ -131,7 +130,7 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 71.
 
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `domain_ops.ops_chargen` | A | dienst, referenzdaten, standardmandant | `app/domains/operations/models.py` | `app/api/v1/endpoints/beleg_vordrucke.py`, `app/api/v1/endpoints/belege.py`, `app/api/v1/endpoints/charges.py`, `app/api/v1/endpoints/compat.py` (+30) | 57 | – | dienst 3, kopfzeile 1, nutzlast 1, standardmandant 3, token 19 | 79 Z., 1 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
+| `domain_ops.ops_chargen` | A | dienst, referenzdaten, standardmandant | `app/domains/operations/models.py` | `app/api/v1/endpoints/beleg_vordrucke.py`, `app/api/v1/endpoints/belege.py`, `app/api/v1/endpoints/charges.py`, `app/api/v1/endpoints/compat.py` (+31) | 57 | – | dienst 3, kopfzeile 1, nutzlast 1, standardmandant 3, token 19 | 79 Z., 1 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 | `domain_ops.ops_fahrzeuge` | A | referenzdaten, mandant_nullbar | `app/domains/operations/models.py` | `app/api/v1/command_handlers/fuhrpark.py`, `app/api/v1/endpoints/fuhrpark.py`, `app/api/v1/endpoints/harvest_acceptance.py`, `app/api/v1/endpoints/hofliste.py` (+8) | 16 | – | kopfzeile 1, nutzlast 2, token 4 | 1 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_ops.reklamationen` | A | standardmandant | `app/domains/operations/models.py` | `app/api/v1/endpoints/reklamation_api.py` | 3 | – | standardmandant 1, token 2 | 15 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 
@@ -140,20 +139,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 71.
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `domain_portal.customer_order_items` | C | position | `app/infrastructure/models/portal_models.py` | `app/api/v1/endpoints/portal_shop.py` | 2 | – | token 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_portal.customer_orders |
-
-## public
-
-| Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `public.kunden_adressen` | C | position | – | `app/services/kunden_backfill.py` | 1 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_aggregates` | C | position | – | `app/services/kunden_backfill.py` | 0 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_allgemein_erweitert` | C | position | `app/verkauf/models.py` | – | 1 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_ansprechpartner` | C | position | `app/verkauf/models.py` | `app/api/v1/endpoints/crm_kim.py`, `app/services/crm_contact_ext_service.py`, `app/verkauf/router.py` | 2 | – | token 2 | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_crm360` | C | position | – | `app/api/v1/endpoints/crm_kim.py`, `app/services/crm_ownership_service.py` | 0 | – | token 1 | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_external_refs` | C | position | – | `app/services/kunden_backfill.py` | 1 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_geo` | C | position | – | `app/services/kunden_geocode_service.py` | 5 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_milchvieh_profil` | C | position | – | – | 2 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
-| `public.kunden_zahlung` | C | position | – | `app/services/kunden_backfill.py` | 1 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus public.kunden |
 
 ## shared
 

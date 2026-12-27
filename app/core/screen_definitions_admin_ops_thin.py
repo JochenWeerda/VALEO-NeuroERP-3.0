@@ -62,7 +62,7 @@ def _refresh(permission: str = "studio.admin-ops.read") -> dict[str, Any]:
         "zone": "header",
         "dangerLevel": "safe",
         "permission": permission,
-        "localEffect": "refetch",
+        "localEffect": "refresh",
     }
 
 

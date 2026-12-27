@@ -23,6 +23,10 @@ bis zu Speichern, Freigabe und Folgebelegen.
 - Modul für diesen Fachbereich ist installiert (siehe Administration → Module).
 - Ihre Rolle hat Lese- bzw. Schreibberechtigung für die jeweilige Maske.
 
+## Mischfutter zurückverfolgen
+
+Prüfen Sie Rezeptursumme (100 %), Lager und Zuordnung der Komponenten vor der Freigabe. Kontrollieren Sie nach der Fertigmeldung den Zugang der Fertigcharge. Ermitteln Sie ausgehend von der Rohwarencharge die erzeugten Fertigchargen und deren Abnehmer. Vergleichen Sie die Chargennummer mit dem Futtermitteletikett.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **43** App-Routen

@@ -1,0 +1,45 @@
+slice_id: DOC-520-20261226
+title: Dokumentationsabgleich Dezember
+owner: Codex
+status: zur CI-Abnahme
+goal: Prozessänderungen im Handbuch auffindbar machen.
+file_ownership:
+  - docs/benutzerhandbuch/verkauf.md
+  - docs/benutzerhandbuch/einkauf.md
+  - docs/benutzerhandbuch/crm.md
+  - docs/benutzerhandbuch/lager.md
+  - docs/benutzerhandbuch/logistik.md
+  - docs/benutzerhandbuch/pos-kasse.md
+  - docs/benutzerhandbuch/finanzbuchhaltung.md
+  - docs/benutzerhandbuch/futtermittel-produktion.md
+  - docs/benutzerhandbuch/artikel-stammdaten.md
+  - docs/benutzerhandbuch/agrar-warenwirtschaft.md
+  - docs/benutzerhandbuch/masken-plattform.md
+  - docs/benutzerhandbuch/strecke-handelsgeschaeft.md
+  - docs/benutzerhandbuch/annahme.md
+  - docs/benutzerhandbuch/release-notes.md
+  - docs/benutzerhandbuch/index.md
+  - README.md
+  - docs/README.md
+  - docs/index.md
+  - CHANGELOG.md
+  - docs/entwickler/index.md
+  - docs/admin/index.md
+  - docs/architecture/uix/universal-mask-runtime-status.md
+  - docs/agent-ops/active-workboard.md
+acceptance:
+  - Links und Anleitungen stimmen mit main überein.
+tests:
+  - Linkziele und Maskenregister prüfen.
+risks:
+  - Historische Bilder separat prüfen.
+external_gates:
+  - Docs Build, Governance und Review.
+ai_harness:
+  fachlicher_vertrag: Arbeitsabläufe statt Freigabeversprechen.
+  architektur_vertrag: Bestehende Navigation.
+  daten_vertrag: Keine Datenänderung.
+  test_vertrag: Relative Links und Register.
+  security_vertrag: Test-Keycloak.
+  betriebs_vertrag: Keine Umschaltung.
+  dokumentations_vertrag: Release Notes und Workboard.

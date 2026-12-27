@@ -48,6 +48,10 @@ ausgewiesen.
 - **Qualitätswert fehlt:** Pflichtfelder vor dem Abschluss vollständig erfassen.
 - **Waage liefert keinen Wert:** Gewicht manuell erfassen und Grund dokumentieren.
 
+## Zweitwiegung in der Hofliste
+
+Suchen Sie die offene Wiegung des Fahrzeugs und prüfen Sie die Anlieferung. Erfassen Sie die Zweitwiegung in der betreffenden Zeile. Kontrollieren Sie Brutto, Tara und Netto, bevor Sie den Wiegeschein abschließen.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **19** App-Routen

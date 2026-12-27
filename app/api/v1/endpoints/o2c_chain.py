@@ -173,6 +173,105 @@ def invoice_selection(
         raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
 
 
+class InvoiceRunAllFilter(BaseModel):
+    """Fakturierungslauf ueber alle Kunden einer Niederlassung (L3 F8)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    branch_number: int = Field(strict=True, ge=0, le=19)
+    start: date
+    end: date
+
+    _calendar_day = field_validator("start", "end", mode="before")(InvoiceControlFilter.calendar_day.__func__)
+
+    @model_validator(mode="after")
+    def range_order(self) -> "InvoiceRunAllFilter":
+        if self.end < self.start:
+            raise ValueError("Belegdatum bis liegt vor Belegdatum von")
+        return self
+
+
+class InvoiceRunDelivery(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    delivery_id: str = Field(min_length=1, max_length=64)
+    doc_number: str | None = None
+    expected_version: int = Field(strict=True, ge=1)
+
+
+class InvoiceRunCustomer(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    customer_id: str = Field(min_length=1, max_length=64)
+    currency: str = Field(min_length=3, max_length=3)
+    customer_name: str | None = None
+    positions: int | None = None
+    deliveries: list[InvoiceRunDelivery] = Field(min_length=1, max_length=100)
+
+
+class InvoiceRunAllIn(InvoiceRunAllFilter):
+    idempotency_key: str = Field(min_length=8, max_length=120)
+    groups: list[InvoiceRunCustomer] = Field(min_length=1, max_length=500)
+
+
+class InvoiceRunCustomerResult(BaseModel):
+    customer_id: str
+    currency: str
+    status: str
+    invoice_id: str | None = None
+    doc_number: str | None = None
+    grund: str | None = None
+
+
+class InvoiceRunAllOut(BaseModel):
+    ergebnisse: list[InvoiceRunCustomerResult]
+    erzeugt: int
+    abgelehnt: int
+
+
+@router.post(
+    "/o2c/invoice-run-all/overview",
+    response_model=list[InvoiceRunCustomer],
+    summary="Fakturierungslauf aufbereiten: offene Lieferscheine je Kunde und Waehrung einer Niederlassung",
+)
+def invoice_run_all_overview(
+    selection: InvoiceRunAllFilter,
+    tenant_id: str = Depends(get_tenant_id),
+    user: Any = _invoice_editor,
+    db: Session = _db_session,
+) -> list[dict[str, Any]]:
+    """Liest nur; reserviert nichts. Der Lauf prueft dieselbe Liste je Kunde erneut."""
+    try:
+        return O2CChainService(db, tenant_id).invoice_run_overview(user=user, **selection.model_dump())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc) or "Zeitraum oder Niederlassung nicht plausibel") from exc
+
+
+@router.post(
+    "/o2c/invoice-run-all",
+    response_model=InvoiceRunAllOut,
+    summary="Fakturierungslauf: je Kunde und Waehrung der aufbereiteten Liste eine ungebuchte Rechnung",
+)
+def invoice_run_all(
+    selection: InvoiceRunAllIn,
+    tenant_id: str = Depends(get_tenant_id),
+    user: Any = _invoice_editor,
+    db: Session = _db_session,
+) -> dict[str, Any]:
+    """Je Gruppe ein idempotenter Einzellauf; abgelehnte Gruppen stehen mit Grund im Ergebnis."""
+    from app.core.akteur import gepruefter_akteur
+
+    values = selection.model_dump()
+    gruppen = values.pop("groups")
+    schluessel = values.pop("idempotency_key")
+    try:
+        return O2CChainService(db, tenant_id).invoice_run_all(
+            user=user, akteur=gepruefter_akteur(user), idempotency_key=schluessel, groups=gruppen, **values)
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(422, str(exc) or "Lauf nicht plausibel") from exc
+
+
 class InvoiceRunIn(InvoiceSelection):
     idempotency_key: str = Field(min_length=8, max_length=120)
 

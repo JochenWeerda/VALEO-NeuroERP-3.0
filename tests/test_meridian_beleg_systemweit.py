@@ -198,6 +198,8 @@ _IDENTITAET = {
     "verkauf/kunde-neu": "customer_number",
     "verkauf/kunden-stamm": "kunden_nr",
     "verkauf/kunden-stamm-enhanced": "customer_number",
+    # Firmenangaben (26.12.2026): Objektseite ueber /mandant/firmenangaben statt Platzhalterliste.
+    "setup/firma": "firmenname",
     "admin/branches/detail": "name",
     "annahme/labor": "charge",  # Batch 8 (03.11.2026), vorher Platzhalter
     "qualitaet/labor-detail": "charge",

@@ -10,6 +10,10 @@ version: 3.1.0
 
 # Administration & Betrieb
 
+## Mandantenwechsel prüfen
+
+Kontrollieren Sie beim Wechsel des Mandanten mit freigegebenen Testdaten, dass Kundenstamm und zugehörige Detaildaten gemeinsam abgegrenzt bleiben. Prüfen Sie auch direkte Belegaufrufe und den Sprung in offene Posten. [Kundenakte](../benutzerhandbuch/crm.md)
+
 Zweigeteilt nach Verantwortung: Mandanten-Administration (fachlich) und
 System-/Betriebsführung (technisch).
 

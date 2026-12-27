@@ -1,9 +1,9 @@
-import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
+import { NativeListPage } from '@/components/mask-builder/NativeListPage'
 
-/** Native Cockpit: ScreenDefinition admin-suite/pos-fiscalization */
+/** ScreenDefinition admin-suite/pos-fiscalization - NativeListPage fuehrt die Kopfaktionen ueber ihre Kommandowege aus. */
 export default function AdminSuitePosFiscalizationPage(): JSX.Element {
   return (
-    <UniversalNativeCockpitPage
+    <NativeListPage
       screenId="admin-suite/pos-fiscalization"
       testId="screen-admin-suite/pos-fiscalization"
     />

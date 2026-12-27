@@ -649,15 +649,24 @@ class DocflowService:
 
     def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
         """Position ohne Steuerschluessel: den der freigegebenen Steuerzuordnung uebernehmen (Wave D2). Ein gewaehlter
-        Schluessel bleibt - Abweichungen meldet die Steuerpruefung."""
-        if kopf is None or (getattr(line, "tax_code", None) or "").strip() or getattr(line, "tax_rate", None) is not None:
+        Schluessel bleibt - Abweichungen meldet die Steuerpruefung.
+
+        Ein mitgegebener Satz ohne Schluessel ist keine Steuerentscheidung (26.12.2026: per API angelegte Positionen
+        behielten 0 % des Aufrufers, obwohl die Zuordnung 19 % ergab). 0 gilt als nicht angegeben, der Satz kommt aus
+        dem Schluessel; ein anderer Satz bleibt stehen und wird gegen den Schluessel geprueft (Widerspruch = Fehler).
+        """
+        if kopf is None or (getattr(line, "tax_code", None) or "").strip():
             return line
         from app.finance.steuerfindung.beleg import schluesselvorschlag
 
         code = schluesselvorschlag(self.db, self.tenant_id, kopf, str(getattr(line, "article_number", "") or ""))
         if not code or not hasattr(line, "model_copy"):
             return line
-        return line.model_copy(update={"tax_code": code})
+        update: dict[str, Any] = {"tax_code": code}
+        angegeben = getattr(line, "tax_rate", None)
+        if angegeben is not None and Decimal(str(angegeben)) == 0:
+            update["tax_rate"] = None
+        return line.model_copy(update=update)
 
     def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
         """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
@@ -1524,7 +1533,9 @@ class DocflowService:
         return {"source_doc_id": doc_id, "source_doc_type": source_type, "target_doc_type": target_doc_type,
                 "version": int(source.get("version") or 1), "items": items}
 
-    def convert(self, doc_id: str, payload: Any) -> dict[str, Any]:
+    def convert(self, doc_id: str, payload: Any, *, commit: bool = True) -> dict[str, Any]:
+        """``commit=False``: der Aufrufer fuehrt die Transaktion weiter (z. B. Rueckforderung: Umwandlung und
+        Preiskorrektur zusammen) und schreibt selbst fest."""
         # Erst nach einer eventuellen Wartezeit die aktuelle Version und den Kunden lesen.
         self._sperre(doc_id)
         source = self.bootstrap_doc(doc_id)
@@ -1584,7 +1595,8 @@ class DocflowService:
                 if target_qty < 0:
                     raise ValidationFailedError("Negative quantity in partial conversion")
                 # Ueberlieferung: Der Wareneingang nimmt auf, was tatsaechlich kam (22 t auf 20 t bestellt). Der Abgleich
-                # zeigt die Mehrmenge als ueberliefert, ERS schreibt sie gut. Alle anderen Folgebelege bleiben begrenzt.
+                # zeigt die Mehrmenge als ueberliefert; berechnet wird sie aus dem Wareneingang. Alle anderen Folgebelege
+                # bleiben begrenzt.
                 if target_qty > rest and relation_type not in UEBERLIEFERUNG_ERLAUBT:
                     raise ValidationFailedError(
                         f"Position {item.get('line_number')}: Menge {_qty(target_qty).normalize():f} übersteigt die "
@@ -1742,7 +1754,8 @@ class DocflowService:
                                                 "quantities": {str(e["item"]["id"]): str(e["target_qty"]) for e in selected_items}})
         self._protokolliere("create", target_id, {"aus": doc_id, "doc_type": payload.target_doc_type})
         self.best_effort_audit("docflow_convert", "docflow_document", target_id, response)
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return response
 
     def _steuergruppen_der_rechnung(self, doc_id: str, nummer: str) -> list[Any]:

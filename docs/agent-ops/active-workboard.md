@@ -11,13 +11,55 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-VK05-LAUFVORPRUEFUNG-20261226 — zur CI-Abnahme, Codex (M4)
+
+Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.
+
+O2C-Test mit Geschäftsdatum und Prüfung auf unveränderten Rechnungsbestand zusammengeführt. Python-Syntax geprüft, PostgreSQL-CI offen.
+
+27.12.2026: 11 Prüfungen auf 3922e92e1 grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
+
+## M4-EK07-RUECKFORDERUNG-EINHEIT-20261226 — zur CI-Abnahme, Codex (M4)
+
+Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, Slice und Handoff. Abnahme: Gemischte Mengeneinheiten führen für die betroffene Bestellposition zur manuellen Prüfung.
+
+Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
+
 ## M5-RESTORE-EVIDENZ-ZEIT-20261226 — zur CI-Abnahme, Codex (M5)
 
 Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser Workboard-Eintrag, Slice und Handoff. Abnahme: Zukunftsdaten, fehlende Zeitzone und fehlerhafte Protokolle werden als ungültige Evidenz gemeldet. Die reale Restore-Probe bleibt ein Betreibertor.
 
+27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #537 in der CI.
 
+## M4-ERS-ALTTABELLEN-20261226 — zur CI-Abnahme, Claude (M4)
 
+- Migration `ers_alttabellen_entfernen_20261226` (nach CR-01-Satelliten): `domain_einkauf.procurement_ers_credits`,
+  `ers_invoices`, `ers_suppliers`, `invoice_verification` entfernt - Wege entfernt mit #543/#546/#547, kein Leser mehr;
+  Abbruch bei Produktivmarke (geprueft mit nachgestellter Tabelle in zurueckgerollter Transaktion). Rueckweg legt sie
+  leer mit RLS wieder an. Tabellenkatalog, RLS-Inventar, Schemaregeln, RLS-Test Einkauf nachgezogen.
 
+## M4-CR01-KUNDEN-SATELLITEN-RLS-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Migration `kunden_satelliten_mandant_20261226`: die neun Satelliten von `public.kunden` tragen `tenant_id` (aus dem
+  Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
+  Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
+- `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.
+**Dateibesitz:** handbuch-screenshots.yml, Handbuch-Playwright-Spec, eigene MUSE-Hilfen, Tests und Doku.
+**Abnahme:** Teilmenge erhält Manifest, nur Demo-Artefakte, Pilot bis 20. **Stand:** YAML, Shell und Bild-QC geprüft. **Nächster Schritt:** Workflow-Rechte, CI und Pilot auf main prüfen.
+
+## M4-FOLGE-KS22-CRM-Z2C-20261226 — zur CI-Abnahme, Claude (M4)
+
+- **Z2c abgeschlossen:** Weg `/einkauf/invoice-verification` (`purchase_invoice_verification.py`) entfernt - die
+  Freigabe legte einen Kreditoren-OP ohne Buchung an; kein Leser in Masken oder Frontend. `OFFEN_Z2C` ist leer. Die
+  Einkaufs-KPI Preisabweichung liest jetzt die gespeicherten Ergebnisse des Drei-Wege-Abgleichs (juengstes je
+  Bestellung) statt der verwaisten Tabelle `domain_einkauf.invoice_verification` (bleibt bis zur Folgemigration).
+- **KS-22:** Ernteerklaerung = Selbsterklaerung des Erzeugers mit den Kernaussagen nach Art. 29 Abs. 2-5 und Art. 31
+  RED II und dem Zertifizierungssystem des Aufkaeufers (Mandanteneinstellung `nawaro.zertifizierungssystem`); NaWaRo-
+  Drucke mit Umlauten. Offen: Maske fuer die Einstellung.
+- **CRM:** Fallback-Betreff des E-Mail-Entwurfs nennt die Firma des Mandanten statt eines fest eingetragenen Namens.
 
 ## M4-LG07-LO09-PM14-ZAEHLBELEG-FRACHT-BEWERTUNG-20261225 — in Arbeit, Claude (M4)
 
@@ -39,6 +81,23 @@ LO-10 (P1): Frachtbeleg ueber mehrere Touren `POST /logistik/freight-cost/abrech
 an den Spediteur, Tour nur einmal abgerechnet, FiBu-Entwurf ueber `app/services/frachtabrechnung.py`.
 CR-01 (P1): `public.kunden.tenant_id` (Altbestand -> Default Tenant, RLS), `/verkauf/kunden` an den Token-Mandanten
 gebunden (vorher mandantenuebergreifend), Guard `KUNDE_GEHOERT_MANDANT` = `k.tenant_id = :tid`.
+EK-07 ERS (26.12.2026, Claude): Gutschrift aus dem Abgleich idempotent (Sperre je Bestellung, keine doppelte
+Gutschrift), Pruefstandtest; Altweg `/einkauf/ers` entfernt (Z2c-Ratsche: nur noch purchase_invoice_verification).
+EK-07 Toleranz je Lieferant (26.12.2026, Claude): Satellit `domain_einkauf.lieferanten_abgleichstoleranzen` (RLS),
+`PUT/GET /procurement/match/suppliers/{id}/tolerance`, Zeilenaktion in `crm/lieferanten-liste`; Abgleich ohne Eingabe
+= Vorgabe des Lieferanten, sonst 2 %/1 %. `/crm/suppliers` liest jetzt den Partnerstamm des Mandanten (war stets leer).
+EK-07 Rueckforderung (26.12.2026, Claude): ERS-Gutschrift aus dem Abgleich entfernt (addierte Ueberlieferung und
+Ueberzahlung gegenlaeufig, kein Beleg); `POST /procurement/match/orders/{id}/rueckforderung` legt je Rechnung eine
+Docflow-`purchase_credit_memo` aus der Rechnung an (Mehrmenge/Preisdifferenz je Position). `procurement_ers_credits`
+ohne Leser/Schreiber - Drop mit der Folgemigration (zusammen mit `ers_invoices`/`ers_suppliers`).
+
+EK-07 Positionswert (26.12.2026, Claude): Rechnungs- gegen Bestellposition auch ueber Einheit (Masse/Volumen,
+feste Faktoren) und Waehrung (EZB-Kurs des Rechnungsdatums); sonst "nicht pruefbar" mit Grund.
+
+VK-05 Fakturierungslauf ueber alle Kunden (26.12.2026, Claude): `POST /api/v1/sales/o2c/invoice-run-all/overview`
+(aufbereiten je Kunde und Waehrung, nur lesend) und `POST /api/v1/sales/o2c/invoice-run-all` (je Gruppe ein
+idempotenter Einzellauf, abgelehnte Kunden mit Grund); Dialog "Fakturierungslauf" neben der Sammelfakturierung.
+
 VK-05 Sammellauf (26.12.2026, Claude): `POST /api/v1/sales/o2c/invoice-run` erzeugt aus der geprueften
 Auswahl genau eine ungebuchte Rechnung (convert + quelle_uebernehmen, idempotent je Laufschluessel, 409 bei
 veralteter Auswahl); Knopf "Rechnung erzeugen" im Sammelfakturierungsdialog mit Link zur Rechnung. Offen P2: ein
@@ -52,6 +111,13 @@ KS-14/KS-17 (P1): Streckenakte `domain_logistics.streckengeschaefte` (STR-JJJJ-N
 Be-/Entladestelle, Spedition, Tour, Fracht Soll) und Margenueberwachung in `strecke/geschaefte` + `strecke/vorlaeufig`.
 KS-20/KS-22 (P1): Streckendruck (Lieferschein, Rechnung, Frachtauftrag) in `strecke/dokumente-drucken`; NaWaRo-Lieferungen,
 Uebersicht, Ernteerklaerung und Druckmitteilung aus den nachhaltigen Ernteannahmen (`app/services/nawaro_ernte.py`).
+
+## M4-IMPACT-MAP-PUNKTPFADE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `scripts/architecture_impact_map.py::_normalize_path`: nur ein fuehrendes `./` entfernen; `lstrip("./")` machte aus
+  `.github/x` `github/x` und aus `.env` `env`. Aus dem aufgeloesten Arbeitsbaum wt-m6t (29.11.2026) nachgeholt; die
+  Arbeitsbaeume wt-m6t, wt-sweep und wt-z2d5 sind entfernt (Sicherung `C:\Users\Jochen\worktree-sicherung-20261226`;
+  wt-z2d5 = ueberholter Z2c-2-Ansatz, Gutschrift laeuft ueber Docflow `self_billing`).
 
 ## M4-KS02-PM01-KONTRAKTVERGLEICH-REZEPTUR-20261225 — zur CI-Abnahme, Claude (M4)
 
@@ -70,12 +136,53 @@ gewogen). Offen P2: Spediteur, Gewicht direkt vom Terminal. PM-07 (P1): Leitstan
 `wechsle_auftragsstatus` (bucht), Sync uebernimmt den Auftragsstatus (`TestLeitstandFuehrtDenAuftrag`). EK-05 (P1):
 Sammelrechnung aus mehreren Wareneingaengen belegt; Drei-Wege-Abgleich zaehlte sie doppelt (behoben).
 
+## M4-STEUERSATZ-OHNE-SCHLUESSEL-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `DocflowService._schluessel_aus_zuordnung`: ein mitgegebener Satz ohne Steuerschluessel ueberging die freigegebene
+  Zuordnung (per API angelegte Positionen behielten 0 %; eine ig. Lieferung mit 19 % ging still durch). Jetzt schlaegt
+  die Zuordnung auch dann den Schluessel vor; 0 % gilt als leer (Satz aus dem Schluessel), ein anderer Satz wird gegen den
+  Schluessel geprueft (Widerspruch = Fehler). Test in `tests/test_steuerzuordnungen.py`.
+
 ## M4-LO08-LO09-AVIS-FRACHT-20261225 — zur CI-Abnahme, Claude (M4)
 
 LO-08 (P1): Avis an Verkaufslieferschein und Tour gebunden (Migration `lieferavis_beleg_tour_20261225`), Abgleich nach
 Zustellung (`/avise/{avis}/abgleichen`, `app/core/lieferavis_abgleich.py`); Maske `versand/versand-avis` legt an und
 gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag ermittelt Fracht nach Spediteurtarif
 (`/frachtauftraege/{id}/fracht-ermitteln`). Offen LO-09: Staffelzeilen der Frachttabelle im Browser.
+
+## M4-NAWARO-ZERTIFIZIERUNGSSYSTEM-20261226 — zur CI-Abnahme, Claude (M4)
+
+- `/mandant/firmenangaben` fuehrt `nawaro_zertifizierungssystem` (tenants.settings.nawaro.zertifizierungssystem), das
+  die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
+  `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
+
+## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
+
+- LG-05 P1 (gleichzeitiger Zugriff): Umlagerung sperrte nur ihren Beleg; Umlagerung und Abgang ueber den
+  Buchungsdienst lasen denselben Saldo und buchten das Lager negativ. Jetzt eine Sperre je Mandant und Lager vor
+  jedem Saldo-Lesen in allen acht Bestandsbuchungswegen (`app/services/bestandssperre.py`); die Umlagerung prueft
+  zusaetzlich den Eigenbestand des Artikels (ein Abgang ohne Charge senkte ihn an der Charge vorbei).
+  Wettlauftests `tests/test_bestandssperre_gleichzeitig.py`. Reservierungen je Lager gibt es nicht - als P2 notiert.
+
+## M4-AKTION-ZUSAMMENFASSUNG-20261227 — zur CI-Abnahme, Claude (M4)
+
+- Erfolgsmeldung zeigt die Zusammenfassung des Servers: der Adapter `resource.v1` reicht `summary` (Klartext, hoechstens
+  500 Zeichen) durch; vorher stand nach "Firmenangaben bearbeiten" nur "Bearbeiten erfolgreich" statt "Für Rechnungen
+  fehlt noch: ...". Test `resource-zusammenfassung.test.ts`.
+
+## M4-FIRMENANGABEN-EINE-QUELLE-20261226 — zur CI-Abnahme, Claude (M4)
+
+- Zwei Quellen fuer Firmendaten aufgeloest: `/setup/firma` (freies JSON in `system_properties`, `firma.stammdaten`,
+  von keinem Beleg gelesen, in der Entwicklungs-DB leer) entfernt. Maske `setup/firma` ist jetzt eine Objektseite
+  ueber `/mandant/firmenangaben` (tenants.settings - Quelle von Etikett, NaWaRo-Selbsterklaerung, Streckendruck, CRM)
+  mit "Bearbeiten" ueber `POST /mandant/firmenangaben/actions/pflegen` (flache Felder, gleiche Schreibfunktion wie PUT);
+  der Kopf zeigt, was fuer Rechnungen fehlt. Test `tests/test_mandant_firmenangaben_maske.py`.
+- KS-22 im Browser abgenommen (27.12.): Zeilendownload in `NativeListPage` reicht die Zeilenkennung durch und speichert
+  PDF direkt (vorher leerer Dialog ohne Abruf); Jahresspalten ohne Tausenderpunkt (`jahr()`); Navigationslabels mit
+  Umlauten. Beim Suchen: 133 Cockpit-Knoepfe "Aktualisieren" trugen `localEffect: "refetch"` (Frontend kennt nur
+  `refresh`) und luden nie neu; neun Seiten renderten das nackte Cockpit ohne Aktionsbehandlung, Kopfaktionen liefen
+  ins Leere (u. a. TSE-Konfiguration, KI-Anbieter, Konnektoren, Kurse abrufen, Kalender projizieren) - jetzt
+  `NativeListPage`. Wache `tests/test_maskenaktion_erreicht_seite.py`.
 
 ## M4-LG06-EMPFANGSSCHEIN-20261225 — zur CI-Abnahme, Claude (M4)
 
@@ -1331,3 +1438,11 @@ Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/
 ## USTVA-KZ42-AUSFUEHRUNGSMONAT-20261222 — abgeschlossen (#490 gemergt), Claude (M3)
 
 Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 UStG), die Fibu-Buchung bleibt im Rechnungsmonat. Fachpruefung 23.12. mit 10 Punkten umgesetzt (Belegkette statt Fenster, Direktbuchungen einzeln, Zuordnung periodengenau, Paragraf 18b/17 getrennt, Sperre bis zur Uebermittlung, Fassungskette mit ELSTER Kz 10, Abgleich Monat/Quartal/Jahr/ZM). Erneute Abnahme 23.12.: Grenzen 1, 3, 4 akzeptiert, **Grenze 2 beseitigt** - abweichender Meldemonat ist Klaerungsfall mit Sperre; Aufloesung nur ueber begruendete Festlegung (Begruendung, Nachweis, Benutzer, Zeitstempel) mit Freigabe im Vier-Augen-Prinzip, gebunden an die Nachweisfassung, ohne Ueberschreiben historischer Nachweise; Berichtigungsbedarf aller betroffenen uebermittelten Perioden in den Pruefkorb; Uebermittlung transaktional unter Meldesperre; Migration mit Diagnosebericht bei mehrfachen Uebermittlungen. Abnahme auf `valeo_probe`: Steuertests 121 (106 bisherige + 15 neue in `tests/test_ustva_kz42_regression.py`), betroffene Regression 1715 + Vertraege 1322 gruen, Migration down/up geprueft. Merge nach gruener CI freigegeben (Nutzer 23.12.).
+
+## DOC-520-20261226 — zur CI-Abnahme, Codex
+
+**Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Dokuabgleich 640e874ae..6ac57a3e9 und MUSE #552. **Dateibesitz:** READMEs, Changelog, Portal, Handbuch, Entwickler-, Admin- und Runtime-Übersicht. **Stand:** 13 Fachkapitel und Testanmeldung aktualisiert. **Nächster Schritt:** Docs Build und MUSE-Pilot mit 20 Masken prüfen.
+
+Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
+
+27.12.2026: 10 Prüfungen auf 4a446932f grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.

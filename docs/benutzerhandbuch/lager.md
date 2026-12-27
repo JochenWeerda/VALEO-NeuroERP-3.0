@@ -45,6 +45,10 @@ nachvollziehbar dokumentiert.
   Kontaminationsrisiko.
 - **Inventurdifferenz unerwartet:** offene Bewegungen vor der Zählung abschließen.
 
+## Chargen und Inventur
+
+Prüfen Sie vor der Entnahme Sperrstatus und Mindesthaltbarkeitsdatum. Bei FEFO werden abgelaufene Chargen ausgeschlossen. Reicht der verwendbare Bestand nicht aus, bleibt der Restbedarf offen. Zählen Sie in der Lagereinheit des Zählblatts. Bei kg entsprechen 2,5 t einer Eingabe von 2.500 kg.
+
 ## Maskenregister
 
 Vollständige Abdeckung: **34** App-Routen

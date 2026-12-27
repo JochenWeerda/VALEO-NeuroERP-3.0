@@ -38,7 +38,7 @@ sofort zurechtfinden.
 
 1. Lieferschein öffnen → Aktion **Rechnung erstellen**.
 2. Rechnungsdatum und Positionen prüfen (Netto, MwSt).
-3. **Speichern/Freigeben**. Die Rechnung geht in die Offene-Posten-Verwaltung.
+3. Entwurf prüfen und freigeben. Nach der Buchung den offenen Posten kontrollieren.
 
 **Ergebnis:** Eine durchgängige, nachvollziehbare Belegkette vom Auftrag bis zur
 Rechnung.
@@ -49,6 +49,10 @@ Rechnung.
 - **Aktion „Folgebeleg" fehlt:** Vorbeleg ist nicht im passenden Status
   (z. B. Auftrag nicht freigegeben).
 - **Preis weicht ab:** Konditionen/Preisliste am Kunden prüfen.
+
+## Sammelfakturierung
+
+Wählen Sie gebuchte Lieferscheine aus und prüfen Sie die noch abzurechnenden Mengen. Die Sammelfakturierung erstellt eine ungebuchte Rechnung aus der geprüften Auswahl. Für mehrere Kunden einer Niederlassung öffnen Sie **Fakturierungslauf**. Vergleichen Sie die Vorschau je Kunde und Währung mit den erzeugten Entwürfen. Prüfen Sie die Ablehnungsgründe vor einem erneuten Lauf.
 
 ## Maskenregister
 

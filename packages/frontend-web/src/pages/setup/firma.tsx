@@ -1,7 +1,6 @@
-import { NativeListPage } from '@/components/mask-builder/NativeListPage'
+import { UniversalNativeDetailPage } from '@/components/mask-builder/UniversalNativeDetailPage'
 
+/** Firmenangaben des Mandanten: ein Objekt je Mandant (``/api/v1/mandant/firmenangaben``), daher ``current``. */
 export default function Page(): JSX.Element {
-  return (
-    <NativeListPage screenId="setup/firma" testId="screen-setup/firma" />
-  )
+  return <UniversalNativeDetailPage screenId="setup/firma" entityId="current" testId="setup-firma" />
 }

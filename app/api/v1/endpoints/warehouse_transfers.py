@@ -320,6 +320,11 @@ async def post_transfer(
         raise HTTPException(409, "Nur Entwürfe können gebucht werden.")
     source, target = transfer.from_warehouse_id, transfer.to_warehouse_id
     _check_transfer_warehouses(db, tenant_id, source, target)
+    from app.services.bestandssperre import sperre_lager
+
+    # Vor der Bestandspruefung beide Lager sperren (sortiert): zwei Umlagerungen oder ein Lieferschein aus demselben
+    # Quelllager lasen sonst denselben Saldo und buchten ihn gemeinsam negativ (LG-05).
+    sperre_lager(db, tenant_id, [source, target])
 
     lines = db.query(WarehouseTransferLine).filter(
         WarehouseTransferLine.transfer_id == transfer_id,
@@ -339,6 +344,14 @@ async def post_transfer(
           AND COALESCE(ownership_type, 'owned') = 'owned'
           AND NULLIF(charge, '') IS NOT DISTINCT FROM :charge
     """)  # nosec B608 - festes Richtungsfragment, Werte sind Bind-Parameter
+    # Auch der Eigenbestand des Artikels im Quelllager insgesamt: ein Abgang ohne Charge (Lieferschein,
+    # Buchungsdienst) senkt ihn, ohne den Saldo der Charge zu beruehren (LG-05, 27.12.2026).
+    available_total = text(f"""
+        SELECT COALESCE(SUM({direction_sql()}), 0)
+        FROM domain_inventory.inventory_stock_movements
+        WHERE tenant_id = :tenant AND warehouse_id = :source AND article_id = :article
+          AND COALESCE(ownership_type, 'owned') = 'owned'
+    """)  # nosec B608 - festes Richtungsfragment, Werte sind Bind-Parameter
     insert = text("""
         INSERT INTO domain_inventory.inventory_stock_movements
             (id, tenant_id, article_id, warehouse_id, movement_type, quantity, unit, charge,
@@ -353,7 +366,8 @@ async def post_transfer(
         charge = line.batch_number or None
         quantity = Decimal(str(line.quantity))
         scope = {"tenant": tenant_id, "source": source, "article": line.article_id, "charge": charge}
-        if quantity <= 0 or quantity > db.execute(available, scope).scalar_one():
+        if (quantity <= 0 or quantity > db.execute(available, scope).scalar_one()
+                or quantity > db.execute(available_total, scope).scalar_one()):
             raise HTTPException(409, "Ungültige Menge oder unzureichender Eigenbestand im Quelllager.")
         for warehouse, direction, delta in [(source, "out", -quantity), (target, "in", quantity)]:
             previous = Decimal(str(current_stock(db, tenant_id=tenant_id, article_id=line.article_id,
