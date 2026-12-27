@@ -51,6 +51,12 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226 — zur CI-Abnahme, Codex (M4)
+
+Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, eigener Slice und Handoff. Abnahme: Bei ungültiger Prozessevidenz bleiben vorhandene Abnahmeblätter und Übersicht erhalten.
+
+27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
+
 ## MUSE-HANDBUCH-20261226 — zur CI-Abnahme, Codex
 
 **Von:** Auftraggeber. **Owner:** Codex. **Ziel:** Monatliche Handbuchaufnahmen mit Testanmeldung und QC.

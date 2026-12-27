@@ -1,0 +1,24 @@
+slice_id: M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226
+title: Abnahmeblätter erst nach erfolgreicher Validierung schreiben
+owner: Codex
+status: zur CI-Abnahme
+goal: Die generierten Abnahmeblätter bei fehlerhafter Prozessevidenz erhalten.
+file_ownership:
+  - scripts/domaenen_abnahme.py
+  - tests/test_domaenen_abnahme.py
+acceptance:
+  - Fehlerhafte Prozessevidenz liefert Exitcode 1, ohne Berichte zu ersetzen oder neu anzulegen.
+tests:
+  - python -m pytest tests/test_domaenen_abnahme.py
+risks:
+  - Die vollständige Inventarprüfung benötigt den Repository-Stand in CI.
+external_gates:
+  - Fachliche Abnahme der Prozessketten bleibt separat offen.
+ai_harness:
+  fachlicher_vertrag: Abnahmeblätter enthalten validierte Prozessdaten.
+  architektur_vertrag: Der bestehende Generator prüft vor dem Schreiben.
+  daten_vertrag: Temporäre synthetische Eingaben für die Regression.
+  test_vertrag: Ungültiger Prozess lässt vorhandene und fehlende Ausgaben unverändert.
+  security_vertrag: Fehler werden sichtbar gemeldet.
+  betriebs_vertrag: Bestehender Prüfmodus bleibt unverändert.
+  dokumentations_vertrag: Slice und Handoff beschreiben den Nachweis.
