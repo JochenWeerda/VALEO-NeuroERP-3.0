@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 850,
+  "tables": 851,
   "by_class": {
-   "A": 790,
+   "A": 791,
    "B": 22,
    "C": 8,
    "D": 30
   },
-  "rls_enabled": 758,
+  "rls_enabled": 759,
   "tenant_types": {
    "character varying": 334,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 147,
+   "character varying(64)": 148,
    "character varying(80)": 24,
    "text": 120,
    "uuid": 4
@@ -4486,6 +4486,14 @@
    "table": "domain_portal.lohndienst_ereignisse",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_portal.mandant_unterlagen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4

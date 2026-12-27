@@ -67877,24 +67877,6 @@
         "title": "ErledigtIn",
         "type": "object"
       },
-      "ErledigtOut": {
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "ok": {
-            "default": true,
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id"
-        ],
-        "title": "ErledigtOut",
-        "type": "object"
-      },
       "ErloeskennzifferCreate": {
         "properties": {
           "bezeichnung": {
@@ -85160,6 +85142,22 @@
         "title": "GroupRiskLevel",
         "type": "string"
       },
+      "GrundIn": {
+        "additionalProperties": false,
+        "properties": {
+          "grund": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "GrundIn",
+        "type": "object"
+      },
       "GrundfutterAnalyseIn": {
         "properties": {
           "adfom_ts": {
@@ -93164,25 +93162,6 @@
           }
         },
         "title": "IngredientPatch",
-        "type": "object"
-      },
-      "InhaltOut": {
-        "properties": {
-          "dateiname": {
-            "title": "Dateiname",
-            "type": "string"
-          },
-          "pdf": {
-            "description": "PDF, Base64-kodiert",
-            "title": "Pdf",
-            "type": "string"
-          }
-        },
-        "required": [
-          "pdf",
-          "dateiname"
-        ],
-        "title": "InhaltOut",
         "type": "object"
       },
       "InnovationsStandOut": {
@@ -139914,6 +139893,25 @@
         "title": "PortalShopZeile",
         "type": "object"
       },
+      "PortalUnterlageDateiOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF, Base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pdf",
+          "dateiname"
+        ],
+        "title": "PortalUnterlageDateiOut",
+        "type": "object"
+      },
       "PortalUnterlageIn": {
         "properties": {
           "art": {
@@ -182680,6 +182678,24 @@
         "title": "UnterlageEntferntOut",
         "type": "object"
       },
+      "UnterlageErledigtOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "UnterlageErledigtOut",
+        "type": "object"
+      },
       "UnterlageIn": {
         "properties": {
           "art": {
@@ -182812,6 +182828,21 @@
           "angelegt_am"
         ],
         "title": "UnterlageOut",
+        "type": "object"
+      },
+      "UnterlageZurueckziehenIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "UnterlageZurueckziehenIn",
         "type": "object"
       },
       "UpdateItemStatusRequest": {
@@ -199313,22 +199344,6 @@
         "title": "ConnectorOut",
         "type": "object"
       },
-      "app__api__v1__endpoints__agent_autonomie__GrundIn": {
-        "additionalProperties": false,
-        "properties": {
-          "grund": {
-            "maxLength": 1000,
-            "minLength": 3,
-            "title": "Grund",
-            "type": "string"
-          }
-        },
-        "required": [
-          "grund"
-        ],
-        "title": "GrundIn",
-        "type": "object"
-      },
       "app__api__v1__endpoints__agrar_p0__StornoIn": {
         "properties": {
           "grund": {
@@ -202901,21 +202916,6 @@
           "erwartete_version"
         ],
         "title": "StatusWechselBody",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__portal_unterlagen__GrundIn": {
-        "properties": {
-          "grund": {
-            "maxLength": 300,
-            "minLength": 1,
-            "title": "Grund",
-            "type": "string"
-          }
-        },
-        "required": [
-          "grund"
-        ],
-        "title": "GrundIn",
         "type": "object"
       },
       "app__api__v1__endpoints__pos_kassentag__BewegungOut": {
@@ -224181,7 +224181,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__agent_autonomie__GrundIn"
+                "$ref": "#/components/schemas/GrundIn"
               }
             }
           },
@@ -224370,7 +224370,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__agent_autonomie__GrundIn"
+                "$ref": "#/components/schemas/GrundIn"
               }
             }
           },
@@ -288914,7 +288914,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErledigtOut"
+                  "$ref": "#/components/schemas/UnterlageErledigtOut"
                 }
               }
             },
@@ -288962,7 +288962,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErledigtOut"
+                  "$ref": "#/components/schemas/UnterlageErledigtOut"
                 }
               }
             },
@@ -384841,7 +384841,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__portal_unterlagen__GrundIn"
+                "$ref": "#/components/schemas/UnterlageZurueckziehenIn"
               }
             }
           },
@@ -384852,7 +384852,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErledigtOut"
+                  "$ref": "#/components/schemas/UnterlageErledigtOut"
                 }
               }
             },
@@ -384900,7 +384900,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InhaltOut"
+                  "$ref": "#/components/schemas/PortalUnterlageDateiOut"
                 }
               }
             },

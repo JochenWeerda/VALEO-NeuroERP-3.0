@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 771 Tabellen, 10066 Spalten.**
+**31 Schemas, 772 Tabellen, 10088 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 49 | 874 |
+| `domain_crm` | `crm` | 49 | 877 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 30 | 388 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -46,7 +46,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_mfg` | `inventory` | 3 | 15 |
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
 | `domain_ops` | `inventory` | 74 | 1072 |
-| `domain_portal` | `crm` | 9 | 150 |
+| `domain_portal` | `crm` | 10 | 169 |
 | `domain_pos` | `finance` | 12 | 131 |
 | `domain_pricing` | `finance` | 5 | 49 |
 | `domain_procurement` | `procurement` | 5 | 52 |
@@ -222,7 +222,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.crm_segments` | `app/api/v1/endpoints/crm_campaigns.py`, `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `app/api/v1/endpoints/crm_segments.py` | `crm/betreuungsgebiet`, `crm/campaign`, `crm/segment`, `crm/zielgruppen` |
 | `domain_crm.customers` | `app/agrar/feldbuch/portal_zugang.py`, `app/api/v1/endpoints/beleg_versand.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/contacts.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_sql.py`, `app/api/v1/endpoints/crm_consents.py`, `app/api/v1/endpoints/crm_partner_klaerfaelle.py`, `app/api/v1/endpoints/customers.py`, `app/api/v1/endpoints/dauerauftraege.py`, `app/api/v1/endpoints/debtors.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/api/v1/endpoints/finance_stammdaten_kommandos.py`, `app/api/v1/endpoints/kunden_stamm_pflege.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/portal_kundenzugaenge.py`, `app/api/v1/endpoints/sales_reports.py`, `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/api/v1/schemas/crm.py`, `app/auth/portal_kunde.py`, `app/core/fremdware_empfangsschein.py`, `app/core/public_kunden_mandant.py`, `app/core/screen_definitions_finance_capture.py`, `app/domains/logistik/strecke.py`, `app/finance/personenkonto.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/agrar_models.py`, `app/infrastructure/models/l3c_models.py`, `app/services/beleg_abladestellen.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_liste.py`, `app/services/business_partner_service.py`, `app/services/crm_activity_service.py`, `app/services/crm_lead_service.py`, `app/services/customer_reference.py`, `app/services/customer_sales_eligibility.py`, `app/services/customer_service.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_creation_context.py`, `app/services/document_control_projection.py`, `app/services/finance_dunning_service.py`, `app/services/gdpr_request_processor.py`, `app/services/gutschrift_docflow.py`, `app/services/kunden_merge.py`, `app/services/kunden_unterlagen.py`, `app/services/mcp_execution_service.py`, `app/services/nawaro_ernte.py`, `app/services/o2c_chain_service.py`, `app/services/portal_intelligence_service.py`, `app/services/portal_lohndienst_service.py`, `app/services/portal_tenant_directory.py`, `app/services/pos_verkauf.py`, `app/services/psm_sachkunde.py`, `app/services/saatgut_aufzeichnungen.py`, `app/services/sales_credit_service.py`, `app/services/sales_match_service.py`, `app/services/sales_offer_import.py`, `app/services/sales_posting_service.py`, `app/services/spiegel_preise.py`, `app/services/spiegel_uebernahme.py`, `app/services/streckengeschaeft_druck.py`, `app/services/webshop_integration_service.py`, `app/services/whatsapp_agent_service.py` | `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/finance_stammdaten_kommandos.py`, `app/services/business_partner_service.py`, `app/services/customer_service.py`, `app/services/spiegel_uebernahme.py` | `crm/consent`, `verkauf/dauerauftraege` |
 | `domain_crm.farm_profiles` | `app/infrastructure/models/__init__.py` | — | — |
-| `domain_crm.kunden_unterlagen` | `app/services/kunden_unterlagen.py` | `app/services/kunden_unterlagen.py` | — |
+| `domain_crm.kunden_unterlagen` | `app/services/kunden_unterlagen.py`, `app/services/portal_unterlagen.py` | `app/services/kunden_unterlagen.py`, `app/services/portal_unterlagen.py` | — |
 | `domain_crm.leads` | `app/api/v1/endpoints/compliance_dsgvo.py`, `app/infrastructure/models/__init__.py`, `app/services/interessent_service.py` | `app/api/v1/endpoints/compliance_dsgvo.py` | — |
 | `domain_crm.mail_workspace_attachments` | `app/api/v1/endpoints/mail_workspace.py`, `app/services/mail_workspace_service.py` | `app/services/mail_workspace_service.py` | — |
 | `domain_crm.mail_workspace_audit` | — | `app/services/mail_workspace_service.py` | — |
@@ -597,6 +597,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_portal.kundenzugaenge` | `app/api/v1/endpoints/portal_kundenzugaenge.py`, `app/api/v1/endpoints/portal_lohndienst.py`, `app/auth/portal_kunde.py`, `app/services/portal_tenant_directory.py` | `app/api/v1/endpoints/portal_kundenzugaenge.py` | — |
 | `domain_portal.lohndienst_auftraege` | `app/services/portal_lohndienst_service.py` | `app/services/portal_lohndienst_service.py` | — |
 | `domain_portal.lohndienst_ereignisse` | `app/services/portal_lohndienst_service.py` | `app/services/portal_lohndienst_service.py` | — |
+| `domain_portal.mandant_unterlagen` | `app/services/portal_unterlagen.py` | `app/services/portal_unterlagen.py` | — |
 | `domain_pos.payment_methods` | `app/api/v1/endpoints/pos_payments.py` | — | — |
 | `domain_pos.pos_ebelege` | `app/services/pos_ebeleg.py` | `app/services/pos_ebeleg.py` | — |
 | `domain_pos.pos_gutschein_bewegungen` | `app/services/pos_gutschein.py` | `app/services/pos_gutschein.py` | — |
@@ -991,7 +992,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `customer_inquiries` | `crm` | native | `id` | id, tenant_id, inquiry_number, customer_id, type, subject, description, priority, currency, status, contact_person, requested_delivery_date, budget, assigned_to, notes, version, created_at, updated_at, deleted_at |
 | `customers` | `crm` | native | `id` | id, tenant_id, customer_number, company_name, contact_person, email, phone, address, customer_type, credit_limit, payment_terms, is_active, notes, created_at, updated_at, created_by, updated_by, address_country, address_postal_code, address_city, chefanweisung, business_partner_id, city, postal_code, country, industry, website, tax_id, deleted_at |
 | `farm_profiles` | `crm` | native | `id` | id, farm_name, owner, total_area, crops, livestock, location, certifications, notes, tenant_id, created_at, updated_at |
-| `kunden_unterlagen` | `crm` | native | `id` | id, tenant_id, customer_id, art, bezeichnung, dateiname, inhalt, groesse, sha256, angelegt_von, angelegt_am, entfernt_am, entfernt_von, entfernt_grund |
+| `kunden_unterlagen` | `crm` | native | `id` | id, tenant_id, customer_id, art, bezeichnung, dateiname, inhalt, groesse, sha256, angelegt_von, angelegt_am, entfernt_am, entfernt_von, entfernt_grund, portal_sichtbar, portal_freigabe_von, portal_freigabe_am |
 | `leads` | `crm` | native | `id` | id, tenant_id, customer_id, lead_source, status, estimated_value, probability, assigned_to, expected_close_date, notes, created_at, updated_at, source, priority, company_name, contact_person, email, phone, converted_at, converted_to_customer_id, is_active, deleted_at |
 | `mail_workspace_attachments` | `crm` | native | `id` | id, tenant_id, message_id, filename, mime_type, size_bytes, sha256, content, transfer_status, dms_document_id, transferred_at, created_at |
 | `mail_workspace_audit` | `crm` | native | `id` | id, tenant_id, message_id, action, actor, reason, payload_hash, created_at |
@@ -1474,6 +1475,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `kundenzugaenge` | `crm` | native | `id` | id, tenant_id, subject, customer_id, rolle, gueltig_bis, angelegt_von, angelegt_am, widerrufen_von, widerrufen_am, schlag_ids |
 | `lohndienst_auftraege` | `crm` | native | `id` | id, tenant_id, customer_id, typ, status, schlag_ids, schlag_beschreibung, flaeche_ha, wunsch_datum, geplant_datum, getreide_art, menge_dt, tierart, tiere_anzahl, psm_mittel, kultur, anmerkung, innendienst_notiz, preis_indikativ_eur, dienstleister_subject, version, angelegt_von, angelegt_am, geaendert_von, geaendert_am |
 | `lohndienst_ereignisse` | `crm` | native | `id` | id, tenant_id, auftrag_id, aktion, von_status, nach_status, version, akteur, kanal, idempotenz_schluessel, anfrage_hash, daten, erfasst_am |
+| `mandant_unterlagen` | `crm` | native | `id` | id, tenant_id, art, bezeichnung, system, nummer, aussteller, gueltig_von, gueltig_bis, erntejahr, dateiname, inhalt, groesse, sha256, angelegt_von, angelegt_am, zurueckgezogen_am, zurueckgezogen_von, zurueckgezogen_grund |
 
 ## `domain_pos`
 

@@ -14465,6 +14465,21 @@
               "name": "entfernt_grund",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "portal_sichtbar",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "portal_freigabe_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "portal_freigabe_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
             }
           ],
           "foreign_keys": [
@@ -14484,10 +14499,12 @@
             "id"
           ],
           "read_by": [
-            "app/services/kunden_unterlagen.py"
+            "app/services/kunden_unterlagen.py",
+            "app/services/portal_unterlagen.py"
           ],
           "written_by": [
-            "app/services/kunden_unterlagen.py"
+            "app/services/kunden_unterlagen.py",
+            "app/services/portal_unterlagen.py"
           ]
         },
         "leads": {
@@ -49753,6 +49770,118 @@
           ],
           "written_by": [
             "app/services/portal_lohndienst_service.py"
+          ]
+        },
+        "mandant_unterlagen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "system",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "nummer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "aussteller",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erntejahr",
+              "nullable": true,
+              "type": "smallint"
+            },
+            {
+              "name": "dateiname",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "inhalt",
+              "nullable": false,
+              "type": "bytea"
+            },
+            {
+              "name": "groesse",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "zurueckgezogen_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "zurueckgezogen_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "zurueckgezogen_grund",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_portal / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/portal_unterlagen.py"
+          ],
+          "written_by": [
+            "app/services/portal_unterlagen.py"
           ]
         }
       }

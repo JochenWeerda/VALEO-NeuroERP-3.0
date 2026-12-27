@@ -169,6 +169,17 @@ gleicht ab; Avis-Nr. kollidierte (UUIDv7-Zeitanteil). LO-09 (P1): Frachtauftrag 
   die KS-22-Selbsterklaerung druckt. Befund: Firmenangaben haben keine Maske, `setup/firma` speichert getrennt in
   `system_properties` - zwei Quellen fuer Firmendaten (offen, im KS-22-Blatt).
 
+## PORTAL-UNTERLAGEN-20261227 — zur CI-Abnahme, Claude
+
+- Auftrag 27.12. (Vorbild Downloadcenter eines Landhandels): Unterlagen im Kundenportal je Mandant und je Kunde.
+  Maske `compliance/portal-unterlagen` stellt Zertifikate (System, Nummer, Stelle, Gueltigkeit; Stand gueltig/laeuft
+  ab/abgelaufen) sowie Merkblaetter und Rundschreiben fuer alle Kunden des Mandanten ein (Migration
+  `portal_unterlagen_20261227`, Datei unveraenderlich, Zurueckziehen statt Loeschen, RLS). Unterlagen der Kundenakte
+  gibt der Innendienst einzeln frei (Zeilenaktionen "Im Portal zeigen/verbergen"). Portal `/portal/dokumente` und
+  `/portal/zertifikate` (bisher leer) mit Download je Zeile, neues Portalrecht `unterlagen`. Tests
+  `tests/test_portal_unterlagen.py`. Folgt: S2 Kundenerklaerungen (REDcert-Selbsterklaerung, Sortenschutz,
+  Qualitaetsvereinbarung) mit Rueckgabe im Portal oder als Scan, S3 Wirkung an Annahme/Abrechnung.
+
 ## M4-LG05-BESTANDSSPERRE-20261227 — zur CI-Abnahme, Claude (M4)
 
 - LG-05 P1 (gleichzeitiger Zugriff): Umlagerung sperrte nur ihren Beleg; Umlagerung und Abgang ueber den

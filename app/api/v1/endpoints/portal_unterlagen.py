@@ -42,7 +42,7 @@ class PortalUnterlageIn(BaseModel):
     dateiname: Optional[str] = Field(None, max_length=255)
 
 
-class GrundIn(BaseModel):
+class UnterlageZurueckziehenIn(BaseModel):
     grund: str = Field(..., min_length=1, max_length=300)
 
 
@@ -70,12 +70,12 @@ class PortalUnterlageOut(BaseModel):
     zurueckgezogen_grund: Optional[str] = None
 
 
-class InhaltOut(BaseModel):
+class PortalUnterlageDateiOut(BaseModel):
     pdf: str = Field(..., description="PDF, Base64-kodiert")
     dateiname: str
 
 
-class ErledigtOut(BaseModel):
+class UnterlageErledigtOut(BaseModel):
     id: str
     ok: bool = True
 
@@ -116,21 +116,21 @@ def ablegen(body: PortalUnterlageIn, request: Request, tenant_id: str = Depends(
     return zeile
 
 
-@router.get("/portal-unterlagen/{unterlage_id}/inhalt", response_model=InhaltOut,
+@router.get("/portal-unterlagen/{unterlage_id}/inhalt", response_model=PortalUnterlageDateiOut,
             summary="Portalunterlage ansehen (PDF)", dependencies=SCHREIBEN["BERECHNEN"])
-def ansehen(unterlage_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> InhaltOut:
+def ansehen(unterlage_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> PortalUnterlageDateiOut:
     try:
         daten, name = unterlagen.inhalt_intern(db, tenant_id, unterlage_id)
     except EntityNotFoundError as exc:
         raise _fehler(exc) from exc
-    return InhaltOut(pdf=base64.b64encode(daten).decode("ascii"), dateiname=name)
+    return PortalUnterlageDateiOut(pdf=base64.b64encode(daten).decode("ascii"), dateiname=name)
 
 
-@router.post("/portal-unterlagen/{unterlage_id}/actions/zurueckziehen", response_model=ErledigtOut,
+@router.post("/portal-unterlagen/{unterlage_id}/actions/zurueckziehen", response_model=UnterlageErledigtOut,
              summary="Portalunterlage zurueckziehen (im Portal ausblenden, nicht loeschen)",
              dependencies=SCHREIBEN["QUALITAET"])
-def zurueckziehen(unterlage_id: str, body: GrundIn, request: Request, tenant_id: str = Depends(get_tenant_id),
-                  db: Session = Depends(get_db)) -> ErledigtOut:
+def zurueckziehen(unterlage_id: str, body: UnterlageZurueckziehenIn, request: Request, tenant_id: str = Depends(get_tenant_id),
+                  db: Session = Depends(get_db)) -> UnterlageErledigtOut:
     akteur = gepruefter_akteur_aus_request(request)
     try:
         unterlagen.zurueckziehen(db, tenant_id, unterlage_id, akteur, body.grund)
@@ -138,10 +138,10 @@ def zurueckziehen(unterlage_id: str, body: GrundIn, request: Request, tenant_id:
         db.rollback()
         raise _fehler(exc) from exc
     db.commit()
-    return ErledigtOut(id=unterlage_id)
+    return UnterlageErledigtOut(id=unterlage_id)
 
 
-def _freigabe(unterlage_id: str, sichtbar: bool, request: Request, tenant_id: str, db: Session) -> ErledigtOut:
+def _freigabe(unterlage_id: str, sichtbar: bool, request: Request, tenant_id: str, db: Session) -> UnterlageErledigtOut:
     akteur = gepruefter_akteur_aus_request(request)
     try:
         unterlagen.kunden_unterlage_freigeben(db, tenant_id, unterlage_id, akteur, sichtbar)
@@ -149,18 +149,18 @@ def _freigabe(unterlage_id: str, sichtbar: bool, request: Request, tenant_id: st
         db.rollback()
         raise _fehler(exc) from exc
     db.commit()
-    return ErledigtOut(id=unterlage_id)
+    return UnterlageErledigtOut(id=unterlage_id)
 
 
-@router.post("/crm/kunden-unterlagen/{unterlage_id}/actions/portal-zeigen", response_model=ErledigtOut,
+@router.post("/crm/kunden-unterlagen/{unterlage_id}/actions/portal-zeigen", response_model=UnterlageErledigtOut,
              summary="Unterlage der Kundenakte im Kundenportal zeigen", dependencies=SCHREIBEN["CRM"])
 def portal_zeigen(unterlage_id: str, request: Request, tenant_id: str = Depends(get_tenant_id),
-                  db: Session = Depends(get_db)) -> ErledigtOut:
+                  db: Session = Depends(get_db)) -> UnterlageErledigtOut:
     return _freigabe(unterlage_id, True, request, tenant_id, db)
 
 
-@router.post("/crm/kunden-unterlagen/{unterlage_id}/actions/portal-verbergen", response_model=ErledigtOut,
+@router.post("/crm/kunden-unterlagen/{unterlage_id}/actions/portal-verbergen", response_model=UnterlageErledigtOut,
              summary="Unterlage der Kundenakte im Kundenportal wieder verbergen", dependencies=SCHREIBEN["CRM"])
 def portal_verbergen(unterlage_id: str, request: Request, tenant_id: str = Depends(get_tenant_id),
-                     db: Session = Depends(get_db)) -> ErledigtOut:
+                     db: Session = Depends(get_db)) -> UnterlageErledigtOut:
     return _freigabe(unterlage_id, False, request, tenant_id, db)
