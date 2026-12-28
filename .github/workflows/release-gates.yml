@@ -42,7 +42,7 @@ jobs:
         with:
           ref: ${{ inputs.release_sha || github.sha }}
       - uses: ./.github/actions/docker-hub-spiegel
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip

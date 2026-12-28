@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0    # vollständige Git-History für Cycle-Time
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
