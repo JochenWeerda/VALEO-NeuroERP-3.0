@@ -12,6 +12,9 @@ Eine Zeile, deren Artikel keinen eindeutigen Mandanten hat, haelt die Migration 
 """
 from __future__ import annotations
 
+# destruktiv: SET NOT NULL auf der neuen tenant_id erst nach dem Nachziehen vom Artikel; eine Zeile ohne eindeutigen
+# Mandanten haelt die Migration vorher an (_pruefen), es geht kein Wert verloren.
+
 import sqlalchemy as sa
 
 from alembic import op
