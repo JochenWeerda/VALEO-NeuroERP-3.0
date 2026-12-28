@@ -230,7 +230,7 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   if (muse) {
     if (process.env.FRONTEND_BASE_URL !== 'http://127.0.0.1:3001' || !process.env.VALEO_PASS_ADMIN)
       throw new Error('Lokale CI-Testanmeldung fehlt')
-    await page.route('http://127.0.0.1:3001/api/v1/**', request => {
+    await page.route('http://127.0.0.1:3001/api/v1/**', async request => {
       const endpoint = new URL(request.request().url()).pathname
       const screen = new URL(page.url()).pathname.replace(/\/$/, '')
       if (screen !== (endpoint.startsWith('/api/v1/pos/') ? '/pos/klaerfaelle' : '/finance/rechnungstapel')) return request.fallback()
