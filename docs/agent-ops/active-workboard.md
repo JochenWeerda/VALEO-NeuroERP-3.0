@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CRM-POI-BEDIENUNG-20261227 — zur CI-Abnahme, Codex (M4)
+
+Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben, Dateiauswahl und Schaltflächen klar trennen.
+
 ## M4-CR11-DUBLETTEN-MANDANT-20261227 — zur CI-Abnahme, Claude (M4)
 
 - CR-11: Dublettenpruefung (`GET /crm/duplicates`) las `public.kunden` ohne Mandantenbedingung und zeigte fremde
@@ -65,19 +69,23 @@ Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scrip
 
 27.12.2026: Zehn Prüfungen auf b853b30fd grün. #537 und #539 in main integriert. Nach dem Workboard-Abgleich CI für #532 erneut prüfen. Reale Wiederherstellungsprobe bleibt offen.
 
+## M4-CRM-POI-SICHT-20261227 — zur CI-Abnahme, Codex (M4)
+
+Besitz: isolierte Sichtprüfung der gerenderten Kartenvorschau in tests/poi-visual.cjs und eigener Schritt im CRM-Smoke-Job. Kein Eingriff in Claudes Komponenten.
+
 ## M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226 — zur CI-Abnahme, Codex (M4)
 
 Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, eigener Slice und Handoff. Abnahme: Bei ungültiger Prozessevidenz bleiben vorhandene Abnahmeblätter und Übersicht erhalten.
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
-## M4-CRM-POI-SICHT-20261227 — zur CI-Abnahme, Codex (M4)
-
-Besitz: isolierte Sichtprüfung der gerenderten Kartenvorschau in tests/poi-visual.cjs und eigener Schritt im CRM-Smoke-Job. Kein Eingriff in Claudes Komponenten.
-
 ## M7-MUSE-WEBP-VALIDIERUNG-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vorschlagsjob. Vor Einbindung WebP vollständig dekodieren, defekte und abgelehnte Bilder ausschließen.
+
+## M7-HANDBUCH-BEISPIELE-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuch-Spec, synthetische Beispiele für POS und Rechnungstapel, Tests und Handoff. Keine produktiven Daten.
 
 ## M7-MUSE-STAPEL-HANDBUCH-20261227 — zur CI-Abnahme, Codex (M7)
 
@@ -375,6 +383,10 @@ LO-03 (P1): Zielkoordinate der Tourstopps aus `public.kunden_geo` nur ueber eine
 ## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — erledigt, Claude (M4, PR #521 gemergt 25.12.2026)
 
 EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung (`get_tenant_id`) statt aus Body und Pfad; abweichender `tenant_id` -> 403, Detail/Start/Abschluss/Loeschen filtern nach Mandant (fremd -> 404). Test `test_api_ernte_kampagne_trennt_mandanten` in `tests/test_process_kernel_wave9_domain.py` mit zwei Mandanten; Abnahmeblatt ernte-waage EW-12 ohne P1.
+
+## M7-HANDBUCH-FLOW-SPINE-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuchgenerator, Flow-Spine-Anleitungen in dashboard-workflows.md und Regressionstest. Abgleich mit den Maskendefinitionen.
 
 ## M4-CRM-POI-BROWSER-IMPORT-20261227 — zur CI-Abnahme, Codex (M4)
 

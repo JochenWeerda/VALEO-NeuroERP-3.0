@@ -1,0 +1,26 @@
+slice_id: M4-CRM-POI-BEDIENUNG-20261227
+title: CRM – Dateiauswahl und Ebenenschalter klar trennen
+owner: Codex
+status: zur CI-Abnahme
+goal: CRM – Dateiauswahl und Ebenenschalter klar trennen
+file_ownership:
+  - packages/frontend-web/src/components/mask-builder/specialized/poi-preview.tsx
+  - packages/frontend-web/src/__tests__/components/mask-builder/specialized/poi-controls.test.tsx
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/m4-crm-poi-bedienung-20261227.md
+acceptance:
+  - Abgleich mit der gerenderten Oberfläche
+tests:
+  - pnpm exec vitest run poi-controls.test.tsx
+risks:
+  - Visuelle Prüfung ausstehend
+external_gates:
+  - CI und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: CRM – Dateiauswahl und Ebenenschalter klar trennen
+  architektur_vertrag: Bestehende Komponenten
+  daten_vertrag: Synthetische Beispiele
+  test_vertrag: Regressionstest
+  security_vertrag: Keine Kundendaten
+  betriebs_vertrag: Kein Datenbankeingriff
+  dokumentations_vertrag: Handoff mit Prüfgrenzen

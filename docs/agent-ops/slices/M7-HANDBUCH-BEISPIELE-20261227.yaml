@@ -1,0 +1,27 @@
+slice_id: M7-HANDBUCH-BEISPIELE-20261227
+title: Handbuch mit synthetischen Geschäftsvorgängen
+owner: Codex
+status: zur CI-Abnahme
+goal: POS und Rechnungstapel mit Beispielen aufnehmen
+file_ownership:
+  - packages/frontend-web/tests/e2e/handbuch-examples.ts
+  - packages/frontend-web/tests/e2e/handbuch-examples.test.mjs
+  - packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/codex-handbuch-beispiele-20261227.md
+acceptance:
+  - Beispielbeleg sichtbar und gekennzeichnet
+tests:
+  - node --test packages/frontend-web/tests/e2e/handbuch-examples.test.mjs
+risks:
+  - Sichtprüfung der Kennzeichnung nötig
+external_gates:
+  - Pilot und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Notbon und Faktura
+  architektur_vertrag: Lokale Playwright-Antworten
+  daten_vertrag: DEMO-Belege
+  test_vertrag: Zwei lokale Tests
+  security_vertrag: Keine Datenbankeinträge
+  betriebs_vertrag: Nur MUSE
+  dokumentations_vertrag: Handoff mit Pilot

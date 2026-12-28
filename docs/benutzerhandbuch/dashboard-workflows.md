@@ -438,261 +438,185 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Route:** `/workflow/flow-spine-complaint-to-resolution` · **Modul:** `@/pages/workflow/flow-spine-complaint-to-resolution`
 
-**Ziel:** Flow Spine Complaint To Resolution in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Complaint To Resolution — Bedienoberfläche](img/workflow__flow-spine-complaint-to-resolution.webp)
-
+**Ziel:** Eine Reklamation bis zur Entscheidung verfolgen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Complaint To Resolution** öffnen (`/workflow/flow-spine-complaint-to-resolution`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Vergleichen Sie Kundenmeldung, betroffenen Lieferbeleg und Nachweise. Prüfen Sie, ob die Entscheidung freigegeben wurde.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Fehlt ein Nachweis, diesen dem richtigen Fall zuordnen lassen, bevor Sie eine Erstattung zusagen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Compliance To Report
 
 **Route:** `/workflow/flow-spine-compliance-to-report` · **Modul:** `@/pages/workflow/flow-spine-compliance-to-report`
 
-**Ziel:** Flow Spine Compliance To Report in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Compliance To Report — Bedienoberfläche](img/workflow__flow-spine-compliance-to-report.webp)
-
+**Ziel:** Die Nachweise für einen Bericht prüfen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Compliance To Report** öffnen (`/workflow/flow-spine-compliance-to-report`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Vergleichen Sie Berichtszeitraum, zugrunde liegende Nachweise und Freigabestand der Berichtsversion.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Wurde ein Nachweis nach der Freigabe geändert, die betroffene Version erneut prüfen lassen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Contract To Settlement
 
 **Route:** `/workflow/flow-spine-contract-to-settlement` · **Modul:** `@/pages/workflow/flow-spine-contract-to-settlement`
 
-**Ziel:** Flow Spine Contract To Settlement in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Contract To Settlement — Bedienoberfläche](img/workflow__flow-spine-contract-to-settlement.webp)
-
+**Ziel:** Anlieferung und Abrechnung dem richtigen Kontrakt zuordnen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Contract To Settlement** öffnen (`/workflow/flow-spine-contract-to-settlement`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Prüfen Sie Kontraktnummer, Lieferzeitraum und Qualitätsvereinbarung. Vergleichen Sie die Annahmemenge mit der offenen Menge.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Bei abweichender Qualität die Analyse und den vereinbarten Zu- oder Abschlag vor der Abrechnung prüfen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Finance To Close
 
 **Route:** `/workflow/flow-spine-finance-to-close` · **Modul:** `@/pages/workflow/flow-spine-finance-to-close`
 
-**Ziel:** Flow Spine Finance To Close in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Finance To Close — Bedienoberfläche](img/workflow__flow-spine-finance-to-close.webp)
-
+**Ziel:** Den Abschluss einer Buchungsperiode vorbereiten.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Finance To Close** öffnen (`/workflow/flow-spine-finance-to-close`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Prüfen Sie die Periode und vergleichen Sie Buchungen mit der Kontenabstimmung. Klären Sie offene Differenzen vor dem Abschluss.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Bei einer Differenz zuerst Stichtag und nachträgliche Buchungen prüfen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Harvest To Settlement
 
 **Route:** `/workflow/flow-spine-harvest-to-settlement` · **Modul:** `@/pages/workflow/flow-spine-harvest-to-settlement`
 
-**Ziel:** Flow Spine Harvest To Settlement in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Harvest To Settlement — Bedienoberfläche](img/workflow__flow-spine-harvest-to-settlement.webp)
-
+**Ziel:** Eine Ernteanlieferung bis zur Abrechnung prüfen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Harvest To Settlement** öffnen (`/workflow/flow-spine-harvest-to-settlement`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Vergleichen Sie Wiegeschein, Feuchte, Trocknung und eingelagerte Menge für dieselbe Partie.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Weicht die Abrechnungsmenge vom Nettogewicht ab, den Trocknungsabzug anhand der Abrechnung nachvollziehen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Inventory To Settlement
 
 **Route:** `/workflow/flow-spine-inventory-to-settlement` · **Modul:** `@/pages/workflow/flow-spine-inventory-to-settlement`
 
-**Ziel:** Flow Spine Inventory To Settlement in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Inventory To Settlement — Bedienoberfläche](img/workflow__flow-spine-inventory-to-settlement.webp)
-
+**Ziel:** Eine Lagerbewegung bis zur Abrechnung nachvollziehen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Inventory To Settlement** öffnen (`/workflow/flow-spine-inventory-to-settlement`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Ordnen Sie Lagerabgang und Versandbeleg derselben Lieferung zu. Vergleichen Sie die Mengen mit der Abrechnung.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Fehlt der Versandnachweis, zuerst den Lagerabgang prüfen und keine zweite Bewegung erfassen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Order To Cash
 
 **Route:** `/workflow/flow-spine-order-to-cash` · **Modul:** `@/pages/workflow/flow-spine-order-to-cash`
 
-**Ziel:** Flow Spine Order To Cash in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Order To Cash — Bedienoberfläche](img/workflow__flow-spine-order-to-cash.webp)
-
+**Ziel:** Eine Kundenanfrage bis zum Zahlungseingang verfolgen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Order To Cash** öffnen (`/workflow/flow-spine-order-to-cash`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Prüfen Sie zuerst, ob der Vertriebsvorgang schon besteht. Für einen neuen Fall wählen Sie **Neuer Vorgang**.
+3. Füllen Sie **Kunde oder Interessent** und **Vorgang / Thema** aus. Unverbindliches Beispiel mit synthetischen Daten: Musterhof Nord, Anfrage über 5 t Mischfutter.
+4. Wählen Sie **Kundenanfrage** bei offenem Bedarf, **Angebot** bei einem vorhandenen Angebot oder **Direktauftrag** für die sofortige Auftragserfassung. Bestätigen Sie mit **Vorgang anlegen**.
+5. Die Vorgangsnummer identifiziert den Ablauf. Beim Direktauftrag prüfen Sie in der Auftragserfassung Kunde, Artikel, Menge, Einheit und Liefertermin. Erst beim Speichern des Belegs entsteht die Auftragsnummer.
+6. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+7. Vergleichen Sie Auftragsmenge, gelieferte Menge und Rechnungsmenge. Prüfen Sie den Zahlungseingang am offenen Posten.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Bei Teillieferung die Restmenge klären und vor einer weiteren Rechnung die bereits fakturierte Menge prüfen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Procure To Pay
 
 **Route:** `/workflow/flow-spine-procure-to-pay` · **Modul:** `@/pages/workflow/flow-spine-procure-to-pay`
 
-**Ziel:** Flow Spine Procure To Pay in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Procure To Pay — Bedienoberfläche](img/workflow__flow-spine-procure-to-pay.webp)
-
+**Ziel:** Bestellung, Wareneingang und Eingangsrechnung abgleichen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Procure To Pay** öffnen (`/workflow/flow-spine-procure-to-pay`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Vergleichen Sie bestellte und eingegangene Mengen sowie Rechnungspreis und Bestellpreis in derselben Einheit.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Bei einer Differenz zuerst Teillieferungen und Mengeneinheiten prüfen. Die Zahlung bis zur Klärung zurückstellen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Service To Customer
 
 **Route:** `/workflow/flow-spine-service-to-customer` · **Modul:** `@/pages/workflow/flow-spine-service-to-customer`
 
-**Ziel:** Flow Spine Service To Customer in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Service To Customer — Bedienoberfläche](img/workflow__flow-spine-service-to-customer.webp)
-
+**Ziel:** Eine Serviceanfrage bis zur Rückmeldung verfolgen.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Service To Customer** öffnen (`/workflow/flow-spine-service-to-customer`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
+2. Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.
+3. Vergleichen Sie Anfrage, Einsatztermin und Rückmeldung. Prüfen Sie, ob der Kunde noch eine Antwort erwartet.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. Ein pausierter Vorgang ist weiterhin offen.
 
-**Häufige Fehler:**
+**Bei Abweichungen:** Liegt nur ein Termin vor, die Ausführung beim zuständigen Team erfragen.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.
 
 ### Flow Spine Studio
 
 **Route:** `/workflow/flow-spine-studio` · **Modul:** `@/pages/workflow/flow-spine-studio`
 
-**Ziel:** Flow Spine Studio in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Flow Spine Studio — Bedienoberfläche](img/workflow__flow-spine-studio.webp)
-
+**Ziel:** Den passenden Prozessraum im Katalog finden.
 
 **Schritte:**
 
-1. Sidebar oder Suche: **Flow Spine Studio** öffnen (`/workflow/flow-spine-studio`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie **Flow Spine Studio** und vergleichen Sie die Beschreibungen der Prozessräume.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+2. Wählen Sie für einen Kundenauftrag **Order-to-Cash**, für eine Lieferantenbestellung **Procure-to-Pay**.
 
-**Häufige Fehler:**
+3. Prüfen Sie im geöffneten Prozessraum, ob ein konkreter Vorgang geladen ist.
 
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+**Ergebnis:** Der Prozessraum ist geöffnet. Durch die Auswahl im Katalog entsteht kein Beleg.
+
+**Bei „Beispielinhalt“:** Wählen Sie einen konkreten Vorgang, bevor Sie Kennzahlen weitergeben.
 
 ### Leitstand
 
@@ -988,3 +912,4 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 Reverse-Pflege: Bei neuen Routen Generator `scripts/generate_benutzerhandbuch_full.py`
 ausführen; `mkdocs.yml`, `index.md` und `generate_inapp_help_map.py` mitziehen.
+
