@@ -216,24 +216,6 @@ def anlegen(
     return ergebnis
 
 
-def stand_setzen(db: Session, tenant_id: str, lead_id: str, stand: str) -> None:
-    """Den Stand im Register setzen — ohne eigenes `commit`.
-
-    Das Festschreiben gehoert dem Aufrufer: Die Konvertierung legt einen
-    Kundensatz an **und** setzt den Stand; beides muss zusammen gelten oder
-    zusammen scheitern.
-    """
-    ergebnis = db.execute(
-        text(
-            f"UPDATE {LEADS} SET status = :stand, updated_at = NOW() "  # nosec B608  # reviewed-safe: Tabellenname ist ein Code-Literal
-            "WHERE id::text = :id AND tenant_id = :tid"
-        ),
-        {"stand": stand, "id": lead_id, "tid": tenant_id},
-    )
-    if ergebnis.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Interessent nicht gefunden")
-
-
 def schon_konvertiert(zeile: dict) -> None:
     """Ein zweites Mal konvertieren erzeugt einen zweiten Kunden."""
     if zeile.get("status") == KONVERTIERT:
