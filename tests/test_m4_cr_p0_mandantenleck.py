@@ -277,11 +277,9 @@ def test_verkauf_kundenstamm_ist_an_den_mandanten_gebunden(client, engine, zwei_
 
     assert client.get(f"/api/v1/verkauf/kunden/{nr_a}", headers=_kopf(HAUS_A)).status_code == 200
     for methode, pfad, koerper in (("get", f"/api/v1/verkauf/kunden/{nr_b}", None),
-                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/full", None),
                                    ("put", f"/api/v1/verkauf/kunden/{nr_b}", {"ort": "Fremdort"}),
                                    ("delete", f"/api/v1/verkauf/kunden/{nr_b}", None),
-                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/ansprechpartner", None),
-                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/profil", None)):
+                                   ("get", f"/api/v1/verkauf/kunden/{nr_b}/ansprechpartner", None)):
         antwort = getattr(client, methode)(pfad, headers=_kopf(HAUS_A), **({"json": koerper} if koerper else {}))
         assert antwort.status_code == 404, (methode, pfad, antwort.text)
     with engine.connect() as v:

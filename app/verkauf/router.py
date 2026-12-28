@@ -3,13 +3,17 @@ FastAPI Router fuer den L3-Kundenstamm ``public.kunden`` (Verkauf).
 
 CR-01 (26.12.2026): Jeder Weg ist an den Mandanten aus dem Token gebunden. Bis dahin listete, las, aenderte und
 loeschte dieser Router Kunden aller Mandanten; die Tabelle trug keinen Mandanten. Ein fremder Kunde ist 404, auch
-fuer Ansprechpartner und Profil; eine Kundennummer ist systemweit eindeutig (Anlage einer vergebenen Nummer: 409).
+fuer Ansprechpartner; eine Kundennummer ist systemweit eindeutig (Anlage einer vergebenen Nummer: 409).
+
+28.12.2026: ``/full`` und ``/profil`` entfallen mit den elf leeren Untertabellen (Profil, Versand, Lieferung/Zahlung,
+Datenschutz, Genossenschaft, Freitext, E-Mail-Verteiler, Betriebsgemeinschaften, CpD-Konten, Rabatte, Preise); diese
+Fachwege fuehrt der Geschaeftspartner im Kundenstamm (``business_partner_*``, Pflege ``kunden_stamm_pflege``).
 """
 
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.core.database import get_db
@@ -49,44 +53,6 @@ async def list_kunden(
 async def get_kunde(kunden_nr: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
     """Kunde abrufen"""
     return _kunde(db, tenant_id, kunden_nr)
-
-
-@router.get("/kunden/{kunden_nr}/full", response_model=schemas.KundenStammAggregatedResponse)
-async def get_kundenstamm_full(kunden_nr: str, db: Session = Depends(get_db),
-                               tenant_id: str = Depends(get_tenant_id)):
-    """Kompletten Kundenstamm (alle Tabellen) laden"""
-    kunde = _kunde(
-        db, tenant_id, kunden_nr,
-        selectinload(models.Kunde.profil),
-        selectinload(models.Kunde.versand),
-        selectinload(models.Kunde.lieferung_zahlung),
-        selectinload(models.Kunde.datenschutz),
-        selectinload(models.Kunde.genossenschaft),
-        selectinload(models.Kunde.freitext),
-        selectinload(models.Kunde.allgemein_erweitert),
-        selectinload(models.Kunde.ansprechpartner),
-        selectinload(models.Kunde.email_verteiler),
-        selectinload(models.Kunde.betriebs_gemeinschaften),
-        selectinload(models.Kunde.cpd_konten),
-        selectinload(models.Kunde.rabatt_details),
-        selectinload(models.Kunde.preis_details),
-    )
-    return schemas.KundenStammAggregatedResponse(
-        kunde=kunde,
-        profil=kunde.profil,
-        versand=kunde.versand,
-        lieferung_zahlung=kunde.lieferung_zahlung,
-        datenschutz=kunde.datenschutz,
-        genossenschaft=kunde.genossenschaft,
-        freitext=kunde.freitext,
-        allgemein_erweitert=kunde.allgemein_erweitert,
-        ansprechpartner=list(kunde.ansprechpartner),
-        email_verteiler=list(kunde.email_verteiler),
-        betriebs_gemeinschaften=list(kunde.betriebs_gemeinschaften),
-        cpd_konten=list(kunde.cpd_konten),
-        rabatte_detail=list(kunde.rabatt_details),
-        preise_detail=list(kunde.preis_details),
-    )
 
 
 @router.post("/kunden", response_model=schemas.KundeResponse, dependencies=SCHREIBEN["VERKAUF"])
@@ -160,33 +126,3 @@ async def create_ansprechpartner(
     db.commit()
     db.refresh(ansprechpartner)
     return ansprechpartner
-
-
-@router.get("/kunden/{kunden_nr}/profil", response_model=schemas.KundenProfilResponse)
-async def get_profil(kunden_nr: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
-    """Kundenprofil abrufen"""
-    _kunde(db, tenant_id, kunden_nr)
-    profil = db.query(models.KundenProfil).filter(models.KundenProfil.kunden_nr == kunden_nr).first()
-    if not profil:
-        raise HTTPException(status_code=404, detail="Profil nicht gefunden")
-    return profil
-
-
-@router.post("/kunden/{kunden_nr}/profil", response_model=schemas.KundenProfilResponse,
-             dependencies=SCHREIBEN["VERKAUF"])
-async def create_profil(
-    kunden_nr: str,
-    profil_data: schemas.KundenProfilCreate,
-    db: Session = Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-):
-    """Kundenprofil erstellen"""
-    _kunde(db, tenant_id, kunden_nr)
-    profil = models.KundenProfil(
-        kunden_nr=kunden_nr,
-        **profil_data.model_dump(exclude={'kunden_nr'})
-    )
-    db.add(profil)
-    db.commit()
-    db.refresh(profil)
-    return profil
