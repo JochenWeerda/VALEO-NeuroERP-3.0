@@ -69,6 +69,10 @@ Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scrip
 
 27.12.2026: Zehn Prüfungen auf b853b30fd grün. #537 und #539 in main integriert. Nach dem Workboard-Abgleich CI für #532 erneut prüfen. Reale Wiederherstellungsprobe bleibt offen.
 
+## M4-CRM-POI-SICHT-20261227 — zur CI-Abnahme, Codex (M4)
+
+Besitz: isolierte Sichtprüfung der gerenderten Kartenvorschau in tests/poi-visual.cjs und eigener Schritt im CRM-Smoke-Job. Kein Eingriff in Claudes Komponenten.
+
 ## M4-ABNAHMEBLAETTER-SCHREIBSCHUTZ-20261226 — zur CI-Abnahme, Codex (M4)
 
 Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, eigener Slice und Handoff. Abnahme: Bei ungültiger Prozessevidenz bleiben vorhandene Abnahmeblätter und Übersicht erhalten.

@@ -134,6 +134,19 @@ jobs:
           pnpm --filter @valero-neuroerp/frontend-web preview -- --host 127.0.0.1 --port 4173 &
           timeout 60 bash -c 'until curl -fsS http://127.0.0.1:4173 >/dev/null; do sleep 2; done'
 
+      - name: CRM Kartenvorschau mit synthetischen Dateien prüfen
+        if: matrix.domain == 'crm'
+        run: node packages/frontend-web/tests/poi-visual.cjs
+
+      - name: CRM Vorschau zur Sichtprüfung sichern
+        if: always() && matrix.domain == 'crm'
+        uses: actions/upload-artifact@v4
+        with:
+          name: poi-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: poi-review/details-*.png
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Verify production frontend bootstrap
         run: node packages/frontend-web/scripts/check-production-bootstrap.mjs
 
