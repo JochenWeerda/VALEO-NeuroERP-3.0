@@ -410,6 +410,10 @@ EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung 
 
 Besitz: Handbuchgenerator, Flow-Spine-Anleitungen in dashboard-workflows.md und Regressionstest. Abgleich mit den Maskendefinitionen.
 
+## M4-CRM-POI-LAUNCHPAD-20261228 — reserviert, Codex (M4)
+
+Dateibesitz: eigener CRM-Smoke-Test für Launchpad, lokale Vorschau und Karten-Zustimmung sowie Slice und Handoff. Keine Änderung an Claudes Kartenkomponenten.
+
 ## M4-CRM-POI-BROWSER-IMPORT-20261227 — zur CI-Abnahme, Codex (M4)
 
 Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis sowie Testaufruf nach Chromium-Installation in e2e-smoke.yml. Keine Änderungen an Claudes Kartenkomponenten.
