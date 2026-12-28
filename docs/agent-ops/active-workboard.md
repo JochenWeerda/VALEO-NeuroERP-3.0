@@ -11,23 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M7-HANDBUCH-BELEGLINKS-20261227 — zur CI-Abnahme, Codex (M7)
+## M4-CRM-POI-BEDIENUNG-20261227 — zur CI-Abnahme, Codex (M4)
 
-Erweiterung: .github/workflows/docs-governance.yml für den Beleglinktest.
-
-Besitz: 26 parametrisierte Routen in Verkauf und Einkauf, Handbuchbausteine und Tests im Zweig #575. Keine Maskenänderung. Abnahme durch Generatorvergleich und Sichtprüfung.
-
-## M4-VK-LIEFERABGLEICH-20261227 — zur CI-Abnahme, Codex (M4)
-
-28.12.2026: Claim-Ergänzung für das Verkaufs-Abnahmeblatt und den Studio-Versionskatalog nach den beiden Befunden aus CI 52200354359. Die Generatorprüfungen für neun Abnahmeblätter und 831 Studio-Masken sind lokal grün.
-
-OpenAPI und Agent-Handbuch zum freigegebenen Lieferscheinabgleich regeneriert. Snapshot der Basis ist c0a212a1. CI und fachliche Sichtprüfung ausstehend.
-
-Besitz: Verkaufsabgleich in Batch 15, O2C-Positionsabfrage und Tests, Abgleichtexte im selben Arbeitszweig. Mengenbezug zum Auftrag statt Rahmenauftragsliste.
-
-## M7-HANDBUCH-ABGLEICH-20261227 — zur CI-Abnahme, Codex (M7)
-
-Besitz: Handbuch Verkauf und Einkauf für zwei Abgleichlisten, eigener Generatorbaustein und Tests. Keine Änderung der Flow-Spine-Texte.
+Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben, Dateiauswahl und Schaltflächen klar trennen.
 
 ## M4-CR11-DUBLETTEN-MANDANT-20261227 — zur CI-Abnahme, Claude (M4)
 
@@ -92,6 +78,28 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 ## M7-MUSE-WEBP-VALIDIERUNG-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vorschlagsjob. Vor Einbindung WebP vollständig dekodieren, defekte und abgelehnte Bilder ausschließen.
+
+## M7-HANDBUCH-BEISPIELE-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuch-Spec, synthetische Beispiele für POS und Rechnungstapel, Tests und Handoff. Keine produktiven Daten.
+
+## M7-HANDBUCH-BELEGLINKS-20261227 — zur CI-Abnahme, Codex (M7)
+
+Erweiterung: .github/workflows/docs-governance.yml für den Beleglinktest.
+
+Besitz: 26 parametrisierte Routen in Verkauf und Einkauf, Handbuchbausteine und Tests im Zweig #575. Keine Maskenänderung. Abnahme durch Generatorvergleich und Sichtprüfung.
+
+## M4-VK-LIEFERABGLEICH-20261227 — zur CI-Abnahme, Codex (M4)
+
+28.12.2026: Claim-Ergänzung für das Verkaufs-Abnahmeblatt und den Studio-Versionskatalog nach den beiden Befunden aus CI 52200354359. Die Generatorprüfungen für neun Abnahmeblätter und 831 Studio-Masken sind lokal grün.
+
+OpenAPI und Agent-Handbuch zum freigegebenen Lieferscheinabgleich regeneriert. Snapshot der Basis ist c0a212a1. CI und fachliche Sichtprüfung ausstehend.
+
+Besitz: Verkaufsabgleich in Batch 15, O2C-Positionsabfrage und Tests, Abgleichtexte im selben Arbeitszweig. Mengenbezug zum Auftrag statt Rahmenauftragsliste.
+
+## M7-HANDBUCH-ABGLEICH-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuch Verkauf und Einkauf für zwei Abgleichlisten, eigener Generatorbaustein und Tests. Keine Änderung der Flow-Spine-Texte.
 
 ## M7-MUSE-STAPEL-HANDBUCH-20261227 — zur CI-Abnahme, Codex (M7)
 
@@ -389,6 +397,10 @@ LO-03 (P1): Zielkoordinate der Tourstopps aus `public.kunden_geo` nur ueber eine
 ## M4-ERNTE-KAMPAGNEN-MANDANT-20261225 — erledigt, Claude (M4, PR #521 gemergt 25.12.2026)
 
 EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung (`get_tenant_id`) statt aus Body und Pfad; abweichender `tenant_id` -> 403, Detail/Start/Abschluss/Loeschen filtern nach Mandant (fremd -> 404). Test `test_api_ernte_kampagne_trennt_mandanten` in `tests/test_process_kernel_wave9_domain.py` mit zwei Mandanten; Abnahmeblatt ernte-waage EW-12 ohne P1.
+
+## M7-HANDBUCH-FLOW-SPINE-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuchgenerator, Flow-Spine-Anleitungen in dashboard-workflows.md und Regressionstest. Abgleich mit den Maskendefinitionen.
 
 ## M4-CRM-POI-BROWSER-IMPORT-20261227 — zur CI-Abnahme, Codex (M4)
 

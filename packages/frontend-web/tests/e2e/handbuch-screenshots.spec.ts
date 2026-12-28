@@ -6,6 +6,7 @@
  *   python scripts/handbuch_screenshot_qc.py review-html
  *   python scripts/generate_benutzerhandbuch_full.py
  */
+import { exampleResponse } from './handbuch-examples'
 import { createRequire } from 'node:module'
 import { test, expect } from '@playwright/test'
 import * as fs from 'node:fs'
@@ -134,6 +135,10 @@ async function captureRoute(
     }
 
     if (/^\/(auth\/)?login(?:\/|$)/.test(new URL(page.url()).pathname)) throw new Error('Login erforderlich')
+    const marker = process.env.MUSE_CAPTURE !== '1' ? '' :
+      route.path === 'pos/klaerfaelle' ? 'DEMO-BON-101' :
+      route.path === 'finance/rechnungstapel' ? 'DEMO-RE-101' : ''
+    if (marker) await page.getByText(marker, { exact: true }).first().waitFor({ state: 'visible', timeout: 15000 })
     const qc = await assessContentQuality(page)
     if (qc.approval === 'rejected') {
       safeUnlink(png)
@@ -154,6 +159,18 @@ async function captureRoute(
         ? { locator: page.locator(qc.metrics.captureSelector).first() }
         : await resolveCaptureLocator(page)
     fs.mkdirSync(path.dirname(png), { recursive: true })
+    if (process.env.MUSE_CAPTURE === '1') {
+      await expect(locator).not.toContainText(/Daten werden geladen/i, { timeout: 10000 })
+      if (marker) {
+        await expect(locator).toContainText(marker)
+        await locator.evaluate(element => {
+          const label = document.createElement('div')
+          label.textContent = 'Beispiel · Synthetische Testdaten · Unverbindlich'
+          label.style.cssText = 'background:#fff3c4;color:#523d00;padding:6px 12px;font:600 14px sans-serif;flex:none'
+          element.prepend(label)
+        })
+      }
+    }
     await locator.screenshot({ path: png, animations: 'disabled', timeout: 30_000 })
 
     const postQc = await assessContentQuality(page)
@@ -205,6 +222,15 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   if (muse) {
     if (process.env.FRONTEND_BASE_URL !== 'http://127.0.0.1:3001' || !process.env.VALEO_PASS_ADMIN)
       throw new Error('Lokale CI-Testanmeldung fehlt')
+    await page.route('http://127.0.0.1:3001/api/v1/**', request => {
+      const endpoint = new URL(request.request().url()).pathname
+      const screen = new URL(page.url()).pathname.replace(/\/$/, '')
+      if (screen !== (endpoint.startsWith('/api/v1/pos/') ? '/pos/klaerfaelle' : '/finance/rechnungstapel')) return request.fallback()
+      const json = exampleResponse(endpoint)
+      if (!json) return request.fallback()
+      if (request.request().method() !== 'GET') return request.abort()
+      return request.fulfill({ json })
+    })
     await page.setViewportSize({ width: 1920, height: 1080 })
     await page.context().route('**/*', route =>
       new URL(route.request().url()).origin === 'http://127.0.0.1:3001' ? route.continue() : route.abort())

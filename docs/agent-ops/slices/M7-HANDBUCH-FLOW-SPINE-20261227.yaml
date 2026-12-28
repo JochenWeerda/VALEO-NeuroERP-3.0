@@ -1,0 +1,27 @@
+slice_id: M7-HANDBUCH-FLOW-SPINE-20261227
+title: Handbuch der Prozessräume
+owner: Codex
+status: zur CI-Abnahme
+goal: Prozessbezogene Anleitung statt generischer Speicherschritte
+file_ownership:
+  - docs/agent-ops/active-workboard.md
+  - docs/benutzerhandbuch/dashboard-workflows.md
+  - scripts/generate_benutzerhandbuch_full.py
+  - scripts/test_flow_handbook.py
+  - docs/agent-ops/handshakes/codex-flow-handbuch-20261227.md
+acceptance:
+  - Zehn generierte Anleitungen stimmen mit dem Kapitel überein
+tests:
+  - python scripts/test_flow_handbook.py
+risks:
+  - Neue Bilder fehlen
+external_gates:
+  - Sichtprüfung der Vertriebsmaske
+ai_harness:
+  fachlicher_vertrag: Vorgangsnummer und Auftragsnummer unterscheiden
+  architektur_vertrag: Prozessbezogene Generierung
+  daten_vertrag: Synthetisches Beispiel
+  test_vertrag: Regressionstest
+  security_vertrag: Keine Kundendaten
+  betriebs_vertrag: Keine Laufzeitänderung
+  dokumentations_vertrag: Kapitel und Handoff

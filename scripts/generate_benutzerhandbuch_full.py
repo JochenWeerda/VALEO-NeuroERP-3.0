@@ -320,8 +320,81 @@ def screenshot_markdown(path: str, label: str) -> str:
     return ""
 
 
+# Fachtexte nach Prozessschlüssel. Alte Registerbilder erst nach neuer Sichtprüfung einbinden.
+PROCESS_GUIDES = {
+    "order-to-cash": ("Eine Kundenanfrage bis zum Zahlungseingang verfolgen.",
+                      "Vergleichen Sie Auftragsmenge, gelieferte Menge und Rechnungsmenge. Prüfen Sie den Zahlungseingang am offenen Posten.",
+                      "Bei Teillieferung die Restmenge klären und vor einer weiteren Rechnung die bereits fakturierte Menge prüfen."),
+    "procure-to-pay": ("Bestellung, Wareneingang und Eingangsrechnung abgleichen.",
+                       "Vergleichen Sie bestellte und eingegangene Mengen sowie Rechnungspreis und Bestellpreis in derselben Einheit.",
+                       "Bei einer Differenz zuerst Teillieferungen und Mengeneinheiten prüfen. Die Zahlung bis zur Klärung zurückstellen."),
+    "inventory-to-settlement": ("Eine Lagerbewegung bis zur Abrechnung nachvollziehen.",
+                                "Ordnen Sie Lagerabgang und Versandbeleg derselben Lieferung zu. Vergleichen Sie die Mengen mit der Abrechnung.",
+                                "Fehlt der Versandnachweis, zuerst den Lagerabgang prüfen und keine zweite Bewegung erfassen."),
+    "harvest-to-settlement": ("Eine Ernteanlieferung bis zur Abrechnung prüfen.",
+                              "Vergleichen Sie Wiegeschein, Feuchte, Trocknung und eingelagerte Menge für dieselbe Partie.",
+                              "Weicht die Abrechnungsmenge vom Nettogewicht ab, den Trocknungsabzug anhand der Abrechnung nachvollziehen."),
+    "contract-to-settlement": ("Anlieferung und Abrechnung dem richtigen Kontrakt zuordnen.",
+                               "Prüfen Sie Kontraktnummer, Lieferzeitraum und Qualitätsvereinbarung. Vergleichen Sie die Annahmemenge mit der offenen Menge.",
+                               "Bei abweichender Qualität die Analyse und den vereinbarten Zu- oder Abschlag vor der Abrechnung prüfen."),
+    "complaint-to-resolution": ("Eine Reklamation bis zur Entscheidung verfolgen.",
+                                "Vergleichen Sie Kundenmeldung, betroffenen Lieferbeleg und Nachweise. Prüfen Sie, ob die Entscheidung freigegeben wurde.",
+                                "Fehlt ein Nachweis, diesen dem richtigen Fall zuordnen lassen, bevor Sie eine Erstattung zusagen."),
+    "service-to-customer": ("Eine Serviceanfrage bis zur Rückmeldung verfolgen.",
+                            "Vergleichen Sie Anfrage, Einsatztermin und Rückmeldung. Prüfen Sie, ob der Kunde noch eine Antwort erwartet.",
+                            "Liegt nur ein Termin vor, die Ausführung beim zuständigen Team erfragen."),
+    "finance-to-close": ("Den Abschluss einer Buchungsperiode vorbereiten.",
+                         "Prüfen Sie die Periode und vergleichen Sie Buchungen mit der Kontenabstimmung. Klären Sie offene Differenzen vor dem Abschluss.",
+                         "Bei einer Differenz zuerst Stichtag und nachträgliche Buchungen prüfen."),
+    "compliance-to-report": ("Die Nachweise für einen Bericht prüfen.",
+                             "Vergleichen Sie Berichtszeitraum, zugrunde liegende Nachweise und Freigabestand der Berichtsversion.",
+                             "Wurde ein Nachweis nach der Freigabe geändert, die betroffene Version erneut prüfen lassen."),
+}
+
+
+def flow_guide(path: str) -> list[str]:
+    key = path.removeprefix("workflow/flow-spine-")
+    if key == "studio":
+        return [
+            "**Ziel:** Den passenden Prozessraum im Katalog finden.",
+            "1. Öffnen Sie **Flow Spine Studio** und vergleichen Sie die Beschreibungen der Prozessräume.",
+            "2. Wählen Sie für einen Kundenauftrag **Order-to-Cash**, für eine Lieferantenbestellung **Procure-to-Pay**.",
+            "3. Prüfen Sie im geöffneten Prozessraum, ob ein konkreter Vorgang geladen ist.",
+            "**Ergebnis:** Der Prozessraum ist geöffnet. Durch die Auswahl im Katalog entsteht kein Beleg.",
+            "**Bei „Beispielinhalt“:** Wählen Sie einen konkreten Vorgang, bevor Sie Kennzahlen weitergeben.",
+        ]
+    goal, check, exception = PROCESS_GUIDES[key]
+    steps = ["Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). "
+             "Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen."]
+    if key == "order-to-cash":
+        steps.extend([
+            "Prüfen Sie zuerst, ob der Vertriebsvorgang schon besteht. Für einen neuen Fall wählen Sie **Neuer Vorgang**.",
+            "Füllen Sie **Kunde oder Interessent** und **Vorgang / Thema** aus. "
+            "Unverbindliches Beispiel mit synthetischen Daten: Musterhof Nord, Anfrage über 5 t Mischfutter.",
+            "Wählen Sie **Kundenanfrage** bei offenem Bedarf, **Angebot** bei einem vorhandenen Angebot "
+            "oder **Direktauftrag** für die sofortige Auftragserfassung. Bestätigen Sie mit **Vorgang anlegen**.",
+            "Die Vorgangsnummer identifiziert den Ablauf. Beim Direktauftrag prüfen Sie in der Auftragserfassung "
+            "Kunde, Artikel, Menge, Einheit und Liefertermin. Erst beim Speichern des Belegs entsteht die Auftragsnummer.",
+        ])
+    steps.extend([
+        "Wählen Sie den betreffenden Vorgang. Prüfen Sie im Prozessverlauf den Status und unter **Fokus** den aktuellen Schritt.",
+        check,
+    ])
+    return [
+        f"**Ziel:** {goal}", "\n".join(f"{i}. {step}" for i, step in enumerate(steps, 1)),
+        "**Ergebnis:** Sie kennen den Bearbeitungsstand und den nächsten Prüfschritt. "
+        "Ein pausierter Vorgang ist weiterhin offen.",
+        f"**Bei Abweichungen:** {exception}",
+        "**Bei „nicht ermittelt“:** Der Wert fehlt. Prüfen Sie den zugehörigen Fachbeleg, bevor Sie fortfahren.",
+    ]
+
+
 def render_mask_section(r: RouteEntry) -> str:
     anchor = re.sub(r"[^a-z0-9]+", "-", r.path.lower()).strip("-") or "start"
+    if r.path.startswith("workflow/flow-spine-"):
+        guide = flow_guide(r.path)
+        return "\n\n".join([f"### {r.label}", f"**Route:** `/{r.path}` · **Modul:** `{r.module}`",
+                            guide[0], "**Schritte:**", *guide[1:]]) + "\n"
     shot = screenshot_markdown(r.path, r.label)
     guide = render_abgleich(r.path, r.label, r.module, shot)
     if guide:
