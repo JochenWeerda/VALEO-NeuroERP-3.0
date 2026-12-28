@@ -2,15 +2,15 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 65,
+  "tabellen": 63,
   "nach_klasse": {
    "A": 35,
    "B": 19,
-   "C": 11
+   "C": 9
   },
   "nach_ursache": {
    "dienst": 17,
-   "position": 8,
+   "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
    "standardmandant": 7,
@@ -45,7 +45,6 @@
    },
    "inventory": {
     "dienst": 5,
-    "position": 2,
     "referenzdaten": 7
    },
    "log": {
@@ -2008,66 +2007,6 @@
    },
    "bereinigung": [],
    "policy": "getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_inventory.article_analyses",
-   "domain": "inventory",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "domain_inventory.articles"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "leser": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "schreiber": [],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_inventory.articles"
-  },
-  {
-   "table": "domain_inventory.article_print_settings",
-   "domain": "inventory",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "domain_inventory.articles"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "leser": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "schreiber": [],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_inventory.articles"
   },
   {
    "table": "domain_inventory.material_flow_edges",
