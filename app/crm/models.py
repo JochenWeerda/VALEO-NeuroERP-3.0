@@ -54,6 +54,7 @@ class Contact(Base):
 
 class Lead(Base):
     __tablename__ = "crm_leads"
+    __table_args__ = {"schema": "domain_crm"}
 
     id = Column(String(36), primary_key=True)
     company = Column(String(255), nullable=False, index=True)

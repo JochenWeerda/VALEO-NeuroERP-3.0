@@ -5432,6 +5432,33 @@
     ]
    ]
   },
+  "domain_crm.crm_leads": {
+   "regeln": [
+    [
+     "primaerschluessel",
+     "crm_leads_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "crm_leads_pkey",
+     "CREATE UNIQUE INDEX crm_leads_pkey ON domain_crm.crm_leads USING btree (id)"
+    ],
+    [
+     "ix_crm_leads_company",
+     "CREATE INDEX ix_crm_leads_company ON domain_crm.crm_leads USING btree (company)"
+    ],
+    [
+     "ix_crm_leads_status",
+     "CREATE INDEX ix_crm_leads_status ON domain_crm.crm_leads USING btree (status)"
+    ],
+    [
+     "ix_crm_leads_tenant_id",
+     "CREATE INDEX ix_crm_leads_tenant_id ON domain_crm.crm_leads USING btree (tenant_id)"
+    ]
+   ]
+  },
   "domain_crm.crm_opportunities": {
    "regeln": [
     [
@@ -26551,33 +26578,6 @@
     [
      "ix_crm_gifts_kunde",
      "CREATE INDEX ix_crm_gifts_kunde ON public.crm_gifts USING btree (tenant_id, kunden_nr, year)"
-    ]
-   ]
-  },
-  "public.crm_leads": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "crm_leads_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "crm_leads_pkey",
-     "CREATE UNIQUE INDEX crm_leads_pkey ON public.crm_leads USING btree (id)"
-    ],
-    [
-     "ix_crm_leads_company",
-     "CREATE INDEX ix_crm_leads_company ON public.crm_leads USING btree (company)"
-    ],
-    [
-     "ix_crm_leads_status",
-     "CREATE INDEX ix_crm_leads_status ON public.crm_leads USING btree (status)"
-    ],
-    [
-     "ix_crm_leads_tenant_id",
-     "CREATE INDEX ix_crm_leads_tenant_id ON public.crm_leads USING btree (tenant_id)"
     ]
    ]
   },

@@ -2,7 +2,7 @@
 
 Drei Tabellen fuehrten denselben Begriff, und der benutzte war der leere:
 
-* `public.crm_leads` — 97 Zeilen in der Entwicklungsdatenbank, gespeist aus der
+* `domain_crm.crm_leads` — 97 Zeilen in der Entwicklungsdatenbank, gespeist aus der
   Durchdringungs-Akquise (`source`: `lkv`, `gap`); gelesen von
   `crm_lead_gen_service`, `crm_partner_suche`, `crm_reports`. **Das Register.**
 * `domain_crm.leads` — haengt an einem `customer_id`: eine Verkaufschance an
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 #: Das Register der Interessenten. Liegt im `public`-Schema — das widerspricht der
 #: Mehrschema-Ordnung, aber dort stehen die Daten. Der Umzug nach `domain_crm` ist
 #: ein eigener Slice **mit Daten**.
-LEADS = "public.crm_leads"
+LEADS = "domain_crm.crm_leads"
 
 #: Die Verkaufschance an einem bestehenden Kunden. Nicht dasselbe wie ein Lead.
 CHANCEN = "domain_crm.leads"
@@ -57,7 +57,7 @@ FELDER = (
 )
 
 MIGRATIONS_HINWEIS = {
-    "X-Migration-Hint": "public.crm_leads fehlt - Run: alembic upgrade head"
+    "X-Migration-Hint": "domain_crm.crm_leads fehlt - Run: alembic upgrade head"
 }
 
 

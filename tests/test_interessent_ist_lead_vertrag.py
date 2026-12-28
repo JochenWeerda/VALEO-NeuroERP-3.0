@@ -3,7 +3,7 @@
 Vier Dinge, die vorher fehlten:
 
 1. **Drei Modelle für einen Begriff, und der benutzte war der leere.**
-   `public.crm_leads` führt 97 Zeilen (Durchdringungs-Akquise, `source`: `lkv`,
+   `domain_crm.crm_leads` führt 97 Zeilen (Durchdringungs-Akquise, `source`: `lkv`,
    `gap`); `domain_crm.leads` hängt an einem `customer_id` — eine Verkaufschance
    an einem bestehenden Kunden; `domain_crm.interessenten` existiert in keiner
    Datenbank, und `customers.py` schrieb sie.
@@ -13,7 +13,7 @@ Vier Dinge, die vorher fehlten:
    `UPDATE domain_crm.leads SET company_name = …, contact_person = …` — vier
    Spalten, die es dort nicht gibt. Der Schritt scheiterte, der Antrag blieb
    **dauerhaft offen** (Art. 12 Abs. 3), und die Personendaten in
-   `public.crm_leads` blieben unberührt.
+   `domain_crm.crm_leads` blieben unberührt.
 4. **`konvertieren` quittierte einen Kunden, den es verwarf:** Der Kundensatz
    wurde angelegt, das Status-UPDATE in einem eigenen `try/except: rollback`
    nahm ihn bei einem Fehlschlag mit, und die Antwort meldete trotzdem
@@ -46,7 +46,7 @@ HAUS_B = str(uuid.uuid4())
 
 WEG = "/api/v1/crm/customers/interessenten"
 DSGVO = "/api/v1/compliance/dsgvo"
-LEADS = "public.crm_leads"
+LEADS = "domain_crm.crm_leads"
 CHANCEN = "domain_crm.leads"
 
 
@@ -60,13 +60,13 @@ def engine():
             vorhanden = conn.execute(
                 text(
                     "SELECT 1 FROM information_schema.tables "
-                    "WHERE table_schema='public' AND table_name='crm_leads'"
+                    "WHERE table_schema='domain_crm' AND table_name='crm_leads'"
                 )
             ).scalar()
     except Exception as fehler:  # noqa: BLE001
         pytest.skip(f"Datenbank nicht erreichbar: {fehler}")
     if not vorhanden:
-        pytest.skip("public.crm_leads fehlt")
+        pytest.skip("domain_crm.crm_leads fehlt")
     return motor
 
 
@@ -444,8 +444,8 @@ class TestArtikel17:
         ).json()
         protokoll = ergebnis.get("deletion_log") or ergebnis.get("log") or []
         tabellen = [e.get("table") for e in protokoll]
-        assert "public.crm_leads" in tabellen, protokoll
-        eintrag = next(e for e in protokoll if e.get("table") == "public.crm_leads")
+        assert "domain_crm.crm_leads" in tabellen, protokoll
+        eintrag = next(e for e in protokoll if e.get("table") == "domain_crm.crm_leads")
         assert not eintrag.get("error"), eintrag
         assert eintrag.get("rows_affected") == 1
 

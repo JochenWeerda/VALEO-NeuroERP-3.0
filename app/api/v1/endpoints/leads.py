@@ -1,4 +1,4 @@
-"""Tenant-bound lead CRUD and qualification on public.crm_leads."""
+"""Tenant-bound lead CRUD and qualification on domain_crm.crm_leads."""
 from datetime import datetime
 from decimal import Decimal
 
@@ -113,7 +113,7 @@ async def update_lead(lead_id: str, payload: LeadUpdate, db: Session = Depends(g
 async def delete_lead(lead_id: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
     try:
         service.get_row(db, tenant_id, lead_id, lock=True)
-        db.execute(text("DELETE FROM public.crm_leads WHERE id::text = :id AND tenant_id = :tid"), {"id": lead_id, "tid": tenant_id})
+        db.execute(text("DELETE FROM domain_crm.crm_leads WHERE id::text = :id AND tenant_id = :tid"), {"id": lead_id, "tid": tenant_id})
         db.commit()
         return Response(status_code=204)
     except (HTTPException, SQLAlchemyError) as exc:

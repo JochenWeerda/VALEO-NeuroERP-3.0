@@ -24,7 +24,7 @@ GENAUIGKEIT = {"address": "Adresse", "place": "Ort/PLZ", "none": "keine"}
 _SQL_LEADS = """
     SELECT l.id::text AS id, l.company, l.contact_person, l.source, l.potential, l.status,
            o.stage, o.title AS opportunity, l.created_at
-    FROM public.crm_leads l
+    FROM domain_crm.crm_leads l
     JOIN domain_crm.crm_opportunities o
       ON o.id = l.qualified_opportunity_id AND o.tenant_id = l.tenant_id
     WHERE l.tenant_id = :tid AND o.customer_id = :kunde

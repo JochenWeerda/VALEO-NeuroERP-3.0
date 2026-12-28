@@ -29,13 +29,13 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-# ── Interessenten (Register: public.crm_leads) ──────────────────────────────
+# ── Interessenten (Register: domain_crm.crm_leads) ──────────────────────────────
 # Die Schemata stehen oben, weil der Listenweg weiter unten auf sie zeigt.
 
 class InteressentCreate(BaseModel):
     """Ein Interessent, wie die Maske ihn erfasst.
 
-    Die Felder heissen deutsch, das Register (`public.crm_leads`) englisch. Die
+    Die Felder heissen deutsch, das Register (`domain_crm.crm_leads`) englisch. Die
     Abbildung steht **einmal** in `interessent_service.als_dict` beziehungsweise
     `HERKUNFT_ZU_QUELLE` — damit nicht beide Benennungen durch den Code wandern.
     """
@@ -307,7 +307,7 @@ def list_interessenten(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> list[dict]:
-    """Die Interessenten des Mandanten aus dem Register `public.crm_leads`.
+    """Die Interessenten des Mandanten aus dem Register `domain_crm.crm_leads`.
 
     Bis zum 06.10.2026 las dieser Weg `domain_crm.interessenten` — eine Tabelle,
     die keine Datenbank hat — und antwortete bei jedem Lesefehler `[]`. Ein Haus,

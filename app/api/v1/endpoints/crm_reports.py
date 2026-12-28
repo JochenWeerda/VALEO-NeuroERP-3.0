@@ -209,8 +209,8 @@ async def get_lead_sources_report(
             text("""
                 SELECT COALESCE(source, 'unknown') AS src,
                        COUNT(*) AS cnt,
-                       SUM(CASE WHEN status = 'converted' THEN 1 ELSE 0 END) AS conv
-                FROM crm_leads
+                       SUM(CASE WHEN upper(status) = 'CONVERTED' THEN 1 ELSE 0 END) AS conv
+                FROM domain_crm.crm_leads
                 WHERE tenant_id = :tid
                 GROUP BY src
                 ORDER BY cnt DESC

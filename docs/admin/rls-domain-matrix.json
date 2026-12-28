@@ -2,14 +2,14 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 63,
+  "tabellen": 62,
   "nach_klasse": {
-   "A": 35,
+   "A": 34,
    "B": 19,
    "C": 9
   },
   "nach_ursache": {
-   "dienst": 17,
+   "dienst": 16,
    "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
@@ -27,7 +27,7 @@
     "standardmandant": 4
    },
    "crm": {
-    "dienst": 6
+    "dienst": 5
    },
    "dev_mock": {
     "identitaet": 1
@@ -1500,116 +1500,6 @@
     "default": 0,
     "system": 0,
     "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.crm_leads",
-   "domain": "crm",
-   "class": "A",
-   "tenant_type": "character varying(36)",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "referenzdaten",
-    "mandant_nullbar",
-    "standardmandant"
-   ],
-   "modell": [
-    "app/crm/models.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/crm_lead_gen.py",
-    "app/api/v1/endpoints/crm_partner_suche.py",
-    "app/api/v1/endpoints/crm_reports.py",
-    "app/api/v1/endpoints/customer_extensions.py",
-    "app/api/v1/endpoints/mask_actions.py",
-    "app/api/v1/endpoints/neuro_interactions.py",
-    "app/api/v1/endpoints/prospecting.py",
-    "app/api/v1/schemas/__init__.py",
-    "app/api/v1/schemas/crm.py",
-    "app/api/v1/schemas/crm_bundle_schemas.py",
-    "app/core/flow_spine_registry.py",
-    "app/core/kontroll_worklist_legacy_payloads.py",
-    "app/crm/models.py",
-    "app/crm/schemas.py",
-    "app/domains/crm/domain/entities/__init__.py",
-    "app/domains/crm/domain/entities/lead.py",
-    "app/domains/shared/domain_events.py",
-    "app/infrastructure/models/__init__.py",
-    "app/security/audit_service.py",
-    "app/services/gap_pipeline_service.py",
-    "app/services/gdpr_request_processor.py",
-    "app/services/interessent_service.py",
-    "app/services/mcp_execution_service.py",
-    "app/services/personal_service.py",
-    "app/services/portal_interessent_service.py",
-    "services/crm-ai/app/api/v1/endpoints/ai.py",
-    "services/crm-ai/app/schemas/ai.py",
-    "services/crm-core/app/db/models.py",
-    "services/crm-multichannel/app/db/models.py",
-    "services/crm-sales/app/db/models.py",
-    "services/crm-sales/app/schemas/opportunity.py",
-    "services/ki-usability/app/services/action_registry.py"
-   ],
-   "schreiber": [
-    "app/agents/agent_ops.py",
-    "app/api/v1/endpoints/compat.py",
-    "app/api/v1/endpoints/compliance_dsgvo.py",
-    "app/api/v1/endpoints/customer_master_profile.py",
-    "app/api/v1/endpoints/customers.py",
-    "app/api/v1/endpoints/gap.py",
-    "app/api/v1/endpoints/leads.py",
-    "app/api/v1/endpoints/mask_screen_definition.py",
-    "app/api/v1/endpoints/opportunities.py",
-    "app/api/v1/endpoints/stammdaten_bearbeiten.py",
-    "app/core/screen_definitions.py",
-    "app/crm/router.py",
-    "app/crm/seed.py",
-    "app/domains/crm/api/leads.py",
-    "app/infrastructure/repositories/implementations.py",
-    "app/infrastructure/repositories/interfaces.py",
-    "app/services/business_partner_service.py",
-    "app/services/crm_lead_gen_service.py",
-    "app/services/crm_lead_service.py",
-    "app/services/kunden_leads_standort.py",
-    "services/crm-core/app/api/v1/endpoints/leads.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 8,
-    "nutzlast": 3,
-    "standardmandant": 2,
-    "token": 12
-   },
-   "standardmandant_stellen": [
-    "app/agents/agent_ops.py:829",
-    "services/crm-core/app/api/v1/endpoints/leads.py:32",
-    "services/crm-core/app/api/v1/endpoints/leads.py:68",
-    "services/crm-core/app/api/v1/endpoints/leads.py:72",
-    "services/crm-core/app/api/v1/endpoints/leads.py:97",
-    "services/crm-core/app/api/v1/endpoints/leads.py:106",
-    "services/crm-core/app/api/v1/endpoints/leads.py:112",
-    "services/crm-core/app/api/v1/endpoints/leads.py:127"
-   ],
-   "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1541",
-    "app/api/v1/endpoints/compat.py:1548",
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1578",
-    "app/services/mcp_execution_service.py:3138"
-   ],
-   "gemeinsam_stellen": [
-    "app/services/mcp_execution_service.py:3138"
-   ],
-   "daten": {
-    "zeilen": 97,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
    },
    "bereinigung": [],
    "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"

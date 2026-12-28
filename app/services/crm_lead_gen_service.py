@@ -108,14 +108,14 @@ def lkv_candidates(db: Session, plz_min: Optional[str], plz_max: Optional[str],
 
 
 _SQL_LEAD_SPERREN = text(
-    "SELECT id, company, contact_person, email, phone, notes FROM public.crm_leads "
+    "SELECT id, company, contact_person, email, phone, notes FROM domain_crm.crm_leads "
     "WHERE id = :id AND tenant_id = :t FOR UPDATE"
 )
 _SQL_KUNDE_ZUR_NUMMER = text(
     "SELECT id FROM domain_crm.customers WHERE tenant_id = :t AND customer_number = :kn"
 )
 _SQL_LEAD_UMGEWANDELT = text(
-    "UPDATE public.crm_leads SET status = 'CONVERTED', updated_at = now(), notes = coalesce(notes, '') || :tag "
+    "UPDATE domain_crm.crm_leads SET status = 'CONVERTED', updated_at = now(), notes = coalesce(notes, '') || :tag "
     "WHERE id = :id AND tenant_id = :t AND status <> 'CONVERTED'"
 )
 
@@ -148,7 +148,7 @@ class CrmLeadGenService:
         }
 
     def list_leads(self, search: Optional[str] = None) -> dict:
-        """Übernommene CRM-Leads (public.crm_leads) in der Frontend-Lead-Shape."""
+        """Übernommene CRM-Leads (domain_crm.crm_leads) in der Frontend-Lead-Shape."""
         params: dict = {"t": self.tenant_id}
         clause = ""
         if search and search.strip():
@@ -159,7 +159,7 @@ class CrmLeadGenService:
                 text(
                     "SELECT id, company, contact_person, email, phone, source, potential, "
                     "lower(priority::text) AS priority, lower(status::text) AS status "
-                    "FROM public.crm_leads WHERE tenant_id = :t" + clause +  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
+                    "FROM domain_crm.crm_leads WHERE tenant_id = :t" + clause +  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
                     " ORDER BY potential DESC NULLS LAST LIMIT 1000"  # nosec B608  # reviewed-safe: angehaengte SQL-Fragmente sind Code-Literale, Werte sind gebunden
                 ),
                 params,
@@ -182,14 +182,14 @@ class CrmLeadGenService:
         return {"data": data, "total": len(data)}
 
     def get_lead(self, lead_id: str) -> Optional[dict]:
-        """Einzelnen übernommenen CRM-Lead (public.crm_leads) in Frontend-Lead-Shape."""
+        """Einzelnen übernommenen CRM-Lead (domain_crm.crm_leads) in Frontend-Lead-Shape."""
         try:
             r = self.db.execute(
                 text(
                     "SELECT id, company, contact_person, email, phone, source, potential, "
                     "lower(priority::text) AS priority, lower(status::text) AS status, "
                     "notes, address, expected_close_date, assigned_to "
-                    "FROM public.crm_leads WHERE id = :id AND tenant_id = :t"
+                    "FROM domain_crm.crm_leads WHERE id = :id AND tenant_id = :t"
                 ),
                 {"id": lead_id, "t": self.tenant_id},
             ).mappings().first()
@@ -199,7 +199,7 @@ class CrmLeadGenService:
                 text(
                     "SELECT id, company, contact_person, email, phone, source, potential, "
                     "lower(priority::text) AS priority, lower(status::text) AS status "
-                    "FROM public.crm_leads WHERE id = :id AND tenant_id = :t"
+                    "FROM domain_crm.crm_leads WHERE id = :id AND tenant_id = :t"
                 ),
                 {"id": lead_id, "t": self.tenant_id},
             ).mappings().first()
@@ -259,7 +259,7 @@ class CrmLeadGenService:
     def leads_count(self) -> int:
         try:
             return int(self.db.execute(
-                text("SELECT count(*) FROM public.crm_leads WHERE tenant_id = :t"),
+                text("SELECT count(*) FROM domain_crm.crm_leads WHERE tenant_id = :t"),
                 {"t": self.tenant_id},
             ).scalar() or 0)
         except Exception:  # noqa: BLE001 — Tabelle evtl. nicht vorhanden
@@ -267,15 +267,15 @@ class CrmLeadGenService:
             return 0
 
     def create_leads(self, kandidaten: list[dict]) -> dict:
-        """Übernimmt Kandidaten als CRM-Leads (public.crm_leads). Idempotent je
+        """Übernimmt Kandidaten als CRM-Leads (domain_crm.crm_leads). Idempotent je
         Firma+Mandant (Mehrfach-Übernahme erzeugt keine Dubletten)."""
         import uuid
 
         check = text(
-            "SELECT 1 FROM public.crm_leads WHERE company = :company AND tenant_id = :tid LIMIT 1"
+            "SELECT 1 FROM domain_crm.crm_leads WHERE company = :company AND tenant_id = :tid LIMIT 1"
         )
         ins = text(
-            "INSERT INTO public.crm_leads "
+            "INSERT INTO domain_crm.crm_leads "
             "(id, company, source, potential, priority, status, notes, tenant_id) "
             "VALUES (:id, :company, :source, :potential, 'MEDIUM', 'NEW', :notes, :tid)"
         )

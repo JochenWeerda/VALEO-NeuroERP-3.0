@@ -35,7 +35,7 @@ def db():
 
 
 def _lead(db: Session, mandant: str, firma: str) -> None:
-    db.execute(text("INSERT INTO public.crm_leads (id, company, status, tenant_id) VALUES (:id, :f, 'new', :tid)"),
+    db.execute(text("INSERT INTO domain_crm.crm_leads (id, company, status, tenant_id) VALUES (:id, :f, 'new', :tid)"),
                {"id": str(uuid.uuid4()), "f": firma, "tid": mandant})
 
 

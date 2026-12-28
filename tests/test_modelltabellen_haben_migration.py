@@ -60,10 +60,26 @@ def angelegt(text: str, schema: str | None, name: str) -> bool:
         rf"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\{{{k}\}}\s*\(", text, re.I) for k in konstanten)
 
 
+def angelegt_oder_verschoben(migrationen: list[str], schema: str | None, name: str) -> bool:
+    """Angelegt - oder in einem anderen Schema angelegt und per ``ALTER TABLE ... SET SCHEMA`` hierher verschoben
+    (``crm_leads`` zog am 28.12.2026 von ``public`` nach ``domain_crm``)."""
+    if any(angelegt(m, schema, name) for m in migrationen):
+        return True
+    ziel = re.escape(schema or "public")
+    for m in migrationen:
+        for herkunft in re.findall(
+                rf"ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?\"?(\w+)\"?\.\"?{re.escape(name)}\"?\s+SET\s+SCHEMA\s+\"?{ziel}\b",
+                m, re.I):
+            if herkunft != (schema or "public") and any(
+                    angelegt(q, None if herkunft == "public" else herkunft, name) for q in migrationen):
+                return True
+    return False
+
+
 def test_jede_modelltabelle_hat_eine_anlegende_migration():
     migrationen = _migrationen()
     fehlend = sorted(voll for voll, (schema, name) in _modelltabellen().items()
-                     if voll not in ALTLAST_OHNE_MANDANT and not any(angelegt(m, schema, name) for m in migrationen))
+                     if voll not in ALTLAST_OHNE_MANDANT and not angelegt_oder_verschoben(migrationen, schema, name))
     assert fehlend == [], f"Nur per create_all angelegt - Migration fehlt: {fehlend}"
 
 
@@ -71,7 +87,7 @@ def test_altlast_liste_ist_nicht_veraltet():
     """Bekommt eine Altlast-Tabelle ihre Migration oder entfaellt ihr Modell, muss sie aus der Liste."""
     migrationen, modelle = _migrationen(), _modelltabellen()
     erledigt = sorted(voll for voll in ALTLAST_OHNE_MANDANT if voll not in modelle
-                      or any(angelegt(m, *modelle[voll]) for m in migrationen))
+                      or angelegt_oder_verschoben(migrationen, *modelle[voll]))
     assert erledigt == []
 
 
@@ -91,3 +107,13 @@ def test_wache_erkennt_beide_schreibweisen():
     assert not angelegt('op.create_table("kontakte", sa.Column("id"))', "domain_crm", "kontakte")
     assert angelegt('op.create_table("kontakte", sa.Column("id"), schema="domain_crm")', "domain_crm", "kontakte")
     assert angelegt('op.create_table("kontakte", sa.Column("id"))', None, "kontakte")
+
+
+def test_wache_erkennt_verschobene_tabelle():
+    anlage = 'op.create_table("leads_reg", sa.Column("id"))'
+    umzug = 'op.execute("ALTER TABLE public.leads_reg SET SCHEMA domain_crm")'
+    assert angelegt_oder_verschoben([anlage, umzug], "domain_crm", "leads_reg")
+    # verschoben, aber nie angelegt - oder in ein anderes Schema verschoben
+    assert not angelegt_oder_verschoben([umzug], "domain_crm", "leads_reg")
+    assert not angelegt_oder_verschoben([anlage, umzug.replace("domain_crm", "domain_ops")], "domain_crm", "leads_reg")
+    assert not angelegt_oder_verschoben([anlage, umzug], "domain_crm", "leads")

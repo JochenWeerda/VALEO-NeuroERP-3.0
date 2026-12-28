@@ -94807,7 +94807,7 @@
         "type": "object"
       },
       "InteressentCreate": {
-        "description": "Ein Interessent, wie die Maske ihn erfasst.\n\nDie Felder heissen deutsch, das Register (`public.crm_leads`) englisch. Die\nAbbildung steht **einmal** in `interessent_service.als_dict` beziehungsweise\n`HERKUNFT_ZU_QUELLE` — damit nicht beide Benennungen durch den Code wandern.",
+        "description": "Ein Interessent, wie die Maske ihn erfasst.\n\nDie Felder heissen deutsch, das Register (`domain_crm.crm_leads`) englisch. Die\nAbbildung steht **einmal** in `interessent_service.als_dict` beziehungsweise\n`HERKUNFT_ZU_QUELLE` — damit nicht beide Benennungen durch den Code wandern.",
         "properties": {
           "adresse": {
             "anyOf": [
@@ -278323,7 +278323,7 @@
     },
     "/api/v1/crm/customers/interessenten": {
       "get": {
-        "description": "Die Interessenten des Mandanten aus dem Register `public.crm_leads`.\n\nBis zum 06.10.2026 las dieser Weg `domain_crm.interessenten` — eine Tabelle,\ndie keine Datenbank hat — und antwortete bei jedem Lesefehler `[]`. Ein Haus,\ndas keine Interessenten sieht, akquiriert nicht und merkt nicht, dass die\nListe nur nicht lesbar war.",
+        "description": "Die Interessenten des Mandanten aus dem Register `domain_crm.crm_leads`.\n\nBis zum 06.10.2026 las dieser Weg `domain_crm.interessenten` — eine Tabelle,\ndie keine Datenbank hat — und antwortete bei jedem Lesefehler `[]`. Ein Haus,\ndas keine Interessenten sieht, akquiriert nicht und merkt nicht, dass die\nListe nur nicht lesbar war.",
         "operationId": "list_interessenten_api_v1_crm_customers_interessenten_get",
         "parameters": [
           {

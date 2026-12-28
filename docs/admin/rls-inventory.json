@@ -8,7 +8,7 @@
    "C": 9,
    "D": 32
   },
-  "rls_enabled": 767,
+  "rls_enabled": 768,
   "tenant_types": {
    "character varying": 339,
    "character varying(100)": 9,
@@ -1341,6 +1341,14 @@
    "table": "domain_crm.crm_contact_consents",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_crm.crm_leads",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
@@ -6479,14 +6487,6 @@
    "rls": true,
    "force_rls": false,
    "policies": 4
-  },
-  {
-   "table": "public.crm_leads",
-   "class": "A",
-   "tenant_type": "character varying(36)",
-   "rls": false,
-   "force_rls": false,
-   "policies": 0
   },
   {
    "table": "public.crm_merge_log",

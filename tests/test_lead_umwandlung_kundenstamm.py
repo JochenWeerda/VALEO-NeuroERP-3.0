@@ -26,7 +26,7 @@ def _mandant_mit_lead(kennung: str) -> str:
         db.execute(text("INSERT INTO domain_shared.tenants (id, name, domain, is_active) VALUES (:i, :i, :i, TRUE)"),
                    {"i": kennung})
         db.execute(text(
-            "INSERT INTO public.crm_leads (id, company, contact_person, email, phone, source, potential, priority, "
+            "INSERT INTO domain_crm.crm_leads (id, company, contact_person, email, phone, source, potential, priority, "
             "status, notes, created_at, updated_at, tenant_id) VALUES (:id, 'Hof Janssen GbR', 'Gerd Janssen', "
             "'hof@example.org', '0491 1234', 'GAP', 0, 'MEDIUM', 'NEW', '26789 Leer — GAP: 0.97', now(), now(), :t)"),
             {"id": lead_id, "t": kennung})
@@ -52,7 +52,7 @@ def _aufraeumen(kennung: str) -> None:
             db.execute(text(sql), {"t": kennung})
         for sql in ("DELETE FROM domain_crm.customers WHERE tenant_id = :t",
                     "DELETE FROM domain_crm.business_partners WHERE tenant_id = :t",
-                    "DELETE FROM public.crm_leads WHERE tenant_id = :t"):
+                    "DELETE FROM domain_crm.crm_leads WHERE tenant_id = :t"):
             db.execute(text(sql), {"t": kennung})
         db.commit()
 
@@ -98,7 +98,7 @@ def test_umwandlung_legt_kunde_mit_geschaeftspartner_an(welt):
 
     with SessionLocal() as db:
         assert db.execute(text("SELECT count(*) FROM public.kunden WHERE kunden_nr = :n"), {"n": nummer}).scalar() == 0
-        assert db.execute(text("SELECT status::text FROM public.crm_leads WHERE id = :i"),
+        assert db.execute(text("SELECT status::text FROM domain_crm.crm_leads WHERE id = :i"),
                           {"i": lead_a}).scalar() == "CONVERTED"
 
 
@@ -126,7 +126,7 @@ def test_lead_nur_mit_namen_ist_im_angebot_waehlbar(welt):
     lead_id = str(uuid.uuid4())
     with SessionLocal() as db:
         db.execute(text(
-            "INSERT INTO public.crm_leads (id, company, source, potential, priority, status, created_at, updated_at, "
+            "INSERT INTO domain_crm.crm_leads (id, company, source, potential, priority, status, created_at, updated_at, "
             "tenant_id) VALUES (:id, 'Moorhof Ahlers', 'MANUAL', 0, 'LOW', 'NEW', now(), now(), :t)"),
             {"id": lead_id, "t": a})
         db.commit()

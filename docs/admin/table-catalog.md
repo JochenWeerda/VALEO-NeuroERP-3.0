@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 773 Tabellen, 10115 Spalten.**
+**31 Schemas, 774 Tabellen, 10131 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 49 | 877 |
+| `domain_crm` | `crm` | 50 | 893 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 30 | 388 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -217,6 +217,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.crm_consents` | `app/api/v1/endpoints/crm_consents.py`, `app/crm/router.py` | `app/crm/router.py` | `crm/consent` |
 | `domain_crm.crm_contact_consent_history` | `app/infrastructure/models/crm_consent.py` | — | — |
 | `domain_crm.crm_contact_consents` | `app/api/v1/endpoints/crm_consents.py`, `app/infrastructure/models/crm_consent.py` | — | `crm/consent` |
+| `domain_crm.crm_leads` | `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/crm_partner_suche.py`, `app/api/v1/endpoints/crm_reports.py`, `app/api/v1/endpoints/customers.py`, `app/api/v1/endpoints/leads.py`, `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/crm/models.py`, `app/services/crm_lead_gen_service.py`, `app/services/crm_lead_service.py`, `app/services/gdpr_request_processor.py`, `app/services/interessent_service.py`, `app/services/kunden_leads_standort.py` | `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/leads.py`, `app/services/crm_lead_gen_service.py`, `app/services/crm_lead_service.py` | — |
 | `domain_crm.crm_opportunities` | `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/crm_reports.py`, `app/api/v1/endpoints/opportunities.py`, `app/domains/crm/models.py`, `app/services/kunden_leads_standort.py`, `app/services/mask_rollout_summary_service.py` | `app/api/v1/endpoints/opportunities.py`, `app/services/crm_lead_service.py` | — |
 | `domain_crm.crm_segment_members` | `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `crm/betreuungsgebiet`, `crm/segment`, `crm/zielgruppen` |
 | `domain_crm.crm_segments` | `app/api/v1/endpoints/crm_campaigns.py`, `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `app/api/v1/endpoints/crm_segments.py` | `crm/betreuungsgebiet`, `crm/campaign`, `crm/segment`, `crm/zielgruppen` |
@@ -987,6 +988,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `crm_consents` | `crm` | native | `id` | id, tenant_id, partner_id, channel, purpose, granted, source, ip_address, notes, granted_at, revoked_at, created_at |
 | `crm_contact_consent_history` | `crm` | native | `id` | id, consent_id, action, old_status, new_status, reason, changed_by, changed_at, ip_address, user_agent, tenant_id |
 | `crm_contact_consents` | `crm` | native | `id` | id, tenant_id, contact_id, channel, consent_type, status, source, granted_at, denied_at, revoked_at, double_opt_in_token, double_opt_in_confirmed_at, ip_address, user_agent, expires_at, created_at, updated_at, created_by, updated_by |
+| `crm_leads` | `crm` | native | `id` | id, company, contact_person, email, phone, source, potential, priority, status, assigned_to, expected_close_date, notes, created_at, updated_at, tenant_id, qualified_opportunity_id |
 | `crm_opportunities` | `crm` | native | `id` | id, tenant_id, customer_id, title, description, product_category, estimated_value, estimated_quantity, currency, stage, probability, expected_close_date, assigned_to, source, status, is_active, competitors, created_at, updated_at, sales_offer_id, sales_order_id, loss_reason |
 | `crm_segment_members` | `crm` | native | `id` | id, segment_id, partner_id, added_at, tenant_id |
 | `crm_segments` | `crm` | native | `id` | id, tenant_id, name, description, criteria, segment_type, member_count, created_at, updated_at |
