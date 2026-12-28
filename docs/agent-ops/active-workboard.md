@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M7-MUSE-AUFNAHME-DIAGNOSE-20261228 — reserviert, Codex (M7)
+
+Dateibesitz: Handbuch-Spec, eigener Diagnosetest, Slice und Handoff. Pilot 52200763672 mit zwei Aufnahmefehlern ohne Phasenangabe. Abnahme durch sichere Diagnose und unveränderte Bildfreigabe.
+
 ## M4-CR11-DUBLETTEN-MANDANT-20261227 — zur CI-Abnahme, Claude (M4)
 
 - CR-11: Dublettenpruefung (`GET /crm/duplicates`) las `public.kunden` ohne Mandantenbedingung und zeigte fremde
