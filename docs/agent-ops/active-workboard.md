@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — reserviert, Codex (M7)
+
+Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Quelle: geprüfter Pilotlauf 52310800174 mit synthetischen Testdaten.
+
 ## M7-MUSE-ASYNC-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Handbuch-Spec. Playwright-Parserfehler aus Lauf 52228654396 beheben.
