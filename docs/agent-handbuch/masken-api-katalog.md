@@ -402,7 +402,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `crm/kontakte-liste` | Kontakte | crm | niedrig | — | `GET /api/v1/masks/crm/kontakte-liste/agent-contract` |
 | `crm/kunden-cockpit` | Kundenakte | crm | hoch | — | `GET /api/v1/masks/crm/kunden-cockpit/agent-contract` |
 | `crm/kunden-liste` | Kunden | crm | niedrig | — | `GET /api/v1/masks/crm/kunden-liste/agent-contract` |
-| `crm/lead` | Kundenakte | crm | niedrig | — | `GET /api/v1/masks/crm/lead/agent-contract` |
+| `crm/lead` | Kundenakte | crm | mittel | — | `GET /api/v1/masks/crm/lead/agent-contract` |
 | `crm/leads-liste` | Leads | crm | niedrig | — | `GET /api/v1/masks/crm/leads-liste/agent-contract` |
 | `crm/lieferant` | Lieferant | crm | niedrig | — | `GET /api/v1/masks/crm/lieferant/agent-contract` |
 | `crm/lieferanten-liste` | Lieferanten | crm | niedrig | — | `GET /api/v1/masks/crm/lieferanten-liste/agent-contract` |
@@ -12185,6 +12185,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/crm/leads/{entity_id}/actions/bearbeiten` |
 | `qualifizieren` | Als Opportunity qualifizieren | safe | nein | `/api/v1/crm/leads/{entity_id}/actions/qualifizieren` |
+| `angebot-erstellen` | Angebot erstellen | moderate | nein | `/api/v1/crm/leads/{entity_id}/actions/angebot-erstellen` |
 
 ---
 

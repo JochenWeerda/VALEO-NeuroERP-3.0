@@ -373,6 +373,7 @@
   "mask:crm/kunden-cockpit:unterlage_entfernen",
   "mask:crm/kunden-cockpit:unterlage_portal_verbergen",
   "mask:crm/kunden-cockpit:unterlage_portal_zeigen",
+  "mask:crm/lead:angebot-erstellen",
   "mask:crm/lead:bearbeiten",
   "mask:crm/lead:qualifizieren",
   "mask:crm/lieferanten-liste:abgleichstoleranz",

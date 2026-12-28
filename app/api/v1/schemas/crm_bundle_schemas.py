@@ -108,6 +108,7 @@ class LeadConvertOut(BaseSchema):
 
     lead_id: Optional[str] = None
     kunden_nr: Optional[str] = None
+    kunden_id: Optional[str] = None
     status: Optional[str] = None
 
 

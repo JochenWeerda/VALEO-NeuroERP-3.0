@@ -3165,6 +3165,17 @@ def build_crm_lead_screen_definition() -> dict[str, Any]:
                     }
                 ],
             },
+            {
+                # Nutzervorgabe 28.12.2026: Angebot auch an einen Lead mit unvollstaendigen Stammdaten.
+                "key": "angebot-erstellen",
+                "label": "Angebot erstellen",
+                "kind": "secondary",
+                "dangerLevel": "moderate",
+                "permission": "crm.lead.offer",
+                "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/angebot-erstellen",
+                "method": "POST",
+                "resultNavigationRoute": "/sales/angebot/{result_id}",
+            },
         ],
         workflow={
             "processKey": "crm-party-lifecycle",
@@ -3218,7 +3229,8 @@ def build_crm_lead_screen_definition() -> dict[str, Any]:
                        'required': True,
                        'optionsSource': {'endpoint': '/api/v1/crm/customers/',
                                          'valueKey': 'id',
-                                         'labelKey': 'company_name'}}]}]
+                                         'labelKey': 'company_name'}}]},
+     next(action for action in definition["actions"] if action["key"] == "angebot-erstellen")]
     if not any(action.get("kind") == "primary" for action in definition["actions"]):
         edit = next(action for action in definition["actions"] if action["key"] == "bearbeiten")
         edit["kind"] = "primary"

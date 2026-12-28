@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "id": "crm/lead",
+  "domain": "crm",
+  "mode": "detail",
+  "title": "Kundenakte",
+  "subtitle": "CRM / Interessent",
+  "adapter": {
+    "type": "native",
+    "sourceId": "crm/lead",
+    "temporary": false
+  },
+  "dataSources": [
+    {
+      "key": "entity",
+      "endpoint": "/api/v1/crm/leads/{entity_id}"
+    },
+    {
+      "key": "aktivitaeten",
+      "endpoint": "/api/v1/masks/crm/leads/entity/{entity_id}/tabs/aktivitaeten",
+      "pageSize": 25
+    },
+    {
+      "key": "aufgaben",
+      "endpoint": "/api/v1/masks/crm/leads/entity/{entity_id}/tabs/aufgaben",
+      "pageSize": 25
+    }
+  ],
+  "tabs": [
+    {
+      "key": "kopf",
+      "label": "Lead-Daten",
+      "lazy": false,
+      "keepAlive": true,
+      "dataSourceKey": "entity",
+      "fields": [
+        {
+          "key": "company_name",
+          "label": "Unternehmen",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "contact_person",
+          "label": "Ansprechpartner",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "E-Mail",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Telefon",
+          "type": "text"
+        },
+        {
+          "key": "source",
+          "label": "Quelle",
+          "type": "text"
+        },
+        {
+          "key": "estimated_value",
+          "label": "Geschaetzter Wert",
+          "type": "currency"
+        },
+        {
+          "key": "priority",
+          "label": "Prioritaet",
+          "type": "text"
+        },
+        {
+          "key": "assigned_to",
+          "label": "Zustaendig",
+          "type": "text"
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "key": "aktivitaeten",
+      "label": "Aktivitaeten",
+      "lazy": true,
+      "keepAlive": false,
+      "tables": [
+        {
+          "key": "aktivitaeten",
+          "label": "Aktivitaeten",
+          "dataSourceKey": "aktivitaeten",
+          "serverPagination": true,
+          "pageSize": 25,
+          "virtualized": true,
+          "rowHeight": 52,
+          "columns": [
+            {
+              "key": "datum",
+              "label": "Datum",
+              "renderKind": "date",
+              "sortable": true,
+              "width": 110
+            },
+            {
+              "key": "typ",
+              "label": "Typ",
+              "filterable": true,
+              "width": 100
+            },
+            {
+              "key": "betreff",
+              "label": "Betreff",
+              "width": 220
+            },
+            {
+              "key": "benutzer",
+              "label": "Benutzer",
+              "width": 140
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "aufgaben",
+      "label": "Aufgaben",
+      "lazy": true,
+      "keepAlive": false,
+      "tables": [
+        {
+          "key": "aufgaben",
+          "label": "Aufgaben",
+          "dataSourceKey": "aufgaben",
+          "serverPagination": true,
+          "pageSize": 25,
+          "virtualized": true,
+          "rowHeight": 52,
+          "columns": [
+            {
+              "key": "faellig",
+              "label": "Faellig",
+              "renderKind": "date",
+              "sortable": true,
+              "width": 110
+            },
+            {
+              "key": "titel",
+              "label": "Titel",
+              "filterable": true,
+              "width": 220
+            },
+            {
+              "key": "prioritaet",
+              "label": "Prioritaet",
+              "filterable": true,
+              "width": 100
+            },
+            {
+              "key": "status",
+              "label": "Status",
+              "filterable": true,
+              "width": 100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "key": "bearbeiten",
+      "label": "Bearbeiten",
+      "kind": "primary",
+      "dangerLevel": "safe",
+      "permission": "crm.lead.update",
+      "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/bearbeiten",
+      "method": "POST",
+      "inputFields": [
+        {
+          "key": "company_name",
+          "label": "Unternehmen",
+          "type": "text"
+        },
+        {
+          "key": "contact_person",
+          "label": "Ansprechpartner",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "E-Mail",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Telefon",
+          "type": "text"
+        },
+        {
+          "key": "source",
+          "label": "Quelle",
+          "type": "text"
+        },
+        {
+          "key": "estimated_value",
+          "label": "Geschaetzter Wert",
+          "type": "number"
+        },
+        {
+          "key": "priority",
+          "label": "Prioritaet",
+          "type": "text"
+        },
+        {
+          "key": "assigned_to",
+          "label": "Zustaendig",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "key": "qualifizieren",
+      "label": "Als Opportunity qualifizieren",
+      "kind": "secondary",
+      "dangerLevel": "safe",
+      "permission": "crm.lead.qualify",
+      "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/qualifizieren",
+      "method": "POST",
+      "inputFields": [
+        {
+          "key": "customer_id",
+          "label": "Kunde",
+          "type": "select",
+          "required": true,
+          "optionsSource": {
+            "endpoint": "/api/v1/crm/customers/",
+            "valueKey": "id",
+            "labelKey": "company_name"
+          }
+        }
+      ]
+    },
+    {
+      "key": "angebot-erstellen",
+      "label": "Angebot erstellen",
+      "kind": "secondary",
+      "dangerLevel": "moderate",
+      "permission": "crm.lead.offer",
+      "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/angebot-erstellen",
+      "method": "POST",
+      "resultNavigationRoute": "/sales/angebot/{result_id}"
+    }
+  ],
+  "agentContract": {
+    "businessPurpose": "Lead-Akte: Kundenpotenzial mit Aktivitaeten und Aufgaben fuer Vertriebssteuerung.",
+    "examplePrompts": [
+      "Was ist der Status von Lead {entity_id}?",
+      "Zeige alle offenen Aufgaben fuer Lead {entity_id}.",
+      "Welche Aktivitaeten wurden fuer Lead {entity_id} erfasst?"
+    ],
+    "sensitiveFields": [
+      "wert"
+    ],
+    "testSelectors": {
+      "screenRoot": "[data-testid='crm-lead']",
+      "primaryAction": "[data-testid='action-bearbeiten']",
+      "summaryArea": "[data-testid='mask-summary']"
+    },
+    "dangerousActions": [],
+    "synonyms": [
+      "lead",
+      "interessent",
+      "verkaufschance"
+    ]
+  },
+  "layout": {
+    "preferredMode": "desktopDense",
+    "mobileMode": "mobileStack",
+    "touchTargetPx": 44,
+    "floorplan": "objectPage",
+    "columnNavigation": "single",
+    "sectionNavigation": "anchors",
+    "density": "expertDense",
+    "contextRail": "combined",
+    "summaryPlacement": "header",
+    "stickyHeader": true,
+    "stickyFooter": true,
+    "tableProfile": "standard"
+  },
+  "performance": {
+    "initialPayloadBudgetKb": 36,
+    "requiresLazyTabs": true,
+    "requiresVirtualTables": false,
+    "lookupMinChars": 2,
+    "bundleGroup": "crm"
+  },
+  "identityField": "company_name",
+  "creation": {
+    "endpoint": "/api/v1/crm/leads",
+    "permission": "crm.lead.create",
+    "detailRoute": "/crm/lead/{entity_id}",
+    "defaults": {
+      "source": "unknown",
+      "status": "NEW",
+      "priority": "medium"
+    }
+  },
+  "workflow": {
+    "processKey": "crm-party-lifecycle",
+    "phases": [
+      {
+        "key": "lead",
+        "label": "Interessent"
+      },
+      {
+        "key": "qualified",
+        "label": "Qualifiziert"
+      },
+      {
+        "key": "customer",
+        "label": "Kunde"
+      }
+    ]
+  },
+  "summary": [
+    {
+      "key": "status",
+      "label": "Status",
+      "value": "Interessent",
+      "kind": "status",
+      "tone": "warning"
+    },
+    {
+      "key": "estimated_value",
+      "label": "Geschaetzter Wert",
+      "value": null,
+      "kind": "kpi"
+    },
+    {
+      "key": "assigned_to",
+      "label": "Zustaendig",
+      "value": null,
+      "kind": "contact"
+    },
+    {
+      "key": "source",
+      "label": "Quelle",
+      "value": null,
+      "kind": "identity"
+    }
+  ],
+  "processChains": {
+    "k1_ernte": {
+      "label": "Ernte",
+      "steps": [
+        {
+          "key": "kontrakt",
+          "label": "Kontrakt",
+          "screenId": "agrar/kontrakte",
+          "routePath": "/kontrakte"
+        },
+        {
+          "key": "avis",
+          "label": "Avis",
+          "screenId": "einkauf/anlieferavis",
+          "routePath": "/einkauf/anlieferavis"
+        },
+        {
+          "key": "qualitaet",
+          "label": "Qualitaet",
+          "screenId": "qualitaet/reklamation",
+          "routePath": "/qualitaet/reklamationen"
+        },
+        {
+          "key": "einlagerung",
+          "label": "Einlagerung",
+          "screenId": "lager/article-stock",
+          "routePath": "/lager/bestandsuebersicht"
+        },
+        {
+          "key": "abrechnung",
+          "label": "Abrechnung",
+          "screenId": "agrar/harvest-settlement",
+          "routePath": "/agrar/kontrakt-settlement"
+        }
+      ]
+    },
+    "k2_verkauf": {
+      "label": "Verkauf",
+      "steps": [
+        {
+          "key": "auftrag",
+          "label": "Auftrag",
+          "screenId": "beleg-liste/sales-order",
+          "routePath": "/verkauf/auftraege"
+        },
+        {
+          "key": "lieferschein",
+          "label": "Lieferschein",
+          "screenId": "beleg-liste/sales-delivery",
+          "routePath": "/sales/lieferungen"
+        },
+        {
+          "key": "rechnung",
+          "label": "Rechnung",
+          "screenId": "beleg-liste/sales-invoice",
+          "routePath": "/belege/sales_invoice"
+        },
+        {
+          "key": "offene_posten",
+          "label": "Offene Posten",
+          "screenId": "finance/ar-open-item",
+          "routePath": "/finance/op-debitoren"
+        },
+        {
+          "key": "zahlung",
+          "label": "Zahlung",
+          "screenId": "finance/payment-run",
+          "routePath": "/fibu/zahlungslaeufe"
+        }
+      ]
+    },
+    "k3_einkauf": {
+      "label": "Einkauf",
+      "steps": [
+        {
+          "key": "anfrage",
+          "label": "Anfrage",
+          "screenId": "einkauf/anfrage",
+          "routePath": "/einkauf/anfragen"
+        },
+        {
+          "key": "angebot",
+          "label": "Angebot",
+          "screenId": "einkauf/angebot",
+          "routePath": "/einkauf/angebote"
+        },
+        {
+          "key": "bestellung",
+          "label": "Bestellung",
+          "screenId": "beleg-liste/purchase-order",
+          "routePath": "/belege/purchase_order"
+        },
+        {
+          "key": "bestaetigung",
+          "label": "Auftragsbestaetigung",
+          "screenId": "einkauf/auftragsbestaetigung",
+          "routePath": "/einkauf/auftragsbestaetigungen"
+        },
+        {
+          "key": "avis",
+          "label": "Avis",
+          "screenId": "einkauf/anlieferavis",
+          "routePath": "/einkauf/anlieferavis"
+        },
+        {
+          "key": "rechnung",
+          "label": "Rechnung",
+          "screenId": "beleg-liste/purchase-invoice",
+          "routePath": "/belege/purchase_invoice"
+        },
+        {
+          "key": "zahlung",
+          "label": "Zahlung",
+          "screenId": "finance/payment-run",
+          "routePath": "/fibu/zahlungslaeufe"
+        }
+      ]
+    },
+    "k4_crm": {
+      "label": "CRM",
+      "steps": [
+        {
+          "key": "lead",
+          "label": "Lead",
+          "screenId": "crm/lead",
+          "routePath": "/crm/leads"
+        },
+        {
+          "key": "opportunity",
+          "label": "Opportunity",
+          "screenId": "crm/opportunity",
+          "routePath": "/crm/opportunities"
+        },
+        {
+          "key": "kunde",
+          "label": "Kunde",
+          "screenId": "crm/customer-360",
+          "routePath": "/verkauf/kunden-liste"
+        }
+      ]
+    }
+  },
+  "processChain": {
+    "chainId": "k4_crm",
+    "stepKey": "lead"
+  }
+}

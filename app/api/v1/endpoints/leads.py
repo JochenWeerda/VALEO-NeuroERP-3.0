@@ -9,7 +9,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import BaseSchema, PaginatedResponse
-from app.auth.deps import require_roles
+from app.auth.beleg_roles import verlange
+from app.auth.deps import bediener_kuerzel, get_current_user, require_roles
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services import crm_lead_service as service
@@ -137,3 +138,44 @@ async def qualify_lead(entity_id: str, body: dict = Body(default_factory=dict),
     return await run_delegated_mask_action(db, action_key="qualifizieren", entity_type="lead",
         entity_id=entity_id, tenant_id=tenant_id, body=body, check_fn=check, delegate_fn=execute,
         outbox_event_type="crm.lead.qualified")
+
+
+@router.post("/{entity_id}/actions/angebot-erstellen", response_model=MaskActionResult,
+            summary="Angebot an den Lead: umwandeln und Angebotsentwurf anlegen", dependencies=[Depends(write_leads)])
+async def lead_angebot_erstellen(entity_id: str, body: dict = Body(default_factory=dict),
+                                 db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id),
+                                 nutzer=Depends(get_current_user)):
+    """Nutzervorgabe 28.12.2026: Auch ein Lead mit unvollstaendigen Stammdaten darf ein Angebot bekommen.
+
+    Wandelt den Lead in den Kundenstamm um (idempotent - ein schon umgewandelter Lead behaelt seinen Kunden)
+    und legt fuer diesen Kunden einen Angebotsentwurf an. Beides oder nichts; die Maske oeffnet danach den
+    Entwurf (zweite ``affectedIds``-Stelle).
+    """
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
+    from app.services.crm_lead_gen_service import CrmLeadGenService
+    from app.services.docflow_service import DocflowService
+
+    verlange(nutzer, "bearbeiten", "sales_offer")
+    akteur = nutzer.get("sub") if isinstance(nutzer, dict) else getattr(nutzer, "sub", None)
+    angebot: dict[str, str] = {}
+
+    async def check(session, payload, lead_id, tenant):
+        service.get_row(session, tenant, lead_id)
+        return []
+
+    async def execute(session, payload, lead_id, tenant):
+        kunde = CrmLeadGenService(session, tenant).convert_lead(lead_id)
+        belege = DocflowService(session, tenant, str(akteur) if akteur else None)
+        belege.bediener = bediener_kuerzel(nutzer)
+        snapshot = belege.create_document_snapshot(DocflowCreateRequest(
+            doc_type="sales_offer", customer_id=kunde["kunden_id"], source_system="crm_lead", source_ref=lead_id))
+        angebot["id"] = str(snapshot["header"]["id"])
+        nummer = snapshot["header"].get("doc_number") or angebot["id"]
+        return f"Kunde {kunde['kunden_nr']}; Angebotsentwurf {nummer} angelegt."
+
+    ergebnis = await run_delegated_mask_action(db, action_key="angebot-erstellen", entity_type="lead",
+        entity_id=entity_id, tenant_id=tenant_id, body=body, check_fn=check, delegate_fn=execute,
+        outbox_event_type="crm.lead.offer_created")
+    if ergebnis.success and angebot.get("id"):
+        ergebnis.affectedIds = [entity_id, angebot["id"]]
+    return ergebnis

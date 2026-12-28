@@ -278,8 +278,13 @@ function NativeExistingDetailPage({
       }
       return
     }
-    if (action?.responseAdapter === 'resource.v1' && action.resultNavigationRoute === '/crm/campaign-template/{result_id}' && result.resourceId) {
-      void navigate({ to: action.resultNavigationRoute.replace('{result_id}', encodeURIComponent(result.resourceId)) as never })
+    // Folgeobjekt oeffnen: die Ressource des Adapters oder die erste betroffene ID ausser dem eigenen Objekt
+    // (Lead -> Angebotsentwurf, 28.12.2026).
+    const folgeId = action?.resultNavigationRoute?.includes('{result_id}')
+      ? result.resourceId ?? result.affectedIds?.find(id => id !== entityId)
+      : undefined
+    if (action?.resultNavigationRoute && folgeId) {
+      void navigate({ to: action.resultNavigationRoute.replace('{result_id}', encodeURIComponent(folgeId)) as never })
       return
     }
     if (action?.responseAdapter === 'resource.v1' && action.method === 'DELETE' &&

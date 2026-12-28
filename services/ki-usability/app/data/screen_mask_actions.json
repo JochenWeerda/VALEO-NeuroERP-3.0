@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1181,
+    "actions": 1182,
     "screens_with_actions": 521,
     "domains": 52
   },
@@ -10756,6 +10756,30 @@
         "command": null,
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/lead:angebot-erstellen",
+      "label": "Angebot erstellen",
+      "description": "Angebot erstellen (crm/lead)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/lead",
+      "intent_phrases": [
+        "Angebot erstellen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/lead",
+        "actionKey": "angebot-erstellen",
+        "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/angebot-erstellen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.lead.offer",
+        "dangerLevel": "moderate"
       }
     },
     {
