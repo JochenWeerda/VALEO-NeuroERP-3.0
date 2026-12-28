@@ -1205,6 +1205,7 @@
     "app/services/beleg_erechnung.py",
     "app/services/beleg_liste.py",
     "app/services/crm_compat_service.py",
+    "app/services/crm_lead_gen_service.py",
     "app/services/crm_lead_service.py",
     "app/services/customer_master_profile_service.py",
     "app/services/customer_reference.py",
@@ -1462,6 +1463,7 @@
     "app/domains/crm/api/leads.py",
     "app/infrastructure/repositories/implementations.py",
     "app/infrastructure/repositories/interfaces.py",
+    "app/services/business_partner_service.py",
     "app/services/crm_lead_service.py",
     "app/services/kunden_leads_standort.py",
     "services/crm-core/app/api/v1/endpoints/leads.py"
@@ -1570,6 +1572,7 @@
     "app/domains/crm/api/leads.py",
     "app/infrastructure/repositories/implementations.py",
     "app/infrastructure/repositories/interfaces.py",
+    "app/services/business_partner_service.py",
     "app/services/crm_lead_gen_service.py",
     "app/services/crm_lead_service.py",
     "app/services/kunden_leads_standort.py",
