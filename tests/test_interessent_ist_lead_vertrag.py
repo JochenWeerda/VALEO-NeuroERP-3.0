@@ -306,7 +306,7 @@ class TestKonvertierung:
         assert antwort.status_code == 200, antwort.text
         daten = antwort.json()
         assert daten["status"] == "KUNDE"
-        assert daten["kunden_nr"].startswith("KD-")
+        assert daten["kunden_nr"].startswith("L")  # eine Nummer je Lead, wie die Lead-Generierung
         with engine.connect() as c:
             stand = c.execute(
                 text(f"SELECT status FROM {LEADS} WHERE id::text = :id"), {"id": i["id"]}
@@ -328,6 +328,26 @@ class TestKonvertierung:
         zweite = client.post(f"{WEG}/{i['id']}/konvertieren", headers=kopf(HAUS_A))
         assert zweite.status_code == 409
         assert "bereits konvertiert" in zweite.text
+
+    def test_lead_generierung_findet_den_umgewandelten_kunden(self, engine, client):
+        """Vorher vergab dieser Weg eine eigene `KD-`-Nummer; "Lead in Kunden umwandeln" der Lead-Generierung
+        fand den Kunden nicht und legte einen zweiten an. Beide Wege fuehren jetzt einen Dienst."""
+        from sqlalchemy import text
+        from sqlalchemy.orm import Session
+
+        from app.services.crm_lead_gen_service import CrmLeadGenService
+
+        i = anlegen(client, HAUS_A, name="Ein Kunde GmbH").json()
+        erste = client.post(f"{WEG}/{i['id']}/konvertieren", headers=kopf(HAUS_A)).json()
+        with Session(engine) as s:
+            zweite = CrmLeadGenService(s, HAUS_A).convert_lead(i["id"])
+        assert zweite["kunden_nr"] == erste["kunden_nr"]
+        with engine.connect() as c:
+            anzahl = c.execute(
+                text("SELECT COUNT(*) FROM domain_crm.customers WHERE company_name = 'Ein Kunde GmbH' AND tenant_id = :tid"),
+                {"tid": HAUS_A},
+            ).scalar()
+        assert anzahl == 1
 
     def test_kein_kunde_wenn_der_standwechsel_scheitert(self, engine, client):
         """Vorher nahm das `rollback` den Kundensatz mit — und die Antwort log.

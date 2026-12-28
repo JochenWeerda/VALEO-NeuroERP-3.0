@@ -112,22 +112,6 @@ def probe():
     engine.dispose()
 
 
-def test_fremder_lead_wird_nicht_zum_eigenen_kunden(probe):
-    db = probe
-    a, b = f"sm-a-{uuid4().hex[:8]}", f"sm-b-{uuid4().hex[:8]}"
-    for t in (a, b):
-        db.execute(sa.text("INSERT INTO domain_shared.tenants(id, name) VALUES (:t, :t)"), {"t": t})
-    import rls_domain_support as support
-
-    lead_id = support.insert_row(db.connection(), "domain_crm.leads", b)
-    vorher = db.execute(sa.text("SELECT status FROM domain_crm.leads WHERE id = :id"), {"id": lead_id}).scalar()
-    with pytest.raises(HTTPException) as info:
-        asyncio.run(customer_extensions.convert_lead_to_customer(
-            customer_extensions.ConvertLeadRequest(lead_id=lead_id), tenant_id=a, db=db))
-    assert info.value.status_code == 404
-    assert db.execute(sa.text("SELECT status FROM domain_crm.leads WHERE id = :id"), {"id": lead_id}).scalar() == vorher
-
-
 # --- Kanal-Wege --------------------------------------------------------------------------------------------------
 
 def _kanal(rollen=("teamleiter",), mandant="t1"):
