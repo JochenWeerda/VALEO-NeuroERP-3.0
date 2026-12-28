@@ -309,7 +309,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kundenerklaerungen` | Kundenerklaerungen (Auftrag 27.12.2026): Erklaerungsarten pflegen, Eingang in der Kundenakte erfassen, im Portal |
 | `l3_report_catalog` | Prioritized fixed L3 report catalog API. |
 | `labor` | Laborproben, Laborauftraege und Befunde im Mandanten. |
-| `leads` | Tenant-bound lead CRUD and qualification on public.crm_leads. |
+| `leads` | Tenant-bound lead CRUD and qualification on domain_crm.crm_leads. |
 | `legacy_interface_adapters` | Governed L3 Standard and Unimet adapter API. |
 | `liquidity` | Liquidity Planning API -- Liquiditaetsplanung |
 | `liquidity_planning` | Liquiditätsplanung — 13-Wochen-Rolling-Forecast, thin-router pattern |

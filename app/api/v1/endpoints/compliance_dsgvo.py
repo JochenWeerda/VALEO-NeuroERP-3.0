@@ -96,14 +96,14 @@ def _namen_des_betroffenen(
             "SELECT company_name FROM domain_crm.customers WHERE id::text = :sid AND tenant_id::text = :tid",
             "SELECT company_name FROM domain_crm.crm_customers WHERE id::text = :sid AND tenant_id::text = :tid",
         ],
-        # Das Register der Interessenten ist `public.crm_leads` — dort stehen die
+        # Das Register der Interessenten ist `domain_crm.crm_leads` — dort stehen die
         # Namen. `domain_crm.leads` fuehrt `customer_id` und `lead_source`: eine
         # Verkaufschance an einem bestehenden Kunden, und **keine** Spalten
         # `company_name`/`contact_person`. Bis zum 06.10.2026 fragte dieser Weg
         # genau die dort nicht vorhandenen Spalten ab.
         "LEAD": [
-            "SELECT company FROM public.crm_leads WHERE id::text = :sid AND tenant_id::text = :tid",
-            "SELECT contact_person FROM public.crm_leads WHERE id::text = :sid AND tenant_id::text = :tid",
+            "SELECT company FROM domain_crm.crm_leads WHERE id::text = :sid AND tenant_id::text = :tid",
+            "SELECT contact_person FROM domain_crm.crm_leads WHERE id::text = :sid AND tenant_id::text = :tid",
         ],
     }
     namen: list[str] = []
@@ -179,10 +179,10 @@ def _anonymize_subject(db: Session, subject_type: str, subject_id: str, tenant_i
             # `UndefinedColumn`, landete als Fehler im Protokoll, und
             # `_loeschung_ist_vollstaendig` lieferte `False`: **Jeder Loeschantrag
             # zu einem Lead blieb dauerhaft offen** (Art. 12 Abs. 3 DSGVO), und die
-            # Personendaten blieben unberuehrt — sie liegen in `public.crm_leads`.
+            # Personendaten blieben unberuehrt — sie liegen in `domain_crm.crm_leads`.
             schritte = [
-                ("public.crm_leads",
-                 "UPDATE public.crm_leads SET company = :anon_name,"
+                ("domain_crm.crm_leads",
+                 "UPDATE domain_crm.crm_leads SET company = :anon_name,"
                  " contact_person = :anon_name, email = :anon_email, phone = NULL,"
                  " notes = NULL, assigned_to = NULL"
                  " WHERE id::text = :sid AND tenant_id::text = :tid", basis),

@@ -33,7 +33,6 @@
   "domain_crm.customers": "dienst",
   "domain_crm.farm_profiles": "dienst",
   "domain_crm.leads": "dienst",
-  "public.crm_leads": "dienst",
   "domain_dev_mock.mock_sessions": "identitaet",
   "domain_erp.chart_of_accounts": "dienst",
   "domain_erp.offene_posten": "referenzdaten",

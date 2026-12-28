@@ -141,7 +141,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 #:
 #: 2026-10-06, lebend 2 -> 1: `domain_crm.interessenten` wird nicht angelegt,
 #: sondern abgeloest — die Interessentenwege lesen und schreiben
-#: `public.crm_leads`, das Register mit 97 Zeilen aus der
+#: `domain_crm.crm_leads`, das Register mit 97 Zeilen aus der
 #: Durchdringungs-Akquise. Es bleibt `domain_shared.notifications`
 #: (compat.py).
 BASELINE_LEBEND = 1

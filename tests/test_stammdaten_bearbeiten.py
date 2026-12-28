@@ -33,7 +33,7 @@ HAUS_B = f"stb-b-{uuid.uuid4().hex[:6]}"
 BEARBEITER = f"bearb-{uuid.uuid4().hex[:8]}"
 
 TABELLEN = ("domain_crm.crm_action_audit_log", "public.outbox_events", "domain_ops.ops_bankkonten",
-            "domain_shared.futtermittel_mischfutter", "public.crm_leads", "public.einkauf_auftragsbestaetigungen",
+            "domain_shared.futtermittel_mischfutter", "domain_crm.crm_leads", "public.einkauf_auftragsbestaetigungen",
             "domain_ops.reklamationen",
             "domain_einkauf.lieferanten", "domain_inventory.articles", "domain_crm.customers",
             # Seit der Partnerbruecke (Stufe 1) haengt jede Kunden-/Lieferantenanlage an einem Geschaeftspartner.
@@ -156,7 +156,7 @@ def mischfutter(engine) -> str:
 
 def lead(engine) -> str:
     kennung = str(uuid.uuid4())
-    ausfuehren(engine, "INSERT INTO public.crm_leads (id, company, status, tenant_id) VALUES (:id, 'Hof Alt', 'new', :h)",
+    ausfuehren(engine, "INSERT INTO domain_crm.crm_leads (id, company, status, tenant_id) VALUES (:id, 'Hof Alt', 'new', :h)",
                id=kennung, h=HAUS_A)
     return kennung
 
@@ -225,7 +225,7 @@ def test_lead_bearbeiten(client, engine):
     antwort = client.post(f"/api/v1/crm/leads/{kennung}/actions/bearbeiten",
                           json={"company_name": "Hof Neu", "phone": "04941 123"}, headers=kopf())
     assert antwort.json()["success"] is True, antwort.json()
-    assert zeile(engine, "SELECT company FROM public.crm_leads WHERE id = :id", id=kennung)["company"] == "Hof Neu"
+    assert zeile(engine, "SELECT company FROM domain_crm.crm_leads WHERE id = :id", id=kennung)["company"] == "Hof Neu"
 
 
 def test_reklamation_zustaendigkeit_mit_audit_und_sperre_wenn_geschlossen(client, engine):

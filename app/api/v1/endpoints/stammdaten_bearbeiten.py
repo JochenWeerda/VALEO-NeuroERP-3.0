@@ -112,7 +112,7 @@ async def lead_bearbeiten(entity_id: str, body: dict[str, Any] = Body(default_fa
         felder=_gleich("company_name", "contact_person", "email", "phone", "source", "estimated_value",
                        "priority", "assigned_to"),
         modell=LeadUpdate,
-        lesen=zeile_per_sql("SELECT status FROM public.crm_leads WHERE id::text = :id AND tenant_id = :tid"),
+        lesen=zeile_per_sql("SELECT status FROM domain_crm.crm_leads WHERE id::text = :id AND tenant_id = :tid"),
         aendern=aendern, event_type="crm.lead.updated")
 
 

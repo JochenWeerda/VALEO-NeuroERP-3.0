@@ -49,7 +49,7 @@ def context():
             db.execute(text('INSERT INTO domain_shared.tenants (id,name,domain,is_active) VALUES (:id, :name, :domain, TRUE)'), {'id': tid, 'name': 'Decision integration test', 'domain': tid+'.test.invalid'})
         for cid, tid in ((customer, tenant), (other_customer, foreign)):
             db.execute(text('INSERT INTO domain_crm.customers (id,tenant_id,customer_number,company_name,is_active) VALUES (:id,:tid,:number,:name,TRUE)'), {'id': cid,'tid':tid,'number':cid,'name':'Qualification test customer'})
-        db.execute(text("INSERT INTO public.crm_leads (id,tenant_id,company,status,potential) VALUES (:id,:tid,'Decision test lead','NEW',12500)"), {'id':lead,'tid':tenant})
+        db.execute(text("INSERT INTO domain_crm.crm_leads (id,tenant_id,company,status,potential) VALUES (:id,:tid,'Decision test lead','NEW',12500)"), {'id':lead,'tid':tenant})
         db.execute(text("""INSERT INTO domain_inventory.agrar_settlements
             (id,tenant_id,settlement_number,supplier_id,gross_quantity_kg,billing_quantity_kg,
              unit_price_eur_per_ton,gross_amount_eur,total_deductions_eur,net_amount_eur,currency,status,drying_result,row_version)
