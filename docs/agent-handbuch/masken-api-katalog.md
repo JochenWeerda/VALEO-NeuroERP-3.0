@@ -4,7 +4,7 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
@@ -764,7 +764,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `reports/deckungsbeitrag` | Deckungsbeitrag | reports | niedrig | — | `GET /api/v1/masks/reports/deckungsbeitrag/agent-contract` |
 | `rezepte/editor` | Rezepturen | rezepte | niedrig | — | `GET /api/v1/masks/rezepte/editor/agent-contract` |
 | `rezepte/rezept` | Rezept | produktion | niedrig | — | `GET /api/v1/masks/rezepte/rezept/agent-contract` |
-| `sales/auftrag-lieferschein-abgleich` | Auftrag lieferschein abgleich | sales | niedrig | — | `GET /api/v1/masks/sales/auftrag-lieferschein-abgleich/agent-contract` |
+| `sales/auftrag-lieferschein-abgleich` | Auftrag und Lieferschein abgleichen | sales | niedrig | — | `GET /api/v1/masks/sales/auftrag-lieferschein-abgleich/agent-contract` |
 | `sales/auftragskette` | Auftragskette | sales | niedrig | — | `GET /api/v1/masks/sales/auftragskette/agent-contract` |
 | `sales/kalkulationen/neu` | Kalkulation | sales | niedrig | — | `GET /api/v1/masks/sales/kalkulationen/neu/agent-contract` |
 | `sales/kreditlimit-pruefung` | Kreditlimit-Pruefung | sales | niedrig | — | `GET /api/v1/masks/sales/kreditlimit-pruefung/agent-contract` |
@@ -15894,7 +15894,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `fibu/periodische-buchungen` — Periodische Buchungen
 
-**Zweck:** Wiederkehrende Buchungen pruefen: Konten, Betrag, Turnus und Sperren.
+**Zweck:** Wiederkehrende Buchungen pruefen und faellige Termine als Buchungsentwuerfe anlegen.
 
 | | |
 |---|---|
@@ -15911,7 +15911,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche periodischen Buchungen sind gesperrt?
-- Wie hoch ist die monatliche Summe?
+- Welche Termine sind noch nicht gebucht?
 
 **Actions:**
 
@@ -27735,9 +27735,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `sales/auftrag-lieferschein-abgleich` — Auftrag lieferschein abgleich
+### `sales/auftrag-lieferschein-abgleich` — Auftrag und Lieferschein abgleichen
 
-**Zweck:** Auftrag lieferschein abgleich im sales-Bereich finden und auswerten.
+**Zweck:** Bestellte und zugeordnete Mengen je Auftragsposition vergleichen.
 
 | | |
 |---|---|
@@ -27749,7 +27749,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/sales/blanket-orders`
+- `list` → `/api/v1/sales/o2c/delivery-comparison`
 
 **MCP-Tools (Domäne):**
 
@@ -27762,7 +27762,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige Auftrag lieferschein abgleich.
+- Zeige die Restmengen je Auftragsposition.
 - Filtere die Liste.
 
 **Actions:**

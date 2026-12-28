@@ -30452,6 +30452,86 @@
         "title": "BridgeOut",
         "type": "object"
       },
+      "BuchenIn": {
+        "properties": {
+          "stichtag": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bis zu diesem Tag faellige Termine buchen; leer = heute.",
+            "title": "Stichtag"
+          }
+        },
+        "title": "BuchenIn",
+        "type": "object"
+      },
+      "BuchenOut": {
+        "properties": {
+          "entry_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Entry Numbers",
+            "type": "array"
+          },
+          "erzeugte_belege": {
+            "title": "Erzeugte Belege",
+            "type": "integer"
+          },
+          "gebucht_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gebucht Bis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "journal_entry_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Journal Entry Ids",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "termine": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Termine",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "erzeugte_belege",
+          "termine",
+          "journal_entry_ids",
+          "entry_numbers",
+          "gebucht_bis",
+          "message"
+        ],
+        "title": "BuchenOut",
+        "type": "object"
+      },
       "Buchung": {
         "additionalProperties": false,
         "description": "Buchungsstand, gespeist von Finance.",
@@ -70476,6 +70556,15 @@
             "title": "Konto",
             "type": "string"
           },
+          "termine": {
+            "default": [],
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Termine",
+            "type": "array"
+          },
           "turnus": {
             "title": "Turnus",
             "type": "string"
@@ -74487,13 +74576,6 @@
           "anzahl"
         ],
         "title": "FestschreibenIn",
-        "type": "object"
-      },
-      "FibuGeschaeftsjahreOut": {
-        "additionalProperties": true,
-        "description": "Response schema for fibu geschaeftsjahre endpoints.",
-        "properties": {},
-        "title": "FibuGeschaeftsjahreOut",
         "type": "object"
       },
       "FibuPeriodeOut": {
@@ -84737,18 +84819,32 @@
       "GeschaeftsjahreCreate": {
         "properties": {
           "anzahl_perioden_fibu": {
-            "default": 12,
-            "maximum": 12.0,
-            "minimum": 1.0,
-            "title": "Anzahl Perioden Fibu",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Folgt aus Beginn und Ende; abweichende Angabe wird abgewiesen.",
+            "title": "Anzahl Perioden Fibu"
           },
           "anzahl_perioden_ware": {
-            "default": 12,
-            "maximum": 12.0,
-            "minimum": 1.0,
-            "title": "Anzahl Perioden Ware",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Folgt aus Beginn und Ende; abweichende Angabe wird abgewiesen.",
+            "title": "Anzahl Perioden Ware"
           },
           "bezeichnung": {
             "title": "Bezeichnung",
@@ -135860,6 +135956,251 @@
           }
         },
         "title": "PeriodUpdate",
+        "type": "object"
+      },
+      "PeriodeGesperrtOut": {
+        "properties": {
+          "gesperrt": {
+            "title": "Gesperrt",
+            "type": "boolean"
+          },
+          "jahr_nr": {
+            "title": "Jahr Nr",
+            "type": "integer"
+          },
+          "periode_nr": {
+            "title": "Periode Nr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jahr_nr",
+          "periode_nr",
+          "gesperrt"
+        ],
+        "title": "PeriodeGesperrtOut",
+        "type": "object"
+      },
+      "PeriodischeBuchungCreate": {
+        "properties": {
+          "betrag": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Betrag"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "buchungstext": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungstext"
+          },
+          "gegenkonto": {
+            "title": "Gegenkonto",
+            "type": "string"
+          },
+          "gesperrt": {
+            "default": false,
+            "title": "Gesperrt",
+            "type": "boolean"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "konto": {
+            "title": "Konto",
+            "type": "string"
+          },
+          "kostenstelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kostenstelle"
+          },
+          "turnus": {
+            "default": "monatlich",
+            "title": "Turnus",
+            "type": "string"
+          },
+          "vorgangsklasse": {
+            "default": "ZA",
+            "title": "Vorgangsklasse",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bezeichnung",
+          "konto",
+          "gegenkonto",
+          "betrag",
+          "gueltig_ab"
+        ],
+        "title": "PeriodischeBuchungCreate",
+        "type": "object"
+      },
+      "PeriodischeBuchungOut": {
+        "properties": {
+          "aktiv": {
+            "title": "Aktiv",
+            "type": "boolean"
+          },
+          "anzahl_erzeugte_belege": {
+            "default": 0,
+            "title": "Anzahl Erzeugte Belege",
+            "type": "integer"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "buchungstext": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungstext"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "gebucht_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gebucht Bis"
+          },
+          "gegenkonto": {
+            "title": "Gegenkonto",
+            "type": "string"
+          },
+          "gesperrt": {
+            "title": "Gesperrt",
+            "type": "boolean"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "konto": {
+            "title": "Konto",
+            "type": "string"
+          },
+          "kostenstelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kostenstelle"
+          },
+          "naechster_termin": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Naechster Termin"
+          },
+          "turnus": {
+            "title": "Turnus",
+            "type": "string"
+          },
+          "vorgangsklasse": {
+            "title": "Vorgangsklasse",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bezeichnung",
+          "vorgangsklasse",
+          "konto",
+          "gegenkonto",
+          "buchungstext",
+          "betrag",
+          "turnus",
+          "gueltig_ab",
+          "gueltig_bis",
+          "gesperrt",
+          "kostenstelle",
+          "aktiv",
+          "created_at"
+        ],
+        "title": "PeriodischeBuchungOut",
         "type": "object"
       },
       "PermissionsOut": {
@@ -202015,200 +202356,6 @@
         "title": "DsfinvkExportRequest",
         "type": "object"
       },
-      "app__api__v1__endpoints__fibu_geschaeftsjahre__PeriodischeBuchungCreate": {
-        "properties": {
-          "alle_belege_erzeugen": {
-            "default": false,
-            "title": "Alle Belege Erzeugen",
-            "type": "boolean"
-          },
-          "betrag_eur": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Betrag Eur"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "buchung_bis": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buchung Bis"
-          },
-          "buchungstext": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buchungstext"
-          },
-          "haben_konto": {
-            "maxLength": 20,
-            "title": "Haben Konto",
-            "type": "string"
-          },
-          "intervall": {
-            "description": "monatlich, quartalsweise, halbjaehrlich, jaehrlich",
-            "title": "Intervall",
-            "type": "string"
-          },
-          "naechste_buchung": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Naechste Buchung"
-          },
-          "soll_konto": {
-            "maxLength": 20,
-            "title": "Soll Konto",
-            "type": "string"
-          }
-        },
-        "required": [
-          "bezeichnung",
-          "soll_konto",
-          "haben_konto",
-          "betrag_eur",
-          "intervall"
-        ],
-        "title": "PeriodischeBuchungCreate",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__fibu_geschaeftsjahre__PeriodischeBuchungOut": {
-        "properties": {
-          "aktiv": {
-            "title": "Aktiv",
-            "type": "boolean"
-          },
-          "alle_belege_erzeugen": {
-            "title": "Alle Belege Erzeugen",
-            "type": "boolean"
-          },
-          "anzahl_erzeugte_belege": {
-            "title": "Anzahl Erzeugte Belege",
-            "type": "integer"
-          },
-          "betrag_eur": {
-            "title": "Betrag Eur",
-            "type": "string"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "buchung_bis": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buchung Bis"
-          },
-          "buchungstext": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buchungstext"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "haben_konto": {
-            "title": "Haben Konto",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "intervall": {
-            "title": "Intervall",
-            "type": "string"
-          },
-          "letzter_beleg_datum": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Letzter Beleg Datum"
-          },
-          "naechste_buchung": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Naechste Buchung"
-          },
-          "soll_konto": {
-            "title": "Soll Konto",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "bezeichnung",
-          "soll_konto",
-          "haben_konto",
-          "betrag_eur",
-          "buchungstext",
-          "intervall",
-          "naechste_buchung",
-          "buchung_bis",
-          "alle_belege_erzeugen",
-          "anzahl_erzeugte_belege",
-          "letzter_beleg_datum",
-          "aktiv",
-          "created_at"
-        ],
-        "title": "PeriodischeBuchungOut",
-        "type": "object"
-      },
       "app__api__v1__endpoints__flow_spines__TransitionRequest": {
         "properties": {
           "action_label": {
@@ -203569,199 +203716,6 @@
           "match_reason"
         ],
         "title": "MatchResult",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__periodische_buchungen__PeriodischeBuchungCreate": {
-        "properties": {
-          "betrag": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Betrag"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "buchungstext": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buchungstext"
-          },
-          "gegenkonto": {
-            "title": "Gegenkonto",
-            "type": "string"
-          },
-          "gesperrt": {
-            "default": false,
-            "title": "Gesperrt",
-            "type": "boolean"
-          },
-          "gueltig_ab": {
-            "format": "date",
-            "title": "Gueltig Ab",
-            "type": "string"
-          },
-          "gueltig_bis": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gueltig Bis"
-          },
-          "konto": {
-            "title": "Konto",
-            "type": "string"
-          },
-          "kostenstelle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kostenstelle"
-          },
-          "turnus": {
-            "default": "monatlich",
-            "title": "Turnus",
-            "type": "string"
-          },
-          "vorgangsklasse": {
-            "default": "ZA",
-            "title": "Vorgangsklasse",
-            "type": "string"
-          }
-        },
-        "required": [
-          "bezeichnung",
-          "konto",
-          "gegenkonto",
-          "betrag",
-          "gueltig_ab"
-        ],
-        "title": "PeriodischeBuchungCreate",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__periodische_buchungen__PeriodischeBuchungOut": {
-        "properties": {
-          "aktiv": {
-            "title": "Aktiv",
-            "type": "boolean"
-          },
-          "betrag": {
-            "title": "Betrag",
-            "type": "string"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "buchungstext": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buchungstext"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "gegenkonto": {
-            "title": "Gegenkonto",
-            "type": "string"
-          },
-          "gesperrt": {
-            "title": "Gesperrt",
-            "type": "boolean"
-          },
-          "gueltig_ab": {
-            "format": "date",
-            "title": "Gueltig Ab",
-            "type": "string"
-          },
-          "gueltig_bis": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gueltig Bis"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "konto": {
-            "title": "Konto",
-            "type": "string"
-          },
-          "kostenstelle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kostenstelle"
-          },
-          "turnus": {
-            "title": "Turnus",
-            "type": "string"
-          },
-          "vorgangsklasse": {
-            "title": "Vorgangsklasse",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "bezeichnung",
-          "vorgangsklasse",
-          "konto",
-          "gegenkonto",
-          "buchungstext",
-          "betrag",
-          "turnus",
-          "gueltig_ab",
-          "gueltig_bis",
-          "gesperrt",
-          "kostenstelle",
-          "aktiv",
-          "created_at"
-        ],
-        "title": "PeriodischeBuchungOut",
         "type": "object"
       },
       "app__api__v1__endpoints__personal__TourIn": {
@@ -312675,195 +312629,6 @@
         ]
       }
     },
-    "/api/v1/fibu/geschaeftsjahre/periodisch": {
-      "get": {
-        "operationId": "list_periodische_buchungen_api_v1_fibu_geschaeftsjahre_periodisch_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "nur_aktive",
-            "required": false,
-            "schema": {
-              "default": true,
-              "title": "Nur Aktive",
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/app__api__v1__endpoints__fibu_geschaeftsjahre__PeriodischeBuchungOut"
-                  },
-                  "title": "Response List Periodische Buchungen Api V1 Fibu Geschaeftsjahre Periodisch Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Periodische buchungen auflisten",
-        "tags": [
-          "FIBU - Geschäftsjahre & Periodische Buchungen"
-        ]
-      },
-      "post": {
-        "operationId": "create_periodische_buchung_api_v1_fibu_geschaeftsjahre_periodisch_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__fibu_geschaeftsjahre__PeriodischeBuchungCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/app__api__v1__endpoints__fibu_geschaeftsjahre__PeriodischeBuchungOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Periodische buchung anlegen",
-        "tags": [
-          "FIBU - Geschäftsjahre & Periodische Buchungen"
-        ]
-      }
-    },
-    "/api/v1/fibu/geschaeftsjahre/periodisch/{buchung_id}": {
-      "delete": {
-        "operationId": "delete_periodische_buchung_api_v1_fibu_geschaeftsjahre_periodisch__buchung_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "buchung_id",
-            "required": true,
-            "schema": {
-              "title": "Buchung Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Periodische buchung löschen",
-        "tags": [
-          "FIBU - Geschäftsjahre & Periodische Buchungen"
-        ]
-      }
-    },
-    "/api/v1/fibu/geschaeftsjahre/periodisch/{buchung_id}/ausfuehren": {
-      "post": {
-        "description": "Periodische Buchung ausführen — erzeugt Buchungsbeleg(e) bis heute/Abgrenzungsdatum.\n\nBei alle_belege_erzeugen=True werden alle ausstehenden Perioden auf einmal erzeugt.",
-        "operationId": "periodische_buchung_ausfuehren_api_v1_fibu_geschaeftsjahre_periodisch__buchung_id__ausfuehren_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "buchung_id",
-            "required": true,
-            "schema": {
-              "title": "Buchung Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FibuGeschaeftsjahreOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Buchung ausfuehren periodische",
-        "tags": [
-          "FIBU - Geschäftsjahre & Periodische Buchungen"
-        ]
-      }
-    },
     "/api/v1/fibu/geschaeftsjahre/{jahr_nr}/perioden": {
       "get": {
         "operationId": "list_perioden_api_v1_fibu_geschaeftsjahre__jahr_nr__perioden_get",
@@ -312944,7 +312709,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FibuGeschaeftsjahreOut"
+                  "$ref": "#/components/schemas/PeriodeGesperrtOut"
                 }
               }
             },
@@ -313303,7 +313068,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/app__api__v1__endpoints__periodische_buchungen__PeriodischeBuchungOut"
+                    "$ref": "#/components/schemas/PeriodischeBuchungOut"
                   },
                   "title": "Response List Periodische Buchungen Api V1 Fibu Periodische Buchungen Get",
                   "type": "array"
@@ -313350,7 +313115,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__periodische_buchungen__PeriodischeBuchungCreate"
+                "$ref": "#/components/schemas/PeriodischeBuchungCreate"
               }
             }
           },
@@ -313361,7 +313126,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__api__v1__endpoints__periodische_buchungen__PeriodischeBuchungOut"
+                  "$ref": "#/components/schemas/PeriodischeBuchungOut"
                 }
               }
             },
@@ -313391,7 +313156,7 @@
     },
     "/api/v1/fibu/periodische-buchungen/faellig": {
       "get": {
-        "description": "Gibt alle zum Stichtag fälligen, nicht gesperrten Buchungen zurück.",
+        "description": "Gibt alle zum Stichtag fälligen, nicht gesperrten Buchungen mit ihren noch nicht gebuchten Terminen zurück.",
         "operationId": "get_faellige_buchungen_api_v1_fibu_periodische_buchungen_faellig_get",
         "parameters": [
           {
@@ -313500,6 +313265,80 @@
           }
         ],
         "summary": "Periodische buchung löschen",
+        "tags": [
+          "FIBU - Periodische Buchungen"
+        ]
+      }
+    },
+    "/api/v1/fibu/periodische-buchungen/{buchung_id}/buchen": {
+      "post": {
+        "description": "Je faelligem Termin bis zum Stichtag ein Buchungsentwurf (eigene Konten, Periodensperre, Belegbezug).\n\nBis 27.12.2026 buchte keiner der beiden Wege: Diese Maske schlug nur vor, ``/fibu/geschaeftsjahre/periodisch``\nzaehlte beim \"Ausfuehren\" einen Zaehler hoch.",
+        "operationId": "faellige_buchen_api_v1_fibu_periodische_buchungen__buchung_id__buchen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buchung_id",
+            "required": true,
+            "schema": {
+              "title": "Buchung Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BuchenIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuchenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Faellige Termine als Buchungsentwuerfe anlegen",
         "tags": [
           "FIBU - Periodische Buchungen"
         ]
@@ -423056,6 +422895,70 @@
           }
         ],
         "summary": "O2C-Kette je Auftrag (Angebot→Auftrag→Lieferschein→Rechnung)",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/delivery-comparison": {
+      "get": {
+        "operationId": "delivery_comparison_api_v1_sales_o2c_delivery_comparison_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenOrderPositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lieferscheinzuordnung je Position freigegebener Aufträge inklusive Entwürfen",
         "tags": [
           "sales",
           "o2c",

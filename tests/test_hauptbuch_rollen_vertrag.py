@@ -88,6 +88,7 @@ WEGE = {
         ("GET", "/fibu/periodische-buchungen/faellig", "read"),
         ("POST", "/fibu/periodische-buchungen", "write"),
         ("PATCH", "/fibu/periodische-buchungen/{buchung_id}/sperren", "write"),
+        ("POST", "/fibu/periodische-buchungen/{buchung_id}/buchen", "write"),
         ("DELETE", "/fibu/periodische-buchungen/{buchung_id}", "admin"),
     ],
     "fibu_geschaeftsjahre": [
@@ -96,10 +97,6 @@ WEGE = {
         ("POST", "/fibu/geschaeftsjahre", "admin"),
         ("GET", "/fibu/geschaeftsjahre/{jahr_nr}/perioden", "read"),
         ("PATCH", "/fibu/geschaeftsjahre/{jahr_nr}/perioden/{periode_nr}/sperren", "admin"),
-        ("GET", "/fibu/geschaeftsjahre/periodisch", "read"),
-        ("POST", "/fibu/geschaeftsjahre/periodisch", "write"),
-        ("POST", "/fibu/geschaeftsjahre/periodisch/{buchung_id}/ausfuehren", "write"),
-        ("DELETE", "/fibu/geschaeftsjahre/periodisch/{buchung_id}", "admin"),
     ],
 }
 FAELLE = [(modul, methode, weg, zugang) for modul, wege in WEGE.items() for methode, weg, zugang in wege]

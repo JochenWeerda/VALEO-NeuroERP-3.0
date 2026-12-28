@@ -60,16 +60,29 @@ def build_fibu_forderungsgruppen() -> dict[str, Any]:
 
 
 def build_fibu_periodische_buchungen() -> dict[str, Any]:
-    return _liste(
-        screen_id="fibu/periodische-buchungen", domain="fibu", title="Periodische Buchungen",
+    return build_stamm_list_screen(
+        screen_id="fibu/periodische-buchungen", domain="fibu", bundle="finance", title="Periodische Buchungen",
         subtitle="Wiederkehrende Buchungen mit Turnus und Gueltigkeit",
-        endpoint="/api/v1/fibu/periodische-buchungen",
+        endpoint="/api/v1/fibu/periodische-buchungen", row_route=None,
         columns=[_text("bezeichnung", "Bezeichnung", "primary"), _text("konto", "Konto", "primary"),
                  _text("gegenkonto", "Gegenkonto", "primary"), _betrag("betrag", "Betrag"),
-                 _text("turnus", "Turnus"), _datum("gueltig_ab", "Gültig ab"), _datum("gueltig_bis", "Gültig bis"),
-                 _text("kostenstelle", "Kostenstelle", "tertiary"), _janein("gesperrt", "Gesperrt"), _janein("aktiv", "Aktiv")],
-        purpose="Wiederkehrende Buchungen pruefen: Konten, Betrag, Turnus und Sperren.",
-        prompts=["Welche periodischen Buchungen sind gesperrt?", "Wie hoch ist die monatliche Summe?"],
+                 _text("turnus", "Turnus"), _datum("naechster_termin", "Nächster Termin", "primary"),
+                 _datum("gebucht_bis", "Gebucht bis"), _datum("gueltig_ab", "Gültig ab"),
+                 _datum("gueltig_bis", "Gültig bis"), _text("kostenstelle", "Kostenstelle", "tertiary"),
+                 _janein("gesperrt", "Gesperrt"), _janein("aktiv", "Aktiv")],
+        actions=[_EXPORT],
+        row_actions=[{
+            "key": "faellige_buchen", "label": "Fällige buchen", "dangerLevel": "moderate",
+            "permission": "fibu.write", "visibleWhen": {"field": "gesperrt", "values": [False]},
+            "commandEndpoint": "/api/v1/fibu/periodische-buchungen/{entity_id}/buchen", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "description": "Legt je faelligem Termin bis zum Stichtag einen Buchungsentwurf an; die Buchhaltung bucht.",
+            "inputFields": [{"key": "stichtag", "label": "Stichtag", "type": "date",
+                             "helpText": "Leer lassen: alle Termine bis heute."}],
+        }],
+        purpose="Wiederkehrende Buchungen pruefen und faellige Termine als Buchungsentwuerfe anlegen.",
+        prompts=["Welche periodischen Buchungen sind gesperrt?", "Welche Termine sind noch nicht gebucht?"],
+        no_workflow="Stammliste; \"Fällige buchen\" legt Entwuerfe an, gebucht wird in der Buchungserfassung.",
     )
 
 

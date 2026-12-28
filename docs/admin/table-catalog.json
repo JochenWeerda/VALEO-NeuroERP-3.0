@@ -57525,98 +57525,6 @@
             "app/api/v1/endpoints/fibu_geschaeftsjahre.py"
           ]
         },
-        "fibu_periodische_buchungen": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "bezeichnung",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "soll_konto",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "haben_konto",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "betrag_eur",
-              "nullable": false,
-              "type": "numeric"
-            },
-            {
-              "name": "buchungstext",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "intervall",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "naechste_buchung",
-              "nullable": true,
-              "type": "date"
-            },
-            {
-              "name": "buchung_bis",
-              "nullable": true,
-              "type": "date"
-            },
-            {
-              "name": "alle_belege_erzeugen",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
-              "name": "anzahl_erzeugte_belege",
-              "nullable": true,
-              "type": "integer"
-            },
-            {
-              "name": "letzter_beleg_datum",
-              "nullable": true,
-              "type": "date"
-            },
-            {
-              "name": "aktiv",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            }
-          ],
-          "foreign_keys": [],
-          "owner_domain": "platform",
-          "ownership_reason": "Custodian domain_shared / Domain platform.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/fibu_geschaeftsjahre.py"
-          ],
-          "written_by": [
-            "app/api/v1/endpoints/fibu_geschaeftsjahre.py"
-          ]
-        },
         "fibu_zahlungsmeldungen": {
           "columns": [
             {
@@ -64433,6 +64341,16 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp without time zone"
+            },
+            {
+              "name": "gebucht_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "anzahl_erzeugte_belege",
+              "nullable": false,
+              "type": "integer"
             }
           ],
           "foreign_keys": [],
@@ -64443,10 +64361,13 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/periodische_buchungen.py"
+            "app/api/v1/endpoints/periodische_buchungen.py",
+            "app/services/calendar_projection_service.py",
+            "app/services/periodische_buchungen.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/periodische_buchungen.py"
+            "app/api/v1/endpoints/periodische_buchungen.py",
+            "app/services/periodische_buchungen.py"
           ]
         },
         "policy_rules": {

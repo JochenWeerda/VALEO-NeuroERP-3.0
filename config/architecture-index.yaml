@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-27
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-27T10:41:06Z'
+generated_at: '2026-12-27T19:59:50Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1477,6 +1477,7 @@ domains:
     - meldewesen_lifecycle_service
     - open_item_read_source
     - payment_run_freigabe
+    - periodische_buchungen
     - pos_accounting_service
     - pos_ebeleg
     - pos_fiscal_document_service
@@ -2575,8 +2576,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1185
   frontend_routes_mapped: 1185
-  backend_services_total: 422
-  backend_services_mapped: 422
+  backend_services_total: 423
+  backend_services_mapped: 423
   backend_endpoints_total: 520
   backend_endpoints_mapped: 520
 unmapped:

@@ -14,3 +14,8 @@ description: Prüfstand und nächste Abnahme für M4-VK-LIEFERABGLEICH-20261227.
 M4-VK-LIEFERABGLEICH-20261227 ergänzt M7-HANDBUCH-ABGLEICH-20261227 im selben Zweig. Die Abgleichliste verwendet jetzt DocFlow für freigegebene Aufträge einschließlich vollständig zugeordneter Positionen. Entwürfe zählen als zugeordnet. Dies ist kein Nachweis der physischen Auslieferung. Die bisherige Restmengenliste bleibt auf offene Positionen begrenzt. Zwei Leserechte am neuen Endpunkt, keine Migration. Verkaufsanleitung aktualisiert, Einkaufsbeispiel unverändert.
 
 Lokal Python-Kompilierung, isolierte Spalten- und Parameterprüfung sowie zwei Dokumentationstests erfolgreich. SQLAlchemy und Prüfstand fehlen lokal. Nächster Schritt: PostgreSQL-Verhaltenstest und Maskenvertrag in CI prüfen, danach Sichtprüfung mit Teilzuordnung und Storno.
+
+
+## Generierte Verträge am Stand c0a212a1
+
+OpenAPI ergänzt genau den Leseendpunkt für den Lieferscheinabgleich. Der Maskenkatalog und das Agent-Manifest verwenden Titel und Datenquelle der Abgleichmaske. Die drei Handbuchtests und der Agent-Handbuch-Check waren lokal grün. Die fachliche Browserabnahme und die PostgreSQL-Prüfung bleiben beim bestehenden Prüfstand.
