@@ -523,24 +523,18 @@ def konvertieren(
     das UPDATE, nahm das `rollback` den Kundensatz mit — dieselbe Transaktion —
     und die Antwort meldete trotzdem `status: "KUNDE"` samt Kundennummer. Ein Haus
     haette eine Kundennummer gehabt, zu der es keinen Kunden gibt.
+
+    Seit 28.12.2026 wandelt dieser Weg ueber denselben Dienst um wie die Lead-Generierung und die Lead-Maske
+    (`CrmLeadGenService.convert_lead`): eine Kundennummer je Lead, ein Kunde im Kundenstamm. Vorher vergab er
+    eine eigene `KD-`-Nummer; ein spaeteres "Lead in Kunden umwandeln" fand den Kunden nicht und legte einen
+    zweiten an.
     """
-    from ....services.business_partner_service import BusinessPartnerService
+    from ....services.crm_lead_gen_service import CrmLeadGenService
 
     try:
         zeile = interessent.holen(db, tenant_id, interessent_id, sperren=True)
         interessent.schon_konvertiert(zeile)
-
-        neue_kunden_id = str(uuid7())
-        kunden_nr = f"KD-{_date.today().year}-{neue_kunden_id[-6:].upper()}"
-        BusinessPartnerService(db, tenant_id).create_customer_record(
-            customer_id=neue_kunden_id,
-            customer_number=kunden_nr,
-            name=zeile.get("company") or "",
-            email=zeile.get("email"),
-            phone=zeile.get("phone"),
-        )
-        interessent.stand_setzen(db, tenant_id, interessent_id, interessent.KONVERTIERT)
-        db.commit()
+        kunden_nr = CrmLeadGenService(db, tenant_id).convert_lead(interessent_id)["kunden_nr"]
     except HTTPException:
         db.rollback()
         raise
