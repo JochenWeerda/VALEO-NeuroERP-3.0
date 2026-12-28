@@ -5325,7 +5325,7 @@
       "version": "1.0.0"
     },
     "fibu/geschaeftsjahre": {
-      "definition_hash": "7eff17fbd8c2892bb4d7f589feec59b16ff6ade6d3ba83e531a22a00e9b5b746",
+      "definition_hash": "3e6d074144b96ba2cbd39ccca26f6c3cb9fbec54c8312a5b713b0912b7b63b4f",
       "gates_passed": [
         "A",
         "B",
@@ -5468,7 +5468,7 @@
       "version": "1.0.0"
     },
     "fibu/periodische-buchungen": {
-      "definition_hash": "c79e286dccc689a7d35970241f389225632e20122780eead1644609aa9b421af",
+      "definition_hash": "2df9a920a693a3094924d42a8e41083fb5a6f652fda31a49228d778f236641ef",
       "gates_passed": [
         "A",
         "B",

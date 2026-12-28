@@ -114,6 +114,12 @@ def _month_day_to_datetime(month_day: str, year: int, fallback: datetime) -> dat
 
 
 class PeriodischeBuchungenProjector:
+    """Der naechste noch nicht gebuchte Termin je periodischer Buchung (Maske FIBU Periodische Buchungen).
+
+    Bis 27.12.2026 las der Projektor ``domain_erp.periodische_buchungen`` - eine Tabelle, die keine Migration anlegt;
+    der Kalender zeigte nie einen Termin.
+    """
+
     source = "periodische_buchungen"
     layer = "finanzen"
 
@@ -124,25 +130,26 @@ class PeriodischeBuchungenProjector:
         horizon_days: int = 120,
         now: datetime | None = None,
     ) -> list[CalendarItemDraft]:
+        from app.services.periodische_buchungen import naechster_termin
+
         base = now or datetime.now(UTC)
         rows = _safe_mappings(
             db,
             """
-            SELECT id, buchung_nr, bezeichnung, naechste_ausfuehrung, betrag, rhythmus
-            FROM domain_erp.periodische_buchungen
-            WHERE tenant_id = :tenant_id
-              AND naechste_ausfuehrung >= :from_ts
-              AND naechste_ausfuehrung < :to_ts
+            SELECT id, bezeichnung, betrag, turnus, gueltig_ab, gueltig_bis, gebucht_bis
+            FROM domain_shared.periodische_buchungen
+            WHERE tenant_id = :tenant_id AND aktiv = true AND gesperrt = false
         """,
-            {
-                "tenant_id": tenant_id,
-                "from_ts": base,
-                "to_ts": base + timedelta(days=horizon_days),
-            },
+            {"tenant_id": tenant_id},
         )
         drafts: list[CalendarItemDraft] = []
         for row in rows:
-            starts = _to_datetime(row.get("naechste_ausfuehrung"), base)
+            termin = naechster_termin(row)
+            if termin is None:
+                continue
+            starts = _to_datetime(termin, base)
+            if not base - timedelta(days=1) <= starts < base + timedelta(days=horizon_days):
+                continue
             object_id = str(row.get("id") or "")
             drafts.append(
                 CalendarItemDraft(
@@ -150,20 +157,16 @@ class PeriodischeBuchungenProjector:
                     source_key=f"{object_id}:{_iso_date_key(starts)}",
                     layer=self.layer,
                     item_type="lauf",
-                    title=str(
-                        row.get("bezeichnung")
-                        or row.get("buchung_nr")
-                        or "Periodische Buchung"
-                    ),
+                    title=str(row.get("bezeichnung") or "Periodische Buchung"),
                     starts_at=starts,
                     all_day=True,
                     object_type="periodische_buchung",
                     object_id=object_id,
-                    object_screen_id="finance/journal-entry",
-                    object_route=_route("/finance/buchungserfassung", object_id),
+                    object_screen_id="fibu/periodische-buchungen",
+                    object_route="/fibu/periodische-buchungen",
                     payload={
                         "betrag": row.get("betrag"),
-                        "rhythmus": row.get("rhythmus"),
+                        "rhythmus": row.get("turnus"),
                     },
                 )
             )

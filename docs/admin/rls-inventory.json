@@ -1,23 +1,23 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 853,
+  "tables": 862,
   "by_class": {
-   "A": 793,
+   "A": 797,
    "B": 22,
-   "C": 8,
-   "D": 30
+   "C": 11,
+   "D": 32
   },
-  "rls_enabled": 761,
+  "rls_enabled": 765,
   "tenant_types": {
-   "character varying": 334,
+   "character varying": 337,
    "character varying(100)": 9,
    "character varying(120)": 62,
    "character varying(128)": 1,
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 150,
+   "character varying(64)": 151,
    "character varying(80)": 24,
    "text": 120,
    "uuid": 4
@@ -1261,6 +1261,17 @@
    "rls": true,
    "force_rls": false,
    "policies": 4
+  },
+  {
+   "table": "domain_crm.contacts",
+   "class": "C",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0,
+   "tenant_parents": [
+    "domain_crm.customers"
+   ]
   },
   {
    "table": "domain_crm.credit_limits",
@@ -2991,6 +3002,17 @@
    "policies": 4
   },
   {
+   "table": "domain_inventory.article_analyses",
+   "class": "C",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0,
+   "tenant_parents": [
+    "domain_inventory.articles"
+   ]
+  },
+  {
    "table": "domain_inventory.article_documents",
    "class": "A",
    "tenant_type": "text",
@@ -3005,6 +3027,17 @@
    "rls": true,
    "force_rls": false,
    "policies": 4
+  },
+  {
+   "table": "domain_inventory.article_print_settings",
+   "class": "C",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0,
+   "tenant_parents": [
+    "domain_inventory.articles"
+   ]
   },
   {
    "table": "domain_inventory.article_selections",
@@ -3335,7 +3368,23 @@
    "policies": 4
   },
   {
+   "table": "domain_inventory.nawaro_area_sheet_rows",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_inventory.nawaro_area_sheets",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.nawaro_contract_sheet_rows",
    "class": "A",
    "tenant_type": "character varying",
    "rls": true,
@@ -3352,6 +3401,22 @@
   },
   {
    "table": "domain_inventory.nawaro_print_notifications",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.nawaro_raps_balances",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.nawaro_raps_certificates",
    "class": "A",
    "tenant_type": "character varying",
    "rls": true,
@@ -5275,14 +5340,6 @@
    "policies": 4
   },
   {
-   "table": "domain_shared.fibu_periodische_buchungen",
-   "class": "A",
-   "tenant_type": "character varying",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
    "table": "domain_shared.fibu_zahlungsmeldungen",
    "class": "A",
    "tenant_type": "character varying",
@@ -6925,12 +6982,36 @@
    "policies": 0
   },
   {
+   "table": "public.read_model_snapshots",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "public.tapi_calls",
    "class": "A",
    "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4
+  },
+  {
+   "table": "public.translation_values",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
+  },
+  {
+   "table": "public.translations",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
   },
   {
    "table": "public.whatsapp_bestellungen",

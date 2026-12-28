@@ -473,6 +473,7 @@
   "mask:einstellungen/system:standardwaehrung",
   "mask:fibu/abschluss-checklist-detail:saldenvortrag",
   "mask:fibu/anlage:edit",
+  "mask:fibu/periodische-buchungen:faellige_buchen",
   "mask:finance/ar-open-item:mahnen",
   "mask:finance/bank-abgleich:import",
   "mask:finance/bank-abgleich:validate",
