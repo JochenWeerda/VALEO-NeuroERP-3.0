@@ -290529,6 +290529,7 @@
     },
     "/api/v1/crm/lead-generierung/leads/{lead_id}/convert": {
       "post": {
+        "description": "Legt Kunde und Geschaeftspartner im Kundenstamm an und setzt den Lead auf CONVERTED - beides oder nichts.",
         "operationId": "convert_lead_api_v1_crm_lead_generierung_leads__lead_id__convert_post",
         "parameters": [
           {
