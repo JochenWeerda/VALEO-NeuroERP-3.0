@@ -145,8 +145,9 @@ async function captureRoute(
       route.path === 'finance/rechnungstapel' ? 'DEMO-RE-101' : ''
     phase = 'beispielbeleg'
     if (marker) await page.getByText(marker, { exact: true }).first().waitFor({ state: 'visible', timeout: 15000 })
+    const captureSelector = muse && route.path === 'finance/rechnungstapel' ? '[data-testid="rechnungstapel"]' : undefined
     phase = 'bildpruefung'
-    const qc = await assessContentQuality(page)
+    const qc = await assessContentQuality(page, captureSelector)
     if (qc.approval === 'rejected') {
       safeUnlink(png)
       safeUnlink(webp)
@@ -162,8 +163,8 @@ async function captureRoute(
     }
 
     phase = 'bildausschnitt'
-    const locator = muse && route.path === 'finance/rechnungstapel'
-      ? page.getByTestId('rechnungstapel')
+    const locator = captureSelector
+      ? page.locator(captureSelector)
       : qc.metrics?.captureSelector != null
         ? page.locator(qc.metrics.captureSelector).first()
         : (await resolveCaptureLocator(page)).locator
@@ -184,7 +185,7 @@ async function captureRoute(
     await locator.screenshot({ path: png, animations: 'disabled', timeout: 30_000 })
 
     phase = 'bildnachpruefung'
-    const postQc = await assessContentQuality(page)
+    const postQc = await assessContentQuality(page, captureSelector)
     if (postQc.approval === 'rejected' || postQc.metrics?.spinnerCount) {
       safeUnlink(png)
       return {

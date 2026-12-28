@@ -96,7 +96,7 @@ export async function resolveCaptureLocator(page: Page): Promise<{ locator: Loca
   return { locator: page.locator(selector).first(), selector }
 }
 
-export async function assessContentQuality(page: Page): Promise<ContentQcResult> {
+export async function assessContentQuality(page: Page, captureSelector?: string): Promise<ContentQcResult> {
   const renderState = await assessPageState(page)
 
   if (renderState === 'spinner') {
@@ -131,7 +131,7 @@ export async function assessContentQuality(page: Page): Promise<ContentQcResult>
   }
 
   const metrics = await page.evaluate(
-    ({ candidates, minW, minH }) => {
+    ({ candidates, minW, minH, explicitSelector }) => {
       const isVisible = (el: Element): boolean => {
         const rect = el.getBoundingClientRect()
         const style = getComputedStyle(el)
@@ -172,7 +172,7 @@ export async function assessContentQuality(page: Page): Promise<ContentQcResult>
         return b.area - a.area
       })
 
-      let captureEl = scored[0]?.el ?? document.querySelector('main, [role="main"], .min-h-screen')
+      let captureEl = scored[0]?.el ?? (explicitSelector ? null : document.querySelector('main, [role="main"], .min-h-screen'))
       if (!captureEl) return null
 
       let captureSelector = scored[0]?.selector ?? 'main'
@@ -196,7 +196,7 @@ export async function assessContentQuality(page: Page): Promise<ContentQcResult>
 
       let { rect, text, substantive: substantiveCount } = measure(captureEl)
 
-      if (text.length < 35 && substantiveCount < 2) {
+      if (!explicitSelector && text.length < 35 && substantiveCount < 2) {
         for (const fallbackSel of ['main', '[data-page-surface]', '.min-h-screen [class*="max-w-md"]']) {
           const alt = document.querySelector(fallbackSel)
           if (!alt || !isVisible(alt) || alt === captureEl) continue
@@ -238,7 +238,7 @@ export async function assessContentQuality(page: Page): Promise<ContentQcResult>
         substantiveCount,
       }
     },
-    { candidates: CAPTURE_SELECTORS, minW: MIN_CAPTURE_W, minH: MIN_CAPTURE_H },
+    { candidates: captureSelector ? [captureSelector] : CAPTURE_SELECTORS, minW: MIN_CAPTURE_W, minH: MIN_CAPTURE_H, explicitSelector: captureSelector },
   )
 
   if (!metrics) {
