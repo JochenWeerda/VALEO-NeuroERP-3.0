@@ -101,8 +101,11 @@ async function captureRoute(
   }
 
   const url = route.urlPath ? `/${route.urlPath}` : '/'
+  // Muse-Lauf: das Manifest nennt nur die Phase, in der die Aufnahme scheiterte (keine Fehlertexte).
+  const muse = process.env.MUSE_CAPTURE === '1'
+  let phase = 'seitenaufruf'
   try {
-    if (process.env.MUSE_CAPTURE !== '1') {
+    if (!muse) {
       await page.setExtraHTTPHeaders({
         Authorization: 'Bearer dev-token',
         'X-Tenant-ID': '00000000-0000-0000-0000-000000000001',

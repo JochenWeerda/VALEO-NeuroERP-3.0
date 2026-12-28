@@ -64,5 +64,12 @@ module.exports = async function capture(client, core, exec = execFileSync) {
     await client.uploadArtifact('muse-handbuch-' + env.GITHUB_RUN_ID + '-' + env.GITHUB_RUN_ATTEMPT + '-' + offset,
       [manifest, path.join(root, 'screenshot-review.html'), summary, ...images], root, { retentionDays: 7 })
   }
-  if (failed) throw Error('Aufnahme oder Bildprüfung fehlgeschlagen')
+  if (failed) {
+    // Teilfehler duerfen den propose-Job nicht blockieren: Er laeuft nur bei
+    // Erfolg und wuerde sonst auch die freigegebenen Bilder verwerfen.
+    // Unvollstaendige Masken bleiben pending und werden beim naechsten
+    // Lauf erneut aufgenommen.
+    core.error('Aufnahme oder Bildprüfung teilweise fehlgeschlagen - freigegebene Bilder werden trotzdem vorgeschlagen')
+    await core.summary.addRaw('Teilweise fehlgeschlagen: freigegebene Bilder werden vorgeschlagen, fehlende Masken bleiben offen.\n').write()
+  }
 }
