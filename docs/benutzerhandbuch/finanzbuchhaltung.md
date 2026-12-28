@@ -3166,6 +3166,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 ### Rechnungstapel
 
+![Rechnungsstapel mit synthetischen Testbelegen](img/finance__rechnungstapel.webp)
+
 **Route:** `/finance/rechnungstapel` · **Modul:** `@/pages/finance/rechnungstapel`
 
 **Ziel:** Rechnungstapel in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.

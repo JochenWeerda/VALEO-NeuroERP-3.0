@@ -27617,6 +27617,39 @@
         }
       },
       "capturedAt": "2026-07-08T08:18:16.782Z"
+    },
+    {
+      "path": "finance/rechnungstapel",
+      "slug": "finance__rechnungstapel",
+      "module": "@/pages/finance/rechnungstapel",
+      "status": "ok",
+      "approval": "approved",
+      "qc": {
+        "renderState": "ready",
+        "approval": "approved",
+        "autoPass": true,
+        "reviewRequired": false,
+        "issues": [],
+        "metrics": {
+          "captureSelector": "[data-testid=\"rechnungstapel\"]",
+          "width": 1616,
+          "height": 681,
+          "textLength": 705,
+          "headingCount": 1,
+          "spinnerCount": 0,
+          "clippedCount": 0,
+          "substantiveCount": 23
+        }
+      },
+      "capturedAt": "2026-12-28T17:16:45.384Z",
+      "imageQc": {
+        "ok": true,
+        "reason": "ok",
+        "width": 1616,
+        "height": 701,
+        "bgRatio": 0.929,
+        "detailRatio": 0.063
+      }
     }
   ]
 }
