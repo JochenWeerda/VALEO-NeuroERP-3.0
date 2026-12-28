@@ -4,24 +4,24 @@ type: reference
 audience: [entwickler, ki-agent, product]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-28
 version: 3.0.0
-generated: 2026-12-22
+generated: 2026-12-28
 ---
 
 # AI Engineering Metrics
 
-> **Automatisch generiert** · Daten seit: `2026-09-23` · Stand: `2026-12-22`
+> **Automatisch generiert** · Daten seit: `2026-09-29` · Stand: `2026-12-28`
 
 ## Überblick
 
 | Kennzahl | Wert |
 |---|---|
-| Slices gesamt | **364** |
-| Slices abgeschlossen | **320** (88 %) |
-| Mit externen Gates | 229 |
-| Ohne Doku-Dateien | 89 |
-| Slices ohne Cycle-Time (kein Claim-Commit) | 364 |
+| Slices gesamt | **389** |
+| Slices abgeschlossen | **320** (82 %) |
+| Mit externen Gates | 254 |
+| Ohne Doku-Dateien | 98 |
+| Slices ohne Cycle-Time (kein Claim-Commit) | 389 |
 
 ## Cycle Time
 
@@ -36,7 +36,7 @@ generated: 2026-12-22
 
 ## Rework-Rate
 
-**62.3 %** aller `feat`-/`fix`-Commits sind Korrekturen (`fix`/`revert`); die Quote ist `fix / (feat + fix)` und bleibt zwischen 0 und 1 (bis 24.12.2026 `fix / feat`, dort 165.6 %).
+**61.5 %** aller `feat`-/`fix`-Commits sind Korrekturen (`fix`/`revert`).
 
 ### Top Rework-Slices
 
@@ -54,12 +54,12 @@ generated: 2026-12-22
 
 | Owner | Slices | Anteil |
 |---|---|---|
-| Codex | 103 | `████████████████████` |
-| Cursor | 70 | `██████████████░░░░░░` |
-| Claude Code | 51 | `██████████░░░░░░░░░░` |
-| Claude | 44 | `█████████░░░░░░░░░░░` |
-| Codex-01a0f3fc | 36 | `███████░░░░░░░░░░░░░` |
-| Cursor Auto | 21 | `████░░░░░░░░░░░░░░░░` |
+| Codex | 127 | `████████████████████` |
+| Cursor | 70 | `███████████░░░░░░░░░` |
+| Claude Code | 51 | `████████░░░░░░░░░░░░` |
+| Claude | 44 | `███████░░░░░░░░░░░░░` |
+| Codex-01a0f3fc | 36 | `██████░░░░░░░░░░░░░░` |
+| Cursor Auto | 21 | `███░░░░░░░░░░░░░░░░░` |
 | claude-feed-chain | 11 | `██░░░░░░░░░░░░░░░░░░` |
 | Cursor Agent | 6 | `█░░░░░░░░░░░░░░░░░░░` |
 | offen | 6 | `█░░░░░░░░░░░░░░░░░░░` |
@@ -73,6 +73,7 @@ generated: 2026-12-22
 | Codex -> Claude (Uebernahme nach Codex-Token-Stopp auf ausdruecklichen Auftrag) | 1 | `░░░░░░░░░░░░░░░░░░░░` |
 | Claude (Fortfuehrung der Kette nach Codex-Token-Stopp) | 1 | `░░░░░░░░░░░░░░░░░░░░` |
 | Codex (Umsetzung) / Claude Code (Uebernahme, Tests und Abschluss) | 1 | `░░░░░░░░░░░░░░░░░░░░` |
+| Codex Cloud | 1 | `░░░░░░░░░░░░░░░░░░░░` |
 | unclaimed | 1 | `░░░░░░░░░░░░░░░░░░░░` |
 
 ---
