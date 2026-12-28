@@ -68,6 +68,11 @@ def _pruefe(jahr: int, beginn: date, ende: date) -> Geschaeftsjahr:
     return gj
 
 
+def pruefe_grenzen(jahr: int, beginn: date, ende: date) -> Geschaeftsjahr:
+    """Prueft ein Jahr vor dem Anlegen wie beim Lesen: Monatserster bis Monatsletzter, hoechstens zwoelf Monate."""
+    return _pruefe(jahr, beginn, ende)
+
+
 def _angelegte(db: Session, tenant_id: str, *, jahr: int | None = None, am: date | None = None) -> list[tuple]:
     return db.execute(text(
         "SELECT jahr_nr, datum_beginn, datum_ende FROM domain_shared.fibu_geschaeftsjahre WHERE tenant_id = :t "

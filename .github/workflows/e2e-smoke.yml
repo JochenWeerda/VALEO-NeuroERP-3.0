@@ -93,6 +93,9 @@ jobs:
       
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
+
+      - name: CRM POI import in offline Chromium
+        run: node --test packages/frontend-web/tests/poi-import.browser.cjs
       
       - name: Setup Test Environment
         run: |

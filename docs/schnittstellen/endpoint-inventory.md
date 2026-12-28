@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 version: 3.0.0
 description: Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -222,7 +222,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `feeding_requirements` | Evaluation systems, requirement profiles and optimization runs API (FEED-CORE-020). |
 | `feeding_supply` | Plan-bound supply projection and procurement-proposal API. |
 | `fibu_connectors` | FIBU Connectors API – einheitliches Framework für PAYROLL und VALEO Suite Anlagen (ASSET_LEDGER). |
-| `fibu_geschaeftsjahre` | Geschäftsjahre, FiBu-Perioden und Periodische Buchungen. |
+| `fibu_geschaeftsjahre` | Geschäftsjahre und FiBu-Perioden. |
 | `fibu_stammdaten` | FIBU Stammdaten: Zahlungsformulare [FIZAF], Zinsgruppen, Leergut-Artikelklassen. |
 | `fibu_zahlungsmeldungen` | Zahlungsmeldungen [KASSZAME] — Eingehende Zahlungsanzeigen. |
 | `finance_actions` | Finance action endpoints – Start/run actions for bank reconciliation, posting, cash, direct debit, closing. |

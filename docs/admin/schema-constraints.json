@@ -5188,6 +5188,26 @@
     ]
    ]
   },
+  "domain_crm.contacts": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "contacts_customer_id_fkey",
+     "FOREIGN KEY (customer_id) REFERENCES domain_crm.customers(id)"
+    ],
+    [
+     "primaerschluessel",
+     "contacts_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "contacts_pkey",
+     "CREATE UNIQUE INDEX contacts_pkey ON domain_crm.contacts USING btree (id)"
+    ]
+   ]
+  },
   "domain_crm.credit_limits": {
    "regeln": [
     [
@@ -12261,6 +12281,30 @@
     ]
    ]
   },
+  "domain_inventory.article_analyses": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "article_analyses_article_id_fkey",
+     "FOREIGN KEY (article_id) REFERENCES domain_inventory.articles(id)"
+    ],
+    [
+     "primaerschluessel",
+     "article_analyses_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "article_analyses_pkey",
+     "CREATE UNIQUE INDEX article_analyses_pkey ON domain_inventory.article_analyses USING btree (id)"
+    ],
+    [
+     "ix_domain_inventory_article_analyses_article_id",
+     "CREATE INDEX ix_domain_inventory_article_analyses_article_id ON domain_inventory.article_analyses USING btree (article_id)"
+    ]
+   ]
+  },
   "domain_inventory.article_documents": {
    "regeln": [
     [
@@ -12327,6 +12371,30 @@
     [
      "pk_article_price_thresholds",
      "CREATE UNIQUE INDEX pk_article_price_thresholds ON domain_inventory.article_price_thresholds USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.article_print_settings": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "article_print_settings_article_id_fkey",
+     "FOREIGN KEY (article_id) REFERENCES domain_inventory.articles(id)"
+    ],
+    [
+     "primaerschluessel",
+     "article_print_settings_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "article_print_settings_pkey",
+     "CREATE UNIQUE INDEX article_print_settings_pkey ON domain_inventory.article_print_settings USING btree (id)"
+    ],
+    [
+     "ix_domain_inventory_article_print_settings_article_id",
+     "CREATE INDEX ix_domain_inventory_article_print_settings_article_id ON domain_inventory.article_print_settings USING btree (article_id)"
     ]
    ]
   },
@@ -14170,6 +14238,31 @@
     ]
    ]
   },
+  "domain_inventory.nawaro_area_sheet_rows": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_area_sheet_rows_sheet_id_fkey",
+     "FOREIGN KEY (sheet_id) REFERENCES domain_inventory.nawaro_area_sheets(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_area_sheet_rows_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_area_sheet_rows_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_area_sheet_rows_pkey",
+     "CREATE UNIQUE INDEX nawaro_area_sheet_rows_pkey ON domain_inventory.nawaro_area_sheet_rows USING btree (id)"
+    ]
+   ]
+  },
   "domain_inventory.nawaro_area_sheets": {
    "regeln": [
     [
@@ -14187,6 +14280,31 @@
     [
      "nawaro_area_sheets_pkey",
      "CREATE UNIQUE INDEX nawaro_area_sheets_pkey ON domain_inventory.nawaro_area_sheets USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.nawaro_contract_sheet_rows": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_contract_sheet_rows_sheet_id_fkey",
+     "FOREIGN KEY (sheet_id) REFERENCES domain_inventory.nawaro_contract_sheets(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_contract_sheet_rows_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_contract_sheet_rows_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_contract_sheet_rows_pkey",
+     "CREATE UNIQUE INDEX nawaro_contract_sheet_rows_pkey ON domain_inventory.nawaro_contract_sheet_rows USING btree (id)"
     ]
    ]
   },
@@ -14222,6 +14340,56 @@
     [
      "nawaro_print_notifications_pkey",
      "CREATE UNIQUE INDEX nawaro_print_notifications_pkey ON domain_inventory.nawaro_print_notifications USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.nawaro_raps_balances": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_raps_balances_profile_id_fkey",
+     "FOREIGN KEY (profile_id) REFERENCES domain_inventory.nawaro_raps_profiles(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_raps_balances_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_raps_balances_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_raps_balances_pkey",
+     "CREATE UNIQUE INDEX nawaro_raps_balances_pkey ON domain_inventory.nawaro_raps_balances USING btree (id)"
+    ]
+   ]
+  },
+  "domain_inventory.nawaro_raps_certificates": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "nawaro_raps_certificates_profile_id_fkey",
+     "FOREIGN KEY (profile_id) REFERENCES domain_inventory.nawaro_raps_profiles(id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "nawaro_raps_certificates_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "nawaro_raps_certificates_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nawaro_raps_certificates_pkey",
+     "CREATE UNIQUE INDEX nawaro_raps_certificates_pkey ON domain_inventory.nawaro_raps_certificates USING btree (id)"
     ]
    ]
   },
@@ -21831,25 +21999,6 @@
     ]
    ]
   },
-  "domain_shared.fibu_periodische_buchungen": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "fibu_periodische_buchungen_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "fibu_periodische_buchungen_pkey",
-     "CREATE UNIQUE INDEX fibu_periodische_buchungen_pkey ON domain_shared.fibu_periodische_buchungen USING btree (id)"
-    ],
-    [
-     "ix_fibu_periodb_tenant",
-     "CREATE INDEX ix_fibu_periodb_tenant ON domain_shared.fibu_periodische_buchungen USING btree (tenant_id)"
-    ]
-   ]
-  },
   "domain_shared.fibu_zahlungsmeldungen": {
    "regeln": [
     [
@@ -24543,6 +24692,21 @@
   },
   "domain_shared.periodische_buchungen": {
    "regeln": [
+    [
+     "check",
+     "ck_periodische_buchungen_betrag",
+     "CHECK ((betrag > (0)::numeric)) NOT VALID"
+    ],
+    [
+     "check",
+     "ck_periodische_buchungen_laufzeit",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_bis >= gueltig_ab))) NOT VALID"
+    ],
+    [
+     "check",
+     "ck_periodische_buchungen_turnus",
+     "CHECK ((turnus = ANY (ARRAY['monatlich'::text, 'quartalsweise'::text, 'halbjaehrlich'::text, 'jaehrlich'::text, 'einmalig'::text]))) NOT VALID"
+    ],
     [
      "primaerschluessel",
      "periodische_buchungen_pkey",
@@ -28032,6 +28196,37 @@
     ]
    ]
   },
+  "public.read_model_snapshots": {
+   "regeln": [
+    [
+     "primaerschluessel",
+     "read_model_snapshots_pkey",
+     "PRIMARY KEY (snapshot_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_read_model_snapshots_created_at",
+     "CREATE INDEX ix_read_model_snapshots_created_at ON public.read_model_snapshots USING btree (created_at)"
+    ],
+    [
+     "ix_read_model_snapshots_cursor",
+     "CREATE INDEX ix_read_model_snapshots_cursor ON public.read_model_snapshots USING btree (cursor)"
+    ],
+    [
+     "ix_read_model_snapshots_model_name",
+     "CREATE INDEX ix_read_model_snapshots_model_name ON public.read_model_snapshots USING btree (model_name)"
+    ],
+    [
+     "ix_read_model_snapshots_tenant_id",
+     "CREATE INDEX ix_read_model_snapshots_tenant_id ON public.read_model_snapshots USING btree (tenant_id)"
+    ],
+    [
+     "read_model_snapshots_pkey",
+     "CREATE UNIQUE INDEX read_model_snapshots_pkey ON public.read_model_snapshots USING btree (snapshot_id)"
+    ]
+   ]
+  },
   "public.tapi_calls": {
    "regeln": [
     [
@@ -28053,6 +28248,57 @@
     [
      "tapi_calls_pkey",
      "CREATE UNIQUE INDEX tapi_calls_pkey ON public.tapi_calls USING btree (id)"
+    ]
+   ]
+  },
+  "public.translation_values": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "translation_values_translation_id_fkey",
+     "FOREIGN KEY (translation_id) REFERENCES translations(id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "translation_values_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "idx_translation_lang",
+     "CREATE UNIQUE INDEX idx_translation_lang ON public.translation_values USING btree (translation_id, language_code)"
+    ],
+    [
+     "ix_translation_values_language_code",
+     "CREATE INDEX ix_translation_values_language_code ON public.translation_values USING btree (language_code)"
+    ],
+    [
+     "translation_values_pkey",
+     "CREATE UNIQUE INDEX translation_values_pkey ON public.translation_values USING btree (id)"
+    ]
+   ]
+  },
+  "public.translations": {
+   "regeln": [
+    [
+     "primaerschluessel",
+     "translations_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_translations_context",
+     "CREATE INDEX ix_translations_context ON public.translations USING btree (context)"
+    ],
+    [
+     "ix_translations_translation_key",
+     "CREATE UNIQUE INDEX ix_translations_translation_key ON public.translations USING btree (translation_key)"
+    ],
+    [
+     "translations_pkey",
+     "CREATE UNIQUE INDEX translations_pkey ON public.translations USING btree (id)"
     ]
    ]
   },

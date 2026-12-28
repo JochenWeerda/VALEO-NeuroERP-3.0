@@ -16,3 +16,5 @@ Der CRM-Smoke-Job rendert PoiPreview isoliert mit synthetischen Dateien. Nach de
 Lokal nur Syntax und YAML geprüft. Offen bleiben die Sichtung der Bilder, reale CRM-Navigation, Tastatur und Touch, OSM-Zustimmung, Popups und Netzwerkfehler. Der Test vor Zustimmung ersetzt keine vollständige Sicherheitsprüfung.
 
 Separater Handbuchpilot 52164845929 zeigt für POS und Rechnungstapel noch Ladezustände. Beide Bilder zurückhalten.
+
+Der CRM-Smoke-Lauf 52165633009 hat das Bildartefakt 17997239513 erzeugt. Zuordnung, ungültige Koordinaten und reine Textdarstellung wurden im isolierten Browser geprüft. Die Sitzungsnavigation, das Laden der Basiskarte und die erneute Sichtprüfung nach #574 bleiben offen.
