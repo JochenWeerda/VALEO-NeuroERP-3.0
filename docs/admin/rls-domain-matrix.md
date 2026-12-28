@@ -13,7 +13,7 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 65.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 63.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 65.
 | erp | 1 |  | 1 | 1 |  |  |  |
 | finance | 1 |  |  |  |  |  |  |
 | infrastructure |  | 1 |  |  |  |  |  |
-| inventory | 5 | 2 | 7 |  |  |  |  |
+| inventory | 5 |  | 7 |  |  |  |  |
 | log | 1 | 3 |  |  |  |  |  |
 | mfg |  |  |  | 3 |  |  |  |
 | ops | 1 |  | 1 |  | 1 |  |  |
@@ -98,8 +98,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 65.
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `domain_inventory.agrar_contracts` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/l3c_models.py` | `app/api/v1/endpoints/agrar_contracts.py`, `app/api/v1/endpoints/nawaro_raps.py`, `app/api/v1/endpoints/weighing_tickets.py`, `app/routers/contracts_router.py` (+3) | 12 | – | token 6 | 3 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_inventory.article_analyses` | C | position | `app/infrastructure/models/__init__.py` | – | 1 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_inventory.articles |
-| `domain_inventory.article_print_settings` | C | position | `app/infrastructure/models/__init__.py` | – | 1 | – | – | – | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_inventory.articles |
 | `domain_inventory.material_flow_edges` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/wms_models.py` | `app/services/agri_flush_booking.py`, `app/services/agri_silo_material_flow_service.py` | 4 | – | – | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_inventory.material_flow_nodes` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/wms_models.py` | `app/services/agri_silo_material_flow_service.py` | 5 | – | – | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_inventory.silo_cells` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/wms_models.py` | `app/api/v1/endpoints/agri_plc_stub.py`, `app/services/agri_flush_booking.py`, `app/services/agri_lot_link_booking_service.py`, `app/services/agri_qs_workflow_service.py` (+2) | 7 | – | token 2 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |

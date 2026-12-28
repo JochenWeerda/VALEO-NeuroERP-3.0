@@ -31842,12 +31842,21 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "article_id",
               "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
             }
           ],
           "owner_domain": "inventory",
@@ -32080,12 +32089,21 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "article_id",
               "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
             }
           ],
           "owner_domain": "inventory",
