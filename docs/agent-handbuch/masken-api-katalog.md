@@ -10664,7 +10664,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `entity` → `/api/v1/crm/activities`
+- `entity` → `/api/v1/crm/activities?type=call`
 
 **MCP-Tools (Domäne):**
 
@@ -10778,7 +10778,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `entity` → `/api/v1/crm/activities`
+- `entity` → `/api/v1/crm/activities?type=visit`
 
 **MCP-Tools (Domäne):**
 
