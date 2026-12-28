@@ -19,6 +19,8 @@ Besitz: 26 parametrisierte Routen in Verkauf und Einkauf, Handbuchbausteine und 
 
 ## M4-VK-LIEFERABGLEICH-20261227 — zur CI-Abnahme, Codex (M4)
 
+Ergänzung zum Claim. Die drei vom Drift-Gate beanstandeten Generatorausgaben für den Lieferscheinabgleich auf #575 werden nachgezogen.
+
 Besitz: Verkaufsabgleich in Batch 15, O2C-Positionsabfrage und Tests, Abgleichtexte im selben Arbeitszweig. Mengenbezug zum Auftrag statt Rahmenauftragsliste.
 
 ## M7-HANDBUCH-ABGLEICH-20261227 — zur CI-Abnahme, Codex (M7)

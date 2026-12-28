@@ -4,6 +4,9 @@ owner: Codex
 status: zur CI-Abnahme
 goal: Verkauf – Lieferscheinmengen je Auftragsposition abgleichen
 file_ownership:
+  - docs/schnittstellen/openapi.json
+  - docs/agent-handbuch/masken-api-katalog.md
+  - docs/agent-handbuch/agent-process-manifest.json
   - app/core/screen_definitions_domain_batch15.py
   - app/services/o2c_chain_service.py
   - app/api/v1/endpoints/o2c_chain.py
