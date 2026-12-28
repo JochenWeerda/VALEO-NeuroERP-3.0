@@ -83,6 +83,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## M7-MUSE-QC-MASKENBEREICH-20261228 — reserviert, Codex (M7)
+
+Dateibesitz: Qualitätsmessung des expliziten Rechnungsstapel-Ausschnitts und eigener Handoff. Artefakt 18047629487 erzeugt, Freigabe offen.
+
 ## M7-MUSE-RECHNUNGSTAPEL-AUSSCHNITT-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Ausschnittwahl für den Rechnungsstapel in der eigenen Handbuch-Spec. Lauf 52272122038 belegt zwei Testantworten und Fehlerphase Bildausschnitt.
