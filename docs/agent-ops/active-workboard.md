@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CRM-POI-BEDIENUNG-20261227 — zur CI-Abnahme, Codex (M4)
+
+Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben, Dateiauswahl und Schaltflächen klar trennen.
+
 ## M4-CR11-DUBLETTEN-MANDANT-20261227 — zur CI-Abnahme, Claude (M4)
 
 - CR-11: Dublettenpruefung (`GET /crm/duplicates`) las `public.kunden` ohne Mandantenbedingung und zeigte fremde

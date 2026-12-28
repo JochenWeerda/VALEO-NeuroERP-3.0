@@ -2,6 +2,7 @@ import { PoiMap } from './poi-map'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { parsePoiImport, type PoiImport } from '@/lib/maps/poi-import'
 
+const actionClass = 'min-h-11 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 const issueLimit = 10
 const issueLabels = {
   feature: 'Ungültiger GeoJSON-Eintrag',
@@ -51,14 +52,14 @@ export function PoiPreview(): JSX.Element {
   const count = visible.reduce((sum, layer) => sum + layer.data.features.length, 0)
   const start = page * 20
   let offset = 0
-  return <section aria-label="Lokale Kartenvorschau" className="space-y-3">
-    <label>Kartendatei auswählen
-      <input type="file" accept=".kml,.geojson" onChange={event => {
+  return <section aria-label="Lokale Kartenvorschau" className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
+    <label className="flex min-w-0 flex-col gap-2 font-medium">Kartendatei auswählen
+      <input className="min-h-11 w-full min-w-0 rounded-md border border-input p-1 text-sm file:mr-3 file:cursor-pointer file:rounded file:bg-primary file:px-3 file:py-2 file:text-primary-foreground focus-visible:outline focus-visible:outline-2" type="file" accept=".kml,.geojson" onChange={event => {
         void load(event.currentTarget.files?.[0])
         event.currentTarget.value = ''
       }} />
     </label>
-    <button type="button" onClick={() => void load()}>Vorschau löschen</button>
+    <button type="button" className={actionClass} disabled={!data && !message} onClick={() => void load()}>Vorschau löschen</button>
     <p role="status">{message || (data
       ? `${data.accepted} gültig · ${data.rejected} verworfen · ${count} sichtbar`
       : 'KML oder GeoJSON bis 20 MB. Die Vorschau bleibt lokal.')}</p>
@@ -71,20 +72,20 @@ export function PoiPreview(): JSX.Element {
         </ul>
         {data.issues.length > issueLimit && <p>Weitere verworfene Einträge: {data.issues.length - issueLimit}</p>}
       </section>}
-      <fieldset className="grid gap-2 sm:grid-cols-2">
+      <fieldset className="grid min-w-0 gap-2 sm:grid-cols-2">
         <legend>Ebenen</legend>
-        {data.layers.length > 1 && <div className="flex gap-3 sm:col-span-2">
-          <button type="button" disabled={!hidden.size} onClick={() => {
+        {data.layers.length > 1 && <div className="flex flex-wrap gap-3 sm:col-span-2">
+          <button type="button" className={actionClass} disabled={!hidden.size} onClick={() => {
             setHidden(new Set())
             setPage(0)
           }}>Alle Ebenen einblenden</button>
-          <button type="button" disabled={!visible.length} onClick={() => {
+          <button type="button" className={actionClass} disabled={!visible.length} onClick={() => {
             setHidden(new Set(data.layers.map(layer => layer.id)))
             setPage(0)
           }}>Alle Ebenen ausblenden</button>
         </div>}
-        {data.layers.map((layer, index) => <label key={layer.id}>
-          <input type="checkbox" checked={!hidden.has(layer.id)} onChange={() => {
+        {data.layers.map((layer, index) => <label key={layer.id} className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 focus-within:ring-2">
+          <input className="size-5 shrink-0" type="checkbox" checked={!hidden.has(layer.id)} onChange={() => {
             const next = new Set(hidden)
             if (next.has(layer.id)) next.delete(layer.id)
             else next.add(layer.id)
@@ -101,16 +102,16 @@ export function PoiPreview(): JSX.Element {
         const localStart = Math.max(0, start - first)
         return layer.data.features.slice(localStart, start + 20 - first).map(({ properties, geometry }, index) =>
           <details key={`${layer.id}-${localStart + index}`}>
-            <summary>{layer.name} · {properties.name || 'Ohne Namen'}</summary>
+            <summary className="min-h-11 cursor-pointer py-2 font-medium">{layer.name} · {properties.name || 'Ohne Namen'}</summary>
             <p>{geometry.coordinates.join(', ')}</p>
             <p>{properties.description}</p>
             <pre className="whitespace-pre-wrap break-words">{attributeText(properties.sourceProperties)}</pre>
           </details>)
       })}
-      {count > 20 && <nav aria-label="Kartenpunkte">
-        <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>Zurück</button>
+      {count > 20 && <nav aria-label="Kartenpunkte" className="flex flex-wrap items-center gap-3">
+        <button type="button" className={actionClass} disabled={!page} onClick={() => setPage(page - 1)}>Zurück</button>
         <span> Seite {page + 1} von {Math.ceil(count / 20)} </span>
-        <button type="button" disabled={start + 20 >= count} onClick={() => setPage(page + 1)}>Weiter</button>
+        <button type="button" className={actionClass} disabled={start + 20 >= count} onClick={() => setPage(page + 1)}>Weiter</button>
       </nav>}
     </>}
   </section>
