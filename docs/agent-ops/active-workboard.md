@@ -83,6 +83,24 @@ Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vo
 
 Besitz: Handbuch-Spec, synthetische Beispiele für POS und Rechnungstapel, Tests und Handoff. Keine produktiven Daten.
 
+## M7-HANDBUCH-BELEGLINKS-20261227 — zur CI-Abnahme, Codex (M7)
+
+Erweiterung: .github/workflows/docs-governance.yml für den Beleglinktest.
+
+Besitz: 26 parametrisierte Routen in Verkauf und Einkauf, Handbuchbausteine und Tests im Zweig #575. Keine Maskenänderung. Abnahme durch Generatorvergleich und Sichtprüfung.
+
+## M4-VK-LIEFERABGLEICH-20261227 — zur CI-Abnahme, Codex (M4)
+
+28.12.2026: Claim-Ergänzung für das Verkaufs-Abnahmeblatt und den Studio-Versionskatalog nach den beiden Befunden aus CI 52200354359. Die Generatorprüfungen für neun Abnahmeblätter und 831 Studio-Masken sind lokal grün.
+
+OpenAPI und Agent-Handbuch zum freigegebenen Lieferscheinabgleich regeneriert. Snapshot der Basis ist c0a212a1. CI und fachliche Sichtprüfung ausstehend.
+
+Besitz: Verkaufsabgleich in Batch 15, O2C-Positionsabfrage und Tests, Abgleichtexte im selben Arbeitszweig. Mengenbezug zum Auftrag statt Rahmenauftragsliste.
+
+## M7-HANDBUCH-ABGLEICH-20261227 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Handbuch Verkauf und Einkauf für zwei Abgleichlisten, eigener Generatorbaustein und Tests. Keine Änderung der Flow-Spine-Texte.
+
 ## M7-MUSE-STAPEL-HANDBUCH-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Handbuch-Workflow, Spec, Stapelverarbeitung, Handbuchergänzung, Tests und Betriebsanleitung. Ziel: Teilaufnahmen sichern und ausschließlich fehlende freigegebene Abbildungen an der passenden Route ergänzen. Sechs lokale Tests grün. Offen sind CI, Pilot und Sichtprüfung für POS und FiBu.

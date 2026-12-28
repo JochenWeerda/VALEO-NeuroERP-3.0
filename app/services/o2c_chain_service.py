@@ -36,8 +36,8 @@ class O2CChainService:
             raise ValueError("Mandant fehlt")
         self.tenant_id = tenant_id
 
-    def list_open_positions(self, *, skip: int, limit: int) -> list[dict[str, Any]]:
-        """Freigegebene Auftragspositionen mit noch umwandelbarer Liefermenge."""
+    def list_open_positions(self, *, skip: int, limit: int, include_allocated: bool = False) -> list[dict[str, Any]]:
+        """Freigegebene Positionen, optional auch bei vollständiger Zuordnung."""
         rows = self.db.execute(
             text("""
                 SELECT i.id, h.id AS order_id, h.doc_number AS order_number,
@@ -55,11 +55,11 @@ class O2CChainService:
                       AND d.deleted_at IS NULL AND d.status NOT IN ('cancelled', 'reversed')
                 ) delivery
                 WHERE h.tenant_id = :tenant AND h.doc_type = 'sales_order'
-                  AND h.status = 'open' AND h.deleted_at IS NULL AND i.quantity > delivery.quantity
+                  AND h.status = 'open' AND h.deleted_at IS NULL AND (:include_allocated OR i.quantity > delivery.quantity)
                 ORDER BY h.document_date DESC, h.id, i.line_number, i.id
                 LIMIT :limit OFFSET :skip
                 """),
-            {"tenant": self.tenant_id, "limit": limit, "skip": skip},
+            {"tenant": self.tenant_id, "limit": limit, "skip": skip, "include_allocated": include_allocated},
         ).mappings()
         return [dict(row) for row in rows]
 

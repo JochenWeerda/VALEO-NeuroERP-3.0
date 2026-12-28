@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -28265,7 +28265,7 @@
     },
     {
       "mask_id": "sales/auftrag-lieferschein-abgleich",
-      "title": "Auftrag lieferschein abgleich",
+      "title": "Auftrag und Lieferschein abgleichen",
       "domain": "sales",
       "process_keys": [],
       "rollout_route": "/mask-rollout/sales__auftrag-lieferschein-abgleich/:entityId",

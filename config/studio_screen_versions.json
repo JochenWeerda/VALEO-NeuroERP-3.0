@@ -7938,7 +7938,7 @@
       "version": "1.0.0"
     },
     "sales/auftrag-lieferschein-abgleich": {
-      "definition_hash": "6555666bf79dfa7f0b53dacb662c1ec60546f92b4b46ede5b990b02a06c7d1c2",
+      "definition_hash": "7a6855761c67566238906c67c9e55e81000d6cd4d1078a16cabcae4353e98907",
       "gates_passed": [
         "A",
         "B",

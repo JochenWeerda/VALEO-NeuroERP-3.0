@@ -150,3 +150,18 @@ def test_beleg_listen_zeilen_navigation_gate_c() -> None:
         liste = get_screen_definition(f"beleg-liste/{art.replace('_', '-')}")
         assert liste["tables"][0]["rowRouteTemplate"] == f"/belege/{art}/{{id}}"
         assert liste["dataSources"][0]["endpoint"] == f"/api/v1/belege/{art}"
+
+
+def test_lieferabgleich_zeigt_auftragspositionen_statt_rahmenauftraege() -> None:
+    from app.api.v1.endpoints.o2c_chain import OpenOrderPosition, router
+    from app.core.screen_definitions_domain_batch15 import (
+        build_sales_auftrag_lieferschein_abgleich_screen_definition,
+    )
+
+    screen = build_sales_auftrag_lieferschein_abgleich_screen_definition()
+    route = next(route for route in router.routes if route.name == "delivery_comparison")
+    assert screen["dataSources"][0]["endpoint"] == f"/api/v1{route.path}"
+    assert len(route.dependencies) >= 2
+    table = screen["tables"][0]
+    assert {column["key"] for column in table["columns"]} == OpenOrderPosition.model_fields.keys() - {"id", "order_id"}
+    assert table["rowRouteTemplate"] == "/sales/order-editor/{order_id}"

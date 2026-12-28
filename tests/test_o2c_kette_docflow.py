@@ -155,6 +155,7 @@ def test_positionsabgleich_und_abrechnungsstand_folgen_der_teilumwandlung(k):
 def test_offene_auftragspositionen_folgen_docflow_teilmengen_und_storno(k):
     from app.api.v1.endpoints.o2c_chain import (
         OpenOrderPositionsOut,
+        delivery_comparison,
         list_open_positions,
     )
     from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest
@@ -182,11 +183,19 @@ def test_offene_auftragspositionen_folgen_docflow_teilmengen_und_storno(k):
 
     _wandle(k, auftrag, "sales_delivery", mengen={zeile.id: 6})
     assert {z.order_id for z in positionen()} == {zweiter}
+    def vergleich(mandant):
+        rows = delivery_comparison(skip=0, limit=100, db=k["db"], tenant_id=mandant)
+        return {row.id: row for row in OpenOrderPositionsOut.model_validate(rows).items}
+
+    assert vergleich("fremd") == {}
+    voll = vergleich(k["t"])[zeile.id]
+    assert (voll.ordered_quantity, voll.allocated_quantity, voll.open_quantity) == (10, 10, 0)
     _svc(k).reverse_document(
         teil, DocflowReverseRequest(idempotency_key=f"rev-{uuid.uuid4().hex}", reason="Falsch erfasst"),
     )
     nach_storno = next(z for z in positionen() if z.id == zeile.id)
     assert (nach_storno.allocated_quantity, nach_storno.open_quantity) == (6, 4)
+    assert vergleich(k["t"])[zeile.id] == nach_storno
 
 
 @pytest.mark.needs_live_db

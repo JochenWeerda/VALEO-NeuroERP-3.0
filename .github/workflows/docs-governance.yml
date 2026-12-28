@@ -10,6 +10,13 @@ on:
       - "docs/agent-ops/slices/**/*.yaml"
       - "scripts/docs-*.cjs"
       - ".github/workflows/docs-governance.yml"
+      - "scripts/generate_benutzerhandbuch_full.py"
+      - "scripts/handbuch_abgleich.py"
+      - "scripts/handbuch_beleglinks.py"
+      - "scripts/handbuch_screenshot_slug.py"
+      - "scripts/test_handbuch_abgleich.py"
+      - "docs/benutzerhandbuch/screenshot-manifest.json"
+      - "docs/benutzerhandbuch/img/**/*.webp"
       - "package.json"
   pull_request:
     paths:
@@ -17,6 +24,13 @@ on:
       - "docs/agent-ops/slices/**/*.yaml"
       - "scripts/docs-*.cjs"
       - ".github/workflows/docs-governance.yml"
+      - "scripts/generate_benutzerhandbuch_full.py"
+      - "scripts/handbuch_abgleich.py"
+      - "scripts/handbuch_beleglinks.py"
+      - "scripts/handbuch_screenshot_slug.py"
+      - "scripts/test_handbuch_abgleich.py"
+      - "docs/benutzerhandbuch/screenshot-manifest.json"
+      - "docs/benutzerhandbuch/img/**/*.webp"
       - "package.json"
   workflow_dispatch:
 
@@ -34,6 +48,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "20"
+
+      - name: Handbuch – Beleglinks in Einkauf und Verkauf prüfen
+        run: python3 scripts/test_handbuch_abgleich.py -v
 
       - name: Markdown hygiene check
         run: node scripts/docs-markdown-check.cjs

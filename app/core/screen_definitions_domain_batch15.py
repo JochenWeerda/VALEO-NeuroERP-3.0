@@ -2269,23 +2269,34 @@ def build_rezepte_editor_screen_definition() -> dict[str, Any]:
 
 
 def build_sales_auftrag_lieferschein_abgleich_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    columns = [
+        {"key": key, "label": label, "width": width, "sortable": True, "filterable": True}
+        for key, label, width in (
+            ("order_number", "Auftrag", 145),
+            ("line_number", "Pos.", 70),
+            ("article_number", "Artikel-Nr.", 130),
+            ("description", "Bezeichnung", 240),
+            ("ordered_quantity", "Bestellt", 100),
+            ("allocated_quantity", "Zugeordnet", 125),
+            ("open_quantity", "Restmenge", 110),
+            ("unit", "Einheit", 90),
+        )
+    ]
     return build_stamm_list_screen(
         screen_id="sales/auftrag-lieferschein-abgleich",
         domain="sales",
-        title="Auftrag lieferschein abgleich",
-        subtitle="sales",
-        endpoint="/api/v1/sales/blanket-orders",
-        row_route=None,
+        title="Auftrag und Lieferschein abgleichen",
+        subtitle="Freigegebene Aufträge. Zugeordnet umfasst auch Entwürfe. Restmenge = bestellt minus zugeordnet.",
+        endpoint="/api/v1/sales/o2c/delivery-comparison",
+        row_route="/sales/order-editor/{order_id}",
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Auftrag lieferschein abgleich im sales-Bereich finden und auswerten.",
-        prompts=["Zeige Auftrag lieferschein abgleich.", _FILTER_LIST_PROMPT],
+        purpose="Bestellte und zugeordnete Mengen je Auftragsposition vergleichen.",
+        prompts=["Zeige die Restmengen je Auftragsposition.", _FILTER_LIST_PROMPT],
         bundle="sales",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Die Liste vergleicht Mengen. Änderungen erfolgen im zugehörigen Auftrag.",
     )
-
 
 def build_sales_auftragskette_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]

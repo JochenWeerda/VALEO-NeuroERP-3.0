@@ -1,0 +1,29 @@
+slice_id: M7-HANDBUCH-ABGLEICH-20261227
+title: Handbuch – Liefermengen und Rechnungsdifferenzen prüfen
+owner: Codex
+status: zur CI-Abnahme
+goal: Handbuch – Liefermengen und Rechnungsdifferenzen prüfen
+file_ownership:
+  - scripts/generate_benutzerhandbuch_full.py
+  - scripts/handbuch_abgleich.py
+  - scripts/test_handbuch_abgleich.py
+  - docs/benutzerhandbuch/verkauf.md
+  - docs/benutzerhandbuch/einkauf.md
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/m7-handbuch-abgleich-20261227.md
+acceptance:
+  - Abgleich mit der gerenderten Oberfläche
+tests:
+  - python scripts/test_handbuch_abgleich.py
+risks:
+  - Visuelle Prüfung ausstehend
+external_gates:
+  - CI und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Handbuch – Liefermengen und Rechnungsdifferenzen prüfen
+  architektur_vertrag: Bestehende Komponenten
+  daten_vertrag: Synthetische Beispiele
+  test_vertrag: Regressionstest
+  security_vertrag: Keine Kundendaten
+  betriebs_vertrag: Kein Datenbankeingriff
+  dokumentations_vertrag: Handoff mit Prüfgrenzen

@@ -1,0 +1,37 @@
+slice_id: M4-VK-LIEFERABGLEICH-20261227
+title: Verkauf – Lieferscheinmengen je Auftragsposition abgleichen
+owner: Codex
+status: zur CI-Abnahme
+goal: Verkauf – Lieferscheinmengen je Auftragsposition abgleichen
+file_ownership:
+  - docs/abnahme/domaenen/README.md
+  - docs/abnahme/domaenen/verkauf.md
+  - config/studio_screen_versions.json
+  - docs/schnittstellen/openapi.json
+  - docs/agent-handbuch/masken-api-katalog.md
+  - docs/agent-handbuch/agent-process-manifest.json
+  - app/core/screen_definitions_domain_batch15.py
+  - app/services/o2c_chain_service.py
+  - app/api/v1/endpoints/o2c_chain.py
+  - tests/test_o2c_kette_docflow.py
+  - scripts/handbuch_abgleich.py
+  - docs/benutzerhandbuch/verkauf.md
+  - tests/test_stamm_list_parent.py
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/m4-vk-lieferabgleich-20261227.md
+acceptance:
+  - Abgleich mit der gerenderten Oberfläche
+tests:
+  - pytest tests/test_o2c_kette_docflow.py tests/test_stamm_list_parent.py
+risks:
+  - Visuelle Prüfung ausstehend
+external_gates:
+  - CI und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Verkauf – Lieferscheinmengen je Auftragsposition abgleichen
+  architektur_vertrag: Bestehende Komponenten
+  daten_vertrag: Synthetische Beispiele
+  test_vertrag: Regressionstest
+  security_vertrag: Keine Kundendaten
+  betriebs_vertrag: Kein Datenbankeingriff
+  dokumentations_vertrag: Handoff mit Prüfgrenzen

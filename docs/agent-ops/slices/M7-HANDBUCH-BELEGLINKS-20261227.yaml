@@ -1,0 +1,31 @@
+slice_id: M7-HANDBUCH-BELEGLINKS-20261227
+title: Handbuch – 26 Beleglinks in Einkauf und Verkauf erklären
+owner: Codex
+status: zur CI-Abnahme
+goal: Handbuch – 26 Beleglinks in Einkauf und Verkauf erklären
+file_ownership:
+  - .github/workflows/docs-governance.yml
+  - scripts/generate_benutzerhandbuch_full.py
+  - scripts/handbuch_beleglinks.py
+  - scripts/handbuch_abgleich.py
+  - scripts/test_handbuch_abgleich.py
+  - docs/benutzerhandbuch/verkauf.md
+  - docs/benutzerhandbuch/einkauf.md
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/m7-handbuch-beleglinks-20261227.md
+acceptance:
+  - Abgleich mit der gerenderten Oberfläche
+tests:
+  - python scripts/test_handbuch_abgleich.py
+risks:
+  - Visuelle Prüfung ausstehend
+external_gates:
+  - CI und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Handbuch – 26 Beleglinks in Einkauf und Verkauf erklären
+  architektur_vertrag: Bestehende Komponenten
+  daten_vertrag: Synthetische Beispiele
+  test_vertrag: Regressionstest
+  security_vertrag: Keine Kundendaten
+  betriebs_vertrag: Kein Datenbankeingriff
+  dokumentations_vertrag: Handoff mit Prüfgrenzen
