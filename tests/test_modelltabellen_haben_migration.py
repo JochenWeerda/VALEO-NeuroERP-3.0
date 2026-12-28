@@ -14,19 +14,10 @@ from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parents[1]
 
-#: Altlasten ohne Mandantenspalte - bewusst NICHT migriert: eine Migration truege mandantenlose Kundendaten in jede
-#: Neuinstallation. Entscheidung offen (Lueckenregister). Die Liste darf nur schrumpfen.
-_ALT_KUNDEN = "an public.kunden (app/verkauf/models.py), Router eingebunden, ueberall 0 Zeilen"
-_ALT_CRM = ("paralleler Kundenspeicher (app/domains/crm/models.py); gefuehrt wird domain_crm.customers, "
-            "die DSGVO-Auskunft rechnet schon mit seinem Fehlen")
-ALTLAST_OHNE_MANDANT: dict[str, str] = {
-    **{name: _ALT_KUNDEN for name in (
-        "kunden_betriebsgemeinschaften", "kunden_cpd_konto", "kunden_datenschutz", "kunden_email_verteiler",
-        "kunden_freitext", "kunden_genossenschaft", "kunden_lieferung_zahlung", "kunden_preise_detail",
-        "kunden_profil", "kunden_rabatte_detail", "kunden_versand")},
-    "domain_crm.crm_customers": _ALT_CRM,
-    "domain_crm.crm_visit_reports": _ALT_CRM,
-}
+#: Ausnahmen: Modelltabellen, die bewusst keine Migration bekommen (mit Begruendung). Leer seit 28.12.2026 - die
+#: Kundenstamm-Altlasten (kunden_*-Untertabellen, zweiter CRM-Kundenspeicher) sind samt Modell entfallen. Eine neue
+#: Ausnahme braucht eine Nutzerentscheidung.
+ALTLAST_OHNE_MANDANT: dict[str, str] = {}
 
 
 def _modelltabellen() -> dict[str, tuple[str | None, str]]:
@@ -45,15 +36,27 @@ def _migrationen() -> list[str]:
     return [p.read_text(encoding="utf-8", errors="replace") for muster in ("*.py", "*.sql") for p in ordner.glob(muster)]
 
 
+def _create_table(text: str, schema: str | None, erstes: str, ohne_schema_ok: bool = False) -> bool:
+    """``op.create_table(<erstes>, ...)`` im richtigen Schema: ohne ``schema=`` legt Alembic in ``public`` an."""
+    for aufruf in re.finditer(rf"create_table\(\s*{erstes}(.*?)(?=create_table\(|\Z)", text, re.S):
+        if re.search(r"\bschema\s*=\s*[A-Za-z_]", aufruf.group(1)):
+            return True  # Schema aus einer Variablen - nicht statisch pruefbar, gilt als angelegt
+        angabe = re.search(r"\bschema\s*=\s*[\"'](\w+)[\"']", aufruf.group(1))
+        ziel = angabe.group(1) if angabe else None
+        if (ziel or "public") == (schema or "public") or (ohne_schema_ok and ziel is None):
+            return True
+    return False
+
+
 def angelegt(text: str, schema: str | None, name: str) -> bool:
     """Eine Migration (ein Dateitext) legt die Tabelle an - auch ueber eine Namenskonstante (``TABLE = "x"``)."""
     n = re.escape(name)
     praefix = rf"(?:\"?{re.escape(schema)}\"?\.)?" if schema else r"(?:\"?public\"?\.)?"
-    if re.search(rf"create_table\(\s*[\"']{n}[\"']", text) or re.search(
+    if _create_table(text, schema, rf"[\"']{n}[\"']") or re.search(
             rf"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{praefix}\"?{n}\"?\s*\(", text, re.I):
         return True
     konstanten = re.findall(rf"^\s*([A-Z_][A-Z0-9_]*)\s*=\s*[\"']{praefix}{n}[\"']\s*$", text, re.M)
-    return any(re.search(rf"create_table\(\s*{k}\b", text) or re.search(
+    return any(_create_table(text, schema, rf"{k}\b", ohne_schema_ok=True) or re.search(
         rf"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\{{{k}\}}\s*\(", text, re.I) for k in konstanten)
 
 
@@ -73,7 +76,8 @@ def test_altlast_liste_ist_nicht_veraltet():
 
 
 def test_wache_erkennt_beide_schreibweisen():
-    assert angelegt('op.create_table(\n    "kasse", sa.Column("id"))', "domain_pos", "kasse")
+    assert angelegt('op.create_table(\n    "kasse", sa.Column("id"), schema="domain_pos")', "domain_pos", "kasse")
+    assert angelegt('op.create_table("kasse", sa.Column("id"), schema=SCHEMA)', "domain_pos", "kasse")
     assert angelegt("CREATE TABLE IF NOT EXISTS domain_crm.contacts (", "domain_crm", "contacts")
     assert not angelegt("CREATE TABLE domain_crm.contacts_alt (", "domain_crm", "contacts")
     assert not angelegt("SELECT * FROM domain_crm.contacts", "domain_crm", "contacts")
@@ -83,3 +87,7 @@ def test_wache_erkennt_beide_schreibweisen():
                     "domain_ops", "belege")
     assert angelegt('TABELLE = "public.abstimmung"\nop.execute(f"CREATE TABLE IF NOT EXISTS {TABELLE} (id text)")',
                     None, "abstimmung")
+    # ohne schema= landet create_table in public - das legt die Tabelle eines anderen Schemas nicht an
+    assert not angelegt('op.create_table("kontakte", sa.Column("id"))', "domain_crm", "kontakte")
+    assert angelegt('op.create_table("kontakte", sa.Column("id"), schema="domain_crm")', "domain_crm", "kontakte")
+    assert angelegt('op.create_table("kontakte", sa.Column("id"))', None, "kontakte")

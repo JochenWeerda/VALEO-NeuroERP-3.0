@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M7-MUSE-ASYNC-20261228 — zur CI-Abnahme, Codex (M7)
+
+Dateibesitz: Handbuch-Spec. Playwright-Parserfehler aus Lauf 52228654396 beheben.
+
 ## M4-CRM-POI-BEDIENUNG-20261227 — zur CI-Abnahme, Codex (M4)
 
 Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben, Dateiauswahl und Schaltflächen klar trennen.
@@ -409,6 +413,10 @@ EW-12 (P1): `/ernte-kampagnen` nimmt den Mandanten aus der geprueften Anmeldung 
 ## M7-HANDBUCH-FLOW-SPINE-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Handbuchgenerator, Flow-Spine-Anleitungen in dashboard-workflows.md und Regressionstest. Abgleich mit den Maskendefinitionen.
+
+## M4-CRM-POI-LAUNCHPAD-20261228 — zur CI-Abnahme, Codex (M4)
+
+Dateibesitz: eigener CRM-Smoke-Test für Launchpad, lokale Vorschau und Karten-Zustimmung sowie Slice und Handoff. Lokale Syntax- und PNG-Prüfung grün. Offener Nachweis: CRM-Smoke mit bestehender Testanmeldung und lokal beantworteten Kartenanfragen.
 
 ## M4-CRM-POI-BROWSER-IMPORT-20261227 — zur CI-Abnahme, Codex (M4)
 

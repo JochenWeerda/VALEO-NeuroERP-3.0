@@ -107,6 +107,19 @@ def lkv_candidates(db: Session, plz_min: Optional[str], plz_max: Optional[str],
 
 
 
+_SQL_LEAD_SPERREN = text(
+    "SELECT id, company, contact_person, email, phone, notes FROM public.crm_leads "
+    "WHERE id = :id AND tenant_id = :t FOR UPDATE"
+)
+_SQL_KUNDE_ZUR_NUMMER = text(
+    "SELECT id FROM domain_crm.customers WHERE tenant_id = :t AND customer_number = :kn"
+)
+_SQL_LEAD_UMGEWANDELT = text(
+    "UPDATE public.crm_leads SET status = 'CONVERTED', updated_at = now(), notes = coalesce(notes, '') || :tag "
+    "WHERE id = :id AND tenant_id = :t AND status <> 'CONVERTED'"
+)
+
+
 class CrmLeadGenService:
     def __init__(self, db: Session, tenant_id: Optional[str] = None) -> None:
         self.db = db
@@ -207,44 +220,38 @@ class CrmLeadGenService:
         }
 
     def convert_lead(self, lead_id: str) -> dict:
-        """Konvertiert einen Lead in einen Kunden (public.kunden) und setzt den
-        Lead auf CONVERTED. Idempotent: erneutes Konvertieren liefert dieselbe
-        kunden_nr und legt keinen Doppel-Kunden an."""
-        from app.core.exceptions import EntityNotFoundError
+        """Macht aus einem Lead einen Kunden im Kundenstamm (Kunde mit Geschaeftspartner) und setzt den Lead
+        auf CONVERTED - in einer Transaktion.
 
-        row = self.db.execute(
-            text("SELECT id, company, notes FROM public.crm_leads WHERE id = :id AND tenant_id = :t"),
-            {"id": lead_id, "t": self.tenant_id},
-        ).mappings().first()
+        Nutzerentscheidung 28.12.2026: bis dahin landete der Kunde in ``public.kunden`` (Lead-Bestand mit
+        Geodaten) und tauchte in keiner Kundenmaske, Preisvereinbarung oder Belegkette auf. Idempotent: die
+        Kundennummer folgt aus der Lead-ID; ein erneutes Umwandeln liefert denselben Kunden. Ein frueher nach
+        ``public.kunden`` umgewandelter Lead bekommt beim erneuten Umwandeln seinen Kunden im Kundenstamm.
+        """
+        from app.core.exceptions import EntityNotFoundError
+        from app.core.uuid7 import uuid7
+        from app.services.business_partner_service import BusinessPartnerService
+
+        row = self.db.execute(_SQL_LEAD_SPERREN, {"id": lead_id, "t": self.tenant_id}).mappings().first()
         if not row:
             raise EntityNotFoundError("Lead", lead_id)
-
-        # Geo aus den Notizen rekonstruieren (Format "PLZ ORT — Label: Score").
-        plz = ort = None
-        geo = (row["notes"] or "").split(" — ")[0].strip()
-        if geo:
-            parts = geo.split(" ", 1)
-            if parts[0].isdigit():
-                plz = parts[0]
-                ort = parts[1].strip() if len(parts) > 1 else None
         kn = ("L" + lead_id.replace("-", ""))[:20].upper()
-
-        self.db.execute(
-            text(
-                "INSERT INTO public.kunden (kunden_nr, name1, plz, ort, land, geloescht, erstellt_am, tenant_id) "
-                "VALUES (:kn, :name, :plz, :ort, 'DE', FALSE, now(), :t) "
-                "ON CONFLICT (kunden_nr) DO NOTHING"
-            ),
-            {"kn": kn, "name": (row["company"] or kn)[:200], "plz": plz, "ort": ort, "t": self.tenant_id},
-        )
-        self.db.execute(
-            text(
-                "UPDATE public.crm_leads SET status = 'CONVERTED', updated_at = now(), "
-                "notes = coalesce(notes, '') || :tag "
-                "WHERE id = :id AND tenant_id = :t AND status <> 'CONVERTED'"
-            ),
-            {"tag": f" [→ Kunde {kn}]", "id": lead_id, "t": self.tenant_id},
-        )
+        vorhanden = self.db.execute(_SQL_KUNDE_ZUR_NUMMER, {"t": self.tenant_id, "kn": kn}).scalar()
+        if vorhanden is None:
+            # Geo aus den Notizen rekonstruieren (Format "PLZ ORT — Label: Score").
+            plz = ort = None
+            geo = (row["notes"] or "").split(" — ")[0].strip()
+            if geo:
+                parts = geo.split(" ", 1)
+                if parts[0].isdigit():
+                    plz = parts[0]
+                    ort = parts[1].strip() if len(parts) > 1 else None
+            BusinessPartnerService(self.db, self.tenant_id).create_customer_record(
+                customer_id=str(uuid7()), customer_number=kn, name=(row["company"] or kn)[:255],
+                email=row["email"], phone=row["phone"], postal_code=plz, city=ort, country="DE",
+                contact_person=row["contact_person"],
+            )
+        self.db.execute(_SQL_LEAD_UMGEWANDELT, {"tag": f" [→ Kunde {kn}]", "id": lead_id, "t": self.tenant_id})
         self.db.commit()
         return {"lead_id": lead_id, "kunden_nr": kn, "status": "CONVERTED"}
 

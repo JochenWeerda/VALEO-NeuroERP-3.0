@@ -1,0 +1,28 @@
+slice_id: M4-CRM-POI-LAUNCHPAD-20261228
+title: CRM Info-Karte im Launchpad prüfen
+owner: Codex
+status: zur CI-Abnahme
+goal: Browsernachweis für Kartenzustimmung und lokale Vorschau
+file_ownership:
+  - playwright-tests/specs/crm/poi-karte-smoke.spec.ts
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/codex-crm-poi-launchpad-20261228.md
+acceptance:
+  - Startseite und CRM-Kachel öffnen den POI-Dialog
+  - Kachelanfragen beginnen nach Zustimmung
+  - Dialogschließung verwirft die lokale Vorschau
+tests:
+  - node --check playwright-tests/specs/crm/poi-karte-smoke.spec.ts
+  - CRM E2E Smoke
+risks:
+  - Browserlauf steht aus
+external_gates:
+  - Bestehende CI und fachliche Abnahme
+ai_harness:
+  fachlicher_vertrag: CRM-Einstieg und Karten-Zustimmung
+  architektur_vertrag: Playwright mit echter Maske
+  daten_vertrag: Zwei synthetische Punkte
+  test_vertrag: Browser-Smoke und lokales PNG
+  security_vertrag: Keine echten POIs oder ausgehenden Kachelanfragen
+  betriebs_vertrag: Vorhandener CRM-Smoke ohne neuen Prüfstand
+  dokumentations_vertrag: Handshake mit Umfang und Grenzen

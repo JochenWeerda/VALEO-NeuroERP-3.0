@@ -9,6 +9,7 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.crm_bundle_schemas import (
@@ -20,7 +21,7 @@ from app.api.v1.schemas.crm_bundle_schemas import (
     LeadUebernahmeOut,
 )
 from app.core.database import get_db
-from app.core.exceptions import EntityNotFoundError
+from app.core.exceptions import DomainError, EntityNotFoundError
 from app.core.tenant import get_tenant_id
 from app.services.crm_lead_gen_service import CrmLeadGenService
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
@@ -98,7 +99,12 @@ def convert_lead(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
+    """Legt Kunde und Geschaeftspartner im Kundenstamm an und setzt den Lead auf CONVERTED - beides oder nichts."""
     try:
         return CrmLeadGenService(db, tenant_id).convert_lead(lead_id)
     except EntityNotFoundError as exc:
+        db.rollback()
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (IntegrityError, DomainError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=f"Lead nicht umgewandelt - es entsteht kein Kunde: {exc}") from exc
