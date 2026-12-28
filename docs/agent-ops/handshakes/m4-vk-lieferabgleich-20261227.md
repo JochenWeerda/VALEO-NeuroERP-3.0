@@ -19,3 +19,5 @@ Lokal Python-Kompilierung, isolierte Spalten- und Parameterprüfung sowie zwei D
 ## Generierte Verträge am Stand c0a212a1
 
 OpenAPI ergänzt genau den Leseendpunkt für den Lieferscheinabgleich. Der Maskenkatalog und das Agent-Manifest verwenden Titel und Datenquelle der Abgleichmaske. Die drei Handbuchtests und der Agent-Handbuch-Check waren lokal grün. Die fachliche Browserabnahme und die PostgreSQL-Prüfung bleiben beim bestehenden Prüfstand.
+
+28.12.2026: Die beiden Fehler im PostgreSQL-Quality-Gate 52200354359 betrafen veraltete Generatorausgaben. Studio-Katalog zuerst und danach Verkaufs-Abnahmeblatt samt Übersicht erzeugt. Beide Generatorchecks bestanden. Der Abgleich fällt aus der Liste generischer Platzhalter. Die fachliche Sichtprüfung bleibt offen.

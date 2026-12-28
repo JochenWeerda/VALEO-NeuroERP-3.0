@@ -19,7 +19,7 @@ Besitz: 26 parametrisierte Routen in Verkauf und Einkauf, Handbuchbausteine und 
 
 ## M4-VK-LIEFERABGLEICH-20261227 — zur CI-Abnahme, Codex (M4)
 
-28.12.2026: Claim-Ergänzung für das Verkaufs-Abnahmeblatt und den Studio-Versionskatalog nach den beiden Befunden aus CI 52200354359.
+28.12.2026: Claim-Ergänzung für das Verkaufs-Abnahmeblatt und den Studio-Versionskatalog nach den beiden Befunden aus CI 52200354359. Die Generatorprüfungen für neun Abnahmeblätter und 831 Studio-Masken sind lokal grün.
 
 OpenAPI und Agent-Handbuch zum freigegebenen Lieferscheinabgleich regeneriert. Snapshot der Basis ist c0a212a1. CI und fachliche Sichtprüfung ausstehend.
 

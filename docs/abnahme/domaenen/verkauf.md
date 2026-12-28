@@ -53,9 +53,8 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`verkauf.yaml`](verkauf.ya
 
 Bereiche im Inventar: sales, verkauf, vertrieb. Routen: 51 — studio_versioniert 51.
 
-Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 7:
+Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 6:
 
-- `sales/auftrag-lieferschein-abgleich` — Auftrag lieferschein abgleich
 - `sales/auftragskette` — Auftragskette
 - `sales/kalkulationen/neu` — Kalkulation
 - `sales/lieferung-storno` — Lieferung storno

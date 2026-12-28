@@ -4,6 +4,7 @@ owner: Codex
 status: zur CI-Abnahme
 goal: Verkauf – Lieferscheinmengen je Auftragsposition abgleichen
 file_ownership:
+  - docs/abnahme/domaenen/README.md
   - docs/abnahme/domaenen/verkauf.md
   - config/studio_screen_versions.json
   - docs/schnittstellen/openapi.json
