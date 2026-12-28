@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M7-MUSE-AUFNAHME-ZUSTAND-20261228 — reserviert, Codex (M7)
+## M7-MUSE-AUFNAHME-ZUSTAND-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Handbuch-Spec und eigener Handoff. Lauf 52252944775 meldet einen ReferenceError nach Beginn des Stapels.
 

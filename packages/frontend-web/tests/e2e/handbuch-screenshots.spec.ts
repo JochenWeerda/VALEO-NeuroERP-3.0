@@ -100,9 +100,11 @@ async function captureRoute(
     }
   }
 
+  const muse = process.env.MUSE_CAPTURE === '1'
+  let phase = 'navigation'
   const url = route.urlPath ? `/${route.urlPath}` : '/'
   try {
-    if (process.env.MUSE_CAPTURE !== '1') {
+    if (!muse) {
       await page.setExtraHTTPHeaders({
         Authorization: 'Bearer dev-token',
         'X-Tenant-ID': '00000000-0000-0000-0000-000000000001',
