@@ -1553,6 +1553,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Eine Eingangsrechnung finden und die Prüfung gegen Bestellung und Wareneingang vorbereiten.
 
+![Rechnung Abgleich — Bedienoberfläche](img/einkauf__rechnung-abgleich.webp)
+
 **Schritte:**
 
 1. Öffnen Sie **Rechnungsabgleich** und filtern Sie nach **Rechnung-Nr.** und **Lieferant**. Kontrollieren Sie den **Status** vor der Bearbeitung.

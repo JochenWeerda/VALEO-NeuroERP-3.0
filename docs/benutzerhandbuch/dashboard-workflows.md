@@ -440,6 +440,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Eine Reklamation bis zur Entscheidung verfolgen.
 
+![Flow Spine Complaint To Resolution — Bedienoberfläche](img/workflow__flow-spine-complaint-to-resolution.webp)
+
 **Schritte:**
 
 1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
@@ -457,6 +459,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 **Route:** `/workflow/flow-spine-compliance-to-report` · **Modul:** `@/pages/workflow/flow-spine-compliance-to-report`
 
 **Ziel:** Die Nachweise für einen Bericht prüfen.
+
+![Flow Spine Compliance To Report — Bedienoberfläche](img/workflow__flow-spine-compliance-to-report.webp)
 
 **Schritte:**
 
@@ -476,6 +480,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Anlieferung und Abrechnung dem richtigen Kontrakt zuordnen.
 
+![Flow Spine Contract To Settlement — Bedienoberfläche](img/workflow__flow-spine-contract-to-settlement.webp)
+
 **Schritte:**
 
 1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
@@ -493,6 +499,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 **Route:** `/workflow/flow-spine-finance-to-close` · **Modul:** `@/pages/workflow/flow-spine-finance-to-close`
 
 **Ziel:** Den Abschluss einer Buchungsperiode vorbereiten.
+
+![Flow Spine Finance To Close — Bedienoberfläche](img/workflow__flow-spine-finance-to-close.webp)
 
 **Schritte:**
 
@@ -512,6 +520,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Eine Ernteanlieferung bis zur Abrechnung prüfen.
 
+![Flow Spine Harvest To Settlement — Bedienoberfläche](img/workflow__flow-spine-harvest-to-settlement.webp)
+
 **Schritte:**
 
 1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
@@ -530,6 +540,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Eine Lagerbewegung bis zur Abrechnung nachvollziehen.
 
+![Flow Spine Inventory To Settlement — Bedienoberfläche](img/workflow__flow-spine-inventory-to-settlement.webp)
+
 **Schritte:**
 
 1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
@@ -547,6 +559,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 **Route:** `/workflow/flow-spine-order-to-cash` · **Modul:** `@/pages/workflow/flow-spine-order-to-cash`
 
 **Ziel:** Eine Kundenanfrage bis zum Zahlungseingang verfolgen.
+
+![Flow Spine Order To Cash — Bedienoberfläche](img/workflow__flow-spine-order-to-cash.webp)
 
 **Schritte:**
 
@@ -570,6 +584,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Bestellung, Wareneingang und Eingangsrechnung abgleichen.
 
+![Flow Spine Procure To Pay — Bedienoberfläche](img/workflow__flow-spine-procure-to-pay.webp)
+
 **Schritte:**
 
 1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
@@ -588,6 +604,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Eine Serviceanfrage bis zur Rückmeldung verfolgen.
 
+![Flow Spine Service To Customer — Bedienoberfläche](img/workflow__flow-spine-service-to-customer.webp)
+
 **Schritte:**
 
 1. Öffnen Sie den Prozessraum über [Flow Spine Studio](#flow-spine-studio). Bei **Beispielinhalt** ist kein konkreter Vorgang geladen. Verwenden Sie diese Werte nicht für Entscheidungen.
@@ -605,6 +623,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 **Route:** `/workflow/flow-spine-studio` · **Modul:** `@/pages/workflow/flow-spine-studio`
 
 **Ziel:** Den passenden Prozessraum im Katalog finden.
+
+![Flow Spine Studio — Bedienoberfläche](img/workflow__flow-spine-studio.webp)
 
 **Schritte:**
 

@@ -3170,6 +3170,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Rechnungstapel in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
 
+![Rechnungstapel — Bedienoberfläche](img/finance__rechnungstapel.webp)
+
 **Schritte:**
 
 1. Sidebar oder Suche: **Rechnungstapel** öffnen (`/finance/rechnungstapel`).

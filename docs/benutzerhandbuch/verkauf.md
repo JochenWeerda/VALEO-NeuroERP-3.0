@@ -373,6 +373,8 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 **Ziel:** Bestellmenge und Lieferscheinzuordnung je Position eines freigegebenen Auftrags vergleichen.
 
+![Auftrag Lieferschein Abgleich — Bedienoberfläche](img/sales__auftrag-lieferschein-abgleich.webp)
+
 **Schritte:**
 
 1. Öffnen Sie **Auftrag und Lieferschein abgleichen**. Suchen Sie nach **Auftrag** und prüfen Sie **Pos.**, **Artikel-Nr.** und **Einheit**.
