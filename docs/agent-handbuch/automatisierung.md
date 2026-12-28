@@ -4,7 +4,7 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 version: 3.0.0
 description: MCP-Tools, Domain-Events und Automatisierungsregeln für Agenten.
 ---
@@ -131,6 +131,7 @@ Namenskonvention: `tenant.{tenantId}.<domäne>.<aggregat>.<aktion>`
 | `crm.customer.tax_status_recorded` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
 | `crm.customer.tax_updated` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
 | `crm.customer.updated` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
+| `crm.lead.offer_created` | outbox | `app/api/v1/endpoints/leads.py` |
 | `crm.lead.qualified` | outbox | `app/api/v1/endpoints/leads.py` |
 | `crm.lead.updated` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
 | `crm.mail_workspace.attachment_transfer` | outbox | `app/api/v1/endpoints/mail_workspace.py` |

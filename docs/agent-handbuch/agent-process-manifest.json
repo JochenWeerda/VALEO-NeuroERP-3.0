@@ -12452,7 +12452,7 @@
       "agent_contract_url": "/api/v1/masks/crm/lead/agent-contract",
       "screen_definition_url": "/api/v1/masks/crm/lead/screen-definition",
       "readiness_url": "/api/v1/masks/crm/lead/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
         {
           "key": "bearbeiten",
@@ -12473,6 +12473,17 @@
           "requiresConfirmation": false,
           "permission": "crm.lead.qualify",
           "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/qualifizieren",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "angebot-erstellen",
+          "label": "Angebot erstellen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.lead.offer",
+          "commandEndpoint": "/api/v1/crm/leads/{entity_id}/actions/angebot-erstellen",
           "method": "POST",
           "stubReason": null
         }
@@ -30350,5 +30361,5 @@
       "endpoint": "POST /api/v1/mcp/tools/call"
     }
   ],
-  "event_count": 149
+  "event_count": 150
 }

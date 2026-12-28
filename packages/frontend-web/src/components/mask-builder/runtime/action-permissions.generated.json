@@ -1622,6 +1622,13 @@
           "admin"
         ]
       ],
+      "crm.lead.offer": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "crm.lead.create": [
         [
           "CRM_ADMIN",

@@ -34,8 +34,22 @@ def _mandant_mit_lead(kennung: str) -> str:
     return lead_id
 
 
+_BELEGE_RAEUMEN = (
+    "DELETE FROM domain_docflow.document_status_history WHERE tenant_id = :t",
+    "DELETE FROM domain_docflow.document_command_log WHERE tenant_id = :t",
+    "DELETE FROM domain_docflow.command_idempotency_keys WHERE tenant_id = :t",
+    "DELETE FROM domain_docflow.create_request_idempotency WHERE tenant_id = :t",
+    "DELETE FROM domain_docflow.document_items WHERE tenant_id = :t",
+    "DELETE FROM domain_docflow.document_headers WHERE tenant_id = :t",
+)
+
+
 def _aufraeumen(kennung: str) -> None:
     with SessionLocal() as db:
+        # Wartungsschalter von DocFlow (wie tests/docflow_testbelege.entferne_belege) - nur fuer Testbelege.
+        db.execute(text("SELECT set_config('valeo.docflow_wartung', 'loeschen', true)"))
+        for sql in _BELEGE_RAEUMEN:
+            db.execute(text(sql), {"t": kennung})
         for sql in ("DELETE FROM domain_crm.customers WHERE tenant_id = :t",
                     "DELETE FROM domain_crm.business_partners WHERE tenant_id = :t",
                     "DELETE FROM public.crm_leads WHERE tenant_id = :t"):
@@ -121,3 +135,53 @@ def test_lead_nur_mit_namen_ist_im_angebot_waehlbar(welt):
     with SessionLocal() as db:
         treffer = search_partners(db, a, "sales_offer", "Moorhof", 10)
     assert [t["nummer"] for t in treffer] == [antwort.json()["kunden_nr"]]
+
+
+def _angebot_pfad(lead_id: str) -> str:
+    return f"/api/v1/crm/leads/{lead_id}/actions/angebot-erstellen"
+
+
+def _angebote(kennung: str) -> list[dict]:
+    with SessionLocal() as db:
+        return [dict(z) for z in db.execute(text(
+            "SELECT h.id::text AS id, h.doc_type, h.status, h.customer_id::text AS customer_id, h.source_ref, "
+            "c.customer_number FROM domain_docflow.document_headers h "
+            "LEFT JOIN domain_crm.customers c ON c.id::text = h.customer_id::text "
+            "WHERE h.tenant_id = :t"), {"t": kennung}).mappings().all()]
+
+
+def test_angebot_aus_lead_wandelt_um_und_legt_entwurf_an(welt):
+    """Nutzervorgabe 28.12.2026: Aktion "Angebot erstellen" der Lead-Maske - umwandeln und Angebotsentwurf fuer
+    den neuen Kunden anlegen; die Maske oeffnet den Entwurf (zweite affectedIds-Stelle)."""
+    client, kopf, a, _b, lead_a = welt
+    antwort = client.post(_angebot_pfad(lead_a), headers=kopf(a), json={})
+    assert antwort.status_code == 200, antwort.text
+    ergebnis = antwort.json()
+    assert ergebnis["success"] is True, ergebnis
+    kunden = _kunden(a)
+    assert len(kunden) == 1
+    angebote = _angebote(a)
+    assert len(angebote) == 1
+    angebot = angebote[0]
+    assert (angebot["doc_type"], angebot["status"], angebot["source_ref"]) == ("sales_offer", "draft", lead_a)
+    assert angebot["customer_number"] == kunden[0]["customer_number"]
+    assert ergebnis["affectedIds"] == [lead_a, angebot["id"]]
+
+    zweite = client.post(_angebot_pfad(lead_a), headers=kopf(a), json={}).json()
+    assert zweite["success"] is True, zweite
+    assert len(_kunden(a)) == 1, "ein zweites Angebot nutzt denselben Kunden"
+    assert len(_angebote(a)) == 2
+
+
+def test_angebot_trockenlauf_schreibt_nichts(welt):
+    client, kopf, a, _b, lead_a = welt
+    antwort = client.post(_angebot_pfad(lead_a), headers=kopf(a), json={"_mode": "dryRun"})
+    assert antwort.status_code == 200 and antwort.json()["success"] is True, antwort.text
+    assert _kunden(a) == [] and _angebote(a) == []
+
+
+def test_angebot_fuer_fremden_lead_scheitert(welt):
+    client, kopf, _a, b, lead_a = welt
+    antwort = client.post(_angebot_pfad(lead_a), headers=kopf(b), json={})
+    assert antwort.json()["success"] is False
+    assert _kunden(b) == [] and _angebote(b) == []

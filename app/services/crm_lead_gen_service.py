@@ -237,6 +237,7 @@ class CrmLeadGenService:
             raise EntityNotFoundError("Lead", lead_id)
         kn = ("L" + lead_id.replace("-", ""))[:20].upper()
         vorhanden = self.db.execute(_SQL_KUNDE_ZUR_NUMMER, {"t": self.tenant_id, "kn": kn}).scalar()
+        kunden_id = str(vorhanden) if vorhanden is not None else str(uuid7())
         if vorhanden is None:
             # Geo aus den Notizen rekonstruieren (Format "PLZ ORT — Label: Score").
             plz = ort = None
@@ -247,13 +248,13 @@ class CrmLeadGenService:
                     plz = parts[0]
                     ort = parts[1].strip() if len(parts) > 1 else None
             BusinessPartnerService(self.db, self.tenant_id).create_customer_record(
-                customer_id=str(uuid7()), customer_number=kn, name=(row["company"] or kn)[:255],
+                customer_id=kunden_id, customer_number=kn, name=(row["company"] or kn)[:255],
                 email=row["email"], phone=row["phone"], postal_code=plz, city=ort, country="DE",
                 contact_person=row["contact_person"],
             )
         self.db.execute(_SQL_LEAD_UMGEWANDELT, {"tag": f" [→ Kunde {kn}]", "id": lead_id, "t": self.tenant_id})
         self.db.commit()
-        return {"lead_id": lead_id, "kunden_nr": kn, "status": "CONVERTED"}
+        return {"lead_id": lead_id, "kunden_nr": kn, "kunden_id": kunden_id, "status": "CONVERTED"}
 
     def leads_count(self) -> int:
         try:

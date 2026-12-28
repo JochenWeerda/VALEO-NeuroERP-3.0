@@ -4083,7 +4083,7 @@
       "version": "1.0.0"
     },
     "crm/lead": {
-      "definition_hash": "dbfb97b6ceceacf47c94529a6ffd62b3b9bd50d77aea89093bbf05e43c6d7faf",
+      "definition_hash": "a6bc939fb7c245359c23ef6a77db51388233c2edd7c0b86b7934ff7fd7acda3f",
       "gates_passed": [
         "A",
         "B",

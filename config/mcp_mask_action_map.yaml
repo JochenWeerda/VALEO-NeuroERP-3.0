@@ -1,11 +1,11 @@
 schema_version: '1.0'
 slice_id: MCP-MASK-WRITE-PARITY-20261008
-generated_on: '2026-12-27'
+generated_on: '2026-12-28'
 sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1181
+    actions: 1182
     screens_with_actions: 521
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 643
-  mask_mutations_considered: 578
+  mask_actions_considered: 644
+  mask_mutations_considered: 579
   by_coverage:
     blocked_human_only: 228
-    blocked_unreleased: 305
+    blocked_unreleased: 306
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -2962,6 +2962,16 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:crm/lead:angebot-erstellen
+  mask: crm/lead
+  domain: crm
+  action_key: angebot-erstellen
+  label: Angebot erstellen
+  command_endpoint: /api/v1/crm/leads/{entity_id}/actions/angebot-erstellen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/lead:bearbeiten
   mask: crm/lead
   domain: crm

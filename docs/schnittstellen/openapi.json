@@ -108015,6 +108015,17 @@
       "LeadConvertOut": {
         "description": "``POST /crm/lead-gen/leads/{id}/convert``",
         "properties": {
+          "kunden_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunden Id"
+          },
           "kunden_nr": {
             "anyOf": [
               {
@@ -289396,6 +289407,66 @@
         "tags": [
           "CRM",
           "CRM"
+        ]
+      }
+    },
+    "/api/v1/crm/leads/{entity_id}/actions/angebot-erstellen": {
+      "post": {
+        "description": "Nutzervorgabe 28.12.2026: Auch ein Lead mit unvollstaendigen Stammdaten darf ein Angebot bekommen.\n\nWandelt den Lead in den Kundenstamm um (idempotent - ein schon umgewandelter Lead behaelt seinen Kunden)\nund legt fuer diesen Kunden einen Angebotsentwurf an. Beides oder nichts; die Maske oeffnet danach den\nEntwurf (zweite ``affectedIds``-Stelle).",
+        "operationId": "lead_angebot_erstellen_api_v1_crm_leads__entity_id__actions_angebot_erstellen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Angebot an den Lead: umwandeln und Angebotsentwurf anlegen",
+        "tags": [
+          "crm",
+          "leads"
         ]
       }
     },
