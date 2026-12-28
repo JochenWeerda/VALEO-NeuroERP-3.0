@@ -75,6 +75,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## M7-MUSE-AUFNAHME-DIAGNOSE-20261228 — zur CI-Abnahme, Codex (M7)
+
+Dateibesitz: Handbuch-Spec, eigener Diagnosetest, Slice und Handoff. Pilot 52200763672 mit zwei Aufnahmefehlern ohne Phasenangabe. Abnahme durch sichere Diagnose und unveränderte Bildfreigabe. Node-Syntax und drei vorhandene Tests grün. Nächster Schritt ist der gezielte Pilot mit zwei Masken.
+
 ## M7-MUSE-WEBP-VALIDIERUNG-20261227 — zur CI-Abnahme, Codex (M7)
 
 Besitz: scripts/muse_handbook.py, scripts/test_muse_handbook.py und Pillow im Vorschlagsjob. Vor Einbindung WebP vollständig dekodieren, defekte und abgelehnte Bilder ausschließen.

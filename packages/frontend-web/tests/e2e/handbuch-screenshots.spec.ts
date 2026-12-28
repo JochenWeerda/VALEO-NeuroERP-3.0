@@ -110,6 +110,7 @@ async function captureRoute(
     }
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45_000 })
 
+    phase = 'renderbereitschaft'
     const renderState = await waitUntilRenderable(
       page,
       Number(process.env.HANDBUCH_RENDER_TIMEOUT_MS ?? 45_000),
@@ -134,11 +135,14 @@ async function captureRoute(
       }
     }
 
+    phase = 'anmeldung'
     if (/^\/(auth\/)?login(?:\/|$)/.test(new URL(page.url()).pathname)) throw new Error('Login erforderlich')
     const marker = process.env.MUSE_CAPTURE !== '1' ? '' :
       route.path === 'pos/klaerfaelle' ? 'DEMO-BON-101' :
       route.path === 'finance/rechnungstapel' ? 'DEMO-RE-101' : ''
+    phase = 'beispielbeleg'
     if (marker) await page.getByText(marker, { exact: true }).first().waitFor({ state: 'visible', timeout: 15000 })
+    phase = 'bildpruefung'
     const qc = await assessContentQuality(page)
     if (qc.approval === 'rejected') {
       safeUnlink(png)
@@ -154,6 +158,7 @@ async function captureRoute(
       }
     }
 
+    phase = 'bildausschnitt'
     const { locator } =
       qc.metrics?.captureSelector != null
         ? { locator: page.locator(qc.metrics.captureSelector).first() }
@@ -171,8 +176,10 @@ async function captureRoute(
         })
       }
     }
+    phase = 'bildaufnahme'
     await locator.screenshot({ path: png, animations: 'disabled', timeout: 30_000 })
 
+    phase = 'bildnachpruefung'
     const postQc = await assessContentQuality(page)
     if (postQc.approval === 'rejected' || postQc.metrics?.spinnerCount) {
       safeUnlink(png)
@@ -208,7 +215,7 @@ async function captureRoute(
       module: route.module,
       status: 'error',
       approval: 'rejected',
-      detail: process.env.MUSE_CAPTURE === '1' ? 'Aufnahme fehlgeschlagen' : error instanceof Error ? error.message.slice(0, 200) : String(error),
+      detail: muse ? phase : error instanceof Error ? error.message.slice(0, 200) : String(error),
     }
   }
 }
@@ -219,6 +226,7 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   test.setTimeout(Math.max(ROUTES.length * 15_000, 3_600_000))
 
   const muse = process.env.MUSE_CAPTURE === '1'
+  let exampleResponses = 0
   if (muse) {
     if (process.env.FRONTEND_BASE_URL !== 'http://127.0.0.1:3001' || !process.env.VALEO_PASS_ADMIN)
       throw new Error('Lokale CI-Testanmeldung fehlt')
@@ -229,7 +237,8 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
       const json = exampleResponse(endpoint)
       if (!json) return request.fallback()
       if (request.request().method() !== 'GET') return request.abort()
-      return request.fulfill({ json })
+      await request.fulfill({ json })
+      exampleResponses += 1
     })
     await page.setViewportSize({ width: 1920, height: 1080 })
     await page.context().route('**/*', route =>
@@ -288,7 +297,13 @@ test('Handbuch-Screenshots für alle App-Routen', async ({ page }) => {
   let skipped = 0
 
   for (const [index, route] of batch.entries()) {
+    const previousResponses = exampleResponses
     const entry = await captureRoute(page, route, !muse && skipExisting)
+    if (muse && (entry.status === 'error' || entry.status === 'rejected')) {
+      const slug = /^[a-z0-9_-]+$/.test(route.slug) ? route.slug : 'unbekannt'
+      const phase = entry.status === 'error' ? entry.detail : 'qualitaetspruefung'
+      console.log(`[handbuch] ${slug} ${entry.status} phase=${phase} testantworten=${exampleResponses - previousResponses}`)
+    }
     const idx = manifest.findIndex(old => old.slug === route.slug)
     if (idx < 0) manifest.push(entry)
     else if (entry.status !== 'skipped') manifest[idx] = entry

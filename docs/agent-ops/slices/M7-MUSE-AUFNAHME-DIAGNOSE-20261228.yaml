@@ -1,0 +1,27 @@
+slice_id: M7-MUSE-AUFNAHME-DIAGNOSE-20261228
+title: MUSE – Diagnose fehlgeschlagener Aufnahmen
+owner: Codex
+status: zur CI-Abnahme
+goal: Fehlerphasen des Screenshot-Piloten belegen
+file_ownership:
+  - packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/codex-muse-aufnahme-diagnose-20261228.md
+acceptance:
+  - Fester Phasenname und Anzahl synthetischer Antworten je fehlgeschlagener Maske
+  - Keine Protokollierung von Seiteninhalten oder rohen Browserfehlern
+tests:
+  - node --check packages/frontend-web/tests/e2e/handbuch-screenshots.spec.ts
+  - node --test packages/frontend-web/tests/e2e/handbuch-examples.test.mjs scripts/muse_batches.test.cjs
+risks:
+  - Browserlauf steht aus
+external_gates:
+  - CI und Screenshot-Pilot
+ai_harness:
+  fachlicher_vertrag: Fehlgeschlagene Aufnahme pro Maske eingrenzen
+  architektur_vertrag: Bestehende Playwright-Spec und Stapelverarbeitung
+  daten_vertrag: Zählwert synthetischer GET-Antworten
+  test_vertrag: Syntax, Beispieldaten, Stapeltest und Pilot
+  security_vertrag: Keine Zugangsdaten oder Maskeninhalte in der Diagnose
+  betriebs_vertrag: Bestehender Prüfablauf mit unveränderter Bildfreigabe
+  dokumentations_vertrag: Handoff mit Pilotnachweis und Folgeschritten
