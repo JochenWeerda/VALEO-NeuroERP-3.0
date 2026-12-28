@@ -150,6 +150,14 @@ def _ust_id_norm(vat_id: Optional[str]) -> str:
     return re.sub(r"[\s.-]", "", vat_id or "").upper()
 
 
+_SQL_KUNDE_AUS_UMWANDLUNG = text(
+    "INSERT INTO domain_crm.customers "
+    "(id, tenant_id, customer_number, company_name, contact_person, email, phone, postal_code, city, country, "
+    "business_partner_id, is_active, created_at, updated_at) "
+    "VALUES (:id, :tid, :cnum, :name, :person, :email, :phone, :plz, :ort, :land, :bp, TRUE, NOW(), NOW())"
+)
+
+
 class BusinessPartnerService:
     """Facade over BusinessPartnerRepository with additional aggregate operations."""
 
@@ -710,30 +718,26 @@ class BusinessPartnerService:
     def create_customer_record(
         self, customer_id: str, customer_number: str, name: str,
         email: Optional[str] = None, phone: Optional[str] = None,
-    ) -> bool:
-        """Legt einen Kundensatz mit korrektem Schema an (z.B. Interessenten-Konvertierung).
+        postal_code: Optional[str] = None, city: Optional[str] = None, country: Optional[str] = "DE",
+        contact_person: Optional[str] = None,
+    ) -> str:
+        """Legt einen Kunden im Kundenstamm an - mit Geschaeftspartner (Interessenten- und Lead-Umwandlung).
 
-        Pflichtfelder id/customer_number/company_name/tenant_id werden gesetzt.
-        Returns True bei Erfolg, False (graceful) bei Schema-/Integritätsfehler.
-        Behebt das frühere Fehl-Mapping (kunden_nr/name/telefon/erstellt_am existieren nicht).
+        Kein commit und kein Verschlucken: der Kunde gehoert zur Transaktion der Umwandlung, die ihn ausloest.
+        Bis 28.12.2026 committete diese Methode selbst und lieferte bei einem Fehler nur ``False``; die
+        Interessenten-Umwandlung meldete dann trotzdem einen Kunden mit Nummer, den es nicht gab.
+        Gibt die Partner-ID zurueck.
         """
-        try:
-            partner = self.partner_fuer_rolle("kunde", name=name, email=email, phone=phone)
-            self.db.execute(
-                text(
-                    "INSERT INTO domain_crm.customers "
-                    "(id, tenant_id, customer_number, company_name, email, phone, business_partner_id, is_active, "
-                    "created_at, updated_at) "
-                    "VALUES (:id, :tid, :cnum, :name, :email, :phone, :bp, TRUE, NOW(), NOW())"
-                ),
-                {"id": customer_id, "tid": self.tenant_id, "cnum": customer_number,
-                 "name": name, "email": email, "phone": phone, "bp": partner},
-            )
-            self.db.commit()
-            return True
-        except (OperationalError, ProgrammingError, IntegrityError):
-            self.db.rollback()
-            return False
+        partner = self.partner_fuer_rolle("kunde", name=name, email=email, phone=phone,
+                                          postal_code=postal_code, city=city, country=country)
+        self.db.execute(
+            _SQL_KUNDE_AUS_UMWANDLUNG,
+            {"id": customer_id, "tid": self.tenant_id, "cnum": customer_number, "name": name,
+             "person": contact_person or None, "email": email or None, "phone": phone or None,
+             "plz": (postal_code or None) and postal_code[:10], "ort": (city or None) and city[:50],
+             "land": country or None, "bp": partner},
+        )
+        return partner
 
     @staticmethod
     def suchbegriff_aus_payload(payload: Any) -> Optional[str]:
