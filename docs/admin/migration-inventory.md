@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -169,6 +169,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `control_findings_20261013` | Pruefkorb des Controllers: Befunde der Kontroll-Engine (FIN-CONTROL-001). |
 | `controlling_budget_abschluss_20260623` | DOM-CONTROLLING-004 — controlling_budgets, ist_werte, kst_abschluss. |
 | `controlling_module_initial_20260215` | controlling module initial tables |
+| `create_all_tabellen_migriert_20261227` | Zehn Modelltabellen, die bisher nur ``create_all`` anlegte, bekommen ihre Migration (27.12.2026). |
 | `crm360_o2c_delivery_20260608` | Repair canonical sales delivery-note tables for CRM360 O2C. |
 | `crm_activity_canonical_20261029` | Unify the existing domain_crm.activities aggregate; preserve source provenance. |
 | `crm_betriebsprofil_vvvo_20261202` | VVVO-Nr. am Betriebsprofil (02.12.2026). |
