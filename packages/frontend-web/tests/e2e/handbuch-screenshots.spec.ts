@@ -162,10 +162,11 @@ async function captureRoute(
     }
 
     phase = 'bildausschnitt'
-    const { locator } =
-      qc.metrics?.captureSelector != null
-        ? { locator: page.locator(qc.metrics.captureSelector).first() }
-        : await resolveCaptureLocator(page)
+    const locator = muse && route.path === 'finance/rechnungstapel'
+      ? page.getByTestId('rechnungstapel')
+      : qc.metrics?.captureSelector != null
+        ? page.locator(qc.metrics.captureSelector).first()
+        : (await resolveCaptureLocator(page)).locator
     fs.mkdirSync(path.dirname(png), { recursive: true })
     if (process.env.MUSE_CAPTURE === '1') {
       await expect(locator).not.toContainText(/Daten werden geladen/i, { timeout: 10000 })

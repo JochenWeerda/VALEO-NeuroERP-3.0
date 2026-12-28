@@ -83,6 +83,10 @@ Dateibesitz: Schreibpfad in `scripts/domaenen_abnahme.py`, zugehöriger Test, ei
 
 27.12.2026: Basis 7c43b3dc4 mit #544 und #556 übernommen. Nächster Schritt: erneute Prüfung von #539 in der CI.
 
+## M7-MUSE-RECHNUNGSTAPEL-AUSSCHNITT-20261228 — zur CI-Abnahme, Codex (M7)
+
+Dateibesitz: Ausschnittwahl für den Rechnungsstapel in der eigenen Handbuch-Spec. Lauf 52272122038 belegt zwei Testantworten und Fehlerphase Bildausschnitt.
+
 ## M7-MUSE-AUFNAHME-DIAGNOSE-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Handbuch-Spec, eigener Diagnosetest, Slice und Handoff. Pilot 52200763672 mit zwei Aufnahmefehlern ohne Phasenangabe. Abnahme durch sichere Diagnose und unveränderte Bildfreigabe. Node-Syntax und drei vorhandene Tests grün. Nächster Schritt ist der gezielte Pilot mit zwei Masken.
