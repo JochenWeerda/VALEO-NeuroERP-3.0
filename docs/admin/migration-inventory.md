@@ -390,6 +390,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `kunden_unterlagen_20261224` | Unterlagen in der Kundenakte (M4 CRM-Paritaet "Unterlagen ablegen, ansehen und entfernen", 24.12.2026). |
 | `kundenerklaerungen_20261227` | Kundenerklaerungen: Erklaerungsarten je Mandant und die abgegebenen Erklaerungen je Kunde (Auftrag 27.12.2026). |
 | `kundennummer_mandant_20261101` | Kundennummer (= Debitorennummer) je Mandant eindeutig statt systemweit. |
+| `kundenstamm_altlasten_entfernt_20261228` | Kundenstamm-Altlasten entfernt: leere Untertabellen und zweiter CRM-Kundenspeicher (28.12.2026). |
 | `l3_deep_mask_parity_20260822` | Tenant-safe L3 deep-mask parity foundations. |
 | `l3_legacy_interfaces_20260821` | Governed L3 Standard and Unimet adapter contracts. |
 | `l3_recent_documents_20260821` | Personal authorized recent-document projection. |
