@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M7-MUSE-ASYNC-20261228 — reserviert, Codex (M7)
+
+Dateibesitz: Handbuch-Spec. Playwright-Parserfehler aus Lauf 52228654396 beheben.
+
 ## M4-CRM-POI-BEDIENUNG-20261227 — zur CI-Abnahme, Codex (M4)
 
 Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben, Dateiauswahl und Schaltflächen klar trennen.
