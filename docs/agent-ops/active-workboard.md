@@ -1648,6 +1648,10 @@ Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für
 
 29.12.2026 auf Basis 83567f1f: Zwei Tests bestanden. Sechs Profile mit 17 bestandenen Prüfungen und elf externen Nachweisen. Nächster Schritt ist der Abgleich der offenen Betriebsnachweise, insbesondere GOBD-04 und KASSE-04. Keine Freigabe durch Simulation.
 
+## M7-ABNAHME-GESAMTSTATUS — reserviert, Codex (M7)
+
+Teilfall der offenen Abnahmesimulation. Besitz scripts/release_evidence_report.py und scripts/test_release_evidence_external.py. Widersprüche zwischen Gesamt- und Einzelstatus.
+
 ## M7-ABNAHME-EINZELPRUEFUNGEN — zur CI-Abnahme, Codex (M7)
 
 Teilpaket der offenen Abnahmesimulation. Release-Bericht und neue Regressionstests für widersprüchliche Profil- und Einzelstatus sowie offene externe Nachweise.
