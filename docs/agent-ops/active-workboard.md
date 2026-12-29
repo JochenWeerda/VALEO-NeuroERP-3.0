@@ -78,6 +78,10 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M7-EXTERNE-NACHWEISE — reserviert, Codex (M7)
+
+Teilfall der offenen Abnahmesimulation. Besitz scripts/simulate_external_assessors.py und scripts/test_simulate_external_assessors.py. Externe Nachweispflichten auch bei fehlender interner Evidenz ausweisen.
+
 ## M3-M7-ABNAHME-BEFUNDE-20261226 — zur CI-Abnahme, Codex (M3–M7)
 
 Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scripts/simulate_external_assessors.py`, zugehöriger DB-freier Regressionstest, eigener Slice und Handoff. Abnahme: fehlende Nachweise und fehlgeschlagene Inhaltsprüfungen stehen im Markdown-Bericht beim jeweiligen Prüffall. Externe Freigaben bleiben separat sichtbar.
