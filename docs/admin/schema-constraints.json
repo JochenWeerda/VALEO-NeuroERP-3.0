@@ -5192,8 +5192,8 @@
    "regeln": [
     [
      "fremdschluessel",
-     "contacts_customer_id_fkey",
-     "FOREIGN KEY (customer_id) REFERENCES domain_crm.customers(id)"
+     "fk_contacts_customer_id_tenant",
+     "FOREIGN KEY (customer_id, tenant_id) REFERENCES domain_crm.customers(id, tenant_id)"
     ],
     [
      "primaerschluessel",
@@ -5205,6 +5205,10 @@
     [
      "contacts_pkey",
      "CREATE UNIQUE INDEX contacts_pkey ON domain_crm.contacts USING btree (id)"
+    ],
+    [
+     "ix_contacts_tenant_id",
+     "CREATE INDEX ix_contacts_tenant_id ON domain_crm.contacts USING btree (tenant_id)"
     ]
    ]
   },

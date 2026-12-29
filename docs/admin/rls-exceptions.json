@@ -28,7 +28,6 @@
   "domain_agrar.seed_orders": "abnahme_ausstehend",
   "domain_agrar.silo_bewegungen": "position",
   "domain_agrar.waagen_vorlagen": "abnahme_ausstehend",
-  "domain_crm.contacts": "position",
   "domain_crm.crm_opportunities": "dienst",
   "domain_crm.customers": "dienst",
   "domain_crm.farm_profiles": "dienst",

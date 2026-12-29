@@ -25,6 +25,7 @@ SEGMENTS, SEGMENT_MEMBERS = "domain_crm.crm_segments", "domain_crm.crm_segment_m
 CONTACTS, FARM_PROFILES = "public.crm_contacts", "public.crm_betriebsprofile"
 CANCEL_REASONS, OPPORTUNITY = "domain_crm.cancellation_reason", "domain_crm.opportunity"
 SUPPLIER_TAX = "domain_crm.supplier_tax_profiles"
+CUSTOMERS, CUSTOMER_CONTACTS = "domain_crm.customers", "domain_crm.contacts"
 PARTNER_CHILDREN = tuple(f"domain_crm.business_partner_{name}" for name in (
     "addresses", "billing_configs", "community_members", "contacts", "cooperative_memberships", "cpd_accounts",
     "discount_items", "dispatch_media", "email_distributions", "instructions", "interest_settings",
@@ -39,8 +40,9 @@ LINKS = {
     SEGMENT_MEMBERS: ("segment_id", SEGMENTS, "id"),
     FARM_PROFILES: ("contact_id", CONTACTS, "id"),
     OPPORTUNITY: ("cancel_reason_id", CANCEL_REASONS, "cancel_reason_id"),
+    CUSTOMER_CONTACTS: ("customer_id", CUSTOMERS, "id"),
 }
-ISOLATED = HEADS + PARTNER_CHILDREN + (CONSENT_HISTORY, SEGMENT_MEMBERS, FARM_PROFILES)
+ISOLATED = HEADS + PARTNER_CHILDREN + (CONSENT_HISTORY, SEGMENT_MEMBERS, FARM_PROFILES, CUSTOMER_CONTACTS)
 SEEDED = HEADS + tuple(t for t in LINKS if t not in HEADS)
 
 
@@ -73,12 +75,12 @@ def _other_keys(rows: dict, table: str) -> dict:
 @pytest.fixture(scope="module")
 def probe():
     with support.probe(ISOLATED + (CONSENTS, SUPPLIER_TAX, "domain_crm.business_partner_communities",
-                                   "domain_crm.crm_consents", "domain_erp.offene_posten")) as conn:
+                                   "domain_crm.crm_consents", "domain_erp.offene_posten", CUSTOMERS)) as conn:
         support.ensure_tenants(conn, A, B, SYSTEM)
         rows = {}
         for tenant in (A, B, SYSTEM):
             # Eltern zuerst, damit Kinder an den Zeilen desselben Mandanten haengen.
-            for table in (PARTNERS, CONSENTS, SEGMENTS, CONTACTS, CANCEL_REASONS) + SEEDED:
+            for table in (PARTNERS, CONSENTS, SEGMENTS, CONTACTS, CANCEL_REASONS, CUSTOMERS) + SEEDED:
                 if (table, tenant) not in rows:
                     # Kontakte liest der Router als ORM mit Aufzaehlungstyp.
                     typed = {"type": "CUSTOMER"} if table == CONTACTS else {}

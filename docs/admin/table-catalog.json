@@ -12877,12 +12877,21 @@
               "name": "deleted_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "customer_id",
               "references": "domain_crm.customers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.customers.tenant_id"
             }
           ],
           "owner_domain": "crm",
