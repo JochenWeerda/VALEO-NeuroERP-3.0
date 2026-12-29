@@ -460,7 +460,7 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M3-ZA-NUMMER — zur CI-Abnahme, Codex (M3)
+## M3-ZA-NUMMER — integriert (#612), Codex (M3)
 Ergänzung zur CI-Abnahme, Codex. PostgreSQL-Gegenprobe in tests/test_zahlungen_fibu.py für direkte Kreditorenzahlungen.
 
 Teilfall der Abnahmesimulation. Besitz buche_zahlungsausgang in app/finance/zahlungsbuchung.py und tests/test_za_nummer.py. Getrennte Journalnummern bei Kreditorenzahlungen.
@@ -469,6 +469,14 @@ Teilfall der Abnahmesimulation. Besitz buche_zahlungsausgang in app/finance/zahl
 Verantwortlich Codex. Erweiterung zur CI-Abnahme für eindeutige ZE-Journalnummern in app/finance/zahlungsbuchung.py und Test test_ze_nummer.py.
 
 Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
+
+## M3-BANK-REPLAY — integriert (#615), Codex (M3)
+
+Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Handshake m3-bank-replay. Doppelbuchungsschutz für zwei Bankzeilen mit gleicher Summe.
+
+## M3-BANK-PARALLEL — zur CI-Abnahme, Codex (M3)
+
+Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
 
 ## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
@@ -1617,6 +1625,10 @@ Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernomm
 Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änderung der Kartenimplementierung.
 
 [Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
+
+## M4-CRM-KML-POPUP — zur CI-Abnahme, Codex (M4)
+
+Erweiterung der bestehenden Browserprüfung. Besitz poi-karte-smoke.spec.ts und Handshake m4-crm-kml-popup. Keine Änderung der Kartenimplementierung.
 
 ## M4-CRM-POI-MAP-PROOF — zur CI-Abnahme, Codex (M4)
 
