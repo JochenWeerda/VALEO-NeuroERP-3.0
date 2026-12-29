@@ -445,6 +445,10 @@ Dateibesitz: eigener CRM-Smoke-Test für Launchpad, lokale Vorschau und Karten-Z
 
 Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis sowie Testaufruf nach Chromium-Installation in e2e-smoke.yml. Keine Änderungen an Claudes Kartenkomponenten.
 
+## M4-CRM-GEOJSON-CRS — reserviert, Codex (M4)
+
+Besitz: CRS-Prüfung in poi-import.ts, poi-import.test.ts und Handshake m4-crm-geojson-crs. Keine Änderungen an Kartenansicht oder KML.
+
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
 Stand 25.12.2026 (Claude): Die Abnahmekriterien sind im Code erfuellt und durch Tests belegt; offen ist nur die Abnahme im Browser. Import KML/GeoJSON (`lib/maps/poi-import.ts`) mit Ebenen je Ordner bzw. `layer`, leere und gleichnamige Ebenen bleiben erhalten; Vorschau (`specialized/poi-preview.tsx`) mit einzeln und gemeinsam schaltbaren Ebenen, Zaehlung "gueltig / verworfen / sichtbar", verworfene Eintraege mit Position und Grund (Koordinaten, Geometrie, Eintrag); Karte (`specialized/poi-map.tsx`) auf der OSM-Basiskarte erst nach Zustimmung, Punktdaten bleiben lokal (keine Uebertragung an OSM, keine Netzverweise, keine Geokodierung). Nachweise: `__tests__/lib/poi-import.test.ts` (10), `specialized/poi-preview.test.tsx` (9), `specialized/poi-map.test.tsx` (1).
