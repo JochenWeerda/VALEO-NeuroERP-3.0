@@ -460,7 +460,7 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M3-OP-TEILZAHLUNG — reserviert, Codex (M3)
+## M3-OP-TEILZAHLUNG — zur CI-Abnahme, Codex (M3)
 
 Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
 
