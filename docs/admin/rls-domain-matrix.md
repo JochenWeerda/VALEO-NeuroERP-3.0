@@ -13,12 +13,12 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 55.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 54.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
 | agrar |  | 1 | 6 | 6 | 4 |  | 3 |
-| crm |  |  | 1 | 1 |  |  |  |
+| crm |  |  | 1 |  |  |  |  |
 | dev_mock |  |  |  |  |  | 1 |  |
 | erp |  |  | 2 | 1 |  |  |  |
 | finance | 1 |  |  |  |  |  |  |
@@ -59,7 +59,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 55.
 
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `domain_crm.farm_profiles` | B | mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/api/v1/endpoints/farm_profiles.py`, `app/infrastructure/repositories/implementations.py`, `services/crm-core/app/api/v1/endpoints/farm_profiles.py` | 3 | – | nutzlast 1, standardmandant 2 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_crm.leads` | B | referenzdaten, mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/agents/agent_ops.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/customer_master_profile.py` (+16) | 32 | – | nutzlast 3, standardmandant 2, token 12 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 
 ## dev_mock

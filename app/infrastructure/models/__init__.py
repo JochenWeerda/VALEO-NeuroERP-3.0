@@ -187,7 +187,7 @@ class FarmProfile(Base):
     location = Column(postgresql.JSONB(astext_type=Text()), nullable=True)  # {latitude, longitude, address}
     certifications = Column(postgresql.JSONB(astext_type=Text()), nullable=True, default="[]")  # JSON array of strings
     notes = Column(Text, nullable=True)
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=True)
+    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)  # Vorgabe aus dem Kontext (rls_crm_farm_profiles_20261229)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

@@ -27,7 +27,6 @@
   "domain_agrar.seed_orders": "abnahme_ausstehend",
   "domain_agrar.silo_bewegungen": "position",
   "domain_agrar.waagen_vorlagen": "abnahme_ausstehend",
-  "domain_crm.farm_profiles": "mandant_nullbar",
   "domain_crm.leads": "referenzdaten",
   "domain_dev_mock.mock_sessions": "identitaet",
   "domain_erp.chart_of_accounts": "referenzdaten",

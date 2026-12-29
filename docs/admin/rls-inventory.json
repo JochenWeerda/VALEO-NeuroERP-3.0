@@ -3,12 +3,12 @@
  "summary": {
   "tables": 862,
   "by_class": {
-   "A": 801,
-   "B": 21,
+   "A": 802,
+   "B": 20,
    "C": 8,
    "D": 32
   },
-  "rls_enabled": 775,
+  "rls_enabled": 776,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -1391,11 +1391,11 @@
   },
   {
    "table": "domain_crm.farm_profiles",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_crm.kunden_unterlagen",
