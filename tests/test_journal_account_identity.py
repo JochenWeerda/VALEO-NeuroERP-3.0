@@ -98,7 +98,7 @@ def test_only_own_active_bookable_accounts_can_be_used(case, property):
     db, tenant, other, account, number = case
     changes = {
         "foreign": ("tenant_id", other),
-        "shared": ("tenant_id", None),
+        "shared": ("tenant_id", "system"),  # gemeinsamer Kontenrahmen; NULL gibt es seit rls_erp_kontenrahmen_20261229 nicht
         "inactive": ("is_active", False),
         "deleted": ("deleted_at", datetime(2026, 10, 2)),
         "summary": ("is_summary", True),

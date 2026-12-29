@@ -3,12 +3,12 @@
  "summary": {
   "tables": 862,
   "by_class": {
-   "A": 803,
-   "B": 19,
+   "A": 804,
+   "B": 18,
    "C": 8,
    "D": 32
   },
-  "rls_enabled": 777,
+  "rls_enabled": 778,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -2023,11 +2023,11 @@
   },
   {
    "table": "domain_erp.chart_of_accounts",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_erp.closing_checklist_templates",
