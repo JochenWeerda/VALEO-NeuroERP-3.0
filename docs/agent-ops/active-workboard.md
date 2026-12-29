@@ -15,6 +15,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 Teilpaket aus M2-FACHVERTRAEGE: Fahrzeugakte liefert ein mandantengebundenes PDF statt einer Scheinbestätigung. Besitz: Druck-Endpunkt, PDF-Renderer, eigene Tests und Nachweis.
 
+Lokal: Der bestehende Endpunkt liefert Fahrzeugstammdaten als PDF-Anlage aus der mandantengebundenen Abfrage. Fahrername und interne Mandantenkennung sind ausgeschlossen. PDF-Regressionsprüfung mit Textextraktion bestanden. Nächster Schritt: OpenAPI mit gepinnter FastAPI-Version regenerieren und API-Vertrag im Prüfstand bestätigen.
+Stand 29.12.2026 auf Basis bd4878c7: Vier isolierte Tests bestanden, einschließlich Prüfung der SQLAlchemy-Filter für Mandant und Fahrzeug. Vollständiger OpenAPI-Abgleich mit gepinnter FastAPI- und Pydantic-Version grün (3511 Pfade). Nächster Schritt: DB-freier Gesamtcheck, danach Mandantenprüfung im bestehenden Prüfstand.
+
 ## M7-MUSE-ASYNC-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Handbuch-Spec. Playwright-Parserfehler aus Lauf 52228654396 beheben.
