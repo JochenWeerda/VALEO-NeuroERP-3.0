@@ -482,7 +482,7 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
 
-## M7-REVIEW-NACHWEIS — reserviert, Codex (M7)
+## M7-REVIEW-NACHWEIS — zur CI-Abnahme, Codex (M7)
 
 Teilfall der Abnahmesimulation. Besitz scripts/check_pr_review.py, scripts/test_pr_review.py und Handshake m7-review-nachweis. Lesende Freigabeprüfung vor Merge.
 
