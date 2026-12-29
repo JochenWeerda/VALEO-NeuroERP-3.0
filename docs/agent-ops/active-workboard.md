@@ -1603,6 +1603,8 @@ Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änd
 
 [Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
 
-## M4-CRM-POI-MAP-PROOF — reserviert, Codex (M4)
+## M4-CRM-POI-MAP-PROOF — zur CI-Abnahme, Codex (M4)
 
 Nur Playwright-Spec poi-karte-smoke und Nachweis. Integrierte Kartenansicht mit synthetischen Daten nach Zustimmung prüfen. OSM-Implementierung bleibt bei Claude.
+
+[Prüfanleitung](handshakes/codex-crm-poi-map-proof.md) für 390 und 1366 Pixel. Syntax bestanden. Nächster Schritt ist der Bildabgleich im CRM-Smoke.
