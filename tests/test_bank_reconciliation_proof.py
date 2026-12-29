@@ -15,6 +15,9 @@ from app.auth.deps import get_current_user
 from app.core.database import get_db
 from testgrenze import ALLE_FACHROLLEN, ersetze_bearer, ersetze_mandant, pruefstand_erlaubt
 
+# tests/conftest.py derives needs_live_db from this fixture for strict CI selection.
+pytestmark = pytest.mark.usefixtures("require_db")
+
 
 @pytest.fixture(scope="module")
 def schema():
