@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M2-FAHRZEUGAKTE-PDF — reserviert, Codex (M2)
+
+Teilpaket aus M2-FACHVERTRAEGE: Fahrzeugakte liefert ein mandantengebundenes PDF statt einer Scheinbestätigung. Besitz: Druck-Endpunkt, PDF-Renderer, eigene Tests und Nachweis.
+
 ## M7-MUSE-ASYNC-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Handbuch-Spec. Playwright-Parserfehler aus Lauf 52228654396 beheben.
