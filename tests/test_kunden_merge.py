@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.services.kunden_merge import (
     CONFLICT,
     DUPLICATE,
@@ -116,3 +118,58 @@ def test_existing_link_marked_linked_not_backfill():
     c = classify_kunde(kunde, build_bp_index(bps))
     assert c.existing_business_partner_id == BP1
     assert c.recommended_action == "linked"
+
+
+# --- Kommandozeile: Systemidentitaet ueber alle Mandanten (seit Kundenstamm-RLS 29.12.2026) -----------------------
+
+class _FakeDb:
+    def __init__(self):
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+
+
+def _cli(monkeypatch, tmp_path):
+    import app.core.database as database
+    import app.services.kunden_merge as km
+    from app.core.tenant_context import cross_tenant_reason
+
+    db, gruende = _FakeDb(), []
+
+    def system_session():
+        gruende.append(cross_tenant_reason())
+        return db
+
+    monkeypatch.setattr(database, "system_session", system_session)
+    monkeypatch.setattr(km, "reconcile", lambda _db, plz: {"plz": plz})
+    monkeypatch.setattr(km, "render_markdown", lambda report: f"BERICHT {report['plz']}")
+    monkeypatch.setattr(km, "bridge_status", lambda _db, plz: {"plz": plz})
+    monkeypatch.setattr(km, "render_bridge_status", lambda status: f"BRUECKE {status['plz']}")
+    monkeypatch.setattr(km, "apply_backfill", lambda _db, _report: {"written": 2, "skipped": 1})
+    monkeypatch.setattr(km, "_resolve_report_output_path", lambda name: tmp_path / name)
+    return km, db, gruende
+
+
+def test_cli_laeuft_als_systemidentitaet_und_schliesst_die_sitzung(monkeypatch, tmp_path, capsys):
+    km, db, gruende = _cli(monkeypatch, tmp_path)
+    km.main(["--plz-prefix", "265,266", "--output", "bericht.md", "--apply"])
+    assert gruende == ["kunden_merge: Abgleich Kundenstamm/Geschaeftspartner"]
+    assert db.closed
+    assert (tmp_path / "bericht.md").read_text(encoding="utf-8") == "BERICHT ['265', '266']"
+    ausgabe = capsys.readouterr().out
+    assert "[SCOPE] PLZ-Präfixe: 265, 266" in ausgabe and "geschrieben: 2, übersprungen: 1" in ausgabe
+
+
+def test_cli_brueckenstatus_endet_ohne_bericht(monkeypatch, tmp_path, capsys):
+    km, db, _gruende = _cli(monkeypatch, tmp_path)
+    with pytest.raises(SystemExit) as ende:
+        km.main(["--bridge-status"])
+    assert ende.value.code == 0 and db.closed
+    assert capsys.readouterr().out.strip() == "BRUECKE None"
+
+
+def test_cli_bericht_auf_stdout(monkeypatch, tmp_path, capsys):
+    km, db, _gruende = _cli(monkeypatch, tmp_path)
+    km.main([])
+    assert capsys.readouterr().out.strip() == "BERICHT None" and db.closed

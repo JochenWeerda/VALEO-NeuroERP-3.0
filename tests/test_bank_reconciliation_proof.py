@@ -174,6 +174,21 @@ def test_header_tenant_and_account_binding(case, path):
     assert result(case, path, tenant=case[3], extra={"tenant_id": case[2]}).status_code == 404
 
 
+@pytest.mark.parametrize("path", ["reconcile", "summary", "differences", "balance-comparison"])
+def test_blank_ibans_cannot_establish_account_identity(case, path):
+    db, _, tenant, _, bank, _, _, statement, _ = case
+    params = {"tenant": tenant, "bank": bank, "statement": statement}
+    db.execute(text("UPDATE domain_erp.bank_accounts SET iban=' ' "
+                    "WHERE tenant_id=:tenant AND id=:bank"), params)
+    db.execute(text("UPDATE domain_erp.bank_statements SET account_iban='  ' "
+                    "WHERE tenant_id=:tenant AND id=:statement AND bank_account_id=:bank"), params)
+    db.commit()
+
+    response = result(case, path)
+    assert response.status_code == 409
+    assert "IBAN" in response.json()["detail"]
+
+
 def test_no_journals_is_unknown_not_zero(case):
     response = result(case)
     assert response.status_code == 200, response.text

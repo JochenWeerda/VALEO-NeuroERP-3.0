@@ -29,7 +29,6 @@
   "domain_agrar.silo_bewegungen": "position",
   "domain_agrar.waagen_vorlagen": "abnahme_ausstehend",
   "domain_crm.crm_opportunities": "dienst",
-  "domain_crm.customers": "dienst",
   "domain_crm.farm_profiles": "dienst",
   "domain_crm.leads": "dienst",
   "domain_dev_mock.mock_sessions": "identitaet",

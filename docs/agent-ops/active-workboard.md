@@ -720,7 +720,7 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 ## M3-BANK-CI-AUSWAHL — zur CI-Abnahme, Codex (M3)
 
 Nur Auswahl der bestehenden Bank-Prüfstandstests über require_db. Keine Änderung der Testdaten oder Datenbankstruktur.
-[Auswahlprotokoll](handshakes/m3-bank-ci-auswahl.md) vom 29.12.2026. Lokal 32 statt null Tests ausgewählt. PostgreSQL-Ergebnis in CI prüfen.
+[Auswahlprotokoll](handshakes/m3-bank-ci-auswahl.md) vom 29.12.2026. PostgreSQL-Job mit 1012 bestandenen Tests. Vier weitere IBAN-Gegenproben ergänzt, lokal 36 Fälle ausgewählt. Erneuten CI-Lauf prüfen.
 
 ## BANK-RECONCILIATION-PROOF-20261001 — offen (Reservierung aufgehoben 15.12.2026) (M3)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex (Chat 01a0f3fc)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
@@ -1631,3 +1631,9 @@ Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für
 Teilpaket der offenen Abnahmesimulation. Release-Bericht und neue Regressionstests für widersprüchliche Profil- und Einzelstatus sowie offene externe Nachweise.
 
 29.12.2026: Gegenproben und Auswertung des aktuellen Simulationsberichts bestanden. Sechs Profile unter Auflagen, elf externe Nachweise offen. Nächster Schritt ist der CI-Abgleich des Release-Berichts.
+
+## M3-BANK-NACHWEIS-EINGABEN — zur CI-Abnahme, Codex (M3)
+
+Teilpaket BANK-RECONCILIATION-PROOF-20261001. Nur IBAN- und Betragsprüfung im lesenden Saldenvergleich sowie isolierte Gegenproben. Keine Änderung an Buchungen oder Datenbank.
+
+[Ergebnis](handshakes/m3-bank-nachweis-eingaben.md) vom 29.12.2026. 18 lokale Tests bestanden. Nächster Schritt ist der Abgleich im vorhandenen PostgreSQL-Prüfstand.

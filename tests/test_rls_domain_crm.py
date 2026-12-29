@@ -31,7 +31,8 @@ PARTNER_CHILDREN = tuple(f"domain_crm.business_partner_{name}" for name in (
     "discount_items", "dispatch_media", "email_distributions", "instructions", "interest_settings",
     "interface_profiles", "price_agreements", "pricing_rules", "profiles"))
 HEADS = (PARTNERS, "domain_crm.credit_limits", SEGMENTS, CANCEL_REASONS, OPPORTUNITY, CONTACTS,
-         "public.crm_merge_log", "public.crm_ownership_log", "public.opportunities", "domain_crm.crm_leads")
+         "public.crm_merge_log", "public.crm_ownership_log", "public.opportunities", "domain_crm.crm_leads",
+         "domain_crm.customers")
 # Kind -> (Spalte, Eltern, Elternschluessel)
 LINKS = {
     **{child: ("partner_id", PARTNERS, "partner_id") for child in PARTNER_CHILDREN},
@@ -179,6 +180,27 @@ def test_fachkette_crm_router_nur_eigener_mandant(db):
             with pytest.raises(HTTPException) as exc:
                 run(crm.gdpr_data_export(rows[PARTNERS, B], db=session, tenant_id=A))
             assert exc.value.status_code == 404
+    finally:
+        session.close()
+
+
+def test_fachkette_kundenstamm_nur_eigener_mandant(db):
+    """Kundendienst als valeo_app: der Kontext ist die Obergrenze, auch wenn der Code einen fremden Mandanten
+    uebergibt (vor rls_crm_customers_20261229 hing das allein am WHERE des Codes)."""
+    from app.core.exceptions import EntityNotFoundError
+    from app.services.customer_service import CustomerService
+
+    conn, rows = db
+    session = Session(bind=conn, join_transaction_mode="create_savepoint")
+    try:
+        with tenant_scope(A, "test"):
+            items, _total = CustomerService(session, A).list_customers(limit=200)
+            ids = {str(item["id"]) for item in items}
+            assert rows[CUSTOMERS, A] in ids and rows[CUSTOMERS, B] not in ids
+            assert CustomerService(session, B).list_customers(limit=200) == ([], 0)
+            assert CustomerService(session, A).get_from_db_any_key(rows[CUSTOMERS, B]) is None
+            with pytest.raises(EntityNotFoundError):
+                asyncio.run(CustomerService(session, B).get_customer(rows[CUSTOMERS, B]))
     finally:
         session.close()
 
