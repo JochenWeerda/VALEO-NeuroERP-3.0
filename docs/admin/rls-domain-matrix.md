@@ -13,12 +13,12 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 60.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 59.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
 | agrar | 1 | 1 | 6 | 6 | 4 |  | 3 |
-| crm | 3 |  |  |  |  |  |  |
+| crm | 2 |  |  |  |  |  |  |
 | dev_mock |  |  |  |  |  | 1 |  |
 | erp | 1 |  | 1 | 1 |  |  |  |
 | finance | 1 |  |  |  |  |  |  |
@@ -60,7 +60,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 60.
 
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `domain_crm.crm_opportunities` | A | dienst | `app/domains/crm/models.py` | `app/api/v1/endpoints/customer_master_profile.py`, `app/api/v1/endpoints/leads.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/opportunities.py` (+6) | 14 | – | dienst 3, nutzlast 1, token 7 | 0 Z., 0 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 | `domain_crm.farm_profiles` | B | dienst, mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/api/v1/endpoints/farm_profiles.py`, `app/infrastructure/repositories/implementations.py`, `services/crm-core/app/api/v1/endpoints/farm_profiles.py` | 3 | – | dienst 2, nutzlast 1, standardmandant 2 | 0 Z., 0 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 | `domain_crm.leads` | B | dienst, referenzdaten, mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/agents/agent_ops.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/customer_master_profile.py` (+16) | 32 | – | dienst 8, nutzlast 3, standardmandant 2, token 12 | 0 Z., 0 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 
