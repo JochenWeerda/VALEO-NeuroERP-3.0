@@ -580,7 +580,8 @@ def _resolve_report_output_path(output: str) -> Path:
     return path
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
+    """Kommandozeile: Abgleich ueber alle Mandanten als Systemidentitaet (``valeo_system``)."""
     import argparse
 
     from app.core.database import system_session
@@ -597,7 +598,7 @@ if __name__ == "__main__":
         default=None,
         help="Lauf auf PLZ-Präfixe scopen (kommagetrennt), z. B. Aurich/Emden/Leer: 265,266,267,268",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     plz_prefixes = [p for p in (args.plz_prefix or "").split(",") if p.strip()] or None
 
@@ -626,3 +627,7 @@ if __name__ == "__main__":
                 print(f"\n[APPLY] business_partner_id geschrieben: {result['written']}, übersprungen: {result['skipped']}")
         finally:
             db.close()
+
+
+if __name__ == "__main__":
+    main()
