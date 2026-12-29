@@ -13,12 +13,11 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 54.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 53.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
 | agrar |  | 1 | 6 | 6 | 4 |  | 3 |
-| crm |  |  | 1 |  |  |  |  |
 | dev_mock |  |  |  |  |  | 1 |  |
 | erp |  |  | 2 | 1 |  |  |  |
 | finance | 1 |  |  |  |  |  |  |
@@ -54,12 +53,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 54.
 | `domain_agrar.seed_orders` | A | abnahme_ausstehend | – | `app/api/v1/endpoints/mask_frontend_bridges.py` | 0 | – | token 1 | 0 Z., 0 Mand. | – | keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme) |
 | `domain_agrar.silo_bewegungen` | C | position | `app/domains/operations/models.py` | `app/api/v1/endpoints/silo_operations_api.py` | 1 | – | – | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_agrar.silo_zellen |
 | `domain_agrar.waagen_vorlagen` | A | abnahme_ausstehend | – | `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/waagen_vorlagen.py` | 0 | – | token 2 | 0 Z., 0 Mand. | – | keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme) |
-
-## crm
-
-| Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `domain_crm.leads` | B | referenzdaten, mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/agents/agent_ops.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/customer_master_profile.py` (+16) | 32 | – | nutzlast 3, standardmandant 2, token 12 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 
 ## dev_mock
 
