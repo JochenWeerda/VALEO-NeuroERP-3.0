@@ -56,6 +56,19 @@ function finish(layers: PoiLayer[], issues: PoiImport['issues']): PoiImport {
   }
 }
 
+class UnsupportedCrsError extends Error {
+  constructor() {
+    super('Unbekanntes oder nicht unterstütztes Koordinatensystem. Bitte als GeoJSON in WGS 84 (Längengrad, Breitengrad) exportieren.')
+  }
+}
+
+// File and JSON errors can contain private paths or fragments of the input.
+export function poiImportMessage(error: unknown): string {
+  return error instanceof UnsupportedCrsError
+    ? error.message
+    : 'Datei nicht lesbar oder ungültig. Bitte vollständigen KML- oder GeoJSON-Export prüfen.'
+}
+
 // Legacy GeoJSON can override the coordinate system at each level.
 // Never resolve linked definitions or interpret projected metres as degrees.
 function checkCrs(value: Record<string, unknown>): void {
@@ -65,7 +78,7 @@ function checkCrs(value: Record<string, unknown>): void {
     const name = text(crs.properties.name).trim().toUpperCase()
     if (['URN:OGC:DEF:CRS:OGC:1.3:CRS84', 'OGC:CRS84', 'EPSG:4326', 'URN:OGC:DEF:CRS:EPSG::4326'].includes(name)) return
   }
-  throw new Error('Unbekanntes oder nicht unterstütztes Koordinatensystem. Bitte als GeoJSON in WGS 84 (Längengrad, Breitengrad) exportieren.')
+  throw new UnsupportedCrsError()
 }
 
 function geojson(source: string, defaultName: string): PoiImport {

@@ -1,6 +1,6 @@
 import { PoiMap } from './poi-map'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { parsePoiImport, type PoiImport } from '@/lib/maps/poi-import'
+import { parsePoiImport, poiImportMessage, type PoiImport } from '@/lib/maps/poi-import'
 
 const actionClass = 'min-h-11 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium shadow-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 const issueLimit = 10
@@ -43,8 +43,8 @@ export function PoiPreview(): JSX.Element {
       if (id !== request.current) return
       setData(parsePoiImport(source, ext))
       setMessage('')
-    } catch {
-      if (id === request.current) setMessage('Datei nicht lesbar oder ungültig. Bitte vollständigen KML- oder GeoJSON-Export prüfen.')
+    } catch (error) {
+      if (id === request.current) setMessage(poiImportMessage(error))
     }
   }
 
