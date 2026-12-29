@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any, Optional
 
 from sqlalchemy import text
@@ -43,6 +43,16 @@ def clearing_result(offen, zahlung, skonto_betrag=0) -> dict:
 
 class ClearingError(Exception):
     """Fachlicher Fehler bei der Auszifferung (→ HTTP 422)."""
+
+
+def _cent_amount(value: object, label: str) -> Decimal:
+    try:
+        amount = Decimal(str(value))
+        if amount.is_finite() and amount == amount.quantize(Decimal("0.01")):
+            return amount
+    except InvalidOperation:
+        pass
+    raise ClearingError(f"{label} muss ein gültiger Betrag in ganzen Cent sein.")
 
 
 class FinanceClearingService:
@@ -77,20 +87,22 @@ class FinanceClearingService:
             raise ClearingError(f"Offener Posten nicht gefunden: {rechnungsnr}")
         if op.get("konto_typ") not in (None, "debitoren"):
             raise ClearingError("Zahlungseingang nur fuer Debitorenposten - Kreditoren werden im Zahlungslauf bezahlt.")
-        if skonto_betrag and float(skonto_betrag) > 0:
+        sk = _cent_amount(0 if skonto_betrag is None else skonto_betrag, "Skonto")
+        if sk < 0:
+            raise ClearingError("Skonto darf nicht negativ sein.")
+        if sk > 0:
             raise ClearingError(SKONTO_KLAERUNG)
         offen = Decimal(str(op["offen"] or 0))
         if offen <= 0:
             raise ClearingError("Posten ist bereits ausgeziffert.")
-        if betrag is None or float(betrag) <= 0:
+        z = _cent_amount(betrag, "Zahlungsbetrag")
+        if z <= 0:
             raise ClearingError("Zahlungsbetrag muss größer 0 sein.")
-        res = clearing_result(offen, betrag, skonto_betrag)
+        res = clearing_result(offen, z, sk)
         if res["ueberzahlt"]:
             raise ClearingError(
                 f"Ausgleich {res['ausgleich']:.2f} übersteigt offenen Betrag {float(offen):.2f}."
             )
-        z = Decimal(str(betrag))
-        sk = Decimal(str(skonto_betrag or 0))
         skonto_pct = (sk / offen * 100).quantize(Decimal("0.01")) if offen > 0 and sk > 0 else Decimal("0")
         today = zahlungsdatum or business_today()
         try:
