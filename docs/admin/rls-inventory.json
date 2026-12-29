@@ -8,7 +8,7 @@
    "C": 8,
    "D": 32
   },
-  "rls_enabled": 774,
+  "rls_enabled": 775,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -4026,9 +4026,9 @@
    "table": "domain_ops.ops_chargen",
    "class": "A",
    "tenant_type": "text",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_ops.ops_chargen_audit",
