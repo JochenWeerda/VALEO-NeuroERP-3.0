@@ -460,7 +460,7 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M3-ZA-NUMMER — zur CI-Abnahme, Codex (M3)
+## M3-ZA-NUMMER — integriert (#612), Codex (M3)
 Ergänzung zur CI-Abnahme, Codex. PostgreSQL-Gegenprobe in tests/test_zahlungen_fibu.py für direkte Kreditorenzahlungen.
 
 Teilfall der Abnahmesimulation. Besitz buche_zahlungsausgang in app/finance/zahlungsbuchung.py und tests/test_za_nummer.py. Getrennte Journalnummern bei Kreditorenzahlungen.
@@ -470,7 +470,7 @@ Verantwortlich Codex. Erweiterung zur CI-Abnahme für eindeutige ZE-Journalnumme
 
 Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
 
-## M3-BANK-REPLAY — reserviert, Codex (M3)
+## M3-BANK-REPLAY — zur CI-Abnahme, Codex (M3)
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Handshake m3-bank-replay. Doppelbuchungsschutz für zwei Bankzeilen mit gleicher Summe.
 
