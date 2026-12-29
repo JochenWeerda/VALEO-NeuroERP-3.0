@@ -2,15 +2,15 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 52,
+  "tabellen": 49,
   "nach_klasse": {
    "A": 29,
    "B": 15,
-   "C": 8
+   "C": 5
   },
   "nach_ursache": {
    "dienst": 5,
-   "position": 6,
+   "position": 3,
    "referenzdaten": 16,
    "mandant_nullbar": 12,
    "standardmandant": 7,
@@ -41,9 +41,6 @@
    "inventory": {
     "dienst": 4,
     "referenzdaten": 7
-   },
-   "log": {
-    "position": 3
    },
    "mfg": {
     "mandant_nullbar": 3
@@ -1673,129 +1670,6 @@
    },
    "bereinigung": [],
    "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "domain_log.log_tour_delivery_notes",
-   "domain": "log",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "domain_log.log_touren"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/domains/verladung/models.py"
-   ],
-   "leser": [
-    "app/domains/verladung/models.py"
-   ],
-   "schreiber": [
-    "app/domains/verladung/repository.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "nutzlast": 1
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "eltern_fk": [
-     "tour_id -> domain_log.log_touren.id"
-    ],
-    "verwaist": 0,
-    "ohne_eltern": 0
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren"
-  },
-  {
-   "table": "domain_log.log_tour_events",
-   "domain": "log",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "domain_log.log_touren"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/domains/verladung/models.py"
-   ],
-   "leser": [
-    "app/domains/verladung/models.py"
-   ],
-   "schreiber": [
-    "app/domains/verladung/repository.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "nutzlast": 1
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "eltern_fk": [
-     "tour_id -> domain_log.log_touren.id"
-    ],
-    "verwaist": 0,
-    "ohne_eltern": 0
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren"
-  },
-  {
-   "table": "domain_log.log_tour_stops",
-   "domain": "log",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "domain_log.log_touren"
-   ],
-   "ursache": "position",
-   "gruende": [
-    "position"
-   ],
-   "modell": [
-    "app/domains/verladung/models.py"
-   ],
-   "leser": [
-    "app/domains/verladung/models.py"
-   ],
-   "schreiber": [
-    "app/domains/verladung/repository.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "nutzlast": 1
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "eltern_fk": [
-     "tour_id -> domain_log.log_touren.id"
-    ],
-    "verwaist": 0,
-    "ohne_eltern": 0
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren"
   },
   {
    "table": "domain_mfg.bill_of_material",
