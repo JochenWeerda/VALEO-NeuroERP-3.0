@@ -1609,6 +1609,8 @@ Nur Playwright-Spec poi-karte-smoke und Nachweis. Integrierte Kartenansicht mit 
 
 [Prüfanleitung](handshakes/codex-crm-poi-map-proof.md) für 390 und 1366 Pixel. CRM-Smoke 52437533848 und beide Sichtprüfungen bestanden. Nächster Schritt ist die erneute Docs-Governance-Prüfung mit ergänztem ai_harness.
 
-## M2-FAHRZEUGAKTE-UMBRUCH — reserviert, Codex (M2)
+## M2-FAHRZEUGAKTE-UMBRUCH — zur CI-Abnahme, Codex (M2)
 
 PDF-Renderer und zugehöriger Test. Lange Fahrzeugangaben innerhalb der A4-Druckfläche halten.
+
+Der Grenzfall mit 50 breiten Zeichen überschritt den rechten Rand. Der Renderer bricht Werte nach Schriftbreite um und verschiebt Folgefelder. Vier bestehende Tests und der neue Grenztest bestehen lokal. Nächster Schritt ist die CI-Prüfung.

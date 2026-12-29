@@ -88,3 +88,15 @@ def test_fahrzeugakte_repository_filters_by_tenant_and_vehicle(monkeypatch):
     monkeypatch.setattr(Query, "first", inspect_query)
     with Session() as session:
         assert FahrzeugRepository(session).get_by_id("tenant-a", "F-1") is vehicle
+
+
+def test_fahrzeugakte_wraps_wide_model_values_inside_print_area():
+    model = "W" * 50
+    pdf = fahrzeugakte_pdf({"modell": model, "baujahr": 2026})
+    with pdfplumber.open(BytesIO(pdf)) as reader:
+        page = reader.pages[0]
+        assert max(char["x1"] for char in page.chars) <= page.width - 48
+        assert model in "".join(page.extract_text().split())
+        rows = [char for char in page.chars if char["text"] == "W"]
+        year = next(char for char in page.chars if char["text"] == "2")
+        assert max(char["bottom"] for char in rows) < year["top"]
