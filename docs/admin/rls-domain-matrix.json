@@ -2,17 +2,17 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 55,
+  "tabellen": 54,
   "nach_klasse": {
    "A": 29,
-   "B": 18,
+   "B": 17,
    "C": 8
   },
   "nach_ursache": {
    "dienst": 5,
    "position": 6,
    "referenzdaten": 18,
-   "mandant_nullbar": 13,
+   "mandant_nullbar": 12,
    "standardmandant": 7,
    "identitaet": 2,
    "abnahme_ausstehend": 4
@@ -26,7 +26,6 @@
     "standardmandant": 4
    },
    "crm": {
-    "mandant_nullbar": 1,
     "referenzdaten": 1
    },
    "dev_mock": {
@@ -893,57 +892,6 @@
    },
    "bereinigung": [],
    "policy": "keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme)"
-  },
-  {
-   "table": "domain_crm.farm_profiles",
-   "domain": "crm",
-   "class": "B",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "mandant_nullbar",
-   "gruende": [
-    "mandant_nullbar",
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "leser": [
-    "app/api/v1/schemas/crm.py",
-    "app/infrastructure/models/__init__.py",
-    "services/crm-core/app/db/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/farm_profiles.py",
-    "app/infrastructure/repositories/implementations.py",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "nutzlast": 1,
-    "standardmandant": 2
-   },
-   "standardmandant_stellen": [
-    "app/api/v1/endpoints/farm_profiles.py:42",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:34",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:56",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:60",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:81",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:90",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:96",
-    "services/crm-core/app/api/v1/endpoints/farm_profiles.py:118"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
    "table": "domain_crm.leads",
