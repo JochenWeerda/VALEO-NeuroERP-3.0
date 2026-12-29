@@ -532,6 +532,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_artikel_kindtabellen_20261228` | Mandant und Zeilenschutz fuer die Artikel-Untertabellen Analysen und Druckeinstellungen. |
 | `rls_booking_templates_shared_20261027` | Shared booking templates: 'system' templates readable for every tenant. |
 | `rls_crm_contacts_20261229` | Mandant und Zeilenschutz fuer die Kundenkontakte ``domain_crm.contacts``. |
+| `rls_crm_customers_20261229` | Zeilenschutz fuer den Kundenstamm ``domain_crm.customers``. |
 | `rls_docflow_child_keys_20261027` | Tenant-bound keys for the children of the document backbone (P5 tables). |
 | `rls_domain_audit_compliance_20261027` | Row-level security for audit attestations and compliance records (RLS domain slice). |
 | `rls_domain_crm_20261027` | Row-level security for the CRM master data (RLS domain slice crm). |

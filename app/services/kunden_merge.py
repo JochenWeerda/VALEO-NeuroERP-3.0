@@ -580,10 +580,12 @@ def _resolve_report_output_path(output: str) -> Path:
     return path
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
+    """Kommandozeile: Abgleich ueber alle Mandanten als Systemidentitaet (``valeo_system``)."""
     import argparse
 
-    from app.core.database import SessionLocal
+    from app.core.database import system_session
+    from app.core.tenant_context import cross_tenant_scope
 
     parser = argparse.ArgumentParser(description="Kunden↔BusinessPartner Reconciliation (Dry-Run Standard).")
     parser.add_argument("--apply", action="store_true", help="Sichere Fälle (exact/strong) backfillen — sonst nur Report")
@@ -596,30 +598,36 @@ if __name__ == "__main__":
         default=None,
         help="Lauf auf PLZ-Präfixe scopen (kommagetrennt), z. B. Aurich/Emden/Leer: 265,266,267,268",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     plz_prefixes = [p for p in (args.plz_prefix or "").split(",") if p.strip()] or None
 
-    db = SessionLocal()
-    try:
-        if plz_prefixes:
-            print(f"[SCOPE] PLZ-Präfixe: {', '.join(plz_prefixes)}")
-        if args.bridge_status:
-            print(render_bridge_status(bridge_status(db, plz_prefixes)))
-            raise SystemExit(0)
-        report = reconcile(db, plz_prefixes)
-        rendered = {"md": render_markdown, "json": render_json, "csv": render_csv}[args.format](report)
-        if args.output:
-            output_path = _resolve_report_output_path(args.output)
-            args.output = str(output_path)
-            with output_path.open("w", encoding="utf-8") as fh:
-                fh.write(rendered)
-            print(f"Report → {args.output}")
-        else:
-            print(rendered)
-        if args.apply:
-            result = apply_backfill(db, report)
-            print(f"\n[APPLY] business_partner_id geschrieben: {result['written']}, übersprungen: {result['skipped']}")
-    finally:
-        db.close()
+    # Der Abgleich laeuft ueber alle Mandanten: Kundenstamm und Geschaeftspartner stehen unter RLS, unter der
+    # Anwendungsanmeldung saehe er keine Zeile. Daher die Systemidentitaet (valeo_system, SYSTEM_DATABASE_URL).
+    with cross_tenant_scope("kunden_merge: Abgleich Kundenstamm/Geschaeftspartner"):
+        db = system_session()
+        try:
+            if plz_prefixes:
+                print(f"[SCOPE] PLZ-Präfixe: {', '.join(plz_prefixes)}")
+            if args.bridge_status:
+                print(render_bridge_status(bridge_status(db, plz_prefixes)))
+                raise SystemExit(0)
+            report = reconcile(db, plz_prefixes)
+            rendered = {"md": render_markdown, "json": render_json, "csv": render_csv}[args.format](report)
+            if args.output:
+                output_path = _resolve_report_output_path(args.output)
+                args.output = str(output_path)
+                with output_path.open("w", encoding="utf-8") as fh:
+                    fh.write(rendered)
+                print(f"Report → {args.output}")
+            else:
+                print(rendered)
+            if args.apply:
+                result = apply_backfill(db, report)
+                print(f"\n[APPLY] business_partner_id geschrieben: {result['written']}, übersprungen: {result['skipped']}")
+        finally:
+            db.close()
 
+
+if __name__ == "__main__":
+    main()
