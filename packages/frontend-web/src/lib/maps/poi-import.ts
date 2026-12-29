@@ -56,18 +56,32 @@ function finish(layers: PoiLayer[], issues: PoiImport['issues']): PoiImport {
   }
 }
 
+// Legacy GeoJSON can override the coordinate system at each level.
+// Never resolve linked definitions or interpret projected metres as degrees.
+function checkCrs(value: Record<string, unknown>): void {
+  if (!Object.prototype.hasOwnProperty.call(value, 'crs')) return
+  const crs = value.crs
+  if (record(crs) && crs.type === 'name' && record(crs.properties)) {
+    const name = text(crs.properties.name).trim().toUpperCase()
+    if (['URN:OGC:DEF:CRS:OGC:1.3:CRS84', 'OGC:CRS84', 'EPSG:4326', 'URN:OGC:DEF:CRS:EPSG::4326'].includes(name)) return
+  }
+  throw new Error('Unbekanntes oder nicht unterstütztes Koordinatensystem. Bitte als GeoJSON in WGS 84 (Längengrad, Breitengrad) exportieren.')
+}
+
 function geojson(source: string, defaultName: string): PoiImport {
   const document: unknown = JSON.parse(source)
   if (!record(document) || document.type !== 'FeatureCollection' || !Array.isArray(document.features)) {
     throw new Error('GeoJSON muss eine FeatureCollection enthalten.')
   }
   if (document.features.length > MAX_ITEMS) throw new Error('Zu viele Einträge für eine Importvorschau.')
+  checkCrs(document)
   const layers: PoiLayer[] = []
   const byName = new Map<string, PoiLayer>()
   const issues: PoiImport['issues'] = []
   document.features.forEach((entry: unknown, index: number) => {
     const item = index + 1
     if (!record(entry) || entry.type !== 'Feature') { issues.push({ item, reason: 'feature' }); return }
+    checkCrs(entry)
     const properties = record(entry.properties) ? entry.properties : {}
     const name = text(properties.layer).trim() || defaultName
     let target = byName.get(name)
@@ -75,6 +89,7 @@ function geojson(source: string, defaultName: string): PoiImport {
     if (!record(entry.geometry) || entry.geometry.type !== 'Point') {
       issues.push({ item, reason: 'geometry' }); return
     }
+    checkCrs(entry.geometry)
     const coordinates = point(entry.geometry.coordinates)
     if (!coordinates) { issues.push({ item, reason: 'coordinates' }); return }
     target.data.features.push(feature(coordinates, properties.name, properties.description, properties))
