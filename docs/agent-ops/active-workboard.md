@@ -1626,3 +1626,7 @@ Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für
 Teilpaket der offenen Abnahmesimulation. Release-Bericht und neue Regressionstests für widersprüchliche Profil- und Einzelstatus sowie offene externe Nachweise.
 
 29.12.2026: Gegenproben und Auswertung des aktuellen Simulationsberichts bestanden. Sechs Profile unter Auflagen, elf externe Nachweise offen. Nächster Schritt ist der CI-Abgleich des Release-Berichts.
+
+## M3-BANK-NACHWEIS-EINGABEN — reserviert, Codex (M3)
+
+Teilpaket BANK-RECONCILIATION-PROOF-20261001. Nur IBAN- und Betragsprüfung im lesenden Saldenvergleich sowie isolierte Gegenproben. Keine Änderung an Buchungen oder Datenbank.
