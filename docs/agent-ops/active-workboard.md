@@ -482,7 +482,7 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
 
-## M7-RESTORE-EVIDENZ — reserviert, Codex (M7)
+## M7-RESTORE-EVIDENZ — zur CI-Abnahme, Codex (M7)
 
 Teilfall der Abnahmesimulation. Besitz scripts/check_restore_drill_evidence.py, scripts/test_check_restore_drill_evidence.py und Handshake m7-restore-evidenz. Nur Offline-Prüfung von Messwerten und Alter.
 
