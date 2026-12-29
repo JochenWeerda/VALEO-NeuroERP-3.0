@@ -2,16 +2,16 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 53,
+  "tabellen": 52,
   "nach_klasse": {
    "A": 29,
-   "B": 16,
+   "B": 15,
    "C": 8
   },
   "nach_ursache": {
    "dienst": 5,
    "position": 6,
-   "referenzdaten": 17,
+   "referenzdaten": 16,
    "mandant_nullbar": 12,
    "standardmandant": 7,
    "identitaet": 2,
@@ -30,7 +30,7 @@
    },
    "erp": {
     "mandant_nullbar": 1,
-    "referenzdaten": 2
+    "referenzdaten": 1
    },
    "finance": {
     "dienst": 1
@@ -917,116 +917,6 @@
    },
    "bereinigung": [],
    "policy": "keine Mandanten-Policy: Nachschlagen vor der Mandantenbindung, Zugriff ueber valeo_system"
-  },
-  {
-   "table": "domain_erp.chart_of_accounts",
-   "domain": "erp",
-   "class": "B",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "referenzdaten",
-   "gruende": [
-    "referenzdaten",
-    "mandant_nullbar",
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/bank_accounts.py",
-    "app/api/v1/endpoints/bank_reconciliation.py",
-    "app/api/v1/endpoints/budget_planning.py",
-    "app/api/v1/endpoints/bulk_journal_import.py",
-    "app/api/v1/endpoints/export_service.py",
-    "app/api/v1/endpoints/finance_actions.py",
-    "app/api/v1/endpoints/financial_reports.py",
-    "app/api/v1/endpoints/journal_entries.py",
-    "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
-    "app/api/v1/schemas/__init__.py",
-    "app/api/v1/schemas/banken_schemas.py",
-    "app/api/v1/schemas/finance.py",
-    "app/core/connectors/workflow.py",
-    "app/core/dependencies.py",
-    "app/core/public_auth_screen_definitions.py",
-    "app/core/screen_definitions_capture.py",
-    "app/domains/finance/domain/entities/__init__.py",
-    "app/domains/finance/domain/entities/account.py",
-    "app/domains/shared/domain_events.py",
-    "app/finance/agrar_kontierung.py",
-    "app/finance/bilanzausweis.py",
-    "app/finance/export_sepa.py",
-    "app/finance/jahresabschluss.py",
-    "app/finance/personenkonto.py",
-    "app/finance/rohertrag.py",
-    "app/finance/router.py",
-    "app/finance/steuerfindung/anzahlung.py",
-    "app/finance/steuerfindung/gutschrift.py",
-    "app/finance/steuerfindung/voranmeldung.py",
-    "app/finance/ustva.py",
-    "app/finance/we_re.py",
-    "app/finance/zahlungsbuchung.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/journal.py",
-    "app/security/access_control.py",
-    "app/security/audit_service.py",
-    "app/services/finance_closing_service.py",
-    "app/services/finance_datev_service.py",
-    "app/services/finance_freigabe.py",
-    "app/services/finance_transaction_service.py",
-    "app/services/genossenschaft_ergebnisverwendung_service.py",
-    "app/services/genossenschaft_nebenbuch_service.py",
-    "app/services/genossenschaft_rueckverguetung_service.py",
-    "app/services/genossenschaft_satzung_service.py",
-    "app/services/genossenschaft_spiegel_service.py",
-    "app/services/pos_geldtransit.py",
-    "app/services/sales_posting_service.py",
-    "app/services/sepa_xml_generator.py",
-    "modules/agrar/services/harvest_rule_store.py",
-    "modules/einkauf/services/versand_service.py",
-    "services/finance/app/domains/finance/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/accounts.py",
-    "app/api/v1/endpoints/banken.py",
-    "app/api/v1/endpoints/booking_templates.py",
-    "app/api/v1/endpoints/chart_of_accounts.py",
-    "app/api/v1/endpoints/crm_account_hierarchy.py",
-    "app/communication/crisis_plan.py",
-    "app/core/repository.py",
-    "app/finance/kontenplan_vorlage.py",
-    "app/finance/steuerschluessel.py",
-    "app/infrastructure/repositories/implementations.py",
-    "app/infrastructure/repositories/interfaces.py",
-    "app/services/studio_process_simulation.py",
-    "services/finance/app/domains/finance/repository.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "kopfzeile": 2,
-    "nutzlast": 2,
-    "standardmandant": 1,
-    "token": 8
-   },
-   "standardmandant_stellen": [
-    "app/finance/router.py:396",
-    "app/finance/router.py:431"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:293"
-   ],
-   "daten": {
-    "zeilen": 49,
-    "null": 0,
-    "default": 0,
-    "system": 28,
-    "mandanten": 3
-   },
-   "bereinigung": [
-    "28 'system'-Zeilen: gemeinsame Referenzdaten begruenden oder zuordnen"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
    "table": "domain_erp.offene_posten",
