@@ -264,7 +264,18 @@ def evaluate(profile: Profile) -> dict:
     }
 
 
+def external_requirements(profiles: list[dict]) -> list[dict]:
+    """Ein interner Fehler hebt die externe Nachweispflicht nicht auf."""
+    return [
+        {"profile_id": profile["id"], "check_id": check["id"],
+         "status": check["status"], "requirement": check["external_gate"]}
+        for profile in profiles for check in profile["checks"] if check["external_gate"]
+    ]
+
+
 def markdown_report(result: dict) -> str:
+    pending = external_requirements(result["profiles"])
+    failed = sum(item["status"] == "fail" for item in pending)
     lines = [
         "# Simulierte externe Production-Readiness-Pruefung",
         "",
@@ -289,6 +300,8 @@ def markdown_report(result: dict) -> str:
         (
             "## Gesamturteil",
             "",
+            f"Externe Nachweispflichten: {len(pending)}, davon mit internem Fehler: {failed}.",
+            "",
             "Repo-seitige Evidenz ist nur dann bestanden, wenn alle referenzierten Artefakte vorhanden sind und die Inhaltsprüfungen bestehen.",
             "Der Go-live bleibt blockiert, solange mindestens ein externes Gate nicht durch reale Evidenz geschlossen ist.",
             "",
@@ -303,6 +316,7 @@ def main() -> int:
     parser.add_argument("--output-markdown", type=Path, required=True)
     args = parser.parse_args()
     result = {"date": date.today().isoformat(), "profiles": [evaluate(profile) for profile in PROFILES]}
+    result["external_requirements"] = external_requirements(result["profiles"])
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_markdown.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(result, indent=2, ensure_ascii=True), encoding="utf-8")
