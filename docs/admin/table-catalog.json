@@ -14640,7 +14640,7 @@
             },
             {
               "name": "tenant_id",
-              "nullable": true,
+              "nullable": false,
               "type": "character varying"
             },
             {

@@ -31,7 +31,8 @@ PARTNER_CHILDREN = tuple(f"domain_crm.business_partner_{name}" for name in (
     "interface_profiles", "price_agreements", "pricing_rules", "profiles"))
 HEADS = (PARTNERS, "domain_crm.credit_limits", SEGMENTS, CANCEL_REASONS, OPPORTUNITY, CONTACTS,
          "public.crm_merge_log", "public.crm_ownership_log", "public.opportunities", "domain_crm.crm_leads",
-         "domain_crm.customers", "domain_crm.crm_opportunities", "domain_crm.farm_profiles")
+         "domain_crm.customers", "domain_crm.crm_opportunities", "domain_crm.farm_profiles",
+         "domain_crm.leads")
 # Kind -> (Spalte, Eltern, Elternschluessel)
 LINKS = {
     **{child: ("partner_id", PARTNERS, "partner_id") for child in PARTNER_CHILDREN},
