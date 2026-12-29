@@ -470,6 +470,10 @@ Verantwortlich Codex. Erweiterung zur CI-Abnahme für eindeutige ZE-Journalnumme
 
 Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
 
+## M3-BANK-REPLAY — reserviert, Codex (M3)
+
+Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Handshake m3-bank-replay. Doppelbuchungsschutz für zwei Bankzeilen mit gleicher Summe.
+
 ## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
