@@ -717,6 +717,11 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 
 **FUHRPARK-CI-CONSUMERS-20261009 (abgeschlossen):** Owner Codex-01a0f3fc. Zwoelf bestehende Fuhrpark-Vertiefungsvertraege auf eigene rollback-isolierte Probe-Fahrzeuge und verifizierte Testclaims umgestellt; keine fremden Entwicklungsdaten/Seed-Skips. Drei fehlende Slice-Pflichtfelder im roten GitHub-DocsGovernance ergaenzt; lokaler Check genau1 Slice gruen. Isoliert final581 Tests ohne Skip … (gekuerzt; Volltext unter CI-RUN-REPAIR-20261005 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
+## M3-BANK-CI-AUSWAHL — zur CI-Abnahme, Codex (M3)
+
+Nur Auswahl der bestehenden Bank-Prüfstandstests über require_db. Keine Änderung der Testdaten oder Datenbankstruktur.
+[Auswahlprotokoll](handshakes/m3-bank-ci-auswahl.md) vom 29.12.2026. PostgreSQL-Job mit 1012 bestandenen Tests. Vier weitere IBAN-Gegenproben ergänzt, lokal 36 Fälle ausgewählt. Erneuten CI-Lauf prüfen.
+
 ## BANK-RECONCILIATION-PROOF-20261001 — offen (Reservierung aufgehoben 15.12.2026) (M3)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex (Chat 01a0f3fc)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
