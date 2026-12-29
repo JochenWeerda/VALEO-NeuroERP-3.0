@@ -1586,6 +1586,8 @@ Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernomm
 
 27.12.2026: 10 Prüfungen auf 4a446932f grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
 
-## M4-CRM-POI-EVIDENZ-20261229 — reserviert, Codex (M4)
+## M4-CRM-POI-EVIDENZ-20261229 — zur CI-Abnahme, Codex (M4)
 
 Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änderung der Kartenimplementierung.
+
+[Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
