@@ -2,9 +2,9 @@
  "_note": "Generiert von scripts/rls_rollout.py aus docs/admin/rls-inventory.json und rls-exceptions.json; nicht von Hand aendern.",
  "summary": {
   "ready": 0,
-  "pending": 34,
+  "pending": 33,
   "reasons": {
-   "dienst": 8,
+   "dienst": 7,
    "mandant_ermitteln": 1,
    "standardmandant": 11,
    "mandant_null": 15,
@@ -51,9 +51,6 @@
   ],
   "domain_agrar.waagen_vorlagen": [
    "abnahme_ausstehend"
-  ],
-  "domain_crm.crm_opportunities": [
-   "dienst"
   ],
   "domain_dev_mock.mock_sessions": [
    "identitaet"

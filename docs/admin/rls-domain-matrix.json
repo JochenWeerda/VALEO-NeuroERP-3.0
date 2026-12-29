@@ -2,14 +2,14 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 60,
+  "tabellen": 59,
   "nach_klasse": {
-   "A": 34,
+   "A": 33,
    "B": 18,
    "C": 8
   },
   "nach_ursache": {
-   "dienst": 14,
+   "dienst": 13,
    "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
@@ -27,7 +27,7 @@
     "standardmandant": 4
    },
    "crm": {
-    "dienst": 3
+    "dienst": 2
    },
    "dev_mock": {
     "identitaet": 1
@@ -995,66 +995,6 @@
    },
    "bereinigung": [],
    "policy": "keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme)"
-  },
-  {
-   "table": "domain_crm.crm_opportunities",
-   "domain": "crm",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst"
-   ],
-   "modell": [
-    "app/domains/crm/models.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/crm_360_reads.py",
-    "app/api/v1/endpoints/crm_reports.py",
-    "app/api/v1/endpoints/mask_actions.py",
-    "app/api/v1/endpoints/mask_rollout_summaries.py",
-    "app/api/v1/schemas/crm.py",
-    "app/core/kontroll_worklist_legacy_payloads.py",
-    "app/core/mask_classification.py",
-    "app/core/mask_rollout_catalog.py",
-    "app/crm/schemas.py",
-    "app/domains/crm/models.py",
-    "app/services/crm_opportunity_reference.py",
-    "app/services/mask_rollout_summary_service.py",
-    "services/crm-sales/app/db/models.py",
-    "services/crm-sales/app/schemas/opportunity.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/customer_master_profile.py",
-    "app/api/v1/endpoints/leads.py",
-    "app/api/v1/endpoints/mask_frontend_bridges.py",
-    "app/api/v1/endpoints/opportunities.py",
-    "app/core/screen_definitions.py",
-    "app/crm/router.py",
-    "app/services/crm_activity_service.py",
-    "app/services/crm_lead_service.py",
-    "app/services/kunden_leads_standort.py",
-    "services/crm-sales/app/api/v1/endpoints/opportunities.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 3,
-    "nutzlast": 1,
-    "token": 7
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
   },
   {
    "table": "domain_crm.farm_profiles",
