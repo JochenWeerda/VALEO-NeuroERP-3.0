@@ -1620,3 +1620,9 @@ Der Grenzfall mit 50 breiten Zeichen überschritt den rechten Rand. Der Renderer
 Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für leere, fehlende und unlesbare Nachweise. Markdown-Ausgabe bleibt unverändert.
 
 29.12.2026 auf Basis 83567f1f: Zwei Tests bestanden. Sechs Profile mit 17 bestandenen Prüfungen und elf externen Nachweisen. Nächster Schritt ist der Abgleich der offenen Betriebsnachweise, insbesondere GOBD-04 und KASSE-04. Keine Freigabe durch Simulation.
+
+## M7-ABNAHME-EINZELPRUEFUNGEN — zur CI-Abnahme, Codex (M7)
+
+Teilpaket der offenen Abnahmesimulation. Release-Bericht und neue Regressionstests für widersprüchliche Profil- und Einzelstatus sowie offene externe Nachweise.
+
+29.12.2026: Gegenproben und Auswertung des aktuellen Simulationsberichts bestanden. Sechs Profile unter Auflagen, elf externe Nachweise offen. Nächster Schritt ist der CI-Abgleich des Release-Berichts.
