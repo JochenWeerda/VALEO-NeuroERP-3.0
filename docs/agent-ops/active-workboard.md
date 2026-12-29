@@ -482,7 +482,7 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
 
-## M7-NACHWEIS-PFADE — reserviert, Codex (M7)
+## M7-NACHWEIS-PFADE — zur CI-Abnahme, Codex (M7)
 
 Teilfall der Abnahmesimulation. Besitz: Dateiauflösung in simulate_external_assessors.py, test_assessor_evidence_files.py und Handshake m7-nachweis-pfade.
 
