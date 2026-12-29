@@ -1155,17 +1155,10 @@ async def portal_stammdaten(
     from app.infrastructure.models.agrar_models import Duenger, PSM, Saatgut
 
     def _safe_query(model: Any) -> list[Any]:
-        # Sicherungspunkt je Katalog: ohne ihn brach ein Fehler beim Duenger die Transaktion ab, und PSM und
-        # Saatgut kamen danach still leer zurueck (InFailedSqlTransaction im selben except).
-        try:
+        try:  # Sicherungspunkt je Katalog: sonst kamen nach einem Fehler beim Duenger auch PSM und Saatgut leer
             with db.begin_nested():
-                return (
-                    db.query(model)
-                    .filter(model.tenant_id == tenant_id, model.ist_aktiv.is_(True))
-                    .order_by(model.name)
-                    .limit(500)
-                    .all()
-                )
+                abfrage = db.query(model).filter(model.tenant_id == tenant_id, model.ist_aktiv.is_(True))
+                return abfrage.order_by(model.name).limit(500).all()
         except Exception:
             logger.exception("Stammdaten-Query fehlgeschlagen: %s", model)
             return []
