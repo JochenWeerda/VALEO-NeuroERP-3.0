@@ -478,7 +478,7 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
 
-## M7-CC8-CHECK — reserviert, Codex (M7)
+## M7-CC8-CHECK — zur CI-Abnahme, Codex (M7)
 
 Teilfall der Abnahmesimulation. Besitz scripts/check_main_protection.py, scripts/test_main_protection.py und Handshake m7-cc8-check. Nur lesender Abgleich mit der vorhandenen Vorlage.
 
