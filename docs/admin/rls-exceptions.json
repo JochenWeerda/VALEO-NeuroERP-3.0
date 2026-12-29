@@ -52,7 +52,6 @@
   "domain_mfg.bill_of_material": "mandant_nullbar",
   "domain_mfg.production_event": "mandant_nullbar",
   "domain_mfg.production_order": "mandant_nullbar",
-  "domain_ops.ops_chargen": "referenzdaten",
   "domain_ops.ops_fahrzeuge": "referenzdaten",
   "domain_ops.reklamationen": "standardmandant",
   "domain_portal.customer_order_items": "position",

@@ -13,7 +13,7 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 56.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 55.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 56.
 | inventory | 4 |  | 7 |  |  |  |  |
 | log |  | 3 |  |  |  |  |  |
 | mfg |  |  |  | 3 |  |  |  |
-| ops |  |  | 2 |  | 1 |  |  |
+| ops |  |  | 1 |  | 1 |  |  |
 | portal |  | 1 |  |  |  |  |  |
 | shared |  |  | 1 | 2 | 2 | 1 | 1 |
 
@@ -124,7 +124,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 56.
 
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `domain_ops.ops_chargen` | A | referenzdaten, standardmandant | `app/domains/operations/models.py` | `app/api/v1/endpoints/beleg_vordrucke.py`, `app/api/v1/endpoints/belege.py`, `app/api/v1/endpoints/charges.py`, `app/api/v1/endpoints/compat.py` (+31) | 57 | – | kopfzeile 1, nutzlast 1, standardmandant 3, token 19 | 79 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_ops.ops_fahrzeuge` | A | referenzdaten, mandant_nullbar | `app/domains/operations/models.py` | `app/api/v1/command_handlers/fuhrpark.py`, `app/api/v1/endpoints/fuhrpark.py`, `app/api/v1/endpoints/harvest_acceptance.py`, `app/api/v1/endpoints/hofliste.py` (+8) | 16 | – | kopfzeile 1, nutzlast 2, token 4 | 1 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_ops.reklamationen` | A | standardmandant | `app/domains/operations/models.py` | `app/api/v1/endpoints/reklamation_api.py` | 3 | – | standardmandant 1, token 2 | 15 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 
