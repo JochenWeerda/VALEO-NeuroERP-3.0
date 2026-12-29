@@ -460,7 +460,7 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M3-ZA-NUMMER — reserviert, Codex (M3)
+## M3-ZA-NUMMER — zur CI-Abnahme, Codex (M3)
 
 Teilfall der Abnahmesimulation. Besitz buche_zahlungsausgang in app/finance/zahlungsbuchung.py und tests/test_za_nummer.py. Getrennte Journalnummern bei Kreditorenzahlungen.
 
