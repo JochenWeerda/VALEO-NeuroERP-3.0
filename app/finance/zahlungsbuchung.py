@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from secrets import token_hex
 from typing import Any, Optional
 
 from sqlalchemy import text
@@ -82,7 +83,7 @@ def buche_zahlungseingang(db: Session, tenant_id: str, *, rechnungsnr: str, kund
     betrag = Decimal(str(betrag)).quantize(CENT)
     fin = _fin(db, tenant_id)
     eintrag = fin.create(
-        entry_number=f"ZE-{rechnungsnr}"[:20], description=f"Zahlungseingang {rechnungsnr}", entry_date=tag,
+        entry_number=f"ZE-{token_hex(8)}", description=f"Zahlungseingang {rechnungsnr}", entry_date=tag,
         lines=[
             {"account_id": fin.account_id_for_number(bankkonto), "debit_amount": float(betrag), "credit_amount": 0,
              "description": f"Zahlungseingang {rechnungsnr}"},
