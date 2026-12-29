@@ -9,7 +9,7 @@ filtern nach Mandant; kein Hintergrundjob liest sie. Vorgabe ``tenant_id`` aus d
 Die Positionstabellen der Tour (Stopps, Lieferscheine, Ereignisse) haben keinen eigenen Mandanten und bleiben
 bis zur eigenen Umstellung zurueckgestellt (Grund "position").
 
-Ein Eintrag mit Platzhalter-Mandant ('', 'default', 'system') haelt die Migration an.
+Ein Eintrag mit Platzhalter-Mandant ('', 'default', 'system', 'legacy-unassigned') haelt die Migration an.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def upgrade() -> None:
     if _vorhanden(bind, "domain_inventory.silos"):
         op.execute("LOCK TABLE domain_inventory.silos IN SHARE ROW EXCLUSIVE MODE")
         offen = bind.execute(sa.text(
-            "SELECT count(*) FROM domain_inventory.silos WHERE tenant_id IS NULL OR tenant_id IN ('', 'default', 'system')"
+            "SELECT count(*) FROM domain_inventory.silos WHERE tenant_id IS NULL OR tenant_id IN ('', 'default', 'system', 'legacy-unassigned')"
         )).scalar()
         if offen:
             raise RuntimeError(
@@ -64,7 +64,7 @@ def upgrade() -> None:
     if _vorhanden(bind, "domain_log.log_touren"):
         op.execute("LOCK TABLE domain_log.log_touren IN SHARE ROW EXCLUSIVE MODE")
         offen = bind.execute(sa.text(
-            "SELECT count(*) FROM domain_log.log_touren WHERE tenant_id IS NULL OR tenant_id IN ('', 'default', 'system')"
+            "SELECT count(*) FROM domain_log.log_touren WHERE tenant_id IS NULL OR tenant_id IN ('', 'default', 'system', 'legacy-unassigned')"
         )).scalar()
         if offen:
             raise RuntimeError(
