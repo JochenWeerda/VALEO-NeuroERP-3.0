@@ -3166,26 +3166,19 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 
 ### Rechnungstapel
 
-**Route:** `/finance/rechnungstapel` · **Modul:** `@/pages/finance/rechnungstapel`
+**Route:** `/finance/rechnungstapel`
 
-**Ziel:** Rechnungstapel in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+![Rechnungsstapel mit synthetischen Testbelegen](img/finance__rechnungstapel.webp)
 
-**Schritte:**
+Im Rechnungsstapel können Sie vorhandene Stapel prüfen, freigeben und ausführen. Die Maske zeigt den Status des Stapels und seiner Zeilen.
 
-1. Sidebar oder Suche: **Rechnungstapel** öffnen (`/finance/rechnungstapel`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+1. Öffnen Sie **Rechnungsstapel** und wählen Sie in der Liste einen Stapel aus. Kontrollieren Sie in der Detailansicht die Stapelnummer, die Anzahl der Zeilen und die Fehlerzahl.
+2. Prüfen Sie den Stapel. Verwenden Sie bei Bedarf die verfügbaren Verweise auf Quelle und Nachweis. Kontrollieren Sie anschließend den Status.
+3. Lassen Sie den geprüften Stapel nach dem Vier-Augen-Prinzip durch eine zweite berechtigte Person freigeben. Geben Sie bei Aufforderung einen Grund für das Auditprotokoll ein.
+4. Führen Sie den freigegebenen Stapel aus. Prüfen Sie danach die Anzahl der verarbeiteten Zeilen und die Fehlerzahl.
+5. Prüfen Sie bei einem Zeilenfehler die betroffene Zeile und wiederholen Sie gezielt deren Verarbeitung, sobald die Aktion verfügbar ist.
 
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+Für die Bearbeitung ist die Berechtigung `billing.batch.write` vorgesehen. Wenn eine Aktion fehlt oder abgewiesen wird, prüfen Sie den Stapel- beziehungsweise Zeilenstatus und Ihre Berechtigung.
 
 ### Reports
 
