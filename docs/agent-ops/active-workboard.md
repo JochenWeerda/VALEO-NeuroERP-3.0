@@ -1614,3 +1614,9 @@ Nur Playwright-Spec poi-karte-smoke und Nachweis. Integrierte Kartenansicht mit 
 PDF-Renderer und zugehöriger Test. Lange Fahrzeugangaben innerhalb der A4-Druckfläche halten.
 
 Der Grenzfall mit 50 breiten Zeichen überschritt den rechten Rand. Der Renderer bricht Werte nach Schriftbreite um und verschiebt Folgefelder. Vier bestehende Tests und der neue Grenztest bestehen lokal. Nächster Schritt ist die CI-Prüfung.
+
+## M3-M7-ABNAHME-DATEIEN — zur CI-Abnahme, Codex (M3–M7)
+
+Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für leere, fehlende und unlesbare Nachweise. Markdown-Ausgabe bleibt unverändert.
+
+29.12.2026 auf Basis 83567f1f: Zwei Tests bestanden. Sechs Profile mit 17 bestandenen Prüfungen und elf externen Nachweisen. Nächster Schritt ist der Abgleich der offenen Betriebsnachweise, insbesondere GOBD-04 und KASSE-04. Keine Freigabe durch Simulation.
