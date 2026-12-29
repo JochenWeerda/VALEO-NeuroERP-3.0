@@ -4,7 +4,7 @@
   "ready": 0,
   "pending": 32,
   "reasons": {
-   "dienst": 6,
+   "dienst": 3,
    "mandant_ermitteln": 1,
    "standardmandant": 10,
    "mandant_null": 15,
@@ -73,18 +73,15 @@
    "mandant_null"
   ],
   "domain_inventory.silos": [
-   "dienst",
    "mandant_null"
   ],
   "domain_inventory.weighing_tickets": [
    "mandant_null"
   ],
   "domain_log.log_touren": [
-   "dienst",
    "mandant_null"
   ],
   "domain_ops.ops_chargen": [
-   "dienst",
    "standardmandant"
   ],
   "domain_ops.ops_fahrzeuge": [
