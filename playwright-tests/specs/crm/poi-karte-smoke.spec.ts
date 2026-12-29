@@ -89,9 +89,15 @@ for (const { width, format } of [390, 1366].flatMap(width =>
     }).toPass({ timeout: 10_000 })
     await expect(popup).toContainText('Synthetischer Punkt Nord')
     await expect(popup).toContainText('<b>Nur Text</b>')
+    await expect(popup).toBeInViewport({ ratio: 1 })
+    const closePopup = popup.locator(".maplibregl-popup-close-button")
+    await expect(closePopup).toBeInViewport({ ratio: 1 })
     await expect(popup.locator('b, img, iframe, script')).toHaveCount(0)
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     await map.screenshot({ path: `playwright-tests/artifacts/poi-map-${width}${format === 'kml' ? '-kml' : ''}.png` })
+    await closePopup.click()
+    await expect(popup).toHaveCount(0)
+    await expect(canvas).toBeVisible()
     expect(tileRequests.every(({ method, url }) =>
       method === 'GET' && /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(url),
     )).toBe(true)
