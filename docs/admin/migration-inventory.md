@@ -555,6 +555,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_nutrient_compositions_20261028` | Row-level security for domain_agrar.nutrient_compositions (Naehrstoffgehalte der Duengemittel). |
 | `rls_pilot_finance_20261026` | Row-level security pilot: domain_finance and the posting journal (RLS plan P3). |
 | `rls_rollout_20261026` | Roll row-level security out to the class-A tables cleared by the analysis (RLS plan P5). |
+| `rls_silos_touren_20261229` | Zeilenschutz fuer die Silos ``domain_inventory.silos`` und die Touren ``domain_log.log_touren``. |
 | `rls_system_read_justified_20261027` | Shared 'system' rows readable only where justified (RLS, system-wide). |
 | `rls_system_role_20261026` | Row-level security for tables freed by the valeo_system connection (RLS plan P6). |
 | `rls_verified_agrar_20261027` | RLS for two Agrar tables whose API tenant fallbacks have been removed. |

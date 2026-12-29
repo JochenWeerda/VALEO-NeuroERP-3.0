@@ -2,12 +2,12 @@
  "_note": "Generiert von scripts/rls_rollout.py aus docs/admin/rls-inventory.json und rls-exceptions.json; nicht von Hand aendern.",
  "summary": {
   "ready": 0,
-  "pending": 32,
+  "pending": 30,
   "reasons": {
    "dienst": 3,
    "mandant_ermitteln": 1,
    "standardmandant": 10,
-   "mandant_null": 15,
+   "mandant_null": 13,
    "uebergreifend": 0,
    "identitaet": 4,
    "abnahme_ausstehend": 4
@@ -72,13 +72,7 @@
   "domain_inventory.silo_lots": [
    "mandant_null"
   ],
-  "domain_inventory.silos": [
-   "mandant_null"
-  ],
   "domain_inventory.weighing_tickets": [
-   "mandant_null"
-  ],
-  "domain_log.log_touren": [
    "mandant_null"
   ],
   "domain_ops.ops_chargen": [
