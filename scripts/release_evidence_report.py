@@ -127,6 +127,22 @@ def check_external() -> dict:
         # simulate_external_assessors.py-Format: {date, profiles: [{id, status, ...}]}
         profiles = data.get("profiles")
         failures = {"fail", "red", "nonconformity", "false", "failed"}
+        totals = {key: str(data[key]).strip().lower()
+                  for key in ("passed", "overall_status") if key in data}
+        summary_labels = set(totals.values())
+        summary_detail = ", ".join(f"{key}={value}" for key, value in totals.items())
+
+        def verdict(labels: set[str]) -> str:
+            if labels & failures:
+                return "fail"
+            if labels and labels <= {"pass", "green"}:
+                return "pass"
+            return "warn"
+
+        # Boolean success is valid only for the legacy summary, never for a profile/check.
+        if "true" in summary_labels:
+            summary_labels = (summary_labels - {"true"}) | {"pass"}
+
         if "profiles" in data:
             if not isinstance(profiles, list) or not profiles:
                 return {"dimension": "external", "status": "fail",
@@ -149,14 +165,11 @@ def check_external() -> dict:
                     else:
                         results.append("unknown")
             statuses = set(by_status).union(results)
-            if statuses & failures:
-                status = "fail"
-            elif statuses <= {"pass", "green"}:
-                status = "pass"
-            else:
-                status = "warn"
+            status = verdict(statuses | summary_labels)
             date = data.get("date", "?")
             summary = ", ".join(f"{n}x {s}" for s, n in sorted(by_status.items()))
+            if totals:
+                summary += f". Gesamtangaben: {summary_detail}"
             return {
                 "dimension": "external",
                 "status": status,
@@ -167,19 +180,13 @@ def check_external() -> dict:
             }
 
         # Legacy-/Fremdformat: {passed|overall_status, score|total_score}
-        passed = data.get("passed", data.get("overall_status", "unknown"))
-        label = str(passed).strip().lower()
-        status = "warn"
-        if label in failures:
-            status = "fail"
-        elif label in {"true", "pass", "green"}:
-            status = "pass"
+        status = verdict(summary_labels)
         score = data.get("score", data.get("total_score", "?"))
         return {
             "dimension": "external",
             "status": status,
-            "detail": f"External assessment: status={passed}, score={score}",
-            "exit_code": int(label in failures),
+            "detail": f"External assessment: {summary_detail or 'status=unknown'}, score={score}",
+            "exit_code": int(status == "fail"),
         }
     except Exception as e:
         return {"dimension": "external", "status": "warn", "detail": f"Parse-Fehler: {e}", "exit_code": 1}
