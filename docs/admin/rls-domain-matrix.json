@@ -2,14 +2,14 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 62,
+  "tabellen": 61,
   "nach_klasse": {
    "A": 34,
    "B": 19,
-   "C": 9
+   "C": 8
   },
   "nach_ursache": {
-   "dienst": 16,
+   "dienst": 15,
    "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
@@ -27,7 +27,7 @@
     "standardmandant": 4
    },
    "crm": {
-    "dienst": 5
+    "dienst": 4
    },
    "dev_mock": {
     "identitaet": 1
@@ -995,79 +995,6 @@
    },
    "bereinigung": [],
    "policy": "keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme)"
-  },
-  {
-   "table": "domain_crm.contacts",
-   "domain": "crm",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "domain_crm.customers"
-   ],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "position",
-    "referenzdaten",
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/__init__.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/customer_extensions.py",
-    "app/api/v1/schemas/__init__.py",
-    "app/api/v1/schemas/crm.py",
-    "app/api/v1/schemas/finance.py",
-    "app/api/v1/schemas/inventory.py",
-    "app/crm/models.py",
-    "app/crm/schemas.py",
-    "app/domains/crm/services/daily_report_service.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/agrar_models.py",
-    "app/security/physical_security.py",
-    "app/services/gdpr_request_processor.py",
-    "app/services/geo_pipeline.py",
-    "app/services/mcp_execution_service.py",
-    "services/crm-core/app/db/models.py",
-    "services/crm-multichannel/app/api/v1/endpoints/multichannel.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/business_partners.py",
-    "app/api/v1/endpoints/compliance_dsgvo.py",
-    "app/api/v1/endpoints/contacts.py",
-    "app/api/v1/endpoints/master_data.py",
-    "app/crm/router.py",
-    "app/crm/seed.py",
-    "app/infrastructure/repositories/implementations.py",
-    "app/infrastructure/repositories/interfaces.py",
-    "app/services/customer_service.py",
-    "app/services/einvoice_generator.py",
-    "services/crm-core/app/api/v1/endpoints/activities.py",
-    "services/crm-core/app/api/v1/endpoints/contacts.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 4,
-    "nutzlast": 2,
-    "standardmandant": 2,
-    "token": 4
-   },
-   "standardmandant_stellen": [
-    "services/crm-core/app/api/v1/endpoints/activities.py:20",
-    "services/crm-core/app/api/v1/endpoints/contacts.py:20"
-   ],
-   "null_stellen": [
-    "app/services/mcp_execution_service.py:3138"
-   ],
-   "gemeinsam_stellen": [
-    "app/services/mcp_execution_service.py:3138"
-   ],
-   "daten": null,
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
   },
   {
    "table": "domain_crm.crm_opportunities",

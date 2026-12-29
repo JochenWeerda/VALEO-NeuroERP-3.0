@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 774 Tabellen, 10131 Spalten.**
+**31 Schemas, 774 Tabellen, 10132 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 50 | 893 |
+| `domain_crm` | `crm` | 50 | 894 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 30 | 388 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -978,7 +978,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `business_partner_profiles` | `crm` | native | `id` | id, partner_id, company_founded, annual_revenue, industry_key, industry_name, professional_association, professional_association_number, competitors, bottlenecks, organization_structure, employee_count, competitive_differentiation, works_council, company_philosophy, created_at, updated_at, tenant_id |
 | `business_partners` | `crm` | native | `partner_id` | partner_id, tenant_id, partner_number, name_1, name_2, status, created_at, updated_at, salutation, first_name, last_name, account_holder, bank_connection_active, payment_method, price_group, discount_percent, customer_group, wants_account_statement, print_balance_on_invoice, invoice_print_blocked, delivery_note_print_blocked, calculate_shipping_flat, settlement_mode, collective_settlement_code, bonus_recipient, invoice_recipient, self_billing_customer, customer_addition, payment_target_days, cash_discount_percent, cash_discount_days, dunning_procedure, currency_code, euro_conversion_rate, interest_table_code, last_interest_date, last_interest_balance, auto_offset_enabled, loading_information, route_information, post_open_items_blocked, insurance_info, statistics_code, agricultural_office, operation_number, market_price_evaluation, threshold_value, webshop_customer, fax_blocked, industry_key, annual_revenue, employee_count, company_philosophy, competitive_differentiation, invoice_dispatch_channel, reminder_dispatch_channel, contact_dispatch_channel, zugferd_profile, delivery_condition, due_date_basis, proforma_invoice, proforma_discount_1, proforma_discount_2, consent_valid_until, consent_note, membership_number, membership_terminated, termination_reason, membership_entry_date, termination_date, exit_date, mandatory_shares, terminated_mandatory_shares, tank_card_ean, customer_card_flag, edifact_invoic, edifact_orders, edifact_desadv, webshop_customer_number, webshop_description, discount_items, price_agreements, tab_23, matchcode, legal_form, blocked_for_delivery, blocked_for_invoice, street, house_number, postal_code, city, country, state, language, is_customer, is_supplier, is_carrier, is_employee, is_service_provider, phone, mobile, email, website, fax, iban, bic, bank_name, sepa_mandate_reference, sepa_mandate_signed_at, debtor_account, creditor_account, tax_number, vat_id, tax_type, payment_terms_id, credit_limit, dunning_level, farm_number, eu_farm_id, harvest_year_default, qs_certificate_number, qs_valid_until, bio_certified, bio_certificate_valid_until, contract_group, default_silo_location, default_route_id, preferred_carrier_id, loading_requirements, email_opt_in, email_opt_in_timestamp, sms_opt_in, sms_opt_in_timestamp, whatsapp_opt_in, whatsapp_opt_in_timestamp, newsletter_opt_in, newsletter_language, flyer_subscription, flyer_delivery_type, marketing_segment, privacy_policy_accepted, privacy_policy_version, privacy_policy_accepted_at, data_processing_agreement_signed, data_retention_until, contact_block_reason, anonymized_at, created_by, updated_by, suchschluessel, vertreter_nr |
 | `cancellation_reason` | `crm` | native | `id` | id, tenant_id, cancel_reason_id, description, created_at, updated_at |
-| `contacts` | `crm` | native | `id` | id, first_name, last_name, email, phone, position, department, customer_id, is_active, created_at, updated_at, deleted_at |
+| `contacts` | `crm` | native | `id` | id, first_name, last_name, email, phone, position, department, customer_id, is_active, created_at, updated_at, deleted_at, tenant_id |
 | `credit_limits` | `crm` | native | `id` | id, tenant_id, customer_id, credit_limit_eur, warning_threshold_percent, block_threshold_percent, created_at, updated_at |
 | `credit_overrides` | `crm` | native | `id` | id, tenant_id, customer_id, approved_by, reason, valid_until, created_at |
 | `crm_action_audit_log` | `crm` | native | `id` | id, tenant_id, action_key, entity_type, entity_id, idempotency_key, audit_reason, performed_at, result_summary, performed_by |

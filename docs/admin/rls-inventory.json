@@ -3,14 +3,14 @@
  "summary": {
   "tables": 862,
   "by_class": {
-   "A": 799,
+   "A": 800,
    "B": 22,
-   "C": 9,
+   "C": 8,
    "D": 32
   },
-  "rls_enabled": 768,
+  "rls_enabled": 769,
   "tenant_types": {
-   "character varying": 339,
+   "character varying": 340,
    "character varying(100)": 9,
    "character varying(120)": 62,
    "character varying(128)": 1,
@@ -1264,14 +1264,11 @@
   },
   {
    "table": "domain_crm.contacts",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_crm.customers"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_crm.credit_limits",
