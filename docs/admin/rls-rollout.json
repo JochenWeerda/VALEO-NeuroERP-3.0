@@ -2,11 +2,11 @@
  "_note": "Generiert von scripts/rls_rollout.py aus docs/admin/rls-inventory.json und rls-exceptions.json; nicht von Hand aendern.",
  "summary": {
   "ready": 0,
-  "pending": 33,
+  "pending": 32,
   "reasons": {
-   "dienst": 7,
+   "dienst": 6,
    "mandant_ermitteln": 1,
-   "standardmandant": 11,
+   "standardmandant": 10,
    "mandant_null": 15,
    "uebergreifend": 0,
    "identitaet": 4,
@@ -19,10 +19,6 @@
    "standardmandant"
   ],
   "domain_agrar.agrar_psm": [
-   "standardmandant"
-  ],
-  "domain_agrar.agrar_saatgut": [
-   "dienst",
    "standardmandant"
   ],
   "domain_agrar.agrar_sachkunde": [

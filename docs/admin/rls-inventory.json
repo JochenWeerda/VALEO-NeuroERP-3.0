@@ -8,7 +8,7 @@
    "C": 8,
    "D": 32
   },
-  "rls_enabled": 771,
+  "rls_enabled": 772,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -230,9 +230,9 @@
    "table": "domain_agrar.agrar_saatgut",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_saatgut_lizenzen",
