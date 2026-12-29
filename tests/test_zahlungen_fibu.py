@@ -340,3 +340,27 @@ def test_teilzahlung_und_restzahlung_buchen_genau_zweimal(fibu):
     with pytest.raises(ClearingError, match="bereits ausgeziffert"):
         pay(399.77)
     assert state() == (D("0"), "ausgeziffert", 2, 2)
+
+
+@pytest.mark.usefixtures("require_db")
+def test_direkte_kreditorenzahlungen_getrennt_im_journal(fibu):
+    from sqlalchemy import text
+
+    from app.finance.zahlungsbuchung import buche_zahlungsausgang
+
+    db, tenant = fibu
+    reference = "EK-2026-123456789012345"
+    numbers = set()
+    for amount in (D("350.19"), D("649.81")):
+        journal = buche_zahlungsausgang(
+            db, tenant, rechnungsnr=reference, lieferant_id=None, betrag=amount,
+            tag=date(2026, 12, 5), bankkonto="1200", bediener="test",
+        )
+        assert _salden(db, journal) == {"1600": amount, "1200": -amount}
+        number, ref, status = db.execute(text(
+            "SELECT entry_number, reference, status FROM domain_erp.journal_entries "
+            "WHERE tenant_id = :tenant AND id = :journal"
+        ), {"tenant": tenant, "journal": journal}).one()
+        assert (ref, status) == (reference, "posted")
+        numbers.add(number)
+    assert len(numbers) == 2

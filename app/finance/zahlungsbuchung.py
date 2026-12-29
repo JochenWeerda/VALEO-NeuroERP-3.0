@@ -154,7 +154,7 @@ def buche_zahlungsausgang(db: Session, tenant_id: str, *, rechnungsnr: str, lief
     betrag = Decimal(str(betrag)).quantize(CENT)
     fin = _fin(db, tenant_id)
     eintrag = fin.create(
-        entry_number=f"ZA-{rechnungsnr}"[:20], description=f"Zahlungsausgang {rechnungsnr}", entry_date=tag,
+        entry_number=f"ZA-{token_hex(8)}", description=f"Zahlungsausgang {rechnungsnr}", entry_date=tag,
         lines=[
             {"account_id": fin.account_id_for_number(_kreditorenkonto(db, tenant_id)), "debit_amount": float(betrag),
              "credit_amount": 0, "description": f"Ausgleich {rechnungsnr}",
