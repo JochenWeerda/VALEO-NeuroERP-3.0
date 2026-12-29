@@ -1638,6 +1638,8 @@ Teilpaket BANK-RECONCILIATION-PROOF-20261001. Nur IBAN- und Betragsprüfung im l
 
 [Ergebnis](handshakes/m3-bank-nachweis-eingaben.md) vom 29.12.2026. 18 lokale Tests bestanden. Nächster Schritt ist der Abgleich im vorhandenen PostgreSQL-Prüfstand.
 
-## M3-OP-BETRAEGE — reserviert, Codex (M3)
+## M3-OP-BETRAEGE — zur CI-Abnahme, Codex (M3)
 
 Finanzprozess Zahlungseingang. Betragsprüfung in FinanceClearingService.record_payment und isolierte Tests. Skontofreigabe und Buchungsregeln bleiben unverändert.
+
+[Prüfergebnis](handshakes/m3-op-betraege.md) vom 29.12.2026. Centgenauigkeit und negative Skontowerte vor Buchung geprüft. Nächster Schritt ist der Abgleich der CI-Zahlungstests.
