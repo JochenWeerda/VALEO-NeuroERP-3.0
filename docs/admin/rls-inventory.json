@@ -8,7 +8,7 @@
    "C": 8,
    "D": 32
   },
-  "rls_enabled": 772,
+  "rls_enabled": 774,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -3545,9 +3545,9 @@
    "table": "domain_inventory.silos",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_inventory.stock_correction_lines",
@@ -3738,9 +3738,9 @@
    "table": "domain_log.log_touren",
    "class": "A",
    "tenant_type": "character varying(120)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_logistics.carrier_invoice_tours",

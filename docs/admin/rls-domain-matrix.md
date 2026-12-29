@@ -13,7 +13,7 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 58.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 56.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
@@ -23,8 +23,8 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 58.
 | erp |  |  | 2 | 1 |  |  |  |
 | finance | 1 |  |  |  |  |  |  |
 | infrastructure |  | 1 |  |  |  |  |  |
-| inventory | 4 |  | 8 |  |  |  |  |
-| log |  | 3 | 1 |  |  |  |  |
+| inventory | 4 |  | 7 |  |  |  |  |
+| log |  | 3 |  |  |  |  |  |
 | mfg |  |  |  | 3 |  |  |  |
 | ops |  |  | 2 |  | 1 |  |  |
 | portal |  | 1 |  |  |  |  |  |
@@ -98,7 +98,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 58.
 | `domain_inventory.silo_cells` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/wms_models.py` | `app/api/v1/endpoints/agri_plc_stub.py`, `app/services/agri_flush_booking.py`, `app/services/agri_lot_link_booking_service.py`, `app/services/agri_qs_workflow_service.py` (+2) | 7 | – | token 2 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_inventory.silo_lot_movements` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/l3c_models.py` | `app/api/v1/endpoints/silo.py`, `app/services/agri_qs_workflow_service.py`, `app/services/agri_silo_lot_link_service.py`, `app/services/supply_chain_lot_service.py` | 5 | – | token 1 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_inventory.silo_lots` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/l3c_models.py` | `app/api/v1/endpoints/silo.py`, `app/services/agri_qs_workflow_service.py`, `app/services/agri_silo_lot_link_service.py`, `app/services/supply_chain_lot_service.py` | 10 | – | token 1 | 3 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_inventory.silos` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/l3c_models.py` | `app/api/v1/endpoints/silo.py`, `app/api/v1/endpoints/silo_operations_api.py`, `app/core/agent_integration_contracts.py`, `app/core/event_consumer_wiring.py` (+6) | 34 | – | token 5 | 4 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_inventory.weighing_tickets` | A | referenzdaten, mandant_nullbar | `app/infrastructure/models/l3c_models.py` | `app/api/v1/endpoints/nawaro_raps.py`, `app/api/v1/endpoints/weighing_tickets.py`, `app/core/hofliste_offene_wiegungen.py`, `app/domains/operations/repository.py` (+5) | 13 | – | nutzlast 1, token 3 | 50 Z., 2 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `public.inventory_goods_receipt_lines` | C | dienst, position, standardmandant | `services/inventory/app/db/models.py` | `services/inventory/app/api/v1/endpoints/goods_receipt.py` | 1 | – | dienst 1, standardmandant 1 | 3 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 | `public.inventory_goods_receipts` | A | dienst, standardmandant | `services/inventory/app/db/models.py` | `services/inventory/app/api/v1/endpoints/goods_receipt.py` | 2 | – | dienst 1, standardmandant 1 | 2 Z., 1 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
@@ -112,7 +111,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 58.
 | `domain_log.log_tour_delivery_notes` | C | position | `app/domains/verladung/models.py` | `app/domains/verladung/repository.py` | 1 | – | nutzlast 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren |
 | `domain_log.log_tour_events` | C | position | `app/domains/verladung/models.py` | `app/domains/verladung/repository.py` | 1 | – | nutzlast 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren |
 | `domain_log.log_tour_stops` | C | position | `app/domains/verladung/models.py` | `app/domains/verladung/repository.py` | 1 | – | nutzlast 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren |
-| `domain_log.log_touren` | A | referenzdaten, mandant_nullbar | `app/domains/verladung/models.py` | `app/api/v1/endpoints/tours.py`, `app/api/v1/endpoints/versandprofile.py`, `app/domains/verladung/repository.py`, `app/services/mobile_sync_service.py` | 26 | – | kopfzeile 1, nutzlast 1, token 7 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 
 ## mfg
 
