@@ -304,3 +304,39 @@ def test_dauerauftrag_fehlerwege_aendern_nichts(fibu, monkeypatch):
                       {"t": t}).scalar() == 0
     assert db.execute(text("SELECT letzter_lauf FROM domain_shared.dauerauftraege WHERE id = :id"),
                       {"id": f"{t}-DA-ABGELEHNT"}).scalar() is None
+
+
+@pytest.mark.usefixtures("require_db")
+def test_teilzahlung_und_restzahlung_buchen_genau_zweimal(fibu):
+    from sqlalchemy import text
+
+    from app.services.finance_clearing_service import ClearingError, FinanceClearingService
+
+    db, tenant = fibu
+    service = FinanceClearingService(db, tenant)
+
+    def pay(amount):
+        return service.record_payment("AR-T-1", amount, zahlungsdatum=date(2026, 12, 5))
+
+    def state():
+        return tuple(db.execute(text(
+            "SELECT offen, op_status, "
+            "(SELECT count(*) FROM domain_erp.journal_entries WHERE tenant_id = :t), "
+            "(SELECT count(*) FROM domain_shared.op_auszifferungen WHERE tenant_id = :t) "
+            "FROM domain_erp.offene_posten WHERE tenant_id = :t AND rechnungsnr = 'AR-T-1'"
+        ), {"t": tenant}).one())
+
+    first = pay(600.23)
+    assert _salden(db, first["journal_entry_id"]) == {"1200": D("600.23"), "1400": D("-600.23")}
+    assert state() == (D("399.77"), "offen", 1, 1)
+    with pytest.raises(ClearingError, match="übersteigt"):
+        pay(400)
+    assert state() == (D("399.77"), "offen", 1, 1)
+
+    last = pay(399.77)
+    assert last["journal_entry_id"] != first["journal_entry_id"]
+    assert _salden(db, last["journal_entry_id"]) == {"1200": D("399.77"), "1400": D("-399.77")}
+    assert state() == (D("0"), "ausgeziffert", 2, 2)
+    with pytest.raises(ClearingError, match="bereits ausgeziffert"):
+        pay(399.77)
+    assert state() == (D("0"), "ausgeziffert", 2, 2)
