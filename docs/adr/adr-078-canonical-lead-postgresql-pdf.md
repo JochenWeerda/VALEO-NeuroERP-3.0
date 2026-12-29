@@ -61,3 +61,7 @@ Die Gesamtatomizitaet von FIBU-Verbuchung und nachgelagerter Archivierung in
 bestaetigt die atomare Druckaktion, keine Vollabnahme dieses Buchungswegs.
 
 Nachweis: [QA und Betriebsabnahme](../quality-assurance/user-decisions-lead-pdf-20261007.md).
+
+## Nachtrag 28.12.2026: Domain-Verlagerung
+
+Das Lead-Register liegt jetzt als `domain_crm.crm_leads` im CRM-Schema und steht unter RLS (Migration `crm_leads_domain_crm_20261228`); der Name bleibt, weil `domain_crm.leads` die Verkaufschance am Kunden ist.

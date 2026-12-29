@@ -63,10 +63,10 @@ def partner_suche(
         + "ORDER BY firmenname LIMIT :lim",
         {"like": like, "lim": limit * 2, "tid": tenant_id},
     )
-    # ── Leads (public.crm_leads) ──────────────────────────────────────────
+    # ── Leads (domain_crm.crm_leads) ──────────────────────────────────────────
     leads = _safe(
         db,
-        "SELECT id, company AS name, NULL AS plz, NULL AS ort, status FROM public.crm_leads WHERE tenant_id = :tid "
+        "SELECT id, company AS name, NULL AS plz, NULL AS ort, status FROM domain_crm.crm_leads WHERE tenant_id = :tid "
         + ("AND (company ILIKE :like OR contact_person ILIKE :like) " if has_q else "")  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
         + "ORDER BY company LIMIT :lim",
         {"like": like, "lim": limit * 2, "tid": tenant_id},

@@ -11,9 +11,16 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — reserviert, Codex (M7)
+## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
+
+## M2-FAHRZEUGAKTE-PDF — reserviert, Codex (M2)
+
+Teilpaket aus M2-FACHVERTRAEGE: Fahrzeugakte liefert ein mandantengebundenes PDF statt einer Scheinbestätigung. Besitz: Druck-Endpunkt, PDF-Renderer, eigene Tests und Nachweis.
+
+Lokal: Der bestehende Endpunkt liefert Fahrzeugstammdaten als PDF-Anlage aus der mandantengebundenen Abfrage. Fahrername und interne Mandantenkennung sind ausgeschlossen. PDF-Regressionsprüfung mit Textextraktion bestanden. Nächster Schritt: OpenAPI mit gepinnter FastAPI-Version regenerieren und API-Vertrag im Prüfstand bestätigen.
+Stand 29.12.2026 auf Basis bd4878c7: Vier isolierte Tests bestanden, einschließlich Prüfung der SQLAlchemy-Filter für Mandant und Fahrzeug. Vollständiger OpenAPI-Abgleich mit gepinnter FastAPI- und Pydantic-Version grün (3511 Pfade). Nächster Schritt: DB-freier Gesamtcheck, danach Mandantenprüfung im bestehenden Prüfstand.
 
 ## M7-MUSE-ASYNC-20261228 — zur CI-Abnahme, Codex (M7)
 
@@ -1589,3 +1596,9 @@ Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 USt
 Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
 
 27.12.2026: 10 Prüfungen auf 4a446932f grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
+
+## M4-CRM-POI-EVIDENZ-20261229 — zur CI-Abnahme, Codex (M4)
+
+Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änderung der Kartenimplementierung.
+
+[Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.

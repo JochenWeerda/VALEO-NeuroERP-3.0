@@ -310,7 +310,7 @@ def test_interessent_create_generates_nr():
     calls = db.execute.call_args_list
     assert "MAX(SUBSTRING" in str(calls[1].args[0])
     assert calls[1].args[1]["tid"] == TENANT_ID
-    assert "INSERT INTO public.crm_leads" in str(calls[2].args[0])
+    assert "INSERT INTO domain_crm.crm_leads" in str(calls[2].args[0])
     assert calls[2].args[1]["notizen"] == "[INT-2026-00008]"
     assert calls[2].args[1]["tid"] == TENANT_ID
     db.commit.assert_called_once()
@@ -329,7 +329,7 @@ def test_interessent_database_error_is_an_http_response(method, path, status):
     response = TestClient(app).request(method, path, **kwargs)
     assert response.status_code == status
     hint = response.headers["X-Migration-Hint"]
-    assert "public.crm_leads" in hint
+    assert "domain_crm.crm_leads" in hint
     assert "alembic upgrade head" in hint
     assert response.json()["detail"]["migration_hint"] == hint
     db.rollback.assert_called_once()
@@ -363,12 +363,19 @@ def test_interessent_konvertieren_returns_kunden_nr():
     db.execute.side_effect = side_effect
 
     client = TestClient(app)
-    resp = client.post("/customers/interessenten/int-001/konvertieren")
+    # Seit 28.12.2026 wandelt der Weg ueber den Lead-Dienst um (eine Kundennummer je Lead).
+    from unittest.mock import patch
+
+    with patch(
+        "app.services.crm_lead_gen_service.CrmLeadGenService.convert_lead",
+        return_value={"lead_id": "int-001", "kunden_nr": "LINT001", "kunden_id": "k-1", "status": "CONVERTED"},
+    ) as umwandeln:
+        resp = client.post("/customers/interessenten/int-001/konvertieren")
     assert resp.status_code == 200
     data = resp.json()
-    assert "kunden_nr" in data
-    assert data["kunden_nr"].startswith("KD-")
+    assert data["kunden_nr"] == "LINT001"
     assert data["status"] == "KUNDE"
+    umwandeln.assert_called_once_with("int-001")
 
 
 # ===========================================================================

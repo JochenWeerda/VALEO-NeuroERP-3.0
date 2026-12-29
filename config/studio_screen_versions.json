@@ -3698,7 +3698,7 @@
       "version": "1.0.0"
     },
     "crm/anruf-protokoll": {
-      "definition_hash": "87511b5e2105fc13b5a3f69c306fa5cf3f8136a9b4fcfe51aef48e98d0475428",
+      "definition_hash": "740426ada42865a4e4871a7e4228f2c55159a017a03125e9c00cd607ba59619e",
       "gates_passed": [
         "A",
         "B",
@@ -3731,7 +3731,7 @@
       "version": "1.0.0"
     },
     "crm/besuchsberichte": {
-      "definition_hash": "3b982d3033473a46d44046c6bf905a9aadaaa527b57cc714346925e231a74689",
+      "definition_hash": "08e30518e665850e3772c4053354c19f60e50f973a3f525866cb8ed037e4feba",
       "gates_passed": [
         "A",
         "B",

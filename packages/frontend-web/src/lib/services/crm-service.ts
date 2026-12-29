@@ -211,7 +211,7 @@ export const crmService = {
     return unwrapItem<Lead>(response.data)
   },
 
-  // Übernommene CRM-Leads stammen aus dem Lead-Generierung-Funnel (public.crm_leads).
+  // Übernommene CRM-Leads stammen aus dem Lead-Generierung-Funnel (domain_crm.crm_leads).
   // Liste (/crm/lead-generierung/leads) und Detail müssen DIESELBE Quelle nutzen,
   // sonst läuft das Detail ins Leere (404 auf /crm/leads/{id}).
   async getFunnelLead(id: string) {

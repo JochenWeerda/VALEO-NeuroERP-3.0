@@ -55,7 +55,7 @@ def subject_rows(db, subject_type, subject_id, tenant_id, *, email=None):
         primary = _rows(db, 'domain_crm.customers', 'SELECT * FROM domain_crm.customers WHERE id::text=:sid AND tenant_id::text=:tid FOR UPDATE', params, evidence)
         secondary = _rows(db, 'domain_crm.crm_customers', 'SELECT * FROM domain_crm.crm_customers WHERE id::text=:sid AND tenant_id::text=:tid FOR UPDATE', params, evidence)
     elif subject_type == 'LEAD':
-        primary = _rows(db, 'public.crm_leads', 'SELECT * FROM public.crm_leads WHERE id::text=:sid AND tenant_id::text=:tid FOR UPDATE', params, evidence)
+        primary = _rows(db, 'domain_crm.crm_leads', 'SELECT * FROM domain_crm.crm_leads WHERE id::text=:sid AND tenant_id::text=:tid FOR UPDATE', params, evidence)
         secondary = []
     else:
         raise HTTPException(422, 'CUSTOMER oder LEAD muss ausdruecklich ausgewaehlt werden')

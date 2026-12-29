@@ -36,10 +36,12 @@ ISOLATED = tuple(f"{INV}.{name}" for name in (
     "preparation_lists", "preparation_list_lines", "shipping_units", "epcis_events",
     "nawaro_print_notifications", "drying_rule_factor_ranges", "drying_rule_lookup_rows",
     "harvest_acceptance_lines", "harvest_acceptance_positions",
+    # rls_artikel_kindtabellen_20261228
+    "article_analyses", "article_print_settings",
 ))
 NEW_TENANT_COLUMN = tuple(f"{INV}.{name}" for name in (
     "article_suppliers", "stock_locations", "drying_rule_factor_ranges", "drying_rule_lookup_rows",
-    "harvest_acceptance_lines", "harvest_acceptance_positions",
+    "harvest_acceptance_lines", "harvest_acceptance_positions", "article_analyses", "article_print_settings",
 ))
 # Eltern in der Reihenfolge, in der sie angelegt werden (spaetere verweisen auf fruehere).
 PARENTS = (PARTNERS, ARTICLES, WAREHOUSES, ZONES, AISLES, BINS, LOCATIONS, MOVEMENTS, COUNTS, PREP_LISTS,
@@ -63,6 +65,7 @@ LINKS = (
     _l("harvest_acceptance_positions", "harvest_acceptance_id", HARVEST),
     _l("harvest_acceptance_positions", "article_id", ARTICLES),
     _l("article_documents", "article_id", ARTICLES), _l("article_selections", "article_id", ARTICLES),
+    _l("article_analyses", "article_id", ARTICLES), _l("article_print_settings", "article_id", ARTICLES),
     _l("warehouse_zones", "warehouse_id", WAREHOUSES),
     _l("warehouse_bins", "warehouse_id", WAREHOUSES), _l("warehouse_bins", "zone_id", ZONES),
     _l("warehouse_bins", "aisle_id", AISLES), _l("bin_stock", "bin_id", BINS),

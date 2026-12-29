@@ -265,6 +265,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `loeschpruefung` | Loeschpruefung nach den Aufbewahrungsfristen (M7 Loeschkonzept, 26.11.2026) - Bericht, loescht nie. |
 | `logistics_disposition_service` | DOM-LOG-004.2 — Tour-Dispositions-Service (Kapazität + Zeitfenster). |
 | `logistics_epod_service` | DOM-LOG-004.3 — ePOD-Lifecycle-Service (Ablieferungsbeleg → Settlement). |
+| `logistics_fahrzeugakte_pdf` | Kompakte Druckfassung der Fahrzeugstammdaten. |
 | `lohn_service` | Payroll calculation and closeout contracts. |
 | `made_by_studio_gates` | Made-by-Studio Qualitätsgates A–C und E für registrierte ScreenDefinitions. |
 | `mahlbuchung` | PM-08: Mahlbuchung - eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute und Verpackung buchen. |

@@ -1026,6 +1026,7 @@ class ArticleAnalysis(Base):
     __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
 
     id = Column(String, primary_key=True, default=uuid7)
+    tenant_id = Column(String, nullable=False, index=True)  # vom Artikel, RLS seit 28.12.2026
     article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
     analyse_typ = Column(String(50), nullable=False, comment='Analysis type (TEXT, BILD, WERTE)')
     bezeichnung = Column(String(100), nullable=True)
@@ -1042,6 +1043,7 @@ class ArticlePrintSetting(Base):
     __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
 
     id = Column(String, primary_key=True, default=uuid7)
+    tenant_id = Column(String, nullable=False, index=True)  # vom Artikel, RLS seit 28.12.2026
     article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
     belegart = Column(String(50), nullable=False, comment='Document type (ANFRAGE, ANGEBOT, AUFTRAG, LIEFERSCHEIN, RECHNUNG, KONTRAKT, WIEGESCHEIN)')
     drucken = Column(Boolean, default=False)

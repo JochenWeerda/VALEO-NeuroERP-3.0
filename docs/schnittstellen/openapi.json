@@ -42301,19 +42301,6 @@
         "title": "ConversionOptions",
         "type": "object"
       },
-      "ConvertLeadRequest": {
-        "properties": {
-          "lead_id": {
-            "title": "Lead Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "lead_id"
-        ],
-        "title": "ConvertLeadRequest",
-        "type": "object"
-      },
       "ConvertOrderResult": {
         "properties": {
           "auftrag_id": {
@@ -94820,7 +94807,7 @@
         "type": "object"
       },
       "InteressentCreate": {
-        "description": "Ein Interessent, wie die Maske ihn erfasst.\n\nDie Felder heissen deutsch, das Register (`public.crm_leads`) englisch. Die\nAbbildung steht **einmal** in `interessent_service.als_dict` beziehungsweise\n`HERKUNFT_ZU_QUELLE` — damit nicht beide Benennungen durch den Code wandern.",
+        "description": "Ein Interessent, wie die Maske ihn erfasst.\n\nDie Felder heissen deutsch, das Register (`domain_crm.crm_leads`) englisch. Die\nAbbildung steht **einmal** in `interessent_service.als_dict` beziehungsweise\n`HERKUNFT_ZU_QUELLE` — damit nicht beide Benennungen durch den Code wandern.",
         "properties": {
           "adresse": {
             "anyOf": [
@@ -278282,54 +278269,6 @@
         ]
       }
     },
-    "/api/v1/crm/customers/convert-lead": {
-      "post": {
-        "description": "POST Interessent zu Kunde.\n\nBis 01.11.2026 kam der Mandant aus der Query (ohne Angabe: Standardmandant), der Lead wurde ohne\nMandantenfilter gesucht und der Kunde ohne Geschaeftspartner angelegt.",
-        "operationId": "convert_lead_to_customer_api_v1_crm_customers_convert_lead_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConvertLeadRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerBrief"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Lead to customer umwandeln",
-        "tags": [
-          "crm",
-          "customers"
-        ]
-      }
-    },
     "/api/v1/crm/customers/geo-search": {
       "post": {
         "description": "POST Kunde Umkreissuche. Mandant aus dem geprueften Kontext; bis 01.11.2026 aus der Query mit\nRueckfall auf den Standardmandanten.",
@@ -278384,7 +278323,7 @@
     },
     "/api/v1/crm/customers/interessenten": {
       "get": {
-        "description": "Die Interessenten des Mandanten aus dem Register `public.crm_leads`.\n\nBis zum 06.10.2026 las dieser Weg `domain_crm.interessenten` — eine Tabelle,\ndie keine Datenbank hat — und antwortete bei jedem Lesefehler `[]`. Ein Haus,\ndas keine Interessenten sieht, akquiriert nicht und merkt nicht, dass die\nListe nur nicht lesbar war.",
+        "description": "Die Interessenten des Mandanten aus dem Register `domain_crm.crm_leads`.\n\nBis zum 06.10.2026 las dieser Weg `domain_crm.interessenten` — eine Tabelle,\ndie keine Datenbank hat — und antwortete bei jedem Lesefehler `[]`. Ein Haus,\ndas keine Interessenten sieht, akquiriert nicht und merkt nicht, dass die\nListe nur nicht lesbar war.",
         "operationId": "list_interessenten_api_v1_crm_customers_interessenten_get",
         "parameters": [
           {
@@ -278515,7 +278454,7 @@
     },
     "/api/v1/crm/customers/interessenten/{interessent_id}/konvertieren": {
       "post": {
-        "description": "Macht aus dem Interessenten einen Kunden — in **einer** Transaktion.\n\nVorher legte dieser Weg den Kundensatz an und setzte danach den\nInteressentenstand in einem eigenen `try/except: db.rollback()`. Scheiterte\ndas UPDATE, nahm das `rollback` den Kundensatz mit — dieselbe Transaktion —\nund die Antwort meldete trotzdem `status: \"KUNDE\"` samt Kundennummer. Ein Haus\nhaette eine Kundennummer gehabt, zu der es keinen Kunden gibt.",
+        "description": "Macht aus dem Interessenten einen Kunden — in **einer** Transaktion.\n\nVorher legte dieser Weg den Kundensatz an und setzte danach den\nInteressentenstand in einem eigenen `try/except: db.rollback()`. Scheiterte\ndas UPDATE, nahm das `rollback` den Kundensatz mit — dieselbe Transaktion —\nund die Antwort meldete trotzdem `status: \"KUNDE\"` samt Kundennummer. Ein Haus\nhaette eine Kundennummer gehabt, zu der es keinen Kunden gibt.\n\nSeit 28.12.2026 wandelt dieser Weg ueber denselben Dienst um wie die Lead-Generierung und die Lead-Maske\n(`CrmLeadGenService.convert_lead`): eine Kundennummer je Lead, ein Kunde im Kundenstamm. Vorher vergab er\neine eigene `KD-`-Nummer; ein spaeteres \"Lead in Kunden umwandeln\" fand den Kunden nicht und legte einen\nzweiten an.",
         "operationId": "konvertieren_api_v1_crm_customers_interessenten__interessent_id__konvertieren_post",
         "parameters": [
           {
@@ -334215,9 +334154,10 @@
         "responses": {
           "200": {
             "content": {
-              "application/json": {
+              "application/pdf": {
                 "schema": {
-                  "$ref": "#/components/schemas/FuhrparkOut"
+                  "format": "binary",
+                  "type": "string"
                 }
               }
             },
@@ -334239,7 +334179,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Fahrzeugakte drucken",
+        "summary": "Fahrzeugakte als PDF abrufen",
         "tags": [
           "Fuhrpark"
         ]

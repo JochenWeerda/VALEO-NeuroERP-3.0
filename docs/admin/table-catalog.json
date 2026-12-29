@@ -13685,6 +13685,117 @@
             "crm/consent"
           ]
         },
+        "crm_leads": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "company",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "contact_person",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "email",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "phone",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "source",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "potential",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "priority",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "assigned_to",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "expected_close_date",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "notes",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "updated_at",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "qualified_opportunity_id",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_crm / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/compliance_dsgvo.py",
+            "app/api/v1/endpoints/crm_partner_suche.py",
+            "app/api/v1/endpoints/crm_reports.py",
+            "app/api/v1/endpoints/customers.py",
+            "app/api/v1/endpoints/leads.py",
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/crm/models.py",
+            "app/services/crm_lead_gen_service.py",
+            "app/services/crm_lead_service.py",
+            "app/services/gdpr_request_processor.py",
+            "app/services/interessent_service.py",
+            "app/services/kunden_leads_standort.py"
+          ],
+          "written_by": [
+            "app/api/v1/endpoints/compliance_dsgvo.py",
+            "app/api/v1/endpoints/leads.py",
+            "app/services/crm_lead_gen_service.py",
+            "app/services/crm_lead_service.py"
+          ]
+        },
         "crm_opportunities": {
           "columns": [
             {
@@ -31842,12 +31953,21 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "article_id",
               "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
             }
           ],
           "owner_domain": "inventory",
@@ -32080,12 +32200,21 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "article_id",
               "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
             }
           ],
           "owner_domain": "inventory",

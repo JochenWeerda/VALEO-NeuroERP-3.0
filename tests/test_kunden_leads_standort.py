@@ -87,7 +87,7 @@ def test_leads_nur_ueber_opportunity_des_kunden_und_im_mandanten(db):
         return oid
 
     def lead(tid, firma, opp):
-        db.execute(text("INSERT INTO public.crm_leads (id, tenant_id, company, status, potential, "
+        db.execute(text("INSERT INTO domain_crm.crm_leads (id, tenant_id, company, status, potential, "
                         "qualified_opportunity_id, created_at, updated_at) "
                         "VALUES (:id, :tid, :f, 'QUALIFIED', 1000, :o, now(), now())"),
                    {"id": str(uuid.uuid4()), "tid": tid, "f": firma, "o": opp})

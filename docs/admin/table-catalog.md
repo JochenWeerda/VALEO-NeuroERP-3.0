@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 773 Tabellen, 10113 Spalten.**
+**31 Schemas, 774 Tabellen, 10131 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 49 | 877 |
+| `domain_crm` | `crm` | 50 | 893 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 30 | 388 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -39,7 +39,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
-| `domain_inventory` | `inventory` | 91 | 1261 |
+| `domain_inventory` | `inventory` | 91 | 1263 |
 | `domain_log` | `platform` | 4 | 60 |
 | `domain_logistics` | `logistics` | 10 | 114 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
@@ -217,6 +217,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.crm_consents` | `app/api/v1/endpoints/crm_consents.py`, `app/crm/router.py` | `app/crm/router.py` | `crm/consent` |
 | `domain_crm.crm_contact_consent_history` | `app/infrastructure/models/crm_consent.py` | — | — |
 | `domain_crm.crm_contact_consents` | `app/api/v1/endpoints/crm_consents.py`, `app/infrastructure/models/crm_consent.py` | — | `crm/consent` |
+| `domain_crm.crm_leads` | `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/crm_partner_suche.py`, `app/api/v1/endpoints/crm_reports.py`, `app/api/v1/endpoints/customers.py`, `app/api/v1/endpoints/leads.py`, `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/crm/models.py`, `app/services/crm_lead_gen_service.py`, `app/services/crm_lead_service.py`, `app/services/gdpr_request_processor.py`, `app/services/interessent_service.py`, `app/services/kunden_leads_standort.py` | `app/api/v1/endpoints/compliance_dsgvo.py`, `app/api/v1/endpoints/leads.py`, `app/services/crm_lead_gen_service.py`, `app/services/crm_lead_service.py` | — |
 | `domain_crm.crm_opportunities` | `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/crm_reports.py`, `app/api/v1/endpoints/opportunities.py`, `app/domains/crm/models.py`, `app/services/kunden_leads_standort.py`, `app/services/mask_rollout_summary_service.py` | `app/api/v1/endpoints/opportunities.py`, `app/services/crm_lead_service.py` | — |
 | `domain_crm.crm_segment_members` | `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `crm/betreuungsgebiet`, `crm/segment`, `crm/zielgruppen` |
 | `domain_crm.crm_segments` | `app/api/v1/endpoints/crm_campaigns.py`, `app/api/v1/endpoints/crm_segments.py`, `app/services/crm_segment_service.py` | `app/api/v1/endpoints/crm_segments.py` | `crm/betreuungsgebiet`, `crm/campaign`, `crm/segment`, `crm/zielgruppen` |
@@ -987,6 +988,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `crm_consents` | `crm` | native | `id` | id, tenant_id, partner_id, channel, purpose, granted, source, ip_address, notes, granted_at, revoked_at, created_at |
 | `crm_contact_consent_history` | `crm` | native | `id` | id, consent_id, action, old_status, new_status, reason, changed_by, changed_at, ip_address, user_agent, tenant_id |
 | `crm_contact_consents` | `crm` | native | `id` | id, tenant_id, contact_id, channel, consent_type, status, source, granted_at, denied_at, revoked_at, double_opt_in_token, double_opt_in_confirmed_at, ip_address, user_agent, expires_at, created_at, updated_at, created_by, updated_by |
+| `crm_leads` | `crm` | native | `id` | id, company, contact_person, email, phone, source, potential, priority, status, assigned_to, expected_close_date, notes, created_at, updated_at, tenant_id, qualified_opportunity_id |
 | `crm_opportunities` | `crm` | native | `id` | id, tenant_id, customer_id, title, description, product_category, estimated_value, estimated_quantity, currency, stage, probability, expected_close_date, assigned_to, source, status, is_active, competitors, created_at, updated_at, sales_offer_id, sales_order_id, loss_reason |
 | `crm_segment_members` | `crm` | native | `id` | id, segment_id, partner_id, added_at, tenant_id |
 | `crm_segments` | `crm` | native | `id` | id, tenant_id, name, description, criteria, segment_type, member_count, created_at, updated_at |
@@ -1249,10 +1251,10 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `agrar_contracts` | `inventory` | legacy | `id` | id, contract_number, contract_type, harvest_year, partner_id, article_id, pricing_model, pool_group_id, fixed_price, currency, total_quantity_kg, remaining_quantity_kg, status, valid_from, valid_until, tenant_id, created_at, updated_at |
 | `agrar_settlement_deductions` | `inventory` | legacy | `id` | id, settlement_id, deduction_type, mode, rate_per_ton_eur, fixed_amount_eur, basis_quantity_tons, amount_eur, note, tenant_id, created_at |
 | `agrar_settlements` | `inventory` | legacy | `id` | id, settlement_number, contract_id, ticket_id, supplier_id, article_id, gross_quantity_kg, billing_quantity_kg, unit_price_eur_per_ton, gross_amount_eur, total_deductions_eur, net_amount_eur, currency, status, posted_journal_ref, posted_at, note, tenant_id, created_at, updated_at, drying_result, row_version, campaign_id |
-| `article_analyses` | `inventory` | native | `id` | id, article_id, analyse_typ, bezeichnung, analyse_text, bild_datei, bild_vorschau, created_at, updated_at |
+| `article_analyses` | `inventory` | native | `id` | id, article_id, analyse_typ, bezeichnung, analyse_text, bild_datei, bild_vorschau, created_at, updated_at, tenant_id |
 | `article_documents` | `inventory` | native | `id` | id, article_id, document_id, document_name, document_type, document_category, description, created_at, updated_at, valid_from, valid_to, seitenanzahl, dokument_nummer, tenant_id |
 | `article_price_thresholds` | `inventory` | native | `id` | id, tenant_id, article_id, warengruppe, crop_code, min_eur_per_ton, max_eur_per_ton, effective_from, effective_to, created_at, updated_at |
-| `article_print_settings` | `inventory` | native | `id` | id, article_id, belegart, drucken, druck_statt_artikel, druck_zusaetzlich, created_at, updated_at |
+| `article_print_settings` | `inventory` | native | `id` | id, article_id, belegart, drucken, druck_statt_artikel, druck_zusaetzlich, created_at, updated_at, tenant_id |
 | `article_selections` | `inventory` | native | `id` | id, article_id, selection_code, label, tenant_id, created_at |
 | `article_suppliers` | `inventory` | native | `id` | id, article_id, partner_id, supplier_article_number, purchase_price, price_valid_from, price_valid_to, lead_time_days, min_order_quantity, is_preferred, created_at, updated_at, einheit_schluessel, preis_einheit, nl_partner_id, letzter_bezug, wiederbeschaffungs_tage, tenant_id, preis_quelle, preis_quelle_stand, preis_katalog_eintrag_id, preis_uebernommen_von, preis_uebernommen_am |
 | `articles` | `inventory` | native | `id` | id, tenant_id, article_number, name, description, unit, category, purchase_price, sales_price, minimum_stock, maximum_stock, current_stock, is_active, created_at, updated_at, subcategory, currency, min_stock, max_stock, weight, dimensions, reserved_stock, available_stock, deleted_at, suchbegriff, hersteller, herkunftsland, naehrwertangaben, mhd_erforderlich, lagerartikel, mehrwertsteuer_prozent, warengruppe, gefahrgutklasse, lagerorte, chargenpflicht, qs_pruefung_erforderlich, zolltarifnummer, bio_kennzeichnung, gmp_plus_relevanz, description2, short_description, matchcode2, customer_article_number, duengemittel_inhalte_id, duengemittel_inhalte_bezeichnung, kunden_artikelnummer, verwendungszweck, nachhaltige_biomasse, pool_artikel, rabatt_auftrag_rechnung, rabatt_lose, rabatt_selbstabholer, zu_abschlag_1_code, zu_abschlag_1_prozent, zu_abschlag_2_code, zu_abschlag_2_prozent, berechne_zu_abschlag_auf_netto, einfuegen_summe_nach_zu_abschlag, skontofaehig, warenrueckverguetung, bonus_faehig, rabattfaehig, etikett_druck, etikett_preis_je_1kg, etikett_vorlage, etikett_abweichende_bezugsgroesse, web_sichtbar, web_preis_auf_anfrage, intrastat_warennr, kontrakt_erlaubt, serien_nr_erforderlich, waage_artikel, pflanzenschutzmittel, explosionsstoff, nur_einzelverkauf, artikel_umbuchung_bei_ls_freigabe, haltbarkeit_tage, regal_flaeche, min_menge_auftrag, kostenstelle, kaufabrechnung, mva_kontrakt, mahlerzeugnis, schnittstelle_artikel_nr, schnittstelle_waage_nr, schnittstelle_produkt_nr, waage_etikett_art, nawaro_endprodukt, getreidemeldung_formular_spalte, getreidemeldung_herkunft, mvo_bereich, mvo_gruppe, mvo_erzeugnis, mvo_bestandsgroesse, analyse_text, analyse_bild_datei, druck_anfrage, druck_angebot, druck_auftragsbestaetigung, druck_lieferschein, druck_rechnung, druck_kontrakt, druck_wiegeschein, druck_statt_artikel_bezeichnung, druck_zusaetzlich, search_vector, image_url, gefahrgut_un_nummer, gefahrgut_verpackungsgruppe, gefahrgut_anhaenge, kennzeichnung_bio, kennzeichnung_vegan, kennzeichnung_vegetarisch, kennzeichnung_allergene, kennzeichnung_herkunft, lager_min_temperatur, lager_max_temperatur, lager_lagerdauer_tage, lager_zentral, lager_silo, steuerschluessel_verkauf, steuerschluessel_einkauf, suchschluessel, urerzeugnis, forstwirtschaftlich, standardrolle, warengruppe_id, mengeneinheitengruppe_id, preiseinheit_abweichend, saatgut_koerner_je_eh, saatgut_kornbezug, vorlage_id, identitaet_schluessel |

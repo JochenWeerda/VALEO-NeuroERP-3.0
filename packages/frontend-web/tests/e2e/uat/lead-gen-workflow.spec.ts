@@ -187,7 +187,7 @@ test.describe('1. Lead-Generierung', () => {
     const hasLkv = await page.getByText('lkv').first().isVisible().catch(() => false)
     test.info().annotations.push({ type: 'Ergebnis', description: `GAP-Lead: ${hasGap}, LKV-Lead: ${hasLkv}` })
     if (!hasGap || !hasLkv) {
-      test.skip(true, 'Keine GAP/LKV-Leads in public.crm_leads vorhanden — Seed-Daten fehlen')
+      test.skip(true, 'Keine GAP/LKV-Leads in domain_crm.crm_leads vorhanden — Seed-Daten fehlen')
       return
     }
   })
