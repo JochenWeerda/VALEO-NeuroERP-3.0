@@ -2,14 +2,14 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 59,
+  "tabellen": 58,
   "nach_klasse": {
-   "A": 33,
+   "A": 32,
    "B": 18,
    "C": 8
   },
   "nach_ursache": {
-   "dienst": 13,
+   "dienst": 12,
    "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
@@ -20,7 +20,6 @@
   "nach_domain": {
    "agrar": {
     "abnahme_ausstehend": 3,
-    "dienst": 1,
     "mandant_nullbar": 6,
     "position": 1,
     "referenzdaten": 6,
@@ -240,105 +239,6 @@
    },
    "bereinigung": [],
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_saatgut",
-   "domain": "agrar",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/agrar_models.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/crm_kim.py",
-    "app/api/v1/endpoints/saatgut_aufzeichnungen.py",
-    "app/api/v1/endpoints/saatgut_lizenzabrechnung.py",
-    "app/api/v1/endpoints/saatgutberatung.py",
-    "app/api/v1/endpoints/vermehrungsvertrag.py",
-    "app/api/v1/schemas/agrar.py",
-    "app/api/v1/schemas/docflow_schemas.py",
-    "app/api/v1/schemas/inventory.py",
-    "app/api/v1/schemas/inventory_lot_bundle_schemas.py",
-    "app/core/agrar_units.py",
-    "app/core/belegvertrag.py",
-    "app/core/preisbezug.py",
-    "app/finance/agrar_rollenkatalog.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/agrar_models.py",
-    "app/seeds/inventory_seed.py",
-    "app/seeds/translations_seed.py",
-    "app/services/article_image_enrichment.py",
-    "app/services/article_import.py",
-    "app/services/bedarfsdeckung_service.py",
-    "app/services/branchenprofil_warengruppen.py",
-    "app/services/funktionale_gruppen.py",
-    "app/services/gap_pipeline.py",
-    "app/services/kaeufergruppe.py",
-    "app/services/katalog/datei_provider.py",
-    "app/services/mengeneinheiten_grund.py",
-    "app/services/milchvieh_crosssell_service.py",
-    "app/services/notification_service.py",
-    "app/services/portal_intelligence_service.py",
-    "app/services/portal_interessent_service.py",
-    "app/services/saatgut_aufzeichnungen.py",
-    "app/services/saatgut_partien.py",
-    "app/services/saatgut_position.py",
-    "app/services/saatgutberatung.py",
-    "app/services/whatsapp_agent_service.py",
-    "services/ai/app/api/v1/endpoints/agents.py",
-    "services/ai/app/api/v1/endpoints/assistants.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/agrar_feldbuch.py",
-    "app/api/v1/endpoints/atlas_zollausfuhr.py",
-    "app/api/v1/endpoints/beleg_vordrucke.py",
-    "app/api/v1/endpoints/compat.py",
-    "app/api/v1/endpoints/compliance.py",
-    "app/api/v1/endpoints/mask_screen_definition.py",
-    "app/api/v1/endpoints/portal_feldbuch.py",
-    "app/core/screen_definitions.py",
-    "app/core/screen_definitions_listen.py",
-    "app/core/screen_definitions_stamm.py",
-    "app/crm/seed.py",
-    "app/domains/agrar/api/saatgut.py",
-    "app/services/ist_aggregation_service.py",
-    "app/services/katalog/dateiquellen.py",
-    "app/services/saatgut_lizenzabrechnung.py",
-    "app/services/whatsapp_intake_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 2,
-    "kopfzeile": 1,
-    "standardmandant": 2,
-    "token": 10
-   },
-   "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:727",
-    "app/seeds/inventory_seed.py:20"
-   ],
-   "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1541",
-    "app/api/v1/endpoints/compat.py:1548",
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1578"
-   ],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
   },
   {
    "table": "domain_agrar.agrar_sachkunde",
