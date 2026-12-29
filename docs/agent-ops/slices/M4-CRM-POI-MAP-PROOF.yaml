@@ -17,3 +17,11 @@ risks:
   - Lokale Kachelantworten prüfen keinen externen Dienst
 external_gates:
   - CI und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Nach dem Ausblenden von West zeigt der Kartenpunkt Nord seinen Namen und die Beschreibung.
+  architektur_vertrag: Die Playwright-Spec bedient den vorhandenen Launchpad-Dialog ohne Änderungen am Renderer.
+  daten_vertrag: Zwei synthetische GeoJSON-Punkte und eine lokale PNG-Kachel.
+  test_vertrag: CRM-Smoke mit 390 und 1366 Pixeln und Sichtprüfung beider Popup-Aufnahmen.
+  security_vertrag: Kachelanfragen lokal beantworten und HTML in der Beschreibung ausschließlich als Text anzeigen.
+  betriebs_vertrag: Vorhandener CRM-Job mit bestehendem Artefaktpfad und ohne zusätzliche Datenbank.
+  dokumentations_vertrag: Handshake mit Lauf, Bildbefund und Grenzen der Prüfung.

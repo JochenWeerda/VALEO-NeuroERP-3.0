@@ -1607,4 +1607,4 @@ Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änd
 
 Nur Playwright-Spec poi-karte-smoke und Nachweis. Integrierte Kartenansicht mit synthetischen Daten nach Zustimmung prüfen. OSM-Implementierung bleibt bei Claude.
 
-[Prüfanleitung](handshakes/codex-crm-poi-map-proof.md) für 390 und 1366 Pixel. Syntax bestanden. Nächster Schritt ist der Bildabgleich im CRM-Smoke.
+[Prüfanleitung](handshakes/codex-crm-poi-map-proof.md) für 390 und 1366 Pixel. CRM-Smoke 52437533848 und beide Sichtprüfungen bestanden. Nächster Schritt ist die erneute Docs-Governance-Prüfung mit ergänztem ai_harness.
