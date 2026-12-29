@@ -227,13 +227,23 @@ PROFILES = (
 
 
 def evaluate(profile: Profile) -> dict:
+    # Read each text artifact once per evaluation, including marker-only paths.
+    documents: dict[str, str] = {}
     checks = []
     for check in profile.checks:
-        missing = [path for path in check.evidence if not (ROOT / path).exists()]
+        for path in (*check.evidence, *(name for name, _ in check.required_content)):
+            if path in documents:
+                continue
+            target = ROOT / path
+            try:
+                documents[path] = target.read_text(encoding="utf-8-sig") if target.is_file() else ""
+            except (OSError, UnicodeDecodeError):
+                documents[path] = ""
+
+        missing = [path for path in check.evidence if not documents[path].strip()]
         failed_assertions = []
         for path, required in check.required_content:
-            target = ROOT / path
-            if not target.exists() or required not in target.read_text(encoding="utf-8"):
+            if not documents[path].strip() or required not in documents[path]:
                 failed_assertions.append(f"{path}: fehlt Inhalt {required!r}")
         status = "fail" if missing or failed_assertions else ("external_gate" if check.external_gate else "pass")
         checks.append(
