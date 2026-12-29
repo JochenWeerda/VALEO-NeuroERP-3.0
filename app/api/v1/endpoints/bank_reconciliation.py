@@ -1,6 +1,6 @@
 """Read-only bank balance evidence from one PostgreSQL statement snapshot."""
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import logging
 from typing import Annotated
 
@@ -94,10 +94,13 @@ FROM statement s CROSS JOIN line_stats ls CROSS JOIN ledger_stats js CROSS JOIN 
 def _money(value):
     if value is None:
         raise HTTPException(409, "Gespeicherter Geldbetrag fehlt")
-    amount = Decimal(str(value))
-    if not amount.is_finite() or amount != amount.quantize(Decimal("0.01")):
-        raise HTTPException(409, "Gespeicherter Geldbetrag ist ungueltig")
-    return amount
+    try:
+        amount = Decimal(str(value))
+        if amount.is_finite() and amount == amount.quantize(Decimal("0.01")):
+            return amount
+    except InvalidOperation:
+        pass
+    raise HTTPException(409, "Gespeicherter Geldbetrag ist ungueltig")
 
 
 def _comparison(statement_id: str, bank_account_id: str, tenant_id: str, db: Session,
@@ -111,7 +114,8 @@ def _comparison(statement_id: str, bank_account_id: str, tenant_id: str, db: Ses
             raise HTTPException(409, "Kontoauszug hat keinen belegten Stichtag")
         def normalize(value):
             return str(value or "").replace(" ", "").upper()
-        if not row["account_iban"] or normalize(row["account_iban"]) != normalize(row["current_iban"]):
+        statement_iban = normalize(row["account_iban"])
+        if not statement_iban.strip() or statement_iban != normalize(row["current_iban"]):
             raise HTTPException(409, "Gespeicherter Auszug widerspricht der Konto-IBAN")
         if not row["lines_valid"] or row["total_lines"] != row["actual_total"] or row["imported_lines"] != row["actual_total"]:
             raise HTTPException(409, "Kontoauszug ist unvollstaendig oder enthaelt widerspruechliche Zeilen")

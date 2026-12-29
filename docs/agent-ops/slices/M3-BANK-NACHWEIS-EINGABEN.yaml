@@ -1,0 +1,26 @@
+slice_id: M3-BANK-NACHWEIS-EINGABEN
+title: Bankabgleich mit leeren Kennungen und fehlerhaften Beträgen
+owner: Codex
+status: zur CI-Abnahme
+goal: Keine Saldenaussage bei fehlender Kontozuordnung oder unlesbarem Betrag
+file_ownership:
+  - app/api/v1/endpoints/bank_reconciliation.py
+  - tests/test_bank_comparison_inputs.py
+  - docs/agent-ops/handshakes/m3-bank-nachweis-eingaben.md
+acceptance:
+  - Leere IBAN und ungültige Beträge führen zum Konflikt
+  - Fehlender Hauptbuchsaldo bleibt unbekannt
+tests:
+  - python -m pytest tests/test_bank_comparison_inputs.py
+risks:
+  - Simulierte Ergebniszeilen belegen keine echte Mandantentrennung
+external_gates:
+  - Bestehender PostgreSQL-Prüfstand
+ai_harness:
+  fachlicher_vertrag: Widersprüchliche Auszugsdaten verhindern den Vergleich.
+  architektur_vertrag: Lesender Endpunkt ohne Schemaänderung.
+  daten_vertrag: Synthetische MT940-Ergebniszeilen und Dezimalbeträge.
+  test_vertrag: Zehn isolierte Gegenproben mit simuliertem Datenzugriff.
+  security_vertrag: Keine Kontodaten oder fehlerhaften Werte in der Fehlerantwort.
+  betriebs_vertrag: Keine Migration oder Buchung.
+  dokumentations_vertrag: Handshake mit Grenzen und nächstem Prüfschritt.
