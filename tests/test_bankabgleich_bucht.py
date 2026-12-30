@@ -226,3 +226,40 @@ def test_zweiter_abgleichsweg_delegiert_und_bucht(bank):
     with pytest.raises(HTTPException) as fehlt:
         asyncio.run(apply_match(str(uuid.uuid4()), op_id=f"{t}-AR-B-1", tenant_id=t, db=db, request=anfrage))
     assert fehlt.value.status_code == 404
+
+
+@pytest.mark.usefixtures("require_db")
+@pytest.mark.parametrize("invoice,amount,account", [
+    ("ER-B-1", -100, "1600"),
+    ("AR-B-1", 250, "1400"),
+])
+def test_gleiche_betraege_je_bankzeile_genau_einmal(bank, invoice, amount, account):
+    import asyncio
+
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints.payment_matching import match_payment
+
+    db, tenant, statement = bank
+    op = f"{tenant}-{invoice}"
+    lines = [_zeile(db, tenant, statement, amount, nr) for nr in (1, 2)]
+    db.commit()
+
+    def match(line):
+        return asyncio.run(match_payment(payment_id=line, op_id=op, tenant_id=tenant, db=db))
+
+    def verify(count):
+        row = db.execute(text(
+            "SELECT offen, op_status, (SELECT count(*) FROM domain_erp.journal_entries WHERE tenant_id=:t) "
+            "FROM domain_erp.offene_posten WHERE tenant_id=:t AND id=:op"
+        ), {"t": tenant, "op": op}).one()
+        assert tuple(row) == (abs(amount) * (2 - count), "teilweise" if count == 1 else "geschlossen", count)
+        assert _salden(db, tenant) == {"1200": D(amount * count), account: D(-amount * count)}
+
+    for count, line in enumerate(lines, start=1):
+        assert match(line).match_type == ("PARTIAL" if count == 1 else "FULL")
+        verify(count)
+        assert match(line).matched_op_id == op
+        verify(count)
+    assert match(lines[0]).matched_op_id == op
+    verify(2)

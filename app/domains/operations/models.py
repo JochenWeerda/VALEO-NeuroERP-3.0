@@ -533,7 +533,8 @@ class Charge(Base):
     )
 
     id = Column(String, primary_key=True, default=default_prefixed_id("CH"))
-    tenant_id = Column(String, nullable=False, server_default=text("'legacy-unassigned'"), index=True)
+    # Mandant aus dem Kontext (Vorgabe rls_current_tenant(), rls_ops_chargen_20261229); bis 29.12.2026 'legacy-unassigned'.
+    tenant_id = Column(String, nullable=False, index=True)
     chargen_id = Column(String(50), nullable=False)
     losnummer = Column(String(50), nullable=True)
     lieferanten_charge = Column(String(80), nullable=True)

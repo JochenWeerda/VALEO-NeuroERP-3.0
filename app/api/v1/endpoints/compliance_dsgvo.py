@@ -167,10 +167,11 @@ def _anonymize_subject(db: Session, subject_type: str, subject_id: str, tenant_i
                  " postal_code = '00000', city = :anon_name"
                  " WHERE id::text = :sid AND tenant_id::text = :tid", basis),
                 ("domain_crm.contacts",
-                 # Kein tenant_id in der Tabelle — der Mandant haengt am Kunden,
-                 # der oben bereits mandantenrein geprueft wurde.
+                 # Seit 29.12.2026 traegt der Kontakt den Mandanten seines Kunden
+                 # (Verbund-FK, RLS); beide Seiten muessen ihn tragen.
                  "DELETE FROM domain_crm.contacts c USING domain_crm.customers p"
-                 " WHERE c.customer_id=p.id AND p.id::text=:sid AND p.tenant_id::text=:tid", basis),
+                 " WHERE c.customer_id=p.id AND c.tenant_id=p.tenant_id"
+                 " AND p.id::text=:sid AND p.tenant_id::text=:tid", basis),
             ]
         elif typ == "LEAD":
             # Bis zum 06.10.2026 stand hier ein UPDATE auf

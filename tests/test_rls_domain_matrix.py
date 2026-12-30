@@ -24,7 +24,7 @@ pytestmark = pytest.mark.unit
 EXCEPTIONS = json.loads((ROOT / "docs" / "admin" / "rls-exceptions.json").read_text(encoding="utf-8"))
 INVENTORY = json.loads(matrix.INVENTORY.read_text(encoding="utf-8"))
 # Obergrenze im Test selbst: die Liste zu verlaengern braucht zwei bewusste Aenderungen.
-HOECHSTENS_ZURUECKGESTELLT = 73
+HOECHSTENS_ZURUECKGESTELLT = 59
 
 
 def test_matrix_ist_aktuell():
@@ -83,3 +83,29 @@ def test_analyse_selbsttest():
     assert any("2 Zeilen ohne Mandant" in s for s in rows["domain_x.stamm"]["bereinigung"])
     assert rows["public.svc_items"]["ursache"] == "dienst"
     assert rows["public.svc_items"]["policy"].startswith("keine")
+
+
+def test_ausnahmen_nennen_die_fuehrende_ursache_der_matrix():
+    rows = json.loads(matrix.OUTPUT.read_text(encoding="utf-8"))["tables"]
+    abweichend = {r["table"]: (EXCEPTIONS["zurueckgestellt"][r["table"]], r["ursache"])
+                  for r in rows if EXCEPTIONS["zurueckgestellt"][r["table"]] != r["ursache"]}
+    assert abweichend == {}
+
+
+def test_gleichnamiges_dienstmodell_ist_kein_dienstzugriff():
+    """crm-core hat eine eigene Klasse ``Lead`` auf crm_core_leads; der Klassenname allein macht
+    domain_x.leads nicht zur Diensttabelle - nur ein Modell oder eine ausdrueckliche Nennung."""
+    inventory = {"tables": [
+        {"table": "domain_x.leads", "class": "A", "rls": False, "tenant_type": "text"},
+        {"table": "domain_x.silos", "class": "A", "rls": False, "tenant_type": "text"},
+    ]}
+    files = [
+        ("app/models/lead.py", "class Lead(Base):\n    __tablename__ = 'leads'\n    __table_args__ = {'schema': 'domain_x'}"),
+        ("services/crm-core/app/db/models.py", "class Lead(Base):\n    __tablename__ = 'crm_core_leads'"),
+        ("services/ki/registry.py", "ACTIONS = {'silos': 'Silos anzeigen'}"),
+        ("services/lager/sync.py", "q = 'SELECT * FROM domain_x.silos'"),
+    ]
+    rows = {r["table"]: r for r in matrix.analyse(inventory, {"pending": {}}, {}, files)["tables"]}
+    assert "dienst" not in rows["domain_x.leads"]["gruende"]
+    assert rows["domain_x.silos"]["ursache"] == "dienst"
+    assert rows["domain_x.silos"]["identitaet"] == {"dienst": 1}

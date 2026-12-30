@@ -105,11 +105,6 @@ def _lines(text: str, rx: re.Pattern) -> list[int]:
 def analyse(inventory: dict, rollout: dict, data: dict, files=None) -> dict:
     files = list(files if files is not None else rls_rollout._code_files())
     classes = rls_rollout._model_classes(files)
-    service_models = set()
-    for rel, text in files:
-        if rel.startswith("services/"):
-            service_models |= rls_rollout._model_tables(text)
-    service_names = {t.split(".", 1)[1] for t in service_models}
     model_files: dict[str, list[str]] = defaultdict(list)
     for rel, text in files:
         for table in rls_rollout._model_tables(text):
@@ -118,11 +113,10 @@ def analyse(inventory: dict, rollout: dict, data: dict, files=None) -> dict:
     rows = []
     for entry in scope_tables(inventory):
         table = entry["table"]
-        schema, name = table.split(".")
         direct, write_sql, by_class, needles = _patterns(table, classes)
         models = sorted(model_files.get(table, []))
         leser, schreiber, worker, identitaet = [], [], [], Counter()
-        default_hits, null_hits, shared_hits = [], [], []
+        default_hits, null_hits, shared_hits, dienst_dateien = [], [], [], []
         for rel, text in files:
             if rel not in models and not any(n in text for n in needles):
                 continue
@@ -137,8 +131,9 @@ def analyse(inventory: dict, rollout: dict, data: dict, files=None) -> dict:
             for source, rx in IDENTITY.items():
                 if rx.search(text):
                     identitaet[source] += 1
-            if rel.startswith("services/"):
+            if rel.startswith("services/") and rls_rollout.service_access(table, text):
                 identitaet["dienst"] += 1
+                dienst_dateien.append(rel)
             default_hits += [f"{rel}:{n}" for n in _lines(text, DEFAULT_LINE)]
             null_hits += [f"{rel}:{n}" for n in _lines(text, NULL_LINE)]
             shared_hits += [f"{rel}:{n}" for n in _lines(text, SHARED_LINE)]
@@ -151,8 +146,7 @@ def analyse(inventory: dict, rollout: dict, data: dict, files=None) -> dict:
         if "mandant_null" in gruende:
             gruende.discard("mandant_null")
             gruende.add("mandant_nullbar")
-        if table in service_models or (schema == "public" and name in service_names) or any(
-                r.startswith("services/") for r in leser):
+        if dienst_dateien:
             gruende.add("dienst")
         if shared_hits:
             gruende.add("referenzdaten")
