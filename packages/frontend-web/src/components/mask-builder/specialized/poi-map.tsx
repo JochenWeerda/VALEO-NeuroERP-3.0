@@ -7,6 +7,7 @@ export function PoiMap({ layers }: { readonly layers: readonly PoiLayer[] }): JS
   const host = useRef<HTMLDivElement>(null)
   const [enabled, setEnabled] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!enabled) return
@@ -48,7 +49,7 @@ export function PoiMap({ layers }: { readonly layers: readonly PoiLayer[] }): JS
       })
     }).catch(() => { if (!disposed) setFailed(true) })
     return () => { disposed = true; remove?.() }
-  }, [enabled, layers])
+  }, [enabled, layers, attempt])
 
   return <div className="space-y-2">
     <p>OpenStreetMap erhält beim Laden Ihre IP-Adresse und den Kartenausschnitt. Die Punktdaten bleiben lokal.</p>
@@ -57,5 +58,6 @@ export function PoiMap({ layers }: { readonly layers: readonly PoiLayer[] }): JS
     </button>
     {enabled && <div ref={host} className="h-80 w-full" aria-label="Karte der sichtbaren Punkte" />}
     {enabled && failed && <p role="alert">Karte nicht vollständig geladen. Die Punktliste bleibt verfügbar.</p>}
+    {enabled && failed && <button type="button" className="min-h-11 rounded border px-3 py-2" onClick={() => setAttempt(previous => previous + 1)}>Karte erneut laden</button>}
   </div>
 }
