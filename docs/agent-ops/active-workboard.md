@@ -445,10 +445,6 @@ Dateibesitz: eigener CRM-Smoke-Test für Launchpad, lokale Vorschau und Karten-Z
 
 Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis sowie Testaufruf nach Chromium-Installation in e2e-smoke.yml. Keine Änderungen an Claudes Kartenkomponenten.
 
-## M4-CRM-KARTENRETRY — zur CI-Abnahme, Codex (M4)
-
-Besitz: poi-map.tsx, poi-map.test.tsx und poi-karte-smoke.spec.ts, Handshake m4-crm-kartenretry. Manueller Wiederanlauf nach Kartenfehler.
-
 ## M4-CRM-POI-OSM — zur Abnahme, Claude (Pruefung 25.12.2026)
 
 Stand 25.12.2026 (Claude): Die Abnahmekriterien sind im Code erfuellt und durch Tests belegt; offen ist nur die Abnahme im Browser. Import KML/GeoJSON (`lib/maps/poi-import.ts`) mit Ebenen je Ordner bzw. `layer`, leere und gleichnamige Ebenen bleiben erhalten; Vorschau (`specialized/poi-preview.tsx`) mit einzeln und gemeinsam schaltbaren Ebenen, Zaehlung "gueltig / verworfen / sichtbar", verworfene Eintraege mit Position und Grund (Koordinaten, Geometrie, Eintrag); Karte (`specialized/poi-map.tsx`) auf der OSM-Basiskarte erst nach Zustimmung, Punktdaten bleiben lokal (keine Uebertragung an OSM, keine Netzverweise, keine Geokodierung). Nachweise: `__tests__/lib/poi-import.test.ts` (10), `specialized/poi-preview.test.tsx` (9), `specialized/poi-map.test.tsx` (1).
@@ -1633,6 +1629,10 @@ Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernomm
 Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änderung der Kartenimplementierung.
 
 [Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
+
+## M4-CRM-KARTENRETRY — CI grün vor Workboard-Abgleich, Review offen, Codex (M4)
+
+Besitz: poi-map.tsx, poi-map.test.tsx und poi-karte-smoke.spec.ts, Handshake m4-crm-kartenretry. Manueller Wiederanlauf nach Kartenfehler. Gemeinsame Prüfung mit #628 am 30.12.2026 mit 46 bestandenen Tests. Nächster Schritt ist das Codeowner-Review.
 
 ## M4-CRM-KML-POPUP — integriert (#620), Codex (M4)
 Ergänzung M4-KML-SICHT zur CI-Abnahme, Codex. Popup-Grenzen und Sichtnachweis in derselben Spec und Übergabe.
