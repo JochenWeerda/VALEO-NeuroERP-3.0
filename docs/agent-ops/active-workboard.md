@@ -1440,7 +1440,7 @@ Ziel: direkten Rueckimport des Lese-Dialogs in das Mask-Builder-Paket aufloesen.
 Lese-Dialog importiert Renderer und Laufzeit direkt. 13 Vitest-Faelle bestanden. Weitere Rueckimporte und Auswirkungen auf die Rollup-Warnungen sind offen.
 
 Folgeschritt M2-READVIEW-IMPORT: direkter Import in UniversalNativeDetailPage und UniversalNativeCockpitPage; betroffene Vitest-Mocks auf dieselben Module umstellen.
-## M0-GRPC-AUDIT — reserviert, Codex (M0)
+## M0-GRPC-AUDIT — zur CI-Abnahme, Codex (M0)
 
 Besitz: grpc-js in package.json und pnpm-lock.yaml, Handshake m0-grpc-audit. Keine Audit-Ausnahme.
 
