@@ -1674,3 +1674,7 @@ Teilpaket BANK-RECONCILIATION-PROOF-20261001. Nur IBAN- und Betragsprüfung im l
 Finanzprozess Zahlungseingang. Betragsprüfung in FinanceClearingService.record_payment und isolierte Tests. Skontofreigabe und Buchungsregeln bleiben unverändert.
 
 [Prüfergebnis](handshakes/m3-op-betraege.md) vom 29.12.2026. Centgenauigkeit und negative Skontowerte vor Buchung geprüft. Nächster Schritt ist der Abgleich der CI-Zahlungstests.
+
+## M0-SONAR-STATUS — zur CI-Abnahme, Codex (M0)
+
+[Übergabe](handshakes/m0-sonar-status.md) · 14 isolierte Tests bestanden. CI und Review offen.
