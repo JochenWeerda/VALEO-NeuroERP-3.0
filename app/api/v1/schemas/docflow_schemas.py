@@ -158,6 +158,14 @@ class DocflowQuelleUebernehmen(BaseModel):
     expected_version: Optional[int] = Field(default=None, ge=1)
     quantities_by_source_item_id: Optional[dict[str, Positionsmenge]] = None
 
+    @field_validator("quantities_by_source_item_id")
+    @classmethod
+    def _keine_leere_quellauswahl(cls, value: Optional[dict[str, float]]) -> Optional[dict[str, float]]:
+        # Nur None bedeutet Vollübernahme. Der Wiederholungsschlüssel unterscheidet None und {} nicht.
+        if value == {}:
+            raise ValueError("Mindestens eine Position auswählen oder die Mengenangabe weglassen.")
+        return value
+
 
 class DocflowReverseRequest(BaseModel):
     idempotency_key: str = Field(..., min_length=8, max_length=120)

@@ -1204,6 +1204,7 @@ AI-Harness: Fachvertrag Nachweis fachlicher Wirkung statt Navigation/503; Archit
 ## M4-DOCFLOW-MENGENTYP — zur CI-Abnahme, Codex (M4)
 
 Besitz: Positionsmengen in docflow_schemas.py, test_beleg_teilmengen_adapter.py und Handshake m4-docflow-mengentyp.
+Stand 30.12.2026 · PR #637 lehnt auch leere Positionszuordnungen beim Hinzufügen einer Quelle vor der Wiederholungsprüfung ab. 46 isolierte Tests grün. Offen bleiben Prüfstand und Review.
 
 ## STUDIO-TEILMENGEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead) (M2)
 

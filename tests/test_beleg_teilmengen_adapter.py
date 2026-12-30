@@ -62,3 +62,15 @@ def test_positionsmengen_in_einzel_und_sammelbeleg(value):
             assert error.value.errors()[0]["loc"] == ("quantities_by_source_item_id", "b")
         else:
             assert model.model_validate(payload).quantities_by_source_item_id == {"a": 3, "b": float(value)}
+
+
+def test_sammelbeleg_leere_auswahl_ist_keine_wiederholung_der_volluebernahme():
+    from pydantic import ValidationError
+    from app.api.v1.schemas.docflow_schemas import DocflowQuelleUebernehmen
+
+    payload = {"quelle": "LS-SYNTH", "idempotency_key": "synthetic-replay"}
+    assert DocflowQuelleUebernehmen(**payload).quantities_by_source_item_id is None
+    assert DocflowQuelleUebernehmen(**payload, quantities_by_source_item_id=None).quantities_by_source_item_id is None
+    with pytest.raises(ValidationError) as error:
+        DocflowQuelleUebernehmen(**payload, quantities_by_source_item_id={})
+    assert error.value.errors()[0]["loc"] == ("quantities_by_source_item_id",)
