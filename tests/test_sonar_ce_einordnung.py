@@ -19,12 +19,28 @@ URL = "https://sonarcloud.io/api/ce/task?id=AaJAJMTE7xt0IIf4VOyl"
 @pytest.mark.parametrize("antwort, erwartet", [
     ({"task": {"status": "FAILED", "errorMessage": "Too many duplication references"}}, "ce_failed"),
     ({"task": {"status": "CANCELED"}}, "ce_failed"),
-    ({"task": {"status": "SUCCESS"}}, "quality_gate"),  # verarbeitet, Gate verletzt: nie wiederholen
+    ({"task": {"status": "SUCCESS"}}, "unbestimmt"),
     ({"task": {"status": "IN_PROGRESS"}}, "unerreichbar"),
 ])
 def test_einordnung(antwort, erwartet):
     einordnung, _ = ce.einordnen({"ceTaskUrl": URL}, "t", lambda url, token: antwort)
     assert einordnung == erwartet
+
+
+@pytest.mark.parametrize("wert, erwartet", [
+    ("ERROR", "quality_gate"), ("OK", "scanner_fehler"), ("NONE", "unbestimmt"),
+    (502, "unerreichbar"), (403, "unbestimmt"), (None, "unbestimmt"),
+])
+def test_gate_der_genauen_analyse(wert, erwartet):
+    def abruf(url, token):
+        if url == URL:
+            return {"task": {"status": "SUCCESS", "analysisId": "A&B"}}
+        assert url == "https://sonarcloud.io/api/qualitygates/project_status?analysisId=A%26B"
+        if isinstance(wert, int):
+            raise urllib.error.HTTPError(url, wert, "Test", {}, None)
+        return {"projectStatus": {"status": wert}} if wert else []
+
+    assert ce.einordnen({"ceTaskUrl": URL}, "t", abruf)[0] == erwartet
 
 
 def test_ohne_bericht_oder_api_unerreichbar():
