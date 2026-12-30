@@ -1,7 +1,8 @@
-"""Signed HTTP reads with actual SQL and two tenants; no external database.
+"""Signed HTTP reads with actual SQL and two tenants on the shared probe database.
 
 JWT validation is real RSA/JWKS. Shared-session enforcement is isolated here;
-its Redis contracts remain separate. Business data is SQLite memory only.
+its Redis contracts remain separate. Business data lives in the probe (TEST_DATABASE_URL),
+read as valeo_app under RLS and rolled back. Until 30.12.2026 it was hand-made SQLite tables.
 """
 import json
 import time
@@ -11,21 +12,38 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 from starlette.routing import Match
 
 from app.api.v1.endpoints import artikel_mengeneinheiten as units, individuelle_artikelnummern as numbers
 from app.core import security
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.tenant_context import tenant_scope
+import rls_domain_support as support
+from rls_domain_support import A, B
 
 ISSUER = "https://studio-stamm.invalid/realm"
+EINHEITEN, NUMMERN = "domain_shared.artikel_mengeneinheiten", "domain_shared.individuelle_artikelnummern"
+
+
+@pytest.fixture(scope="module")
+def daten():
+    with support.probe((EINHEITEN, NUMMERN)) as conn:
+        support.ensure_tenants(conn, A, B)
+        for tenant, active, key in [(A, True, "own"), (B, True, "foreign"), (A, False, "inactive")]:
+            conn.execute(text(f"INSERT INTO {EINHEITEN} (id, tenant_id, einheit_kuerzel, bezeichnung, dezimalstellen, aktiv) "
+                              "VALUES (:key, :tenant, :key, :tenant, 3, :active)"), dict(key=key, tenant=tenant, active=active))
+            conn.execute(text(f"INSERT INTO {NUMMERN} (id, tenant_id, artikel_nr, partner_nr, partner_typ, indiv_artikel_nr, aktiv) "
+                              "VALUES (:key, :tenant, 'SYNTH-ARTICLE', :partner, 'kunden', :key, :active)"),
+                         dict(key=key, tenant=tenant, active=active, partner=f"SYNTH-PARTNER-{key}"))
+        support.as_app(conn)
+        yield conn
 
 
 @pytest.fixture
-def probe(monkeypatch):
+def probe(monkeypatch, daten):
     private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(private.public_key()))
     jwk.update(kid="studio-stamm", alg="RS256", use="sig")
@@ -34,26 +52,22 @@ def probe(monkeypatch):
     monkeypatch.setattr(settings, "OIDC_JWKS_URL", ISSUER + "/certs")
     monkeypatch.setattr(security, "_get_jwks", lambda *a, **k: [jwk])
     monkeypatch.setattr("app.core.identity_session.validate", lambda *a, **k: None)
-    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
-    with engine.begin() as c:
-        c.exec_driver_sql("ATTACH DATABASE ':memory:' AS domain_shared")
-        c.exec_driver_sql("CREATE TABLE domain_shared.artikel_mengeneinheiten (id TEXT, tenant_id TEXT, einheit_kuerzel TEXT, bezeichnung TEXT, basis_einheit TEXT, umrechnungsfaktor NUMERIC, dezimalstellen INTEGER, aktiv BOOLEAN, created_at TEXT)")
-        c.exec_driver_sql("CREATE TABLE domain_shared.individuelle_artikelnummern (id TEXT, tenant_id TEXT, artikel_nr TEXT, partner_nr TEXT, partner_typ TEXT, indiv_artikel_nr TEXT, indiv_bezeichnung TEXT, gueltig_von TEXT, gueltig_bis TEXT, aktiv BOOLEAN, created_at TEXT)")
-        for tenant, active, key in [("tenant-a", True, "own"), ("tenant-b", True, "foreign"), ("tenant-a", False, "inactive")]:
-            c.execute(text("INSERT INTO domain_shared.artikel_mengeneinheiten VALUES (:key,:tenant,:key,:tenant,NULL,NULL,3,:active,'2026-10-23T12:00:00')"), dict(key=key, tenant=tenant, active=active))
-            c.execute(text("INSERT INTO domain_shared.individuelle_artikelnummern VALUES (:key,:tenant,'SYNTH-ARTICLE','SYNTH-PARTNER','kunden',:key,NULL,NULL,NULL,:active,'2026-10-23T12:00:00')"), dict(key=key, tenant=tenant, active=active))
     app = FastAPI()
     app.include_router(units.router, prefix="/api/v1")
     app.include_router(numbers.router, prefix="/api/v1")
-    def session():
-        with Session(engine) as db:
+    savepoint = daten.begin_nested()
+
+    async def session():
+        # wie die zentrale Mandantenbindung: der Mandant aus dem geprueften Token
+        with tenant_scope(A, "test"), Session(bind=daten, join_transaction_mode="create_savepoint") as db:
             yield db
     app.dependency_overrides[get_db] = session
-    claims = {"iss": ISSUER, "aud": "valeo-api", "sub": "synthetic-studio-user", "tenant_id": "tenant-a", "exp": int(time.time()) + 300, "iat": int(time.time()), "sid": "synthetic-studio-session"}
+    claims = {"iss": ISSUER, "aud": "valeo-api", "sub": "synthetic-studio-user", "tenant_id": A, "exp": int(time.time()) + 300, "iat": int(time.time()), "sid": "synthetic-studio-session"}
     token = jwt.encode(claims, private, algorithm="RS256", headers={"kid": "studio-stamm"})
     with TestClient(app) as client:
         yield client, {"Authorization": "Bearer " + token}, app
-    engine.dispose()
+    if savepoint.is_active:
+        savepoint.rollback()
 
 
 @pytest.mark.parametrize("path,identity", [
@@ -80,7 +94,7 @@ def test_foreign_missing_and_inactive_are_indistinguishable(probe, path, key):
 def test_missing_token_and_forged_selector_cannot_read(probe, path):
     client, headers, _ = probe
     assert client.get(path).status_code == 401
-    assert client.get(path, headers={**headers, "X-Tenant-ID": "tenant-b"}).status_code == 403
+    assert client.get(path, headers={**headers, "X-Tenant-ID": B}).status_code == 403
     assert client.get(path, headers={"Authorization": "Bearer invalid"}).status_code == 401
 
 
