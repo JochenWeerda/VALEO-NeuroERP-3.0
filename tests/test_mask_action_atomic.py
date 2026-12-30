@@ -1,14 +1,23 @@
-"""The live delegated runtime must persist one unit or confirm no success."""
+"""The live delegated runtime must persist one unit or confirm no success.
+
+The database cases run on the shared probe (TEST_DATABASE_URL) as valeo_app under RLS and are
+rolled back. Until 30.12.2026 they ran on in-memory SQLite with hand-made audit/outbox tables:
+no required columns, no row-level security, and no aborted transaction after a failed statement.
+"""
 import asyncio
+from uuid import uuid4
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi import HTTPException
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+import rls_domain_support as support
+from app.core.tenant_context import tenant_scope
 from app.services import mask_action_runtime_service as runtime
+from rls_domain_support import A
 
 
 def run(db, **options):
@@ -16,7 +25,7 @@ def run(db, **options):
     async def delegate(session, payload, entity, tenant):
         return execute(session, payload, entity, tenant)["summary"]
     return asyncio.run(runtime.run_delegated_mask_action(
-        db, action_key="save", entity_type="test", entity_id="record", tenant_id="tenant",
+        db, action_key="save", entity_type="test", entity_id=options.pop("entity_id", "record"), tenant_id=options.pop("tenant_id", "tenant"),
         body=options.pop("body", {}), check_fn=options.pop("check_fn", AsyncMock(return_value=[])),
         delegate_fn=delegate, outbox_event_type="test.saved", **options))
 
@@ -95,71 +104,127 @@ def test_retired_second_runtime_cannot_be_reused():
         assert not hasattr(runtime, symbol), symbol
 
 
-def database(*, audit=True, outbox=True):
-    engine = create_engine("sqlite://")
-    with engine.begin() as connection:
-        connection.connection.driver_connection.create_function("NOW", 0, lambda: "2026-10-09T00:00:00Z")
-        connection.execute(text("ATTACH DATABASE ':memory:' AS domain_crm"))
-        connection.execute(text("CREATE TABLE records (id TEXT PRIMARY KEY, value TEXT)"))
-        connection.execute(text("INSERT INTO records VALUES ('record', 'before')"))
-        if audit:
-            connection.execute(text("CREATE TABLE domain_crm.crm_action_audit_log (id TEXT PRIMARY KEY, tenant_id TEXT, action_key TEXT, entity_type TEXT, entity_id TEXT, idempotency_key TEXT, audit_reason TEXT, performed_at TEXT, result_summary TEXT)"))
-        if outbox:
-            connection.execute(text("CREATE TABLE outbox_events (id TEXT PRIMARY KEY, event_type TEXT, aggregate_id TEXT, payload TEXT, timestamp TEXT, published BOOLEAN, retry_count INTEGER, tenant_id TEXT)"))
-    return engine
+AUDIT, OUTBOX = "domain_crm.crm_action_audit_log", "public.outbox_events"
+
+
+@pytest.fixture(scope="module")
+def probe():
+    with support.probe((AUDIT, OUTBOX)) as conn:
+        support.ensure_tenants(conn, A)
+        # Eine eigene Fachtabelle nur fuer diese Sitzung; keine DDL an echten Tabellen.
+        conn.execute(text("CREATE TEMP TABLE records (id text PRIMARY KEY, value text NOT NULL)"))
+        conn.execute(text("GRANT SELECT, INSERT, UPDATE ON pg_temp.records TO valeo_app"))
+        support.as_app(conn)
+        yield conn
+
+
+@pytest.fixture
+def db(probe):
+    """Session joined to the probe transaction; its commit only releases a savepoint."""
+    entity = f"record-{uuid4().hex[:8]}"
+    savepoint = probe.begin_nested()
+    probe.execute(text("INSERT INTO records VALUES (:id, 'before')"), {"id": entity})
+    session = Session(bind=probe, join_transaction_mode="create_savepoint")
+    try:
+        with tenant_scope(A, "test"):
+            yield session, entity
+    finally:
+        session.close()
+        if savepoint.is_active:
+            savepoint.rollback()
+
+
+def run_real(db, execute_fn):
+    session, entity = db
+    return run(session, execute_fn=execute_fn, entity_id=entity, tenant_id=A)
+
+
+def value(session, entity):
+    return session.execute(text("SELECT value FROM records WHERE id = :id"), {"id": entity}).scalar_one()
+
+
+def audits(session, entity):
+    return session.execute(text(f"SELECT count(*) FROM {AUDIT} WHERE entity_id = :e"), {"e": entity}).scalar_one()
+
+
+def events(session, entity):
+    return session.execute(text(f"SELECT count(*) FROM {OUTBOX} WHERE aggregate_id = :e"), {"e": entity}).scalar_one()
 
 
 def mutate(session, payload, entity, tenant):
-    session.execute(text("UPDATE records SET value='after' WHERE id='record'"))
+    session.execute(text("UPDATE records SET value='after' WHERE id=:id"), {"id": entity})
     return {"summary": "saved"}
 
 
 @pytest.mark.parametrize("missing", ["audit", "outbox"])
-def test_actual_missing_persistence_table_leaves_everything_unchanged(missing):
-    engine = database(audit=missing != "audit", outbox=missing != "outbox")
-    with Session(engine) as db:
-        result = run(db, execute_fn=mutate)
-        assert not result.success
-        assert db.execute(text("SELECT value FROM records")).scalar_one() == "before"
-        if missing == "outbox":
-            assert db.execute(text("SELECT COUNT(*) FROM domain_crm.crm_action_audit_log")).scalar_one() == 0
-    engine.dispose()
+def test_failed_persistence_statement_leaves_everything_unchanged(db, monkeypatch, missing):
+    """Ein echter Postgres-Fehler bricht die Transaktion ab; nichts darf danach als Erfolg gelten."""
+    session, entity = db
+
+    def missing_table(target):
+        def write(db, **kwargs):
+            db.execute(text(f"INSERT INTO {target}_fehlt (id) VALUES ('x')"))
+        return write
+
+    name = "_write_audit" if missing == "audit" else "_write_outbox"
+    monkeypatch.setattr(runtime, name, missing_table(name))
+    result = run_real(db, mutate)
+    assert not result.success
+    assert "_fehlt" not in result.error
+    assert value(session, entity) == "before"
+    assert audits(session, entity) == 0
+    assert events(session, entity) == 0
 
 
-def test_actual_mutation_failure_rolls_back_audit_and_outbox():
-    engine = database()
-    def failing_mutation(session, *args):
-        session.execute(text("UPDATE records SET value='after' WHERE id='record'"))
+def test_actual_mutation_failure_rolls_back_audit_and_outbox(db):
+    session, entity = db
+
+    def failing_mutation(delegate, payload, record, tenant):
+        mutate(delegate, payload, record, tenant)
         raise HTTPException(409, "Fachweg lehnt ab")
-    with Session(engine) as db:
-        result = run(db, execute_fn=failing_mutation)
-        assert not result.success
-        assert db.execute(text("SELECT value FROM records")).scalar_one() == "before"
-        assert db.execute(text("SELECT COUNT(*) FROM domain_crm.crm_action_audit_log")).scalar_one() == 0
-        assert db.execute(text("SELECT COUNT(*) FROM outbox_events")).scalar_one() == 0
-    engine.dispose()
+
+    result = run_real(db, failing_mutation)
+    assert not result.success
+    assert result.error == "Fachweg lehnt ab"
+    assert value(session, entity) == "before"
+    assert audits(session, entity) == 0
+    assert events(session, entity) == 0
 
 
 @pytest.mark.parametrize("inner_commit", [False, True])
-def test_actual_commit_persists_mutation_and_returned_audit_and_event_ids(inner_commit):
-    engine = database()
-    def successful_mutation(session, *args):
-        result = mutate(session, *args)
+def test_actual_commit_persists_mutation_and_returned_audit_and_event_ids(db, inner_commit):
+    session, entity = db
+
+    def successful_mutation(delegate, *args):
+        result = mutate(delegate, *args)
         if inner_commit:
-            session.commit()
+            delegate.commit()
         return result
-    with Session(engine) as db:
-        result = run(db, execute_fn=successful_mutation)
-        assert result.success
-    with Session(engine) as verify:
-        assert verify.execute(text("SELECT value FROM records")).scalar_one() == "after"
-        audit = verify.execute(text("SELECT id, tenant_id FROM domain_crm.crm_action_audit_log")).one()
-        event = verify.execute(text("SELECT id, tenant_id FROM outbox_events")).one()
-        assert audit.id == result.auditEntryId
-        assert event.id == result.outboxEventId
-        assert audit.tenant_id == event.tenant_id == "tenant"
-        assert result.affectedIds == ["record"]
-    engine.dispose()
+
+    result = run_real(db, successful_mutation)
+    assert result.success
+    assert value(session, entity) == "after"
+    audit = session.execute(text(f"SELECT id, tenant_id FROM {AUDIT} WHERE entity_id = :e"), {"e": entity}).one()
+    event = session.execute(text(f"SELECT id, tenant_id FROM {OUTBOX} WHERE aggregate_id = :e"), {"e": entity}).one()
+    assert audit.id == result.auditEntryId
+    assert event.id == result.outboxEventId
+    assert audit.tenant_id == event.tenant_id == A
+    assert result.affectedIds == [entity]
+
+
+def test_delegate_commit_cannot_escape_outer_rollback_when_later_rejected(db):
+    session, entity = db
+
+    def commit_then_reject(delegate, payload, record, tenant):
+        mutate(delegate, payload, record, tenant)
+        delegate.commit()
+        raise HTTPException(409, "Fachweg nach innerem Commit abgelehnt")
+
+    result = run_real(db, commit_then_reject)
+    assert not result.success
+    assert value(session, entity) == "before"
+    assert audits(session, entity) == 0
+    assert events(session, entity) == 0
 
 
 @pytest.mark.parametrize("status", [500, 503])
@@ -171,18 +236,3 @@ def test_wrapped_storage_errors_do_not_leak_through_http_exception(status, caplo
     assert "private@example.test" not in result.error
     assert "secret_table" not in caplog.text
     assert "private@example.test" not in caplog.text
-
-
-def test_delegate_commit_cannot_escape_outer_rollback_when_later_rejected():
-    engine = database()
-    def commit_then_reject(session, *args):
-        session.execute(text("UPDATE records SET value='after' WHERE id='record'"))
-        session.commit()
-        raise HTTPException(409, "Fachweg nach innerem Commit abgelehnt")
-    with Session(engine) as db:
-        result = run(db, execute_fn=commit_then_reject)
-        assert not result.success
-        assert db.execute(text("SELECT value FROM records")).scalar_one() == "before"
-        assert db.execute(text("SELECT COUNT(*) FROM domain_crm.crm_action_audit_log")).scalar_one() == 0
-        assert db.execute(text("SELECT COUNT(*) FROM outbox_events")).scalar_one() == 0
-    engine.dispose()
