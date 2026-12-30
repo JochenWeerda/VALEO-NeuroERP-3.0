@@ -1675,6 +1675,6 @@ Finanzprozess Zahlungseingang. Betragsprüfung in FinanceClearingService.record_
 
 [Prüfergebnis](handshakes/m3-op-betraege.md) vom 29.12.2026. Centgenauigkeit und negative Skontowerte vor Buchung geprüft. Nächster Schritt ist der Abgleich der CI-Zahlungstests.
 
-## M0-SONAR-STATUS — reserviert, Codex (M0)
+## M0-SONAR-STATUS — zur CI-Abnahme, Codex (M0)
 
-Sonar-Status nach erfolgreicher Verarbeitung in scripts/sonar_ce_einordnung.py und zugehörigem Test sowie Handshake prüfen.
+[Übergabe](handshakes/m0-sonar-status.md) · 14 isolierte Tests bestanden. CI und Review offen.
