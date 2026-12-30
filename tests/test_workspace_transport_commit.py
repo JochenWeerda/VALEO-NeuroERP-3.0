@@ -10,7 +10,7 @@ from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 import rls_domain_support as support
@@ -34,6 +34,10 @@ def probe():
 def sitzung(probe):
     """Each call opens a session on the probe transaction; commit releases only its savepoint."""
     savepoint = probe.begin_nested()
+    # publish_pending_events nimmt jede offene Zeile der Tabelle; in der CI liegen dort schon
+    # Ereignisse anderer Tests. Im zurueckgerollten Savepoint gelten sie als veroeffentlicht.
+    probe.execute(text("UPDATE outbox_events SET published = true WHERE published = false AND aggregate_id <> :a"),
+                  {"a": AGGREGATE})
     yield lambda: Session(bind=probe, join_transaction_mode="create_savepoint")
     if savepoint.is_active:
         savepoint.rollback()
