@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -529,8 +529,14 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `repair_runtime_contract_columns_20260610` | Repair runtime columns required by current ORM and domain checks. |
 | `repair_runtime_model_alignment_20260610` | Align fresh installations with current CRM and article runtime models. |
 | `repair_runtime_schema_20260610` | Bring runtime models that predate Alembic under the migration contract. |
+| `rls_agrar_saatgut_20261229` | Zeilenschutz fuer den Saatgut-Katalog ``domain_agrar.agrar_saatgut``. |
 | `rls_artikel_kindtabellen_20261228` | Mandant und Zeilenschutz fuer die Artikel-Untertabellen Analysen und Druckeinstellungen. |
 | `rls_booking_templates_shared_20261027` | Shared booking templates: 'system' templates readable for every tenant. |
+| `rls_crm_contacts_20261229` | Mandant und Zeilenschutz fuer die Kundenkontakte ``domain_crm.contacts``. |
+| `rls_crm_customers_20261229` | Zeilenschutz fuer den Kundenstamm ``domain_crm.customers``. |
+| `rls_crm_farm_profiles_20261229` | Zeilenschutz fuer die Betriebsprofile ``domain_crm.farm_profiles``. |
+| `rls_crm_leads_20261229` | Zeilenschutz fuer die Verkaufschancen am Kunden ``domain_crm.leads``. |
+| `rls_crm_opportunities_20261229` | Zeilenschutz fuer die Verkaufschancen ``domain_crm.crm_opportunities``. |
 | `rls_docflow_child_keys_20261027` | Tenant-bound keys for the children of the document backbone (P5 tables). |
 | `rls_domain_audit_compliance_20261027` | Row-level security for audit attestations and compliance records (RLS domain slice). |
 | `rls_domain_crm_20261027` | Row-level security for the CRM master data (RLS domain slice crm). |
@@ -547,12 +553,17 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_domain_pricing_20261027` | Row-level security for domain_pricing (RLS domain slice, first after P0-P7). |
 | `rls_domain_sales_20261027` | Row-level security for the sales documents (RLS domain slice sales). |
 | `rls_domain_shared_20261027` | Row-level security for tenant tables in domain_shared (RLS domain slice shared). |
+| `rls_erp_kontenrahmen_20261229` | Zeilenschutz fuer den Kontenplan ``domain_erp.chart_of_accounts``: eigene Konten plus gemeinsamer Kontenrahmen. |
 | `rls_knowledge_objects_shared_20261027` | Row-level security for knowledge objects: own objects plus shared product knowledge. |
 | `rls_nutrient_compositions_20261028` | Row-level security for domain_agrar.nutrient_compositions (Naehrstoffgehalte der Duengemittel). |
+| `rls_ops_chargen_20261229` | Zeilenschutz fuer die Chargen ``domain_ops.ops_chargen``. |
 | `rls_pilot_finance_20261026` | Row-level security pilot: domain_finance and the posting journal (RLS plan P3). |
 | `rls_rollout_20261026` | Roll row-level security out to the class-A tables cleared by the analysis (RLS plan P5). |
+| `rls_shared_users_20261230` | Zeilenschutz fuer die Nutzerprofile ``domain_shared.users``: eigene Nutzer plus die technischen System-Konten. |
+| `rls_silos_touren_20261229` | Zeilenschutz fuer die Silos ``domain_inventory.silos`` und die Touren ``domain_log.log_touren``. |
 | `rls_system_read_justified_20261027` | Shared 'system' rows readable only where justified (RLS, system-wide). |
 | `rls_system_role_20261026` | Row-level security for tables freed by the valeo_system connection (RLS plan P6). |
+| `rls_tour_positionen_20261230` | Mandant und Zeilenschutz fuer die Positionstabellen der Tour: Stopps, Lieferscheine, Ereignisse. |
 | `rls_verified_agrar_20261027` | RLS for two Agrar tables whose API tenant fallbacks have been removed. |
 | `rohware_schema_canonical_20261115` | Extend the canonical raw-material settlement catalog with lifecycle and formula lines. |
 | `ruestlisten_tabelle_20261103` | Rüstlisten (Kommissioniervorbereitung): Tabelle, die der Weg /lager/ruestliste schon benutzt. |

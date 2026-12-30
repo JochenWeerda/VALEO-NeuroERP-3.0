@@ -126,34 +126,67 @@ def check_external() -> dict:
 
         # simulate_external_assessors.py-Format: {date, profiles: [{id, status, ...}]}
         profiles = data.get("profiles")
-        if isinstance(profiles, list) and profiles:
+        failures = {"fail", "red", "nonconformity", "false", "failed"}
+        totals = {key: str(data[key]).strip().lower()
+                  for key in ("passed", "overall_status") if key in data}
+        summary_labels = set(totals.values())
+        summary_detail = ", ".join(f"{key}={value}" for key, value in totals.items())
+
+        def verdict(labels: set[str]) -> str:
+            if labels & failures:
+                return "fail"
+            if labels and labels <= {"pass", "green"}:
+                return "pass"
+            return "warn"
+
+        # Boolean success is valid only for the legacy summary, never for a profile/check.
+        if "true" in summary_labels:
+            summary_labels = (summary_labels - {"true"}) | {"pass"}
+
+        if "profiles" in data:
+            if not isinstance(profiles, list) or not profiles:
+                return {"dimension": "external", "status": "fail",
+                        "detail": "Ungültige oder leere Profilliste", "exit_code": 1}
+
+            def read_status(item: object) -> str:
+                if not isinstance(item, dict):
+                    return "unknown"
+                return str(item.get("status", "unknown")).strip().lower()
+
             by_status: dict[str, int] = {}
-            for p in profiles:
-                s = str(p.get("status", "unknown")).lower()
-                by_status[s] = by_status.get(s, 0) + 1
+            results: list[str] = []
+            for profile in profiles:
+                label = read_status(profile)
+                by_status[label] = by_status.get(label, 0) + 1
+                if isinstance(profile, dict):
+                    checks = profile.get("checks")
+                    if isinstance(checks, list) and checks:
+                        results.extend(read_status(check) for check in checks)
+                    else:
+                        results.append("unknown")
+            statuses = set(by_status).union(results)
+            status = verdict(statuses | summary_labels)
             date = data.get("date", "?")
             summary = ", ".join(f"{n}x {s}" for s, n in sorted(by_status.items()))
-            if any(s in by_status for s in ("fail", "red", "nonconformity")):
-                status = "fail"
-            elif set(by_status) <= {"pass", "green"}:
-                status = "pass"
-            else:
-                status = "warn"  # conditional o. ae. — Auflagen offen, kein Blocker
+            if totals:
+                summary += f". Gesamtangaben: {summary_detail}"
             return {
                 "dimension": "external",
                 "status": status,
-                "detail": f"External assessment ({date}): {len(profiles)} Profile — {summary}",
-                "exit_code": 0,
+                "detail": (f"External assessment ({date}): {len(profiles)} Profile — {summary}. "
+                           f"Einzelfehler: {sum(item in failures for item in results)}. "
+                           f"Externe Nachweise offen: {results.count('external_gate')}"),
+                "exit_code": int(status == "fail"),
             }
 
         # Legacy-/Fremdformat: {passed|overall_status, score|total_score}
-        passed = data.get("passed", data.get("overall_status", "unknown"))
+        status = verdict(summary_labels)
         score = data.get("score", data.get("total_score", "?"))
         return {
             "dimension": "external",
-            "status": "pass" if str(passed).lower() in ("true", "pass", "green") else "warn",
-            "detail": f"External assessment: status={passed}, score={score}",
-            "exit_code": 0,
+            "status": status,
+            "detail": f"External assessment: {summary_detail or 'status=unknown'}, score={score}",
+            "exit_code": int(status == "fail"),
         }
     except Exception as e:
         return {"dimension": "external", "status": "warn", "detail": f"Parse-Fehler: {e}", "exit_code": 1}

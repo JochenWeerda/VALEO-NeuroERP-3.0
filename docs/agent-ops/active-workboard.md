@@ -11,6 +11,17 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
+
+Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
+
+## M2-FAHRZEUGAKTE-PDF — integriert (#598), Codex (M2)
+
+Teilpaket aus M2-FACHVERTRAEGE: Fahrzeugakte liefert ein mandantengebundenes PDF statt einer Scheinbestätigung. Besitz: Druck-Endpunkt, PDF-Renderer, eigene Tests und Nachweis.
+
+Lokal: Der bestehende Endpunkt liefert Fahrzeugstammdaten als PDF-Anlage aus der mandantengebundenen Abfrage. Fahrername und interne Mandantenkennung sind ausgeschlossen. PDF-Regressionsprüfung mit Textextraktion bestanden. Nächster Schritt: OpenAPI mit gepinnter FastAPI-Version regenerieren und API-Vertrag im Prüfstand bestätigen.
+Stand 29.12.2026 auf Basis bd4878c7: Vier isolierte Tests bestanden, einschließlich Prüfung der SQLAlchemy-Filter für Mandant und Fahrzeug. Vollständiger OpenAPI-Abgleich mit gepinnter FastAPI- und Pydantic-Version grün (3511 Pfade). Nächster Schritt: DB-freier Gesamtcheck, danach Mandantenprüfung im bestehenden Prüfstand.
+
 ## M7-MUSE-ASYNC-20261228 — zur CI-Abnahme, Codex (M7)
 
 Dateibesitz: Handbuch-Spec. Playwright-Parserfehler aus Lauf 52228654396 beheben.
@@ -67,6 +78,10 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M7-EXTERNE-NACHWEISE — zur CI-Abnahme, Codex (M7)
+
+Teilfall der offenen Abnahmesimulation. Besitz scripts/simulate_external_assessors.py und scripts/test_simulate_external_assessors.py. Externe Nachweispflichten auch bei fehlender interner Evidenz ausweisen.
+
 ## M3-M7-ABNAHME-BEFUNDE-20261226 — zur CI-Abnahme, Codex (M3–M7)
 
 Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scripts/simulate_external_assessors.py`, zugehöriger DB-freier Regressionstest, eigener Slice und Handoff. Abnahme: fehlende Nachweise und fehlgeschlagene Inhaltsprüfungen stehen im Markdown-Bericht beim jeweiligen Prüffall. Externe Freigaben bleiben separat sichtbar.
@@ -449,6 +464,24 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
+## M3-ZA-NUMMER — integriert (#612), Codex (M3)
+Ergänzung zur CI-Abnahme, Codex. PostgreSQL-Gegenprobe in tests/test_zahlungen_fibu.py für direkte Kreditorenzahlungen.
+
+Teilfall der Abnahmesimulation. Besitz buche_zahlungsausgang in app/finance/zahlungsbuchung.py und tests/test_za_nummer.py. Getrennte Journalnummern bei Kreditorenzahlungen.
+
+## M3-OP-TEILZAHLUNG — integriert (#611), Codex (M3)
+Verantwortlich Codex. Erweiterung zur CI-Abnahme für eindeutige ZE-Journalnummern in app/finance/zahlungsbuchung.py und Test test_ze_nummer.py.
+
+Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
+
+## M3-BANK-REPLAY — integriert (#615), Codex (M3)
+
+Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Handshake m3-bank-replay. Doppelbuchungsschutz für zwei Bankzeilen mit gleicher Summe.
+
+## M3-BANK-PARALLEL — zur CI-Abnahme, Codex (M3)
+
+Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
+
 ## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
@@ -705,6 +738,11 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **FUHRPARK-PUBLISH-NORMALIZATION-20261009 (reserviert):** Owner Codex-01a0f3fc. Abschlusskontrolle: private Index-Publikation hat Windows-CRLF in eigenen Textartefakten erhalten und dadurch grosse rein formale Diffs erzeugt. Ausschliesslich33 eigene Lieferdateien plus eigenen Folgefix auf kanonische LF normalisieren, byteweise Gleichheit nach Zeilenendnormalisierung beweisen. Keine Fachcodeaenderung, keine fremden Arbeitsdateien/Staging, keine DB/Container;581 Tests bleiben semantisch identisch.
 
 **FUHRPARK-CI-CONSUMERS-20261009 (abgeschlossen):** Owner Codex-01a0f3fc. Zwoelf bestehende Fuhrpark-Vertiefungsvertraege auf eigene rollback-isolierte Probe-Fahrzeuge und verifizierte Testclaims umgestellt; keine fremden Entwicklungsdaten/Seed-Skips. Drei fehlende Slice-Pflichtfelder im roten GitHub-DocsGovernance ergaenzt; lokaler Check genau1 Slice gruen. Isoliert final581 Tests ohne Skip … (gekuerzt; Volltext unter CI-RUN-REPAIR-20261005 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
+
+## M3-BANK-CI-AUSWAHL — zur CI-Abnahme, Codex (M3)
+
+Nur Auswahl der bestehenden Bank-Prüfstandstests über require_db. Keine Änderung der Testdaten oder Datenbankstruktur.
+[Auswahlprotokoll](handshakes/m3-bank-ci-auswahl.md) vom 29.12.2026. PostgreSQL-Job mit 1012 bestandenen Tests. Vier weitere IBAN-Gegenproben ergänzt, lokal 36 Fälle ausgewählt. Erneuten CI-Lauf prüfen.
 
 ## BANK-RECONCILIATION-PROOF-20261001 — offen (Reservierung aufgehoben 15.12.2026) (M3)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex (Chat 01a0f3fc)“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
@@ -1585,3 +1623,58 @@ Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 USt
 Geschäftsdatum-Korrektur aus main für die drei zuvor roten O2C-Tests übernommen. Nächster Schritt ist der CI-Nachweis.
 
 27.12.2026: 10 Prüfungen auf 4a446932f grün. Nach #548 erneute CI auf Basis fa00e2070 prüfen.
+
+## M4-CRM-POI-EVIDENZ-20261229 — zur CI-Abnahme, Codex (M4)
+
+Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änderung der Kartenimplementierung.
+
+[Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
+
+## M4-CRM-KML-POPUP — integriert (#620), Codex (M4)
+Ergänzung M4-KML-SICHT zur CI-Abnahme, Codex. Popup-Grenzen und Sichtnachweis in derselben Spec und Übergabe.
+
+Erweiterung der bestehenden Browserprüfung. Besitz poi-karte-smoke.spec.ts und Handshake m4-crm-kml-popup. Keine Änderung der Kartenimplementierung.
+
+## M4-CRM-POI-MAP-PROOF — zur CI-Abnahme, Codex (M4)
+
+Nur Playwright-Spec poi-karte-smoke und Nachweis. Integrierte Kartenansicht mit synthetischen Daten nach Zustimmung prüfen. OSM-Implementierung bleibt bei Claude.
+
+[Prüfanleitung](handshakes/codex-crm-poi-map-proof.md) für 390 und 1366 Pixel. CRM-Smoke 52437533848 und beide Sichtprüfungen bestanden. Nächster Schritt ist die erneute Docs-Governance-Prüfung mit ergänztem ai_harness.
+
+## M2-FAHRZEUGAKTE-UMBRUCH — zur CI-Abnahme, Codex (M2)
+
+PDF-Renderer und zugehöriger Test. Lange Fahrzeugangaben innerhalb der A4-Druckfläche halten.
+
+Der Grenzfall mit 50 breiten Zeichen überschritt den rechten Rand. Der Renderer bricht Werte nach Schriftbreite um und verschiebt Folgefelder. Vier bestehende Tests und der neue Grenztest bestehen lokal. Nächster Schritt ist die CI-Prüfung.
+
+## M3-M7-ABNAHME-DATEIEN — zur CI-Abnahme, Codex (M3–M7)
+
+Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für leere, fehlende und unlesbare Nachweise. Markdown-Ausgabe bleibt unverändert.
+
+29.12.2026 auf Basis 83567f1f: Zwei Tests bestanden. Sechs Profile mit 17 bestandenen Prüfungen und elf externen Nachweisen. Nächster Schritt ist der Abgleich der offenen Betriebsnachweise, insbesondere GOBD-04 und KASSE-04. Keine Freigabe durch Simulation.
+
+## M7-ABNAHME-GESAMTSTATUS — zur CI-Abnahme, Codex (M7)
+
+Teilfall der offenen Abnahmesimulation. Besitz scripts/release_evidence_report.py und scripts/test_release_evidence_external.py. Widersprüche zwischen Gesamt- und Einzelstatus.
+
+## M7-ABNAHME-EINZELPRUEFUNGEN — zur CI-Abnahme, Codex (M7)
+
+Teilpaket der offenen Abnahmesimulation. Release-Bericht und neue Regressionstests für widersprüchliche Profil- und Einzelstatus sowie offene externe Nachweise.
+
+29.12.2026: Gegenproben und Auswertung des aktuellen Simulationsberichts bestanden. Sechs Profile unter Auflagen, elf externe Nachweise offen. Nächster Schritt ist der CI-Abgleich des Release-Berichts.
+
+## M3-BANK-NACHWEIS-EINGABEN — zur CI-Abnahme, Codex (M3)
+
+Teilpaket BANK-RECONCILIATION-PROOF-20261001. Nur IBAN- und Betragsprüfung im lesenden Saldenvergleich sowie isolierte Gegenproben. Keine Änderung an Buchungen oder Datenbank.
+
+[Ergebnis](handshakes/m3-bank-nachweis-eingaben.md) vom 29.12.2026. 18 lokale Tests bestanden. Nächster Schritt ist der Abgleich im vorhandenen PostgreSQL-Prüfstand.
+
+## M3-OP-BETRAEGE — zur CI-Abnahme, Codex (M3)
+
+Finanzprozess Zahlungseingang. Betragsprüfung in FinanceClearingService.record_payment und isolierte Tests. Skontofreigabe und Buchungsregeln bleiben unverändert.
+
+[Prüfergebnis](handshakes/m3-op-betraege.md) vom 29.12.2026. Centgenauigkeit und negative Skontowerte vor Buchung geprüft. Nächster Schritt ist der Abgleich der CI-Zahlungstests.
+
+## M0-SONAR-STATUS — zur CI-Abnahme, Codex (M0)
+
+[Übergabe](handshakes/m0-sonar-status.md) · 14 isolierte Tests bestanden. CI und Review offen.

@@ -44,8 +44,8 @@ def seed(connection, tenant):
     ids['email'] = ids['user'] + '@example.invalid'
     ids['warehouse_code'] = ids['warehouse'][:18]
     ids['article_number'] = ids['article'][:18]
-    connection.execute(text('INSERT INTO domain_shared.users (id,keycloak_id,username,email) '
-                            'VALUES (:user,:user,:user,:email)'), ids)
+    connection.execute(text('INSERT INTO domain_shared.users (id,keycloak_id,username,email,tenant_id) '
+                            'VALUES (:user,:user,:user,:email,:tenant)'), ids)
     connection.execute(text('INSERT INTO domain_inventory.warehouses (id,tenant_id,warehouse_code,name) '
                             "VALUES (:warehouse,:tenant,:warehouse_code,'Probe')"), ids)
     connection.execute(text('INSERT INTO domain_inventory.articles (id,tenant_id,article_number,name,purchase_price,unit) '

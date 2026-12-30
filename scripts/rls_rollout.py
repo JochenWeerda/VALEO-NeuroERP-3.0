@@ -84,6 +84,21 @@ def _model_classes(files) -> dict[str, set[str]]:
     return classes
 
 
+def table_reference(table: str) -> re.Pattern:
+    """Ausdrueckliche Nennung einer Tabelle im Quelltext (schemaqualifiziert, bei public auch als SQL-Ziel)."""
+    schema, name = table.split(".")
+    if schema == "public":
+        return re.compile(rf"(?:\bpublic\.{name}\b|(?:FROM|JOIN|INTO|UPDATE)\s+\"?{name}\b)", re.I)
+    return re.compile(rf"\b{schema}\.\"?{name}\b")
+
+
+def service_access(table: str, text: str) -> bool:
+    """Ein Dienst unter services/* greift auf genau diese Tabelle zu: er erklaert sie als Modell oder
+    nennt sie ausdruecklich. Klassen- und Tabellennamen allein zaehlen nicht - die Dienste haben eigene,
+    oft gleichnamige Modelle (crm-core: ``Lead`` -> crm_core_leads, nicht domain_crm.leads)."""
+    return table in _model_tables(text) or bool(table_reference(table).search(text))
+
+
 def rollout_holds() -> dict[str, str]:
     """Bewusste Rueckstellungen bleiben bis zur Domain-Abnahme bestehen, nicht durch Heuristik frei."""
     decisions = json.loads(EXCEPTIONS.read_text(encoding="utf-8"))
@@ -98,10 +113,7 @@ def rollout_holds() -> dict[str, str]:
 def analyse(inventory: dict) -> dict:
     tables = [t["table"] for t in inventory["tables"] if t["class"] == "A" and not t["rls"]]
     files = list(_code_files())
-    service_tables = set()
-    for rel, text in files:
-        if rel.startswith("services/"):
-            service_tables |= {n.split(".", 1)[1] for n in _model_tables(text)}
+    service_files = [(rel, text) for rel, text in files if rel.startswith("services/")]
 
     refs: dict[str, list[tuple[str, str]]] = {t: [] for t in tables}
     patterns = {}
@@ -130,14 +142,12 @@ def analyse(inventory: dict) -> dict:
     for t in tables:
         schema, name = t.split(".")
         reasons = {"abnahme_ausstehend"} if t in holds else set()
-        if schema == "public" and name in service_tables:
+        if any(service_access(t, text) for _, text in service_files):
             reasons.add("dienst")
         if IDENTITY_NAME.search(name):
             reasons.add("identitaet")
         lookup = re.compile(rf"SELECT\s+(?:DISTINCT\s+)?tenant_id\s+FROM\s+(?:{schema}\.)?\"?{name}\b", re.I)
         for rel, text in refs[t]:
-            if rel.startswith("services/"):
-                reasons.add("dienst")
             if lookup.search(text):
                 reasons.add("mandant_ermitteln")
             if DEFAULT_TENANT.search(text):

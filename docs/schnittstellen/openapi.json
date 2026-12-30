@@ -334154,9 +334154,10 @@
         "responses": {
           "200": {
             "content": {
-              "application/json": {
+              "application/pdf": {
                 "schema": {
-                  "$ref": "#/components/schemas/FuhrparkOut"
+                  "format": "binary",
+                  "type": "string"
                 }
               }
             },
@@ -334178,7 +334179,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Fahrzeugakte drucken",
+        "summary": "Fahrzeugakte als PDF abrufen",
         "tags": [
           "Fuhrpark"
         ]
