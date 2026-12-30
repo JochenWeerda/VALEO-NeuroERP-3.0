@@ -78,6 +78,10 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M7-NACHWEIS-PFADE — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz: Dateiauflösung in simulate_external_assessors.py, test_assessor_evidence_files.py und Handshake m7-nachweis-pfade.
+
 ## M7-EXTERNE-NACHWEISE — zur CI-Abnahme, Codex (M7)
 
 Teilfall der offenen Abnahmesimulation. Besitz scripts/simulate_external_assessors.py und scripts/test_simulate_external_assessors.py. Externe Nachweispflichten auch bei fehlender interner Evidenz ausweisen.
@@ -481,10 +485,6 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 ## M3-BANK-PARALLEL — zur CI-Abnahme, Codex (M3)
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
-
-## M7-NACHWEIS-PFADE — zur CI-Abnahme, Codex (M7)
-
-Teilfall der Abnahmesimulation. Besitz: Dateiauflösung in simulate_external_assessors.py, test_assessor_evidence_files.py und Handshake m7-nachweis-pfade.
 
 ## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
