@@ -56,6 +56,22 @@ def probe(tables: tuple[str, ...]):
         engine.dispose()
 
 
+@contextmanager
+def savepoint_session(conn):
+    """ORM-Sitzung auf der Pruefstand-Verbindung: ihr Commit gibt nur einen Savepoint frei, am Ende wird
+    alles zurueckgerollt. Wer gegen die Migrationstabellen statt gegen SQLite prueft, nimmt diese."""
+    from sqlalchemy.orm import Session
+
+    savepoint = conn.begin_nested()
+    session = Session(bind=conn, join_transaction_mode="create_savepoint")
+    try:
+        yield session
+    finally:
+        session.close()
+        if savepoint.is_active:
+            savepoint.rollback()
+
+
 def as_app(conn) -> None:
     conn.execute(sa.text("SET LOCAL ROLE valeo_app"))
 
