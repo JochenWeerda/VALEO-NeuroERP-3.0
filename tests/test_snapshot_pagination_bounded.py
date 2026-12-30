@@ -1,11 +1,16 @@
-"""Real SQL and memory pagination agree; this does not verify production auth."""
+"""Real SQL and memory pagination agree; this does not verify production auth.
+
+The SQL side runs on the shared probe (TEST_DATABASE_URL), the migration table, rolled back.
+Until 30.12.2026 it was an ORM-created table in in-memory SQLite.
+"""
 from datetime import datetime
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session
+from sqlalchemy import event
+
+import rls_domain_support as support
 
 from app.core.read_model_persistence import ReadModelSnapshot, ReadModelSnapshotStore, SnapshotCursor
 from app.infrastructure.models.read_model_snapshots import ReadModelSnapshotRecord
@@ -14,10 +19,9 @@ from app.api.v1.endpoints import read_model_snapshots as endpoint
 
 @pytest.fixture(scope='module')
 def engine():
-    database = create_engine('sqlite:///:memory:')
-    ReadModelSnapshotRecord.__table__.create(database)
-    yield database
-    database.dispose()
+    """Die Pruefstand-Verbindung; Snapshots zweier Mandanten legt der Eigentuemer an."""
+    with support.probe(('public.read_model_snapshots',)) as conn:
+        yield conn
 
 
 @pytest.mark.parametrize('anchor,expected', [
@@ -40,7 +44,7 @@ def test_keyset_matches_memory_and_bounds_actual_sql(engine, anchor, expected):
     def capture(connection, cursor, statement, parameters, context, executemany):
         statements.append(statement)
 
-    with Session(engine) as db:
+    with support.savepoint_session(engine) as db:
         db.add_all([ReadModelSnapshotRecord(**snapshot.model_dump()) for snapshot in snapshots.values()])
         db.flush()
         event.listen(engine, 'before_cursor_execute', capture)
@@ -56,7 +60,6 @@ def test_keyset_matches_memory_and_bounds_actual_sql(engine, anchor, expected):
                 assert 'CREATED_AT >' in page_query and 'SNAPSHOT_ID >' in page_query
         finally:
             event.remove(engine, 'before_cursor_execute', capture)
-            db.rollback()
 
 
 @pytest.mark.parametrize('limit,status', [(0, 422), (-1, 422), (101, 422), (1000000, 422), (1, 200), (100, 200)])
