@@ -1,38 +1,44 @@
-"""Reporting commands: real transaction effects, no database server."""
+"""Reporting commands: real transaction effects on the shared probe database.
+
+Runs on TEST_DATABASE_URL as valeo_app under RLS inside one rolled-back transaction. Until
+30.12.2026 the six tables were hand-made SQLite tables; jsonb casts and Decimal values were
+rewritten by regex, and the advisory lock was a no-op function.
+"""
 import hashlib
 import hmac
 import json
-import re
-from decimal import Decimal
 from unittest.mock import patch
 
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import text
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+
+import rls_domain_support as support
 
 from app.api.v1.endpoints import l3_report_catalog, query_center
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
+from app.core.tenant_context import tenant_scope
 from app.services import mask_action_runtime_service as runtime
 from app.services.l3_report_catalog_service import L3ReportCatalogService
 from app.services.query_center_service import QueryCenterService
 from app.services import mcp_execution_service as mcp
+from rls_domain_support import A
 from testgrenze import ALLE_FACHROLLEN, ersetze_nutzer, setze_identitaet
 
 KEY = "reporting-regression-test-key"
 VALID = {"name": "Offene Rechnungen", "data_product_id": "finance-ap-invoice-cockpit",
          "selected_fields": ["invoice_number", "gross_amount"], "filter_spec": {}, "aggregations": []}
-TABLES = {
-    "domain_reporting.l3_bonus_runs": "id TEXT PRIMARY KEY,tenant_id TEXT,report_id TEXT,from_date TEXT,to_date TEXT,rate_pct TEXT,status TEXT,total_basis TEXT,total_bonus TEXT,currency TEXT,reason TEXT,actor TEXT",
-    "domain_reporting.l3_bonus_run_lines": "id TEXT PRIMARY KEY,tenant_id TEXT,run_id TEXT,line_no INTEGER,dimension_id TEXT,dimension_name TEXT,document_count INTEGER,basis_amount TEXT,bonus_amount TEXT,currency TEXT",
-    "domain_reporting.query_definitions": "id TEXT PRIMARY KEY,tenant_id TEXT,owner_id TEXT,name TEXT,data_product_id TEXT,selected_fields TEXT,filter_spec TEXT,aggregations TEXT,is_favorite BOOLEAN,updated_at TEXT",
-    "domain_reporting.query_center_audit": "id TEXT PRIMARY KEY,tenant_id TEXT,definition_id TEXT,action TEXT,actor TEXT,reason TEXT,payload_hash TEXT",
-    "domain_crm.crm_action_audit_log": "id TEXT PRIMARY KEY,tenant_id TEXT,action_key TEXT,entity_type TEXT,entity_id TEXT,idempotency_key TEXT,audit_reason TEXT,performed_at TEXT,result_summary TEXT",
-    "outbox_events": "id TEXT PRIMARY KEY,event_type TEXT,aggregate_id TEXT,payload TEXT,timestamp TEXT,published BOOLEAN,retry_count INTEGER,tenant_id TEXT",
-}
+TABLES = (
+    "domain_reporting.l3_bonus_runs",
+    "domain_reporting.l3_bonus_run_lines",
+    "domain_reporting.query_definitions",
+    "domain_reporting.query_center_audit",
+    "domain_crm.crm_action_audit_log",
+    "public.outbox_events",
+)
 
 
 def signed(definition):
@@ -41,36 +47,25 @@ def signed(definition):
     return {**payload, "signature": hmac.new(KEY.encode(), canonical.encode(), hashlib.sha256).hexdigest()}
 
 
+@pytest.fixture(scope="module")
+def probe():
+    with support.probe((*TABLES, "public.mcp_tool_executions")) as conn:
+        support.ensure_tenants(conn, A)
+        support.as_app(conn)
+        yield conn
+
+
 @pytest.fixture
-def db():
-    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
-
-    @event.listens_for(engine, "connect")
-    def setup(connection, _):
-        connection.isolation_level = None
-        connection.create_function("NOW", 0, lambda: "2026-10-09T12:00:00")
-        connection.execute("ATTACH DATABASE ':memory:' AS domain_reporting")
-        connection.execute("ATTACH DATABASE ':memory:' AS domain_crm")
-        connection.execute("ATTACH DATABASE ':memory:' AS public")
-        connection.create_function("pg_advisory_xact_lock", 1, lambda _: 0)
-
-    @event.listens_for(engine, "begin")
-    def begin(connection):
-        connection.exec_driver_sql("BEGIN")
-
-    # Only PostgreSQL JSON/Decimal representations differ; SQL and transactions are real.
-    @event.listens_for(engine, "before_cursor_execute", retval=True)
-    def representations(connection, cursor, statement, parameters, context, many):
-        statement = re.sub(r"CAST\((\?) AS jsonb\)", r"\1", statement, flags=re.I)
-        return statement, tuple(str(v) if isinstance(v, Decimal) else v for v in parameters)
-
-    with engine.begin() as connection:
-        for table, columns in TABLES.items():
-            connection.exec_driver_sql(f"CREATE TABLE {table} ({columns})")
-        connection.exec_driver_sql("CREATE TABLE public.mcp_tool_executions (tenant_id TEXT,tool_name TEXT,idempotency_key TEXT,actor_id TEXT,payload_hash TEXT,result TEXT, UNIQUE(tenant_id,tool_name,idempotency_key))")
-    with Session(engine) as session:
-        yield session
-    engine.dispose()
+def db(probe):
+    savepoint = probe.begin_nested()
+    session = Session(bind=probe, join_transaction_mode="create_savepoint")
+    try:
+        with tenant_scope(A, "test"):
+            yield session
+    finally:
+        session.close()
+        if savepoint.is_active:
+            savepoint.rollback()
 
 
 def client(db):
@@ -79,8 +74,13 @@ def client(db):
     app.include_router(query_center.router, prefix="/api/v1")
     setze_identitaet(app, "berichts-sub")  # gepruefte Claims statt Kopf X-User-ID
     ersetze_nutzer(app, *ALLE_FACHROLLEN)
-    app.dependency_overrides[get_db] = lambda: db
-    app.dependency_overrides[get_tenant_id] = lambda: "tenant-a"
+    async def session():
+        # wie die zentrale Mandantenbindung: jede Anfrage traegt ihren Mandanten in die Sitzung
+        with tenant_scope(A, "test"):
+            yield db
+
+    app.dependency_overrides[get_db] = session
+    app.dependency_overrides[get_tenant_id] = lambda: A
     return TestClient(app)
 
 
@@ -93,7 +93,8 @@ def command(kind):
 
 
 def counts(db):
-    return [db.execute(text(f"SELECT COUNT(*) FROM {table}")).scalar_one() for table in TABLES]
+    return [db.execute(text(f"SELECT COUNT(*) FROM {table} WHERE tenant_id = :t"), {"t": A}).scalar_one()
+            for table in TABLES]
 
 
 @pytest.mark.parametrize("kind", ["bonus", "query"])
@@ -132,8 +133,9 @@ def test_command_persists_everything_or_nothing(db, kind, failure):
     else:
         assert counts(db) == ([1, 1, 0, 0, 1, 1] if kind == "bonus" else [0, 0, 1, 1, 1, 1])
         table = "domain_reporting.l3_bonus_runs" if kind == "bonus" else "domain_reporting.query_definitions"
-        assert db.execute(text(f"SELECT id FROM {table}")).scalar_one() == result["affectedIds"][0]
-        assert db.execute(text("SELECT entity_id FROM domain_crm.crm_action_audit_log")).scalar_one() == result["affectedIds"][0]
+        assert db.execute(text(f"SELECT id FROM {table} WHERE tenant_id = :t"), {"t": A}).scalar_one() == result["affectedIds"][0]
+        assert db.execute(text("SELECT entity_id FROM domain_crm.crm_action_audit_log WHERE tenant_id = :t"),
+                          {"t": A}).scalar_one() == result["affectedIds"][0]
 
 
 @pytest.mark.parametrize("mode", ["validate", "dryRun", "propose", "execute"])
@@ -215,15 +217,15 @@ def test_mcp_business_audit_and_replay_are_one_transaction(db, kind, failure):
     }]}), patch.object(mcp, "_write_audit", side_effect=audit), patch.object(mcp, "_store_execution", side_effect=store), patch.object(db, "commit", side_effect=commit):
         if failure:
             with pytest.raises(HTTPException) as rejected:
-                handler(db, request, "agent-a", "tenant-a")
+                handler(db, request, "agent-a", A)
             assert rejected.value.status_code == 503
             assert counts(db) == [0] * 6
-            assert db.execute(text("SELECT COUNT(*) FROM public.mcp_tool_executions")).scalar_one() == 0
+            assert db.execute(text("SELECT COUNT(*) FROM public.mcp_tool_executions WHERE tenant_id = :t"), {"t": A}).scalar_one() == 0
         else:
-            result = handler(db, request, "agent-a", "tenant-a")
+            result = handler(db, request, "agent-a", A)
             before = counts(db)
             assert before == ([1, 1, 0, 0, 1, 0] if kind == "bonus" else [0, 0, 1, 1, 1, 0])
-            replayed = handler(db, request, "agent-a", "tenant-a")
+            replayed = handler(db, request, "agent-a", A)
             assert replayed == {**result, "replayed": True}
             assert counts(db) == before
-            assert db.execute(text("SELECT COUNT(*) FROM public.mcp_tool_executions")).scalar_one() == 1
+            assert db.execute(text("SELECT COUNT(*) FROM public.mcp_tool_executions WHERE tenant_id = :t"), {"t": A}).scalar_one() == 1
