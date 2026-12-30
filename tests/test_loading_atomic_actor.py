@@ -1,7 +1,8 @@
 """Loading status, audit and outbox use a single real SQL transaction.
 
-SQLite memory only: no PostgreSQL database/container is created. This does not
-claim PostgreSQL acceptance. Parent-scoped tenant isolation is tested below.
+Runs against the shared probe database (TEST_DATABASE_URL, rolled back); no database is created.
+Until 30.12.2026 every case also ran on in-memory SQLite, which has no RLS and none of the migration
+defaults or composite keys. Parent-scoped tenant isolation is tested below.
 """
 import asyncio
 import json
@@ -11,54 +12,37 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Column, MetaData, String, Table, create_engine, select
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from app.api.v1.endpoints import tours
 from app.auth.deps import get_current_user
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
-from app.domains.operations.models import Fahrer, Fahrzeug  # register actual ORM relationships
+from app.domains.operations.models import Fahrer, Fahrzeug  # noqa: F401  # registriert die ORM-Beziehungen
 from app.domains.verladung.models import Tour, TourEvent, TourStop, TourDeliveryNote
 from app.infrastructure.eventbus.outbox import OutboxEvent, OutboxPublisher
 
 
-@pytest.fixture(params=["sqlite", "postgres"])
-def db(request):
-    if request.param == "postgres":
-        import os
-        from sqlalchemy.engine import make_url
-        raw = os.environ.get("TEST_DATABASE_URL")
-        if not raw:
-            pytest.skip("Existing shared probe URL required; never create a database")
-        url = make_url(raw)
-        if "probe" not in (url.database or "") and os.environ.get("CI") != "true":
-            pytest.fail("Refusing writes outside configured shared probe")
-        engine = create_engine(url)
-        with engine.connect() as connection:
-            outer = connection.begin()
-            with Session(connection, join_transaction_mode="create_savepoint") as session:
-                session.add(Tour(id="loading-probe", tour_no="SYNTH-LOADING", date=datetime(2026, 10, 23), status="planned", tenant_id="verified-tenant"))
-                session.commit()
-                yield session
-            outer.rollback()
-        engine.dispose()
-        return
-    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False},
-                           execution_options={"schema_translate_map": {"domain_log": None, "domain_ops": None}})
+@pytest.fixture
+def db():
+    """Nur der Pruefstand: SQLite kennt weder RLS noch die Vorgaben und Verbundschluessel der Migrationen."""
+    import os
+    from sqlalchemy.engine import make_url
+    raw = os.environ.get("TEST_DATABASE_URL")
+    if not raw:
+        pytest.skip("Existing shared probe URL required; never create a database")
+    url = make_url(raw)
+    if "probe" not in (url.database or "") and os.environ.get("CI") != "true":
+        pytest.fail("Refusing writes outside configured shared probe")
+    engine = create_engine(url)
     with engine.connect() as connection:
-        connection.exec_driver_sql("PRAGMA foreign_keys=ON")
-    metadata = MetaData()
-    for name in ("ops_fahrer", "ops_fahrzeuge"):
-        Table(name, metadata, Column("id", String, primary_key=True), schema="domain_ops")
-    for model in (Tour, TourStop, TourDeliveryNote, TourEvent, OutboxEvent):
-        model.__table__.to_metadata(metadata)
-    metadata.create_all(engine)
-    with Session(engine) as session:
-        session.add(Tour(id="loading-probe", tour_no="SYNTH-LOADING", date=datetime(2026, 10, 23), status="planned", tenant_id="verified-tenant"))
-        session.commit()
-        yield session
+        outer = connection.begin()
+        with Session(connection, join_transaction_mode="create_savepoint") as session:
+            session.add(Tour(id="loading-probe", tour_no="SYNTH-LOADING", date=datetime(2026, 10, 23), status="planned", tenant_id="verified-tenant"))
+            session.commit()
+            yield session
+        outer.rollback()
     engine.dispose()
 
 
@@ -129,11 +113,11 @@ def seed_other_tenant(db):
     db.add_all([
         Tour(id="other-tour", tour_no="SYNTH-LOADING", date=datetime(2026, 10, 23), status="planned", tenant_id="other-tenant"),
         Tour(id="unassigned-tour", tour_no="UNASSIGNED", date=datetime(2026, 10, 23), status="planned", tenant_id="legacy-unassigned"),
-        TourStop(id="own-stop", tour_id="loading-probe", sequence=1),
-        TourStop(id="other-stop", tour_id="other-tour", sequence=1),
-        TourDeliveryNote(id="own-note", tour_id="loading-probe", stop_id="own-stop", dn_no="DN-OWN"),
-        TourDeliveryNote(id="other-note", tour_id="other-tour", stop_id="other-stop", dn_no="DN-OTHER"),
-        TourEvent(id="other-event", tour_id="other-tour", type="LOADING_STARTED"),
+        TourStop(id="own-stop", tour_id="loading-probe", tenant_id="verified-tenant", sequence=1),
+        TourStop(id="other-stop", tour_id="other-tour", tenant_id="other-tenant", sequence=1),
+        TourDeliveryNote(id="own-note", tour_id="loading-probe", tenant_id="verified-tenant", stop_id="own-stop", dn_no="DN-OWN"),
+        TourDeliveryNote(id="other-note", tour_id="other-tour", tenant_id="other-tenant", stop_id="other-stop", dn_no="DN-OTHER"),
+        TourEvent(id="other-event", tour_id="other-tour", tenant_id="other-tenant", type="LOADING_STARTED"),
     ])
     db.commit()
 
@@ -213,9 +197,9 @@ def test_managed_collections_and_audit_cannot_be_overwritten(db):
 def test_same_tour_stop_guaranteed_by_database(db):
     from sqlalchemy.exc import DBAPIError
     seed_other_tenant(db)
-    with pytest.raises(DBAPIError, match="FOREIGN KEY constraint failed|violates foreign key constraint"):
+    with pytest.raises(DBAPIError, match="violates foreign key constraint"):
         with db.begin_nested():
-            db.add(TourDeliveryNote(id="bad-cross-tour", tour_id="other-tour", stop_id="own-stop", dn_no="BAD"))
+            db.add(TourDeliveryNote(id="bad-cross-tour", tour_id="other-tour", tenant_id="other-tenant", stop_id="own-stop", dn_no="BAD"))
             db.flush()
     assert db.get(TourDeliveryNote, "bad-cross-tour") is None
     assert db.get(TourDeliveryNote, "other-note").stop_id == "other-stop"

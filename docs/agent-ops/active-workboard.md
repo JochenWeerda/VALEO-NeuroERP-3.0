@@ -78,6 +78,10 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M7-EXTERNE-NACHWEISE — zur CI-Abnahme, Codex (M7)
+
+Teilfall der offenen Abnahmesimulation. Besitz scripts/simulate_external_assessors.py und scripts/test_simulate_external_assessors.py. Externe Nachweispflichten auch bei fehlender interner Evidenz ausweisen.
+
 ## M3-M7-ABNAHME-BEFUNDE-20261226 — zur CI-Abnahme, Codex (M3–M7)
 
 Teilpaket der offenen Abnahmesimulation. Dateibesitz: Markdown-Ausgabe in `scripts/simulate_external_assessors.py`, zugehöriger DB-freier Regressionstest, eigener Slice und Handoff. Abnahme: fehlende Nachweise und fehlgeschlagene Inhaltsprüfungen stehen im Markdown-Bericht beim jeweiligen Prüffall. Externe Freigaben bleiben separat sichtbar.
@@ -1653,6 +1657,10 @@ Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für
 
 29.12.2026 auf Basis 83567f1f: Zwei Tests bestanden. Sechs Profile mit 17 bestandenen Prüfungen und elf externen Nachweisen. Nächster Schritt ist der Abgleich der offenen Betriebsnachweise, insbesondere GOBD-04 und KASSE-04. Keine Freigabe durch Simulation.
 
+## M7-ABNAHME-GESAMTSTATUS — zur CI-Abnahme, Codex (M7)
+
+Teilfall der offenen Abnahmesimulation. Besitz scripts/release_evidence_report.py und scripts/test_release_evidence_external.py. Widersprüche zwischen Gesamt- und Einzelstatus.
+
 ## M7-ABNAHME-EINZELPRUEFUNGEN — zur CI-Abnahme, Codex (M7)
 
 Teilpaket der offenen Abnahmesimulation. Release-Bericht und neue Regressionstests für widersprüchliche Profil- und Einzelstatus sowie offene externe Nachweise.
@@ -1670,3 +1678,7 @@ Teilpaket BANK-RECONCILIATION-PROOF-20261001. Nur IBAN- und Betragsprüfung im l
 Finanzprozess Zahlungseingang. Betragsprüfung in FinanceClearingService.record_payment und isolierte Tests. Skontofreigabe und Buchungsregeln bleiben unverändert.
 
 [Prüfergebnis](handshakes/m3-op-betraege.md) vom 29.12.2026. Centgenauigkeit und negative Skontowerte vor Buchung geprüft. Nächster Schritt ist der Abgleich der CI-Zahlungstests.
+
+## M0-SONAR-STATUS — zur CI-Abnahme, Codex (M0)
+
+[Übergabe](handshakes/m0-sonar-status.md) · 14 isolierte Tests bestanden. CI und Review offen.
