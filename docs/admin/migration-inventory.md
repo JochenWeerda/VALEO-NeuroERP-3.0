@@ -562,6 +562,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_silos_touren_20261229` | Zeilenschutz fuer die Silos ``domain_inventory.silos`` und die Touren ``domain_log.log_touren``. |
 | `rls_system_read_justified_20261027` | Shared 'system' rows readable only where justified (RLS, system-wide). |
 | `rls_system_role_20261026` | Row-level security for tables freed by the valeo_system connection (RLS plan P6). |
+| `rls_tour_positionen_20261230` | Mandant und Zeilenschutz fuer die Positionstabellen der Tour: Stopps, Lieferscheine, Ereignisse. |
 | `rls_verified_agrar_20261027` | RLS for two Agrar tables whose API tenant fallbacks have been removed. |
 | `rohware_schema_canonical_20261115` | Extend the canonical raw-material settlement catalog with lifecycle and formula lines. |
 | `ruestlisten_tabelle_20261103` | Rüstlisten (Kommissioniervorbereitung): Tabelle, die der Weg /lager/ruestliste schon benutzt. |

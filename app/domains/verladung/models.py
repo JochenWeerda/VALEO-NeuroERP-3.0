@@ -132,6 +132,8 @@ class TourStop(Base):
     
     # References
     tour_id = Column(String, ForeignKey("domain_log.log_touren.id", ondelete="CASCADE"))
+    # Mandant von der Tour (Vorgabe aus dem Kontext, Verbundschluessel (tour_id, tenant_id); rls_tour_positionen_20261230)
+    tenant_id = Column(String(120), nullable=False, index=True)
     
     # Sequencing
     sequence = Column(Integer, nullable=False)
@@ -185,6 +187,8 @@ class TourDeliveryNote(Base):
     
     # References
     tour_id = Column(String, ForeignKey("domain_log.log_touren.id", ondelete="CASCADE"))
+    # Mandant von der Tour (Vorgabe aus dem Kontext, Verbundschluessel (tour_id, tenant_id); rls_tour_positionen_20261230)
+    tenant_id = Column(String(120), nullable=False, index=True)
     stop_id = Column(String, ForeignKey("domain_log.log_tour_stops.id", ondelete="CASCADE"))
     
     # Delivery note data
@@ -225,6 +229,8 @@ class TourEvent(Base):
     
     # References
     tour_id = Column(String, ForeignKey("domain_log.log_touren.id", ondelete="CASCADE"))
+    # Mandant von der Tour (Vorgabe aus dem Kontext, Verbundschluessel (tour_id, tenant_id); rls_tour_positionen_20261230)
+    tenant_id = Column(String(120), nullable=False, index=True)
     
     # Event data
     at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())

@@ -15729,6 +15729,11 @@
     ],
     [
      "fremdschluessel",
+     "fk_log_tour_delivery_notes_tour_tenant",
+     "FOREIGN KEY (tour_id, tenant_id) REFERENCES domain_log.log_touren(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
      "fk_log_tour_dn_same_tour_stop",
      "FOREIGN KEY (tour_id, stop_id) REFERENCES domain_log.log_tour_stops(tour_id, id) ON DELETE CASCADE"
     ],
@@ -15758,6 +15763,10 @@
      "CREATE INDEX ix_log_dn_tour_id ON domain_log.log_tour_delivery_notes USING btree (tour_id)"
     ],
     [
+     "ix_log_tour_delivery_notes_tenant_id",
+     "CREATE INDEX ix_log_tour_delivery_notes_tenant_id ON domain_log.log_tour_delivery_notes USING btree (tenant_id)"
+    ],
+    [
      "log_tour_delivery_notes_pkey",
      "CREATE UNIQUE INDEX log_tour_delivery_notes_pkey ON domain_log.log_tour_delivery_notes USING btree (id)"
     ]
@@ -15765,6 +15774,11 @@
   },
   "domain_log.log_tour_events": {
    "regeln": [
+    [
+     "fremdschluessel",
+     "fk_log_tour_events_tour_tenant",
+     "FOREIGN KEY (tour_id, tenant_id) REFERENCES domain_log.log_touren(id, tenant_id) ON DELETE CASCADE"
+    ],
     [
      "fremdschluessel",
      "log_tour_events_tour_id_fkey",
@@ -15786,6 +15800,10 @@
      "CREATE INDEX ix_log_events_tour_id ON domain_log.log_tour_events USING btree (tour_id)"
     ],
     [
+     "ix_log_tour_events_tenant_id",
+     "CREATE INDEX ix_log_tour_events_tenant_id ON domain_log.log_tour_events USING btree (tenant_id)"
+    ],
+    [
      "log_tour_events_pkey",
      "CREATE UNIQUE INDEX log_tour_events_pkey ON domain_log.log_tour_events USING btree (id)"
     ]
@@ -15797,6 +15815,11 @@
      "eindeutig",
      "uq_log_tour_stops_tour_id_id",
      "UNIQUE (tour_id, id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_log_tour_stops_tour_tenant",
+     "FOREIGN KEY (tour_id, tenant_id) REFERENCES domain_log.log_touren(id, tenant_id) ON DELETE CASCADE"
     ],
     [
      "fremdschluessel",
@@ -15819,6 +15842,10 @@
      "CREATE INDEX ix_log_stops_tour_id ON domain_log.log_tour_stops USING btree (tour_id)"
     ],
     [
+     "ix_log_tour_stops_tenant_id",
+     "CREATE INDEX ix_log_tour_stops_tenant_id ON domain_log.log_tour_stops USING btree (tenant_id)"
+    ],
+    [
      "log_tour_stops_pkey",
      "CREATE UNIQUE INDEX log_tour_stops_pkey ON domain_log.log_tour_stops USING btree (id)"
     ],
@@ -15834,6 +15861,11 @@
      "check",
      "ck_log_touren_tenant_nonblank",
      "CHECK ((btrim((tenant_id)::text) <> ''::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_log_touren_id_tenant",
+     "UNIQUE (id, tenant_id)"
     ],
     [
      "eindeutig",
@@ -15884,6 +15916,10 @@
     [
      "log_touren_pkey",
      "CREATE UNIQUE INDEX log_touren_pkey ON domain_log.log_touren USING btree (id)"
+    ],
+    [
+     "uq_log_touren_id_tenant",
+     "CREATE UNIQUE INDEX uq_log_touren_id_tenant ON domain_log.log_touren USING btree (id, tenant_id)"
     ],
     [
      "uq_log_touren_tenant_tour_no",
