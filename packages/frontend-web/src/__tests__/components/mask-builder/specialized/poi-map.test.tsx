@@ -1,8 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PoiPreview } from '@/components/mask-builder/specialized/poi-preview'
 
-const calls = vi.hoisted(() => ({ source: vi.fn(), remove: vi.fn(), text: vi.fn() }))
+const calls = vi.hoisted(() => ({ error: vi.fn(), source: vi.fn(), remove: vi.fn(), text: vi.fn() }))
 vi.mock('maplibre-gl', () => ({
   setWorkerUrl: vi.fn(),
   LngLatBounds: class { extend() {} },
@@ -11,6 +11,7 @@ vi.mock('maplibre-gl', () => ({
     remove = calls.remove
     addLayer() {}
     on(event: string, handler: () => void, click?: (event: unknown) => void) {
+      if (event === 'error') calls.error(handler)
       if (event === 'load') handler()
       if (event === 'click') click?.({ features: [{ properties: { index: 0 } }] })
     }
@@ -43,4 +44,29 @@ it('waits for consent, keeps labels out of the source and removes hidden points'
   expect(features[0].geometry.coordinates).toEqual([8, 53])
   fireEvent.click(screen.getByText('Vorschau löschen'))
   expect(calls.remove).toHaveBeenCalledTimes(2)
+})
+
+it('retries only on request, preserves the point list and ignores errors from the old map', async () => {
+  vi.clearAllMocks()
+  render(<PoiPreview />)
+  const text = async () => '<kml><Placemark><name>Nord</name><Point><coordinates>7,53</coordinates></Point></Placemark></kml>'
+  fireEvent.change(screen.getByLabelText('Kartendatei auswählen'), {
+    target: { files: [{ name: 'test.kml', size: 120, text }] },
+  })
+  fireEvent.click(await screen.findByText('OpenStreetMap laden'))
+  await waitFor(() => expect(calls.error).toHaveBeenCalledTimes(1))
+  const oldError = calls.error.mock.calls[0][0]
+  act(() => oldError())
+  expect(screen.getByRole('alert')).toBeTruthy()
+  expect(screen.getByText(/· Nord/)).toBeTruthy()
+  expect(calls.remove).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Karte erneut laden' }))
+  await waitFor(() => expect(calls.error).toHaveBeenCalledTimes(2))
+  expect(calls.remove).toHaveBeenCalledTimes(1)
+  act(() => oldError())
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByText(/· Nord/)).toBeTruthy()
+  fireEvent.click(screen.getByText('Karte schließen'))
+  expect(calls.remove).toHaveBeenCalledTimes(2)
+  expect(screen.queryByLabelText('Karte der sichtbaren Punkte')).toBeNull()
 })
