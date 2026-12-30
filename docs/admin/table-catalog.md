@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 774 Tabellen, 10132 Spalten.**
+**31 Schemas, 774 Tabellen, 10135 Spalten.**
 
 ## Schemas
 
@@ -40,7 +40,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
 | `domain_inventory` | `inventory` | 91 | 1263 |
-| `domain_log` | `platform` | 4 | 60 |
+| `domain_log` | `platform` | 4 | 63 |
 | `domain_logistics` | `logistics` | 10 | 114 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
 | `domain_mfg` | `inventory` | 3 | 15 |
@@ -1343,9 +1343,9 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 
 | Tabelle | Domain | Lage | PK | Spalten |
 |---|---|---|---|---|
-| `log_tour_delivery_notes` | `platform` | native | `id` | id, tour_id, stop_id, dn_no, status, order_id, customer_ref, created_at, loaded_at, delivered_at, items_lines, items_pieces, items_weight_kg, items_volume_m3, created_at_record |
-| `log_tour_events` | `platform` | native | `id` | id, tour_id, at, type, message, user_id, user_name, metadata_json |
-| `log_tour_stops` | `platform` | native | `id` | id, tour_id, sequence, status, customer_id, customer_name, address_id, address_label, street, zip_code, city, country, time_window_from, time_window_to, notes, totals_json, created_at, updated_at |
+| `log_tour_delivery_notes` | `platform` | native | `id` | id, tour_id, stop_id, dn_no, status, order_id, customer_ref, created_at, loaded_at, delivered_at, items_lines, items_pieces, items_weight_kg, items_volume_m3, created_at_record, tenant_id |
+| `log_tour_events` | `platform` | native | `id` | id, tour_id, at, type, message, user_id, user_name, metadata_json, tenant_id |
+| `log_tour_stops` | `platform` | native | `id` | id, tour_id, sequence, status, customer_id, customer_name, address_id, address_label, street, zip_code, city, country, time_window_from, time_window_to, notes, totals_json, created_at, updated_at, tenant_id |
 | `log_touren` | `platform` | native | `id` | id, tour_no, date, week, type, status, notes, driver_id, vehicle_id, planned_departure_at, actual_departure_at, planned_arrival_at, actual_arrival_at, totals_json, created_at, updated_at, created_by, updated_by, tenant_id |
 
 ## `domain_logistics`

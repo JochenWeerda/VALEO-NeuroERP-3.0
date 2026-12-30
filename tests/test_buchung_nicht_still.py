@@ -114,8 +114,9 @@ def inventur(haus):
     lauf, mandant = haus["lauf"], haus["mandant"]
     with SessionLocal() as db:
         db.execute(text(
-            "INSERT INTO domain_shared.users (id, keycloak_id, username, email) "
-            "VALUES (:id, :id, :id, :mail)"), {"id": f"bs-{lauf}-nutzer", "mail": f"bs-{lauf}@example.invalid"})
+            "INSERT INTO domain_shared.users (id, keycloak_id, username, email, tenant_id) "
+            "VALUES (:id, :id, :id, :mail, :t)"),
+            {"id": f"bs-{lauf}-nutzer", "mail": f"bs-{lauf}@example.invalid", "t": mandant})
         db.execute(text(
             "INSERT INTO domain_inventory.inventory_counts (id, warehouse_id, counted_by, tenant_id, status) "
             "VALUES (:id, :lag, :nutzer, :t, 'draft')"),

@@ -13,7 +13,7 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 52.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 48.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
@@ -23,11 +23,10 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 52.
 | finance | 1 |  |  |  |  |  |  |
 | infrastructure |  | 1 |  |  |  |  |  |
 | inventory | 4 |  | 7 |  |  |  |  |
-| log |  | 3 |  |  |  |  |  |
 | mfg |  |  |  | 3 |  |  |  |
 | ops |  |  | 1 |  | 1 |  |  |
 | portal |  | 1 |  |  |  |  |  |
-| shared |  |  | 1 | 2 | 2 | 1 | 1 |
+| shared |  |  |  | 2 | 2 | 1 | 1 |
 
 ## agrar
 
@@ -95,14 +94,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 52.
 | `public.inventory_locations` | C | dienst, position, standardmandant | `services/inventory/app/db/models.py` | `app/api/v1/endpoints/betriebsstaetten.py`, `services/inventory/app/integration/subscribers.py`, `services/inventory/app/services/inventory_service.py` | 10 | – | dienst 1, kopfzeile 1, standardmandant 1 | 1 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 | `public.inventory_warehouses` | A | dienst, standardmandant | `services/inventory/app/db/models.py` | `app/api/v1/endpoints/articles.py`, `app/api/v1/endpoints/warehouse_transfers.py`, `app/api/v1/endpoints/warehouses.py`, `app/domains/inventory/api/warehouses.py` (+8) | 12 | – | dienst 1, nutzlast 2, standardmandant 1, token 2 | 1 Z., 1 Mand. | – | keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md) |
 
-## log
-
-| Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `domain_log.log_tour_delivery_notes` | C | position | `app/domains/verladung/models.py` | `app/domains/verladung/repository.py` | 1 | – | nutzlast 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren |
-| `domain_log.log_tour_events` | C | position | `app/domains/verladung/models.py` | `app/domains/verladung/repository.py` | 1 | – | nutzlast 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren |
-| `domain_log.log_tour_stops` | C | position | `app/domains/verladung/models.py` | `app/domains/verladung/repository.py` | 1 | – | nutzlast 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_log.log_touren |
-
 ## mfg
 
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
@@ -133,5 +124,4 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 52.
 | `domain_shared.audit_logs` | A | abnahme_ausstehend | `app/infrastructure/models/__init__.py` | `app/api/v1/endpoints/ap_approval_workflow.py`, `app/api/v1/endpoints/audit.py`, `app/api/v1/endpoints/gdpr.py`, `app/api/v1/endpoints/payment_matching.py` (+8) | 10 | `app/workers/cleanup_worker.py` | token 10 | 2 Z., 2 Mand., 1 system | 1 'system'-Zeilen: gemeinsame Referenzdaten begruenden oder zuordnen | keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme) |
 | `domain_shared.calendar_ics_tokens` | A | standardmandant, identitaet | – | `app/services/calendar_projection_service.py` | 0 | – | standardmandant 1 | 9 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_shared.policy_rules` | B | mandant_nullbar | `app/infrastructure/models/__init__.py` | `app/services/policy_service.py` | 1 | – | – | 3 Z., 0 Mand., 3 null | 3 Zeilen ohne Mandant: Herkunft klaeren (blockiert die Migration) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_shared.users` | B | referenzdaten, mandant_nullbar, standardmandant | `app/infrastructure/models/__init__.py` | `app/agents/neuro_intent_engine.py`, `app/agrar/rations/solver/constraint_registry.py`, `app/api/v1/endpoints/feeding_core.py`, `app/api/v1/endpoints/fibu_connectors.py` (+29) | 114 | – | kopfzeile 1, nutzlast 9, standardmandant 3, token 69 | 5 Z., 3 Mand., 2 default, 2 system | 2 Zeilen mit 'default': Herkunft klaeren (blockiert die Migration); 2 'system'-Zeilen: gemeinsame Referenzdaten begruenden oder zuordnen | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `public.outbox_events` | B | mandant_nullbar | `app/infrastructure/eventbus/outbox.py` | `app/agrar/rations/events.py`, `app/api/v1/endpoints/waage.py`, `app/infrastructure/eventbus/outbox.py`, `app/services/ap_invoice_approval_service.py` (+11) | 3 | – | nutzlast 1, token 2 | 1407 Z., 4 Mand., 8 default | 8 Zeilen mit 'default': Herkunft klaeren (blockiert die Migration) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |

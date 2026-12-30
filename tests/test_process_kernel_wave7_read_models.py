@@ -4,16 +4,14 @@ Tests fuer ReadModelSnapshot, ReadModelSnapshotStore, ConsumerWiringRegistry und
 """
 from __future__ import annotations
 import hashlib
-import json
-import time
 from datetime import datetime, timedelta
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.orm import Session
+
+import rls_domain_support as support
 
 from app.core.read_model_persistence import (
     ReadModelSnapshot,
@@ -21,15 +19,12 @@ from app.core.read_model_persistence import (
     SnapshotCursor,
 )
 from app.core.event_consumer_wiring import (
-    ConsumerWiringRegistry,
     NatsSubjectMapping,
     WiringStatus,
-    WiringHealthReport,
     build_default_wiring,
 )
 from app.api.v1.endpoints import read_model_snapshots as snapshot_endpoints
 from app.core.database import get_db
-from app.infrastructure.models.read_model_snapshots import ReadModelSnapshotRecord
 
 
 # ---------------------------------------------------------------------------
@@ -184,9 +179,9 @@ def test_store_count():
     assert store.count("model-c", "t1") == 0
 
 
-def test_store_db_save_und_get_latest(sqlite_snapshot_db: Session):
+def test_store_db_save_und_get_latest(snapshot_db: Session):
     """DB-Store speichert Snapshots und liefert den neuesten Eintrag zurueck."""
-    store = ReadModelSnapshotStore(db_session=sqlite_snapshot_db)
+    store = ReadModelSnapshotStore(db_session=snapshot_db)
     snap1 = ReadModelSnapshot.build("cockpit", "tenant-db", {"v": 1})
     snap2 = ReadModelSnapshot.build("cockpit", "tenant-db", {"v": 2})
     snap2 = snap2.model_copy(update={"created_at": snap1.created_at + timedelta(seconds=1)})
@@ -200,9 +195,9 @@ def test_store_db_save_und_get_latest(sqlite_snapshot_db: Session):
     assert store.count("cockpit", "tenant-db") == 2
 
 
-def test_store_db_get_page_cursor(sqlite_snapshot_db: Session):
+def test_store_db_get_page_cursor(snapshot_db: Session):
     """DB-Store paginiert deterministisch ueber last_snapshot_id."""
-    store = ReadModelSnapshotStore(db_session=sqlite_snapshot_db)
+    store = ReadModelSnapshotStore(db_session=snapshot_db)
     base_time = datetime(2026, 1, 1, 12, 0, 0)
     snapshots = []
     for i in range(4):
@@ -293,22 +288,20 @@ def test_wiring_default_deckt_silo():
 AUTH_HEADERS = {"Authorization": "Bearer dev-token"}
 
 
+SNAPSHOTS = "public.read_model_snapshots"
+
+
+@pytest.fixture(scope="module")
+def snapshot_probe():
+    """Frischer Pruefstand, als Eigentuemer: die Tests legen Snapshots mehrerer Mandanten an."""
+    with support.probe((SNAPSHOTS,)) as conn:
+        yield conn
+
+
 @pytest.fixture()
-def sqlite_snapshot_db() -> Session:
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    ReadModelSnapshotRecord.__table__.create(bind=engine)
-    session_factory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    session = session_factory()
-    try:
+def snapshot_db(snapshot_probe) -> Session:
+    with support.savepoint_session(snapshot_probe) as session:
         yield session
-    finally:
-        session.close()
-        ReadModelSnapshotRecord.__table__.drop(bind=engine)
-        engine.dispose()
 
 
 @pytest.fixture(scope="module")
@@ -319,7 +312,7 @@ def client():
 
 
 @pytest.fixture()
-def snapshot_client(sqlite_snapshot_db: Session):
+def snapshot_client(snapshot_db: Session):
     app = FastAPI()
     app.include_router(snapshot_endpoints.router, prefix="/api/v1")
     from testgrenze import ersetze_mandant, ersetze_nutzer
@@ -328,7 +321,7 @@ def snapshot_client(sqlite_snapshot_db: Session):
 
     def _override_get_db():
         try:
-            yield sqlite_snapshot_db
+            yield snapshot_db
         finally:
             pass
 

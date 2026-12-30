@@ -12,8 +12,7 @@ from decimal import Decimal
 class TestDauerauftraege:
     def test_deaktivieren_aendert_nur_den_aktiven_auftrag_des_mandanten(self):
         from fastapi import HTTPException
-        from sqlalchemy import create_engine, text
-        from sqlalchemy.orm import Session
+        from sqlalchemy import text
 
         from app.api.v1.endpoints.dauerauftraege import deaktivieren
         from app.core.screen_definitions_domain_batch15 import build_verkauf_dauerauftraege_screen_definition
@@ -24,20 +23,23 @@ class TestDauerauftraege:
         assert action["commandEndpoint"] == "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren"
         assert action["auditReasonRequired"] and action["requiresConfirmation"]
 
-        engine = create_engine("sqlite://")
-        with Session(engine) as db:
-            db.execute(text("ATTACH DATABASE ':memory:' AS domain_shared"))
-            db.execute(text("CREATE TABLE domain_shared.dauerauftraege "
-                            "(id TEXT PRIMARY KEY, tenant_id TEXT, da_nr TEXT, aktiv BOOLEAN)"))
-            db.execute(text("INSERT INTO domain_shared.dauerauftraege VALUES "
-                            "('eins', 'a', 'DA-1', TRUE), ('zwei', 'b', 'DA-1', TRUE)"))
-            db.commit()
-            assert deaktivieren("DA-1", db, "a").status_code == 204
-            with pytest.raises(HTTPException) as absent:
-                deaktivieren("DA-1", db, "a")
-            assert absent.value.status_code == 404
-            assert db.execute(text("SELECT aktiv FROM domain_shared.dauerauftraege ORDER BY id")).scalars().all() == [0, 1]
-        engine.dispose()
+        # Pruefstand (TEST_DATABASE_URL) als valeo_app unter RLS, zurueckgerollt; bis 30.12.2026 SQLite.
+        import rls_domain_support as support
+        from app.core.tenant_context import tenant_scope
+        from rls_domain_support import A, B
+
+        tabelle = "domain_shared.dauerauftraege"
+        with support.probe((tabelle,)) as conn:
+            support.ensure_tenants(conn, A, B)
+            ids = {t: str(support.seed_row(conn, tabelle, t, da_nr="DA-SYNTH-1", aktiv=True)["id"]) for t in (A, B)}
+            support.as_app(conn)
+            with support.savepoint_session(conn) as db, tenant_scope(A, "test"):
+                assert deaktivieren("DA-SYNTH-1", db, A).status_code == 204
+                with pytest.raises(HTTPException) as absent:
+                    deaktivieren("DA-SYNTH-1", db, A)
+                assert absent.value.status_code == 404
+                assert db.execute(text(f"SELECT aktiv FROM {tabelle} WHERE id = :id"), {"id": ids[A]}).scalar_one() is False
+            assert support.as_owner(conn, f"SELECT aktiv FROM {tabelle} WHERE id = :id", {"id": ids[B]}) == [(True,)]
 
     def test_naechster_termin_monatlich(self):
         from app.api.v1.endpoints.dauerauftraege import _naechster_termin
@@ -142,7 +144,6 @@ class TestIndividualpreise:
         assert bester["preis_eur"] == Decimal("9.00")
 
     def test_gueltigkeitszeitraum_check(self):
-        from pydantic import ValidationError
         from app.api.v1.endpoints.individualpreise import IndividualpreisCreate
         # Gültig_bis < gültig_von ist kein Pydantic-Fehler, aber der Endpoint wirft 422
         # Hier testen wir nur die Schema-Erstellung
