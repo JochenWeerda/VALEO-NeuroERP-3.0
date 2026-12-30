@@ -129,11 +129,11 @@ def seed_other_tenant(db):
     db.add_all([
         Tour(id="other-tour", tour_no="SYNTH-LOADING", date=datetime(2026, 10, 23), status="planned", tenant_id="other-tenant"),
         Tour(id="unassigned-tour", tour_no="UNASSIGNED", date=datetime(2026, 10, 23), status="planned", tenant_id="legacy-unassigned"),
-        TourStop(id="own-stop", tour_id="loading-probe", sequence=1),
-        TourStop(id="other-stop", tour_id="other-tour", sequence=1),
-        TourDeliveryNote(id="own-note", tour_id="loading-probe", stop_id="own-stop", dn_no="DN-OWN"),
-        TourDeliveryNote(id="other-note", tour_id="other-tour", stop_id="other-stop", dn_no="DN-OTHER"),
-        TourEvent(id="other-event", tour_id="other-tour", type="LOADING_STARTED"),
+        TourStop(id="own-stop", tour_id="loading-probe", tenant_id="verified-tenant", sequence=1),
+        TourStop(id="other-stop", tour_id="other-tour", tenant_id="other-tenant", sequence=1),
+        TourDeliveryNote(id="own-note", tour_id="loading-probe", tenant_id="verified-tenant", stop_id="own-stop", dn_no="DN-OWN"),
+        TourDeliveryNote(id="other-note", tour_id="other-tour", tenant_id="other-tenant", stop_id="other-stop", dn_no="DN-OTHER"),
+        TourEvent(id="other-event", tour_id="other-tour", tenant_id="other-tenant", type="LOADING_STARTED"),
     ])
     db.commit()
 
@@ -215,7 +215,7 @@ def test_same_tour_stop_guaranteed_by_database(db):
     seed_other_tenant(db)
     with pytest.raises(DBAPIError, match="FOREIGN KEY constraint failed|violates foreign key constraint"):
         with db.begin_nested():
-            db.add(TourDeliveryNote(id="bad-cross-tour", tour_id="other-tour", stop_id="own-stop", dn_no="BAD"))
+            db.add(TourDeliveryNote(id="bad-cross-tour", tour_id="other-tour", tenant_id="other-tenant", stop_id="own-stop", dn_no="BAD"))
             db.flush()
     assert db.get(TourDeliveryNote, "bad-cross-tour") is None
     assert db.get(TourDeliveryNote, "other-note").stop_id == "other-stop"
