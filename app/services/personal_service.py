@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import date, datetime
-from typing import Any, List, Optional, Sequence
+from typing import Any, Optional
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import EntityNotFoundError
+from app.core.nutzerkennung import eindeutige_nutzerkennung
 from app.core.business_time import business_today
 from app.core.uuid7 import uuid7
 from app.api.v1.schemas.personal_schemas import (
@@ -553,18 +554,19 @@ class PersonalService:
         first, last = split_name(payload.name)
         role_slug = (payload.position or "mitarbeiter").strip().lower().replace(" ", "_") or "mitarbeiter"
         user_id = str(uuid4())
-        self.db.execute(
-            text("""INSERT INTO domain_shared.users
-                    (id, keycloak_id, username, email, first_name, last_name,
-                     is_active, roles, tenant_id, preferences, created_at, updated_at)
-                    VALUES (:id, :kc_id, :uname, :email, :first, :last,
-                            :active, :roles, :tid, CAST(:prefs AS jsonb), NOW(), NOW())"""),
-            {"id": user_id, "kc_id": f"local-{user_id}", "uname": payload.email,
-             "email": payload.email, "first": first, "last": last,
-             "active": payload.status != "krank", "roles": [role_slug],
-             "tid": self.tenant_id,
-             "prefs": _json.dumps({"hr_status": payload.status, "abteilung": payload.abteilung})},
-        )
+        with eindeutige_nutzerkennung(self.db, "Mitarbeiter mit E-Mail existiert bereits"):
+            self.db.execute(
+                text("""INSERT INTO domain_shared.users
+                        (id, keycloak_id, username, email, first_name, last_name,
+                         is_active, roles, tenant_id, preferences, created_at, updated_at)
+                        VALUES (:id, :kc_id, :uname, :email, :first, :last,
+                                :active, :roles, :tid, CAST(:prefs AS jsonb), NOW(), NOW())"""),
+                {"id": user_id, "kc_id": f"local-{user_id}", "uname": payload.email,
+                 "email": payload.email, "first": first, "last": last,
+                 "active": payload.status != "krank", "roles": [role_slug],
+                 "tid": self.tenant_id,
+                 "prefs": _json.dumps({"hr_status": payload.status, "abteilung": payload.abteilung})},
+            )
         self.db.commit()
         return user_id
 
@@ -572,18 +574,19 @@ class PersonalService:
         import json as _json
         first, last = split_name(payload.name)
         role_slug = (payload.position or "mitarbeiter").strip().lower().replace(" ", "_") or "mitarbeiter"
-        count = self.db.execute(
-            text("""UPDATE domain_shared.users
-                    SET email=:email, username=:email, first_name=:first, last_name=:last,
-                        is_active=:active, roles=:roles,
-                        preferences=COALESCE(preferences,'{}' ::jsonb)||CAST(:prefs AS jsonb),
-                        updated_at=NOW()
-                    WHERE id=:uid AND tenant_id=:tid"""),
-            {"email": payload.email, "first": first, "last": last,
-             "active": payload.status != "krank", "roles": [role_slug],
-             "prefs": _json.dumps({"hr_status": payload.status, "abteilung": payload.abteilung}),
-             "uid": user_id, "tid": self.tenant_id},
-        ).rowcount
+        with eindeutige_nutzerkennung(self.db, "Mitarbeiter mit E-Mail existiert bereits"):
+            count = self.db.execute(
+                text("""UPDATE domain_shared.users
+                        SET email=:email, username=:email, first_name=:first, last_name=:last,
+                            is_active=:active, roles=:roles,
+                            preferences=COALESCE(preferences,'{}' ::jsonb)||CAST(:prefs AS jsonb),
+                            updated_at=NOW()
+                        WHERE id=:uid AND tenant_id=:tid"""),
+                {"email": payload.email, "first": first, "last": last,
+                 "active": payload.status != "krank", "roles": [role_slug],
+                 "prefs": _json.dumps({"hr_status": payload.status, "abteilung": payload.abteilung}),
+                 "uid": user_id, "tid": self.tenant_id},
+            ).rowcount
         if not count:
             from app.core.exceptions import EntityNotFoundError
             raise EntityNotFoundError("Mitarbeiter", user_id)

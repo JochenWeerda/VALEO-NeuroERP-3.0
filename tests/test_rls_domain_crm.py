@@ -10,7 +10,6 @@ import asyncio
 import importlib
 
 import pytest
-import sqlalchemy as sa
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -25,12 +24,15 @@ SEGMENTS, SEGMENT_MEMBERS = "domain_crm.crm_segments", "domain_crm.crm_segment_m
 CONTACTS, FARM_PROFILES = "public.crm_contacts", "public.crm_betriebsprofile"
 CANCEL_REASONS, OPPORTUNITY = "domain_crm.cancellation_reason", "domain_crm.opportunity"
 SUPPLIER_TAX = "domain_crm.supplier_tax_profiles"
+CUSTOMERS, CUSTOMER_CONTACTS = "domain_crm.customers", "domain_crm.contacts"
 PARTNER_CHILDREN = tuple(f"domain_crm.business_partner_{name}" for name in (
     "addresses", "billing_configs", "community_members", "contacts", "cooperative_memberships", "cpd_accounts",
     "discount_items", "dispatch_media", "email_distributions", "instructions", "interest_settings",
     "interface_profiles", "price_agreements", "pricing_rules", "profiles"))
 HEADS = (PARTNERS, "domain_crm.credit_limits", SEGMENTS, CANCEL_REASONS, OPPORTUNITY, CONTACTS,
-         "public.crm_merge_log", "public.crm_ownership_log", "public.opportunities", "domain_crm.crm_leads")
+         "public.crm_merge_log", "public.crm_ownership_log", "public.opportunities", "domain_crm.crm_leads",
+         "domain_crm.customers", "domain_crm.crm_opportunities", "domain_crm.farm_profiles",
+         "domain_crm.leads")
 # Kind -> (Spalte, Eltern, Elternschluessel)
 LINKS = {
     **{child: ("partner_id", PARTNERS, "partner_id") for child in PARTNER_CHILDREN},
@@ -39,8 +41,9 @@ LINKS = {
     SEGMENT_MEMBERS: ("segment_id", SEGMENTS, "id"),
     FARM_PROFILES: ("contact_id", CONTACTS, "id"),
     OPPORTUNITY: ("cancel_reason_id", CANCEL_REASONS, "cancel_reason_id"),
+    CUSTOMER_CONTACTS: ("customer_id", CUSTOMERS, "id"),
 }
-ISOLATED = HEADS + PARTNER_CHILDREN + (CONSENT_HISTORY, SEGMENT_MEMBERS, FARM_PROFILES)
+ISOLATED = HEADS + PARTNER_CHILDREN + (CONSENT_HISTORY, SEGMENT_MEMBERS, FARM_PROFILES, CUSTOMER_CONTACTS)
 SEEDED = HEADS + tuple(t for t in LINKS if t not in HEADS)
 
 
@@ -73,12 +76,12 @@ def _other_keys(rows: dict, table: str) -> dict:
 @pytest.fixture(scope="module")
 def probe():
     with support.probe(ISOLATED + (CONSENTS, SUPPLIER_TAX, "domain_crm.business_partner_communities",
-                                   "domain_crm.crm_consents", "domain_erp.offene_posten")) as conn:
+                                   "domain_crm.crm_consents", "domain_erp.offene_posten", CUSTOMERS)) as conn:
         support.ensure_tenants(conn, A, B, SYSTEM)
         rows = {}
         for tenant in (A, B, SYSTEM):
             # Eltern zuerst, damit Kinder an den Zeilen desselben Mandanten haengen.
-            for table in (PARTNERS, CONSENTS, SEGMENTS, CONTACTS, CANCEL_REASONS) + SEEDED:
+            for table in (PARTNERS, CONSENTS, SEGMENTS, CONTACTS, CANCEL_REASONS, CUSTOMERS) + SEEDED:
                 if (table, tenant) not in rows:
                     # Kontakte liest der Router als ORM mit Aufzaehlungstyp.
                     typed = {"type": "CUSTOMER"} if table == CONTACTS else {}
@@ -177,6 +180,27 @@ def test_fachkette_crm_router_nur_eigener_mandant(db):
             with pytest.raises(HTTPException) as exc:
                 run(crm.gdpr_data_export(rows[PARTNERS, B], db=session, tenant_id=A))
             assert exc.value.status_code == 404
+    finally:
+        session.close()
+
+
+def test_fachkette_kundenstamm_nur_eigener_mandant(db):
+    """Kundendienst als valeo_app: der Kontext ist die Obergrenze, auch wenn der Code einen fremden Mandanten
+    uebergibt (vor rls_crm_customers_20261229 hing das allein am WHERE des Codes)."""
+    from app.core.exceptions import EntityNotFoundError
+    from app.services.customer_service import CustomerService
+
+    conn, rows = db
+    session = Session(bind=conn, join_transaction_mode="create_savepoint")
+    try:
+        with tenant_scope(A, "test"):
+            items, _total = CustomerService(session, A).list_customers(limit=200)
+            ids = {str(item["id"]) for item in items}
+            assert rows[CUSTOMERS, A] in ids and rows[CUSTOMERS, B] not in ids
+            assert CustomerService(session, B).list_customers(limit=200) == ([], 0)
+            assert CustomerService(session, A).get_from_db_any_key(rows[CUSTOMERS, B]) is None
+            with pytest.raises(EntityNotFoundError):
+                asyncio.run(CustomerService(session, B).get_customer(rows[CUSTOMERS, B]))
     finally:
         session.close()
 

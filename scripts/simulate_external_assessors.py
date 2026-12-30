@@ -227,13 +227,23 @@ PROFILES = (
 
 
 def evaluate(profile: Profile) -> dict:
+    # Read each text artifact once per evaluation, including marker-only paths.
+    documents: dict[str, str] = {}
     checks = []
     for check in profile.checks:
-        missing = [path for path in check.evidence if not (ROOT / path).exists()]
+        for path in (*check.evidence, *(name for name, _ in check.required_content)):
+            if path in documents:
+                continue
+            target = ROOT / path
+            try:
+                documents[path] = target.read_text(encoding="utf-8-sig") if target.is_file() else ""
+            except (OSError, UnicodeDecodeError):
+                documents[path] = ""
+
+        missing = [path for path in check.evidence if not documents[path].strip()]
         failed_assertions = []
         for path, required in check.required_content:
-            target = ROOT / path
-            if not target.exists() or required not in target.read_text(encoding="utf-8"):
+            if not documents[path].strip() or required not in documents[path]:
                 failed_assertions.append(f"{path}: fehlt Inhalt {required!r}")
         status = "fail" if missing or failed_assertions else ("external_gate" if check.external_gate else "pass")
         checks.append(
@@ -254,7 +264,18 @@ def evaluate(profile: Profile) -> dict:
     }
 
 
+def external_requirements(profiles: list[dict]) -> list[dict]:
+    """Ein interner Fehler hebt die externe Nachweispflicht nicht auf."""
+    return [
+        {"profile_id": profile["id"], "check_id": check["id"],
+         "status": check["status"], "requirement": check["external_gate"]}
+        for profile in profiles for check in profile["checks"] if check["external_gate"]
+    ]
+
+
 def markdown_report(result: dict) -> str:
+    pending = external_requirements(result["profiles"])
+    failed = sum(item["status"] == "fail" for item in pending)
     lines = [
         "# Simulierte externe Production-Readiness-Pruefung",
         "",
@@ -279,6 +300,8 @@ def markdown_report(result: dict) -> str:
         (
             "## Gesamturteil",
             "",
+            f"Externe Nachweispflichten: {len(pending)}, davon mit internem Fehler: {failed}.",
+            "",
             "Repo-seitige Evidenz ist nur dann bestanden, wenn alle referenzierten Artefakte vorhanden sind und die Inhaltsprüfungen bestehen.",
             "Der Go-live bleibt blockiert, solange mindestens ein externes Gate nicht durch reale Evidenz geschlossen ist.",
             "",
@@ -293,6 +316,7 @@ def main() -> int:
     parser.add_argument("--output-markdown", type=Path, required=True)
     args = parser.parse_args()
     result = {"date": date.today().isoformat(), "profiles": [evaluate(profile) for profile in PROFILES]}
+    result["external_requirements"] = external_requirements(result["profiles"])
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_markdown.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(result, indent=2, ensure_ascii=True), encoding="utf-8")

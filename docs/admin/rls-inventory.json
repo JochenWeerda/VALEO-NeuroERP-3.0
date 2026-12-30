@@ -3,16 +3,16 @@
  "summary": {
   "tables": 862,
   "by_class": {
-   "A": 799,
-   "B": 22,
-   "C": 9,
+   "A": 808,
+   "B": 17,
+   "C": 5,
    "D": 32
   },
-  "rls_enabled": 768,
+  "rls_enabled": 782,
   "tenant_types": {
-   "character varying": 339,
+   "character varying": 340,
    "character varying(100)": 9,
-   "character varying(120)": 62,
+   "character varying(120)": 65,
    "character varying(128)": 1,
    "character varying(255)": 1,
    "character varying(36)": 109,
@@ -39,7 +39,6 @@
    "app/services/gap_pipeline.py": 1,
    "app/services/geo_pipeline.py": 3,
    "app/services/kunden_backfill.py": 1,
-   "app/services/kunden_merge.py": 1,
    "app/services/lkv_pipeline.py": 2,
    "app/services/scheduler_service.py": 2,
    "app/services/studio_draft_store.py": 2,
@@ -231,9 +230,9 @@
    "table": "domain_agrar.agrar_saatgut",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_saatgut_lizenzen",
@@ -1264,14 +1263,11 @@
   },
   {
    "table": "domain_crm.contacts",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_crm.customers"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_crm.credit_limits",
@@ -1357,9 +1353,9 @@
    "table": "domain_crm.crm_opportunities",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_crm.crm_segment_members",
@@ -1387,19 +1383,19 @@
   },
   {
    "table": "domain_crm.customers",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_crm.farm_profiles",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_crm.kunden_unterlagen",
@@ -1411,11 +1407,11 @@
   },
   {
    "table": "domain_crm.leads",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_crm.mail_workspace_attachments",
@@ -2027,11 +2023,11 @@
   },
   {
    "table": "domain_erp.chart_of_accounts",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_erp.closing_checklist_templates",
@@ -3549,9 +3545,9 @@
    "table": "domain_inventory.silos",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_inventory.stock_correction_lines",
@@ -3707,44 +3703,35 @@
   },
   {
    "table": "domain_log.log_tour_delivery_notes",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(120)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_log.log_touren"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_log.log_tour_events",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(120)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_log.log_touren"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_log.log_tour_stops",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(120)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_log.log_touren"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_log.log_touren",
    "class": "A",
    "tenant_type": "character varying(120)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_logistics.carrier_invoice_tours",
@@ -4030,9 +4017,9 @@
    "table": "domain_ops.ops_chargen",
    "class": "A",
    "tenant_type": "text",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_ops.ops_chargen_audit",
@@ -6207,11 +6194,11 @@
   },
   {
    "table": "domain_shared.users",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_shared.versandprofile",
