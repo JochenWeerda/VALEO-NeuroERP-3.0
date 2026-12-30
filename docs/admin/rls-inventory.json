@@ -3,16 +3,16 @@
  "summary": {
   "tables": 862,
   "by_class": {
-   "A": 803,
-   "B": 19,
-   "C": 8,
+   "A": 808,
+   "B": 17,
+   "C": 5,
    "D": 32
   },
-  "rls_enabled": 777,
+  "rls_enabled": 782,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
-   "character varying(120)": 62,
+   "character varying(120)": 65,
    "character varying(128)": 1,
    "character varying(255)": 1,
    "character varying(36)": 109,
@@ -2023,11 +2023,11 @@
   },
   {
    "table": "domain_erp.chart_of_accounts",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_erp.closing_checklist_templates",
@@ -3703,36 +3703,27 @@
   },
   {
    "table": "domain_log.log_tour_delivery_notes",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(120)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_log.log_touren"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_log.log_tour_events",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(120)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_log.log_touren"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_log.log_tour_stops",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(120)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "domain_log.log_touren"
-   ]
+   "policies": 4
   },
   {
    "table": "domain_log.log_touren",
@@ -6203,11 +6194,11 @@
   },
   {
    "table": "domain_shared.users",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_shared.versandprofile",
