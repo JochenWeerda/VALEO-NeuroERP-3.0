@@ -482,10 +482,6 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
 
-## M7-REVIEW-NACHWEIS — zur CI-Abnahme, Codex (M7)
-
-Teilfall der Abnahmesimulation. Besitz scripts/check_pr_review.py, scripts/test_pr_review.py und Handshake m7-review-nachweis. Lesende Freigabeprüfung vor Merge.
-
 ## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
@@ -1410,6 +1406,10 @@ M2-WORKSPACE-PRODUCTION-NAV umgesetzt. Druckaktion fuehrt zur vorhandenen Druckm
 Ziel: vorhandenen Belegsprung deklarieren. Dateibesitz: Definition des Pruefkorbs und abgeleiteter Versionskatalog. Abnahme: serverseitige Belegroute, bestehender UI-Handler und Studio-Inventar.
 
 M2-PRUEFKORB-NAV umgesetzt: Zum Beleg nutzt die serverseitig abgeleitete Belegroute. Drei gezielte Maskenvertraege bestanden, Studio-Inventar 283 -> 282 auf diesem Zweig. Browserabnahme offen.
+
+## M7-REVIEW-NACHWEIS — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz scripts/check_pr_review.py, scripts/test_pr_review.py und Handshake m7-review-nachweis. Lesende Freigabeprüfung vor Merge.
 
 ## M2-ADMIN-BRANCHES-RUNTIME — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
