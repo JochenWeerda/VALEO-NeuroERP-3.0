@@ -445,7 +445,7 @@ Dateibesitz: eigener CRM-Smoke-Test für Launchpad, lokale Vorschau und Karten-Z
 
 Besitz: isolierter Chromium-Test des POI-Imports und eigener Abnahmenachweis sowie Testaufruf nach Chromium-Installation in e2e-smoke.yml. Keine Änderungen an Claudes Kartenkomponenten.
 
-## M4-CRM-KARTENRETRY — reserviert, Codex (M4)
+## M4-CRM-KARTENRETRY — zur CI-Abnahme, Codex (M4)
 
 Besitz: poi-map.tsx, poi-map.test.tsx und poi-karte-smoke.spec.ts, Handshake m4-crm-kartenretry. Manueller Wiederanlauf nach Kartenfehler.
 
