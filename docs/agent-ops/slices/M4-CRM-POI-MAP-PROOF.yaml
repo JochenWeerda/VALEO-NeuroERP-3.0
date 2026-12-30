@@ -1,0 +1,27 @@
+slice_id: M4-CRM-POI-MAP-PROOF
+title: CRM-Kartenpunkt nach Zustimmung prüfen
+owner: Codex
+status: zur CI-Abnahme
+goal: Popup und Kartenbreite im Launchpad belegen
+file_ownership:
+  - playwright-tests/specs/crm/poi-karte-smoke.spec.ts
+  - docs/agent-ops/active-workboard.md
+  - docs/agent-ops/handshakes/codex-crm-poi-map-proof.md
+acceptance:
+  - Popup zeigt Nord und wörtliche Beschreibung bei beiden Breiten
+  - Zwei Kartenausschnitte im CRM-Artefakt
+tests:
+  - node --check playwright-tests/specs/crm/poi-karte-smoke.spec.ts
+  - CRM E2E Smoke
+risks:
+  - Lokale Kachelantworten prüfen keinen externen Dienst
+external_gates:
+  - CI und Sichtprüfung
+ai_harness:
+  fachlicher_vertrag: Nach dem Ausblenden von West zeigt der Kartenpunkt Nord seinen Namen und die Beschreibung.
+  architektur_vertrag: Die Playwright-Spec bedient den vorhandenen Launchpad-Dialog ohne Änderungen am Renderer.
+  daten_vertrag: Zwei synthetische GeoJSON-Punkte und eine lokale PNG-Kachel.
+  test_vertrag: CRM-Smoke mit 390 und 1366 Pixeln und Sichtprüfung beider Popup-Aufnahmen.
+  security_vertrag: Kachelanfragen lokal beantworten und HTML in der Beschreibung ausschließlich als Text anzeigen.
+  betriebs_vertrag: Vorhandener CRM-Job mit bestehendem Artefaktpfad und ohne zusätzliche Datenbank.
+  dokumentations_vertrag: Handshake mit Lauf, Bildbefund und Grenzen der Prüfung.

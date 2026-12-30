@@ -4,9 +4,9 @@ from fastapi import FastAPI
 from testgrenze import ALLE_FACHROLLEN, ersetze_nutzer
 from fastapi.testclient import TestClient
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.orm import Session
+
+import rls_domain_support as support
 
 from app.api.v1.endpoints import reporting_api
 from app.core.database import get_db
@@ -16,41 +16,38 @@ from app.core.reporting_layer import (
     run_report,
     ReportDefinition,
 )
-from app.infrastructure.models.read_model_snapshots import ReadModelSnapshotRecord
+
+
+SNAPSHOTS = "public.read_model_snapshots"
+
+
+@pytest.fixture(scope="module")
+def snapshot_probe():
+    """Frischer Pruefstand, als Eigentuemer: die Tests legen Snapshots mehrerer Mandanten an."""
+    with support.probe((SNAPSHOTS,)) as conn:
+        yield conn
 
 
 @pytest.fixture()
-def sqlite_snapshot_db() -> Session:
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    ReadModelSnapshotRecord.__table__.create(bind=engine)
-    session_factory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    session = session_factory()
-    try:
+def snapshot_db(snapshot_probe) -> Session:
+    with support.savepoint_session(snapshot_probe) as session:
         yield session
-    finally:
-        session.close()
-        ReadModelSnapshotRecord.__table__.drop(bind=engine)
-        engine.dispose()
 
 
 @pytest.fixture()
-def store(sqlite_snapshot_db: Session) -> ReadModelSnapshotStore:
-    return ReadModelSnapshotStore(db_session=sqlite_snapshot_db)
+def store(snapshot_db: Session) -> ReadModelSnapshotStore:
+    return ReadModelSnapshotStore(db_session=snapshot_db)
 
 
 @pytest.fixture()
-def client(sqlite_snapshot_db: Session):
+def client(snapshot_db: Session):
     app = FastAPI()
     ersetze_nutzer(app, *ALLE_FACHROLLEN)
     app.include_router(reporting_api.router, prefix="/api/v1")
 
     def _override_get_db():
         try:
-            yield sqlite_snapshot_db
+            yield snapshot_db
         finally:
             pass
 

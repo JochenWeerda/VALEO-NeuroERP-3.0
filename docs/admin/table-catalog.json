@@ -12877,12 +12877,21 @@
               "name": "deleted_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "customer_id",
               "references": "domain_crm.customers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.customers.tenant_id"
             }
           ],
           "owner_domain": "crm",
@@ -14185,7 +14194,7 @@
             },
             {
               "name": "tenant_id",
-              "nullable": true,
+              "nullable": false,
               "type": "character varying"
             },
             {
@@ -14479,7 +14488,7 @@
             },
             {
               "name": "tenant_id",
-              "nullable": true,
+              "nullable": false,
               "type": "character varying"
             },
             {
@@ -14631,7 +14640,7 @@
             },
             {
               "name": "tenant_id",
-              "nullable": true,
+              "nullable": false,
               "type": "character varying"
             },
             {
@@ -21688,7 +21697,7 @@
             },
             {
               "name": "tenant_id",
-              "nullable": true,
+              "nullable": false,
               "type": "character varying"
             },
             {
@@ -40609,6 +40618,11 @@
               "name": "created_at_record",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -40621,8 +40635,16 @@
               "references": "domain_log.log_tour_stops.id"
             },
             {
+              "column": "tenant_id",
+              "references": "domain_log.log_touren.tenant_id"
+            },
+            {
               "column": "tour_id",
               "references": "domain_log.log_tour_stops.tour_id"
+            },
+            {
+              "column": "tour_id",
+              "references": "domain_log.log_touren.id"
             },
             {
               "column": "tour_id",
@@ -40680,9 +40702,22 @@
               "name": "metadata_json",
               "nullable": true,
               "type": "json"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_log.log_touren.tenant_id"
+            },
+            {
+              "column": "tour_id",
+              "references": "domain_log.log_touren.id"
+            },
             {
               "column": "tour_id",
               "references": "domain_log.log_touren.id"
@@ -40789,9 +40824,22 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_log.log_touren.tenant_id"
+            },
+            {
+              "column": "tour_id",
+              "references": "domain_log.log_touren.id"
+            },
             {
               "column": "tour_id",
               "references": "domain_log.log_touren.id"
@@ -67045,7 +67093,7 @@
             },
             {
               "name": "tenant_id",
-              "nullable": true,
+              "nullable": false,
               "type": "character varying"
             },
             {

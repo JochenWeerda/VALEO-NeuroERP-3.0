@@ -10,8 +10,8 @@ schreibt ``wiederholen=true`` nach ``$GITHUB_OUTPUT`` **nur** fuer:
 - ``ce_failed``  - Auftrag mit Status FAILED/CANCELED (serverseitiger Abbruch),
 - ``unerreichbar`` - kein Bericht hochgeladen oder SonarCloud-API nicht erreichbar.
 
-Ein erfolgreich verarbeiteter Auftrag (Status SUCCESS) mit gescheitertem Scan bedeutet ein verletztes Quality Gate
-(``quality_gate``) - das wird nie wiederholt.
+SUCCESS belegt nur die Verarbeitung. Bei positivem Gate trotz Scannerfehler
+wird der Scan einmal wiederholt. Ein rotes oder unbestimmtes Gate bleibt gesperrt.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Callable, Optional
@@ -54,15 +55,36 @@ def einordnen(berichtsdaten: dict[str, str], token: str,
     if status in ("FAILED", "CANCELED"):
         return "ce_failed", auftrag.get("errorMessage") or f"CE-Auftrag {status}"
     if status == "SUCCESS":
-        return "quality_gate", None
+        analyse = auftrag.get("analysisId")
+        if not isinstance(analyse, str) or not analyse.strip():
+            return "unbestimmt", "Analyse-ID fehlt."
+        query = urllib.parse.urlencode({"analysisId": analyse})
+        gate_url = "https://sonarcloud.io/api/qualitygates/project_status?" + query
+        try:
+            antwort = (abruf or _http_abruf)(gate_url, token)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (502, 503, 504):
+                return "unerreichbar", f"Gate-Abruf HTTP {exc.code}"
+            return "unbestimmt", f"Gate-Abruf HTTP {exc.code}"
+        except (urllib.error.URLError, TimeoutError, ValueError):
+            return "unbestimmt", "Gate-Antwort nicht auswertbar."
+        gate = antwort.get("projectStatus") if isinstance(antwort, dict) else None
+        ergebnis = gate.get("status") if isinstance(gate, dict) else None
+        if ergebnis == "ERROR":
+            return "quality_gate", None
+        if ergebnis == "OK":
+            return "scanner_fehler", "Gate positiv, Scanner abgebrochen."
+        return "unbestimmt", "Gate-Status nicht eindeutig."
     return "unerreichbar", f"CE-Auftrag im Status {status}"
 
 
 def main() -> int:
     einordnung, meldung = einordnen(bericht(Path(".scannerwork/report-task.txt")), os.environ.get("SONAR_TOKEN", ""))
-    wiederholen = einordnung in ("ce_failed", "unerreichbar")
+    wiederholen = einordnung in ("ce_failed", "unerreichbar", "scanner_fehler")
     print(f"Sonar-Scan gescheitert: {einordnung}" + (f" - {meldung}" if meldung else ""))
-    if not wiederholen:
+    if einordnung == "unbestimmt":
+        print("::error::Quality Gate nicht bestätigt - keine Wiederholung.")
+    elif not wiederholen:
         print("::error::Quality Gate verletzt - keine Wiederholung.")
     ausgabe = os.environ.get("GITHUB_OUTPUT")
     if ausgabe:

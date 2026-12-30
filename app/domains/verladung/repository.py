@@ -218,6 +218,7 @@ class TourRepository(TenantTourRepository):
         self.require_tour(tour_id)
         event = TourEvent(
             id=prefixed_id("EVT"),
+            tenant_id=self.tenant_id,
             tour_id=tour_id,
             type=event_type,
             message=message,
@@ -258,7 +259,7 @@ class TourStopRepository(TenantTourRepository):
             ).with_entities(func.max(TourStop.sequence)).scalar() or 0
             stop_data["sequence"] = max_seq + 1
         
-        stop = TourStop(id=prefixed_id("STOP"), **stop_data)
+        stop = TourStop(id=prefixed_id("STOP"), tenant_id=self.tenant_id, **stop_data)
         self.db.add(stop)
         self.db.commit()
         self.db.refresh(stop)
@@ -320,7 +321,7 @@ class TourDeliveryNoteRepository(TenantTourRepository):
         self.require_tour(dn_data.get("tour_id"))
         if dn_data.get("stop_id"):
             self.require_stop(dn_data["stop_id"], dn_data["tour_id"])
-        dn = TourDeliveryNote(id=prefixed_id("DN"), **dn_data)
+        dn = TourDeliveryNote(id=prefixed_id("DN"), tenant_id=self.tenant_id, **dn_data)
         self.db.add(dn)
         self.db.commit()
         self.db.refresh(dn)

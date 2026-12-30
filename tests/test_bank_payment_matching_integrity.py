@@ -5,10 +5,11 @@ import os
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
+from threading import Barrier
 from uuid import uuid4
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
@@ -278,24 +279,47 @@ def test_batch_endpoint_and_repetition_share_the_same_contract(import_case):
     assert op_state(import_case, op)[0] == 70
 
 
-def test_parallel_calls_cannot_allocate_the_same_payment_twice(import_case):
+@pytest.mark.usefixtures("require_db")
+@pytest.mark.parametrize("competing", [False, True], ids=["same-op", "different-op"])
+def test_parallel_calls_cannot_allocate_the_same_payment_twice(import_case, buchung, competing):
     db, _, tenant = import_case
     op = seed_op(import_case)
+    other = seed_op(import_case, number=f"RE-{tenant}-other", doc=False) if competing else op
     assert upload(import_case, amount="40", auto=False).status_code == 200
     payment = line_id(import_case)
-    db.rollback()  # Release the test observation transaction before workers.
+    db.rollback()
+    engine = db.get_bind()
+    ready = Barrier(2, timeout=15)
 
-    def match_once():
-        with Session(db.get_bind()) as worker:
-            result = asyncio.run(payment_matching.match_payment(
-                payment_id=payment, op_id=op, tenant_id=tenant, db=worker))
-            return result.matched_amount
+    def match_once(target):
+        with Session(engine) as worker:
+            worker.execute(text("SET LOCAL lock_timeout = '10s'"))
+            ready.wait()
+            try:
+                result = asyncio.run(payment_matching.match_payment(
+                    payment_id=payment, op_id=target, tenant_id=tenant, db=worker))
+            except HTTPException as error:
+                assert error.status_code == 409
+                return None
+            assert result.matched_amount == Decimal("40")
+            assert result.matched_op_id == target
+            return target
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(lambda _: match_once(), range(2)))
-    assert results == [Decimal("40"), Decimal("40")]
-    assert op_state(import_case, op)[0] == 60
-    assert line_state(import_case) == ("MATCHED", op)
+        results = list(pool.map(match_once, (op, other)))
+    status, winner = line_state(import_case)
+    assert status == "MATCHED" and winner in (op, other)
+    assert results.count(None) == int(competing)
+    assert results.count(winner) == (1 if competing else 2)
+    assert op_state(import_case, winner) == (60, "teilweise")
+    if competing:
+        loser = other if winner == op else op
+        assert op_state(import_case, loser) == (100, "offen")
+    assert buchung == [("debitoren", Decimal("40"))]
+    assert db.execute(text("""
+        SELECT COUNT(*) FROM domain_shared.audit_logs
+        WHERE tenant_id=:tenant AND action='match_bank_payment' AND entity_id=:payment
+    """), {"tenant": tenant, "payment": payment}).scalar_one() == 1
 
 
 def test_existing_assignment_cannot_be_redirected(import_case):

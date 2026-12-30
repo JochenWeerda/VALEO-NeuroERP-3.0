@@ -136,6 +136,8 @@ class Contact(Base):
     position = Column(String(50), nullable=True)
     department = Column(String(50), nullable=True)
     customer_id = Column(String, ForeignKey("domain_crm.customers.id"), nullable=False)
+    # Mandant des Kunden; Verbund-FK (customer_id, tenant_id) und RLS seit rls_crm_contacts_20261229.
+    tenant_id = Column(String, nullable=False, index=True)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -185,7 +187,7 @@ class FarmProfile(Base):
     location = Column(postgresql.JSONB(astext_type=Text()), nullable=True)  # {latitude, longitude, address}
     certifications = Column(postgresql.JSONB(astext_type=Text()), nullable=True, default="[]")  # JSON array of strings
     notes = Column(Text, nullable=True)
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=True)
+    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)  # Vorgabe aus dem Kontext (rls_crm_farm_profiles_20261229)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

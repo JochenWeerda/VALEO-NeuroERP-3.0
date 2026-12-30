@@ -22,6 +22,7 @@ from app.domains.operations.repository import (
     FuhrparkRechnungRepository,
     FuhrparkTerminartRepository,
 )
+from app.services.logistics_fahrzeugakte_pdf import fahrzeugakte_pdf
 from app.services.mask_action_runtime_service import MaskActionResult, parse_action_body
 
 from app.api.v1.schemas.fuhrpark import (
@@ -148,7 +149,13 @@ async def setup_fahrzeug_printer(
     return {"ok": True, "id": fahrzeug_id, "fahrzeug_id": fahrzeug_id, "drucker_name": name}
 
 
-@router.post("/fahrzeuge/{fahrzeug_id}/drucken", response_model=FuhrparkOut, summary="Fahrzeugakte drucken", dependencies=SCHREIBEN["LOGISTIK"])
+@router.post(
+    "/fahrzeuge/{fahrzeug_id}/drucken",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}},
+    summary="Fahrzeugakte als PDF abrufen",
+    dependencies=SCHREIBEN["LOGISTIK"],
+)
 async def print_fahrzeugakte(
     fahrzeug_id: str,
     db: Session = Depends(get_db),
@@ -158,7 +165,11 @@ async def print_fahrzeugakte(
     fahrzeug = repo.get_by_id(tenant_id, fahrzeug_id)
     if not fahrzeug:
         raise HTTPException(status_code=404, detail=f"Fahrzeug {fahrzeug_id} not found")
-    return {"ok": True, "fahrzeug_id": fahrzeug_id, "aktion": "fahrzeugakte_gedruckt"}
+    return Response(
+        content=fahrzeugakte_pdf(_to_dict(fahrzeug)),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="Fahrzeugakte.pdf"', "Cache-Control": "no-store"},
+    )
 
 
 @router.post("/fahrzeuge/{fahrzeug_id}/unfall-anzeige", response_model=FuhrparkOut, summary="Unfall anzeige anlegen", dependencies=SCHREIBEN["LOGISTIK"])
