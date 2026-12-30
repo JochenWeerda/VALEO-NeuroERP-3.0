@@ -2,6 +2,7 @@
  "_note": "Von Hand gepflegt, CODEOWNERS. Jede Mandantentabelle ohne RLS steht hier mit Ursache; eine neue fehlt und macht tests/test_rls_domain_matrix.py rot. Eintraege nur entfernen (Tabelle abgesichert), nie pauschal ergaenzen. Ursachen: scripts/rls_domain_matrix.py.",
  "altbestand_hoechstens": 0,
  "system_lesbar": {
+  "domain_shared.users": "Nutzerentscheidung 30.12.2026: die zwei technischen System-Konten (Mandant system; audit_logs und created_by des Druckpfads verweisen auf sie) sind fuer alle Mandanten lesbar, damit Erstellt von System anzeigbar bleibt; aendern kann sie kein Mandant (rls_shared_users_20261230)",
   "domain_erp.chart_of_accounts": "Gemeinsamer Standardkontenrahmen (Mandant system, SKR03 und Gutscheinkonto aus Migrationen) fuer alle Mandanten, auf den die gemeinsamen Buchungsvorlagen verweisen; die Steuerfindung liest eigene und gemeinsame Konten, das eigene geht vor. Lesen, nicht aendern (rls_erp_kontenrahmen_20261229)",
   "domain_erp.booking_templates": "Nutzerentscheidung 27.10.2026: gemeinsame Buchungsvorlagen (Standardkontenrahmen) fuer alle Mandanten; lesen und anwenden, nicht aendern (rls_booking_templates_shared_20261027)",
   "domain_shared.knowledge_objects": "Gemeinsames Produktwissen (SOPs, Standards) fuer alle Mandanten; nur zentrale Pflege aendert es, Mandanten aendern eigene Objekte (rls_knowledge_objects_shared_20261027)",
@@ -44,9 +45,6 @@
   "public.inventory_goods_receipts": "dienst",
   "public.inventory_locations": "dienst",
   "public.inventory_warehouses": "dienst",
-  "domain_log.log_tour_delivery_notes": "position",
-  "domain_log.log_tour_events": "position",
-  "domain_log.log_tour_stops": "position",
   "domain_mfg.bill_of_material": "mandant_nullbar",
   "domain_mfg.production_event": "mandant_nullbar",
   "domain_mfg.production_order": "mandant_nullbar",
@@ -58,7 +56,6 @@
   "domain_shared.audit_logs": "abnahme_ausstehend",
   "domain_shared.calendar_ics_tokens": "standardmandant",
   "domain_shared.policy_rules": "mandant_nullbar",
-  "domain_shared.users": "referenzdaten",
   "public.outbox_events": "mandant_nullbar"
  },
  "rollout_abnahme": {

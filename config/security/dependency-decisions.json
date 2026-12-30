@@ -9,18 +9,18 @@
       "decision": "not_affected",
       "exploitability": "unreachable",
       "owner": "Plattform (Freigabe Nutzer)",
-      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026.",
+      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026. Erneut geprueft am 30.12.2026: einzige Aenderung der Nachweise ist requirements.txt (pyarrow 23.0.1 -> 26.0.1 gegen CVE-2026-111497); Pillow bleibt 13.0.0, pyarrow nutzt Pillow nicht, kein Code nennt ImageMath. Kein behobenes Pillow veroeffentlicht; Frist 21.01.2027 unveraendert.",
       "sources": [
         "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
       ],
-      "reviewed_on": "2026-12-22",
+      "reviewed_on": "2026-12-30",
       "review_by": "2027-01-21",
       "control": "pillow_imagemath_unused",
       "evidence_sha256": {
-        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "requirements.txt": "763c249520348e97051edc71926d44f135809ce026115f7ace8400d2520f80ea",
+        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463",
         "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
-        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
-        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463"
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7"
       }
     },
     {
@@ -31,18 +31,18 @@
       "decision": "not_affected",
       "exploitability": "unreachable",
       "owner": "Plattform (Freigabe Nutzer)",
-      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026.",
+      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026. Erneut geprueft am 30.12.2026: einzige Aenderung der Nachweise ist requirements.txt (pyarrow 23.0.1 -> 26.0.1 gegen CVE-2026-111497); Pillow bleibt 13.0.0, pyarrow nutzt Pillow nicht, kein Code nennt ImageMath. Kein behobenes Pillow veroeffentlicht; Frist 21.01.2027 unveraendert.",
       "sources": [
         "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
       ],
-      "reviewed_on": "2026-12-22",
+      "reviewed_on": "2026-12-30",
       "review_by": "2027-01-21",
       "control": "pillow_imagemath_unused",
       "evidence_sha256": {
-        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "requirements.txt": "763c249520348e97051edc71926d44f135809ce026115f7ace8400d2520f80ea",
+        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463",
         "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
-        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
-        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463"
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7"
       }
     },
     {
@@ -53,18 +53,18 @@
       "decision": "not_affected",
       "exploitability": "unreachable",
       "owner": "Plattform (Freigabe Nutzer)",
-      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026.",
+      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026. Erneut geprueft am 30.12.2026: einzige Aenderung der Nachweise ist requirements.txt (pyarrow 23.0.1 -> 26.0.1 gegen CVE-2026-111497); Pillow bleibt 13.0.0, pyarrow nutzt Pillow nicht, kein Code nennt ImageMath. Kein behobenes Pillow veroeffentlicht; Frist 21.01.2027 unveraendert.",
       "sources": [
         "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
       ],
-      "reviewed_on": "2026-12-22",
+      "reviewed_on": "2026-12-30",
       "review_by": "2027-01-21",
       "control": "pillow_imagemath_unused",
       "evidence_sha256": {
-        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "requirements.txt": "763c249520348e97051edc71926d44f135809ce026115f7ace8400d2520f80ea",
+        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463",
         "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
-        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
-        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463"
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7"
       }
     }
   ]

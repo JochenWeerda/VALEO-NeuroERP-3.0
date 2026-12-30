@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.scopes import ROLE_SCOPES
 from app.core.exceptions import BadRequestError, ConflictError, EntityNotFoundError
+from app.core.nutzerkennung import eindeutige_nutzerkennung
 from app.core.process_config import DEFAULT_ERNTEFENSTER_TEMPLATES, DEFAULT_PROCESS_VARIANTS
 from app.core.workflow_definitions import merge_workflow_variants
 
@@ -353,27 +354,28 @@ class AdminCoreService:
 
         first_name, last_name = _split_name(payload.first_name, payload.last_name, payload.name)
         user_id = str(uuid4())
-        self.db.execute(
-            text(
-                """
-                INSERT INTO domain_shared.users
-                  (id, keycloak_id, username, email, first_name, last_name, is_active, roles, tenant_id, preferences, created_at, updated_at)
-                VALUES
-                  (:id, :keycloak_id, :username, :email, :first_name, :last_name, :is_active, :roles, :tenant_id, '{}'::jsonb, NOW(), NOW())
-                """
-            ),
-            {
-                "id": user_id,
-                "keycloak_id": f"local-{user_id}",
-                "username": payload.username,
-                "email": payload.email,
-                "first_name": first_name,
-                "last_name": last_name,
-                "is_active": payload.status == "aktiv",
-                "roles": [payload.rolle],
-                "tenant_id": self.tenant_id,
-            },
-        )
+        with eindeutige_nutzerkennung(self.db, "Username or email already exists"):
+            self.db.execute(
+                text(
+                    """
+                    INSERT INTO domain_shared.users
+                      (id, keycloak_id, username, email, first_name, last_name, is_active, roles, tenant_id, preferences, created_at, updated_at)
+                    VALUES
+                      (:id, :keycloak_id, :username, :email, :first_name, :last_name, :is_active, :roles, :tenant_id, '{}'::jsonb, NOW(), NOW())
+                    """
+                ),
+                {
+                    "id": user_id,
+                    "keycloak_id": f"local-{user_id}",
+                    "username": payload.username,
+                    "email": payload.email,
+                    "first_name": first_name,
+                    "last_name": last_name,
+                    "is_active": payload.status == "aktiv",
+                    "roles": [payload.rolle],
+                    "tenant_id": self.tenant_id,
+                },
+            )
         self._write_admin_audit(user_id, "admin.user.created", "user", user_id)
         self.db.commit()
         return self.get_user(user_id)
@@ -418,29 +420,30 @@ class AdminCoreService:
         if payload.status is not None:
             is_active = payload.status == "aktiv"
 
-        self.db.execute(
-            text(
-                """
-                UPDATE domain_shared.users
-                SET email = :email,
-                    first_name = :first_name,
-                    last_name = :last_name,
-                    roles = :roles,
-                    is_active = :is_active,
-                    updated_at = NOW()
-                WHERE id = :user_id AND tenant_id = :tenant_id
-                """
-            ),
-            {
-                "user_id": user_id,
-                "tenant_id": self.tenant_id,
-                "email": payload.email if payload.email is not None else current["email"],
-                "first_name": first_name,
-                "last_name": last_name,
-                "roles": roles,
-                "is_active": is_active,
-            },
-        )
+        with eindeutige_nutzerkennung(self.db, "Email already exists"):
+            self.db.execute(
+                text(
+                    """
+                    UPDATE domain_shared.users
+                    SET email = :email,
+                        first_name = :first_name,
+                        last_name = :last_name,
+                        roles = :roles,
+                        is_active = :is_active,
+                        updated_at = NOW()
+                    WHERE id = :user_id AND tenant_id = :tenant_id
+                    """
+                ),
+                {
+                    "user_id": user_id,
+                    "tenant_id": self.tenant_id,
+                    "email": payload.email if payload.email is not None else current["email"],
+                    "first_name": first_name,
+                    "last_name": last_name,
+                    "roles": roles,
+                    "is_active": is_active,
+                },
+            )
         self._write_admin_audit(user_id, "admin.user.updated", "user", user_id)
         self.db.commit()
         return self.get_user(user_id)

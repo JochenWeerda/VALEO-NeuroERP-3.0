@@ -32,8 +32,8 @@ def inventur():
             "movement_type, quantity, unit, previous_stock, new_stock, movement_date, ownership_type, "
             "storage_fee_relevant) VALUES (:id, :t, :a, :w, 'in', 20, 't', 0, 20, CURRENT_DATE, 'owned', false)"),
             {"id": str(uuid.uuid4()), "t": t, "a": artikel, "w": lager})
-        db.execute(text("INSERT INTO domain_shared.users (id, keycloak_id, username, email) "
-                        "VALUES (:id, :id, :id, :mail)"), {"id": zaehler, "mail": f"{zaehler}@test.invalid"})
+        db.execute(text("INSERT INTO domain_shared.users (id, keycloak_id, username, email, tenant_id) "
+                        "VALUES (:id, :id, :id, :mail, :t)"), {"id": zaehler, "mail": f"{zaehler}@test.invalid", "t": t})
         db.execute(text("INSERT INTO domain_inventory.inventory_counts (id, tenant_id, warehouse_id, counted_by, status) "
                         "VALUES (:id, :t, :w, :u, 'counted')"), {"id": zaehlung, "t": t, "w": lager, "u": zaehler})
         db.execute(text("INSERT INTO domain_inventory.inventory_count_lines (id, tenant_id, inventory_count_id, "

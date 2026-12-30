@@ -2,18 +2,13 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from unittest.mock import Mock
+
+from sqlalchemy.orm import Session
 
 from app.api.v1.endpoints import benchmark_api, process_mining_api, reporting_api
 from app.core.database import get_db
 import app.core.endpoint_gateways as _gw
-from app.core.endpoint_gateways import (
-    register_projection_status_loader,
-    register_runtime_report_loader,
-    register_telemetry_stores,
-)
 from app.core.finance_projection_status import ProjectionStatusEntry, ProjectionStatusReadModel
 from app.core.iot_telemetry import DeviceManifest, DeviceStatus, DeviceType, TelemetryReading
 from app.core.process_mining import build_process_mining_report
@@ -182,14 +177,15 @@ def test_build_process_mining_report_escalates_bad_reading_to_critical():
     assert report.observability_signals[0].severity == "critical"
 
 
+def _ohne_datenbank() -> Session:
+    """Die Lader sind ersetzt; dieser Weg darf die Datenbank nicht anfassen (bis 30.12.2026 leeres SQLite)."""
+    session = Mock(spec=Session)
+    session.execute.side_effect = AssertionError("kein Datenbankzugriff erwartet")
+    return session
+
+
 def test_api_finance_report_returns_projection_trace(monkeypatch):
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    session_factory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    session = session_factory()
+    session = _ohne_datenbank()
 
     def _override_get_db():
         try:
@@ -242,7 +238,6 @@ def test_api_finance_report_returns_projection_trace(monkeypatch):
         )
 
     session.close()
-    engine.dispose()
     app.dependency_overrides.clear()
 
     assert response.status_code == 200
@@ -254,13 +249,7 @@ def test_api_finance_report_returns_projection_trace(monkeypatch):
 
 
 def test_api_finance_bottlenecks_returns_lagging_entries(monkeypatch):
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    session_factory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    session = session_factory()
+    session = _ohne_datenbank()
 
     def _override_get_db():
         try:
@@ -298,7 +287,6 @@ def test_api_finance_bottlenecks_returns_lagging_entries(monkeypatch):
         )
 
     session.close()
-    engine.dispose()
     app.dependency_overrides.clear()
 
     assert response.status_code == 200
@@ -308,13 +296,7 @@ def test_api_finance_bottlenecks_returns_lagging_entries(monkeypatch):
 
 
 def test_reporting_process_mining_report_endpoint(monkeypatch):
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    session_factory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-    session = session_factory()
+    session = _ohne_datenbank()
 
     def _override_get_db():
         try:
@@ -353,7 +335,6 @@ def test_reporting_process_mining_report_endpoint(monkeypatch):
         )
 
     session.close()
-    engine.dispose()
     app.dependency_overrides.clear()
 
     assert response.status_code == 200
