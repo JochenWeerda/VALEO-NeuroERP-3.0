@@ -20,10 +20,20 @@ for (const { width, format } of [390, 1366].flatMap(width =>
   test(`CRM Info-Karte ${format} lädt Kartenkacheln erst nach Zustimmung bei ${width}px @smoke`, async ({ adminPage }) => {
     await adminPage.setViewportSize({ width, height: 800 })
     const tileRequests: Array<{ method: string; url: string }> = []
+    // GeoJSON prüft den Wiederanlauf, KML weiterhin den direkten Erfolgsfall.
+    let unavailable = format === 'geojson'
     // Die Anwendung bleibt unverändert. Der Testbrowser hält Kachelanfragen lokal.
     await adminPage.route(tileUrl, async route => {
       const request = route.request()
       tileRequests.push({ method: request.method(), url: request.url() })
+      if (unavailable) {
+        await route.fulfill({
+          status: 503,
+          headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' },
+          body: 'Test: Kacheln nicht verfügbar',
+        })
+        return
+      }
       await route.fulfill({
         contentType: 'image/png',
         headers: { 'Access-Control-Allow-Origin': '*' },
@@ -77,6 +87,21 @@ for (const { width, format } of [390, 1366].flatMap(width =>
     await dialog.getByRole('button', { name: 'OpenStreetMap laden', exact: true }).click()
     await expect(dialog.getByLabel('Karte der sichtbaren Punkte').locator('canvas')).toBeVisible()
     await expect.poll(() => tileRequests.length, { timeout: 15_000 }).toBeGreaterThan(0)
+    if (unavailable) {
+      const warning = dialog.getByRole('alert').filter({ hasText: 'Karte nicht vollständig geladen' })
+      await expect(warning).toBeVisible({ timeout: 15_000 })
+      await expect(dialog.getByRole('status')).toHaveText('2 gültig · 0 verworfen · 1 sichtbar')
+      await expect(dialog.getByRole('checkbox', { name: /West/ })).not.toBeChecked()
+      const original = await dialog.getByLabel('Karte der sichtbaren Punkte').locator('canvas').elementHandle()
+      const previousRequests = tileRequests.length
+      unavailable = false
+      await dialog.getByRole('button', { name: 'Karte erneut laden', exact: true }).click()
+      await expect.poll(() => original.evaluate(el => el.isConnected)).toBe(false)
+      await original.dispose()
+      await expect.poll(() => tileRequests.length, { timeout: 15_000 }).toBeGreaterThan(previousRequests)
+      await expect(warning).toHaveCount(0)
+      await expect(dialog.getByRole('checkbox', { name: /West/ })).not.toBeChecked()
+    }
     // Ein einzelner Punkt liegt nach fitBounds mittig. Kachelanfragen allein
     // belegen noch nicht, dass die interaktive Ebene bereits geladen ist.
     const map = dialog.getByLabel('Karte der sichtbaren Punkte')

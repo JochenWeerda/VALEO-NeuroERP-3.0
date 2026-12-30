@@ -1630,6 +1630,10 @@ Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änd
 
 [Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
 
+## M4-CRM-KARTENRETRY — CI grün vor Workboard-Abgleich, Review offen, Codex (M4)
+
+Besitz: poi-map.tsx, poi-map.test.tsx und poi-karte-smoke.spec.ts, Handshake m4-crm-kartenretry. Manueller Wiederanlauf nach Kartenfehler. Gemeinsame Prüfung mit #628 am 30.12.2026 mit 46 bestandenen Tests. Nächster Schritt ist das Codeowner-Review.
+
 ## M4-CRM-KML-POPUP — integriert (#620), Codex (M4)
 Ergänzung M4-KML-SICHT zur CI-Abnahme, Codex. Popup-Grenzen und Sichtnachweis in derselben Spec und Übergabe.
 
