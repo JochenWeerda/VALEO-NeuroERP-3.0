@@ -74,3 +74,20 @@ def test_sammelbeleg_leere_auswahl_ist_keine_wiederholung_der_volluebernahme():
     with pytest.raises(ValidationError) as error:
         DocflowQuelleUebernehmen(**payload, quantities_by_source_item_id={})
     assert error.value.errors()[0]["loc"] == ("quantities_by_source_item_id",)
+
+
+def test_decimal_belegmengen_reject_booleans():
+    from pydantic import ValidationError
+    from app.api.v1.schemas.docflow_schemas import DocflowKorrekturzeile, DocflowQualitaetsabrechnung
+
+    with pytest.raises(ValidationError):
+        DocflowKorrekturzeile.model_validate({"item_id": "synthetic-item", "quantity": True})
+    with pytest.raises(ValidationError):
+        DocflowQualitaetsabrechnung.model_validate({
+            "item_id": "synthetic-item",
+            "abrechnungsmenge": True,
+            "regelversion": "v1",
+            "nachweis_hash": "12345678",
+            "grund": "synthetic",
+            "idempotency_key": "synthetic-key",
+        })
