@@ -82,6 +82,10 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+## M7-NACHWEIS-PFADE — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz: Dateiauflösung in simulate_external_assessors.py, test_assessor_evidence_files.py und Handshake m7-nachweis-pfade.
+
 ## M7-EXTERNE-NACHWEISE — zur CI-Abnahme, Codex (M7)
 
 Teilfall der offenen Abnahmesimulation. Besitz scripts/simulate_external_assessors.py und scripts/test_simulate_external_assessors.py. Externe Nachweispflichten auch bei fehlender interner Evidenz ausweisen.

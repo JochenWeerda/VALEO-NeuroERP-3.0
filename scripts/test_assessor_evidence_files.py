@@ -34,3 +34,29 @@ class EvidenceFileTests(unittest.TestCase):
         self.assertEqual(rows["external"]["status"], "external_gate")
         self.assertEqual(rows["content"]["status"], "fail")
         self.assertEqual(len(rows["content"]["failed_assertions"]), 2)
+
+    def test_external_paths_fail_for_evidence_and_marker_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            root.mkdir()
+            outside = root.parent / "outside"
+            outside.write_text("marker", encoding="utf-8")
+            (root / "inside").write_text("marker", encoding="utf-8")
+            paths = ["../outside", str(outside), "invalid\0name"]
+            try:
+                (root / "link").symlink_to(root.parent, target_is_directory=True)
+            except OSError:
+                pass  # Some Windows environments prohibit creating symlinks.
+            else:
+                paths.append("link/outside")
+            checks = tuple(assessor.Check(str(i), "test", (path,), None, ((path, "marker"),))
+                           for i, path in enumerate(paths))
+            checks += (assessor.Check("local", "local", ("inside",)),)
+            profile = assessor.Profile("test", "test", "test", "test", checks)
+            with patch.object(assessor, "ROOT", root):
+                rows = assessor.evaluate(profile)["checks"]
+            for row, path in zip(rows, paths):
+                self.assertEqual(row["missing_evidence"], [path])
+                self.assertEqual(len(row["failed_assertions"]), 1)
+                self.assertEqual(row["status"], "fail")
+            self.assertEqual(rows[-1]["status"], "pass")

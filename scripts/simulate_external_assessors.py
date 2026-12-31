@@ -228,16 +228,23 @@ PROFILES = (
 
 def evaluate(profile: Profile) -> dict:
     # Read each text artifact once per evaluation, including marker-only paths.
+    root = ROOT.resolve()
     documents: dict[str, str] = {}
     checks = []
     for check in profile.checks:
         for path in (*check.evidence, *(name for name, _ in check.required_content)):
             if path in documents:
                 continue
-            target = ROOT / path
             try:
+                # A symlinked directory must not supply evidence from outside the checkout.
+                relative = Path(path)
+                if relative.anchor or ".." in relative.parts:
+                    documents[path] = ""
+                    continue
+                target = (root / relative).resolve(strict=True)
+                target.relative_to(root)  # raises ValueError outside the project
                 documents[path] = target.read_text(encoding="utf-8-sig") if target.is_file() else ""
-            except (OSError, UnicodeDecodeError):
+            except (OSError, ValueError, RuntimeError):
                 documents[path] = ""
 
         missing = [path for path in check.evidence if not documents[path].strip()]
