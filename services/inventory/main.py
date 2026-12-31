@@ -14,7 +14,7 @@ from prometheus_client import make_asgi_app
 from app.api.v1.api import api_router
 from app.config import settings
 from app.db.models import Base
-from app.db.session import dispose_engine, get_engine
+from app.db.session import dispose_engine, get_engine, pruefe_rls_wirksam
 from app.dependencies import init_event_bus, shutdown_event_bus
 from app.workflows import register_inventory_workflow
 
@@ -47,6 +47,7 @@ async def lifespan(_: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
     if migration_url:
         await schema_engine.dispose()
+    await pruefe_rls_wirksam(get_engine(), os.getenv("APP_ENV", "development"))
     await init_event_bus()
     await register_inventory_workflow()
     try:

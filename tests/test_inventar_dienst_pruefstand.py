@@ -222,3 +222,30 @@ def test_endpunkte_binden_die_sitzung_vor_der_antwort():
     assert roh == []
     assert SITZUNG_ROH.search("session=Depends(get_session)")
     assert not SITZUNG_ROH.search('session=Depends(get_session, scope="function")')
+
+
+# ── Startsperre: RLS muss fuer die Dienstverbindung greifen (31.12.2026) ────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_rls_greift_fuer_valeo_app(verbindung):
+    assert await INV.session.rls_probleme(verbindung) == []
+
+
+@pytest.mark.asyncio
+async def test_superuser_verweigert_den_produktionsstart():
+    """Als Superuser bindet keine Policy - der Dienst darf so in der Produktion nicht starten."""
+    if not URL.startswith("postgresql"):
+        pytest.skip("TEST_DATABASE_URL (Pruefstand) nicht gesetzt")
+    engine = create_async_engine(URL.replace("postgresql://", "postgresql+asyncpg://", 1))
+    try:
+        async with engine.connect() as conn:
+            superuser = (await conn.execute(sa.text("SELECT rolsuper FROM pg_roles WHERE rolname = current_user"))).scalar()
+        if not superuser:
+            pytest.skip("Pruefstand-Login ist kein Superuser")
+        probleme = await INV.session.pruefe_rls_wirksam(engine, "development")
+        assert any("Superuser" in p for p in probleme), probleme
+        with pytest.raises(RuntimeError, match="RLS UNWIRKSAM"):
+            await INV.session.pruefe_rls_wirksam(engine, "production")
+    finally:
+        await engine.dispose()

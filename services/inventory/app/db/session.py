@@ -6,12 +6,56 @@ from typing import AsyncGenerator, Optional
 
 from auth_shared.tenant import SITZUNGS_MANDANT, setze_db_mandant
 from fastapi import Depends
-from sqlalchemy import event
+import logging
+
+from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.tenant import resolve_tenant_id
+
+
+logger = logging.getLogger(__name__)
+
+_EIGENTUEMER = "valeo_owner"
+
+
+async def rls_probleme(conn) -> list[str]:
+    """Warum RLS fuer diese Verbindung nicht greift (wie app/core/rls_guard.py im Backend).
+
+    Policies binden niemanden, der als Superuser, mit BYPASSRLS oder als Mitglied des Tabelleneigentuemers
+    verbindet - die Mandantentrennung waere dann still aus.
+    """
+    name, superuser, bypass = (await conn.execute(
+        text("SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")
+    )).one()
+    eigentuemer = (await conn.execute(
+        text("SELECT pg_has_role(current_user, :o, 'MEMBER') WHERE EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :o)"),
+        {"o": _EIGENTUEMER},
+    )).scalar()
+    probleme = []
+    if superuser:
+        probleme.append(f"{name} ist Superuser")
+    if bypass:
+        probleme.append(f"{name} hat BYPASSRLS")
+    if eigentuemer:
+        probleme.append(f"{name} ist Mitglied von {_EIGENTUEMER} (Tabelleneigentuemer)")
+    return probleme
+
+
+async def pruefe_rls_wirksam(engine: AsyncEngine, app_env: str) -> list[str]:
+    """Beim Start: in der Produktion verweigert der Dienst den Betrieb, sonst protokolliert er den Fehler."""
+    async with engine.connect() as conn:
+        probleme = await rls_probleme(conn)
+    if not probleme:
+        logger.info("RLS wirksam: Dienstrolle ohne Superuser/BYPASSRLS/Eigentuemerrechte")
+        return probleme
+    meldung = "RLS UNWIRKSAM: " + "; ".join(probleme) + " (INVENTORY_DATABASE_URL muss valeo_app nennen)"
+    if app_env == "production":
+        raise RuntimeError(meldung)
+    logger.error(meldung)
+    return probleme
 
 
 class MandantenSession(Session):
