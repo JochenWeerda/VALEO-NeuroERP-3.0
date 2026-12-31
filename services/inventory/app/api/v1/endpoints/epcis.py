@@ -9,7 +9,7 @@ from sqlalchemy import select, delete, update, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import EpcisEvent, EpcisEventType
-from app.db.session import get_session
+from app.db.session import SITZUNG
 from app.dependencies import get_event_bus, resolve_tenant_id
 from app.integration.notifier import notify_ops
 from app.schemas import EpcisEventCreate, EpcisEventRead, EpcisEventsResponse
@@ -45,7 +45,7 @@ _nats_breaker = CircuitBreaker(
 @router.post("/epcis/events", response_model=EpcisEventRead, status_code=status.HTTP_201_CREATED)
 async def create_epcis_event(
     payload: EpcisEventCreate,
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     event_bus=Depends(get_event_bus),
     tenant_id: str = Depends(resolve_tenant_id),
 ) -> EpcisEventRead:
@@ -163,7 +163,7 @@ async def create_epcis_event(
 
 @router.get("/epcis/events", response_model=EpcisEventsResponse)
 async def list_epcis_events(
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ) -> EpcisEventsResponse:
     result = await session.execute(
@@ -175,7 +175,7 @@ async def list_epcis_events(
 
 @router.post("/epcis/maintenance/retention", status_code=status.HTTP_202_ACCEPTED)
 async def enforce_epcis_retention(
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ) -> dict[str, int]:
     """Durchsetzen von DSGVO-Retention und Pseudonymisierung für EPCIS-Events des Tenants."""

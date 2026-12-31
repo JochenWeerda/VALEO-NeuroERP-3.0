@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Response
 
-from app.db.session import get_session
+from app.db.session import SITZUNG
 from app.dependencies import get_event_bus, resolve_tenant_id
 from app.schemas import WarehouseCreate, WarehouseRead, WarehouseUpdate
 from app.services import InventoryService
@@ -17,7 +17,7 @@ router = APIRouter()
 @router.post("/", response_model=WarehouseRead, status_code=status.HTTP_201_CREATED)
 async def create_warehouse(
     payload: WarehouseCreate,
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> WarehouseRead:
@@ -31,7 +31,7 @@ async def create_warehouse(
 @router.get("/", response_model=list[WarehouseRead])
 async def list_warehouses(
     is_active: bool | None = Query(default=None),
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> list[WarehouseRead]:
@@ -42,7 +42,7 @@ async def list_warehouses(
 @router.get("/{warehouse_id}", response_model=WarehouseRead)
 async def get_warehouse(
     warehouse_id: UUID,
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> WarehouseRead:
@@ -57,7 +57,7 @@ async def get_warehouse(
 async def update_warehouse(
     warehouse_id: UUID,
     payload: WarehouseUpdate,
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> WarehouseRead:
@@ -71,7 +71,7 @@ async def update_warehouse(
 @router.delete("/{warehouse_id}", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
 async def delete_warehouse(
     warehouse_id: UUID,
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> Response:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from app.db.session import get_session
+from app.db.session import SITZUNG
 from app.dependencies import get_event_bus, resolve_tenant_id
 from app.services import InventoryService
 
@@ -13,7 +13,7 @@ router = APIRouter()
 
 @router.get("/reports/stock-levels")
 async def stock_levels(
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> dict[str, object]:
@@ -28,7 +28,7 @@ async def stock_levels(
 
 @router.get("/reports/stock-alerts")
 async def stock_alerts(
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> dict[str, object]:
@@ -49,7 +49,7 @@ async def stock_alerts(
 
 @router.get("/reports/replenishment-suggestions")
 async def replenishment_suggestions(
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> dict[str, object]:
@@ -69,7 +69,7 @@ async def replenishment_suggestions(
 
 @router.get("/reports/turnover-analysis")
 async def turnover_analysis(
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> dict[str, object]:

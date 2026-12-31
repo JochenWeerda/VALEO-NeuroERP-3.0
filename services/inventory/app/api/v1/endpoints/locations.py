@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.db.session import get_session
+from app.db.session import SITZUNG
 from app.dependencies import get_event_bus, resolve_tenant_id
 from app.schemas import LocationCreate, LocationRead
 from app.services import InventoryService
@@ -18,7 +18,7 @@ router = APIRouter()
 async def add_location(
     warehouse_id: UUID,
     payload: LocationCreate,
-    session=Depends(get_session, scope="function"),
+    session=SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> LocationRead:
