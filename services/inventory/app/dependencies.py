@@ -5,12 +5,11 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from fastapi import Header
-
 from app.config import settings
 from app.db.session import get_session_factory
 from app.integration.event_bus import EventBus
 from app.integration.subscribers import InventoryEventSubscribers
+from app.tenant import resolve_tenant_id  # noqa: F401 - Endpunkte importieren es von hier
 
 
 logger = logging.getLogger(__name__)
@@ -52,12 +51,3 @@ async def shutdown_event_bus() -> None:
     if _event_bus:
         await _event_bus.close()
         _event_bus = None
-
-
-def resolve_tenant_id(x_tenant_id: Optional[str] = Header(default=None)) -> str:
-    """Mandanten-ID aus Header ableiten (Fallback auf Default)."""
-    if x_tenant_id and x_tenant_id.strip():
-        return x_tenant_id.strip()
-    return settings.DEFAULT_TENANT
-
-

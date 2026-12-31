@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from auth_shared.tenant import SITZUNGS_MANDANT, mandant_aus_anfrage
 from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy.orm import Session
 
@@ -25,14 +26,16 @@ from services.finance.app.domains.finance.service import FinanceService
 router = APIRouter()
 
 
-def get_tenant_id(x_tenant_id: str | None = Header(default=None)) -> str:
-    return x_tenant_id or settings.DEFAULT_TENANT
+def get_tenant_id(request: Request, x_tenant_id: str | None = Header(default=None)) -> str:
+    """Mandant aus dem geprueften Token; die Kopfzeile darf ihm nur zustimmen (sonst 403)."""
+    return mandant_aus_anfrage(request, x_tenant_id, settings.DEFAULT_TENANT)
 
 
 def get_finance_service(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> FinanceService:
+    db.info[SITZUNGS_MANDANT] = tenant_id
     return FinanceService(db=db, tenant_id=tenant_id)
 
 

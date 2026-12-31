@@ -2,11 +2,11 @@
  "_note": "Generiert von scripts/rls_rollout.py aus docs/admin/rls-inventory.json und rls-exceptions.json; nicht von Hand aendern.",
  "summary": {
   "ready": 0,
-  "pending": 29,
+  "pending": 26,
   "reasons": {
-   "dienst": 3,
+   "dienst": 0,
    "mandant_ermitteln": 1,
-   "standardmandant": 9,
+   "standardmandant": 7,
    "mandant_null": 13,
    "uebergreifend": 0,
    "identitaet": 4,
@@ -94,17 +94,6 @@
   "domain_shared.calendar_ics_tokens": [
    "identitaet",
    "mandant_ermitteln",
-   "standardmandant"
-  ],
-  "public.finance_accounting_periods": [
-   "dienst"
-  ],
-  "public.inventory_goods_receipts": [
-   "dienst",
-   "standardmandant"
-  ],
-  "public.inventory_warehouses": [
-   "dienst",
    "standardmandant"
   ]
  }

@@ -4,9 +4,21 @@ from __future__ import annotations
 
 from typing import AsyncGenerator, Optional
 
+from auth_shared.tenant import SITZUNGS_MANDANT, setze_db_mandant
+from fastapi import Depends
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.tenant import resolve_tenant_id
+
+
+class MandantenSession(Session):
+    """Sitzung, die jeder Transaktion ``app.tenant_id`` aus ``info["mandant"]`` mitgibt (RLS)."""
+
+
+event.listen(MandantenSession, "after_begin", setze_db_mandant)
 
 
 def _create_engine() -> AsyncEngine:
@@ -33,7 +45,9 @@ def get_engine() -> AsyncEngine:
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
     global _session_factory
     if _session_factory is None:
-        _session_factory = async_sessionmaker(bind=get_engine(), expire_on_commit=False, class_=AsyncSession)
+        _session_factory = async_sessionmaker(
+            bind=get_engine(), expire_on_commit=False, class_=AsyncSession, sync_session_class=MandantenSession
+        )
     return _session_factory
 
 
@@ -47,7 +61,9 @@ async def dispose_engine() -> None:
         _engine = None
 
 
-async def get_session() -> AsyncGenerator[AsyncSession, None]:
+async def get_session(tenant_id: str = Depends(resolve_tenant_id)) -> AsyncGenerator[AsyncSession, None]:
+    """Sitzung der Anfrage, gebunden an den geprueften Mandanten."""
     session_factory = get_session_factory()
     async with session_factory() as session:
+        session.info[SITZUNGS_MANDANT] = tenant_id
         yield session

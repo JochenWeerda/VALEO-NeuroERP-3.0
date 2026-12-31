@@ -7,6 +7,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from auth_shared.tenant import SITZUNGS_MANDANT
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.db import models
@@ -17,6 +18,18 @@ from .event_bus import EventBus
 from .notifier import notify_ops
 
 logger = logging.getLogger(__name__)
+
+
+def _mandant(message: dict[str, Any], ereignis: str) -> str | None:
+    """Mandant aus dem Umschlag (``EventBus.publish`` schreibt ``tenant``); ohne ihn bleibt das Ereignis liegen.
+
+    Die Lager- und Lagerplatztabellen stehen unter RLS: ohne Mandant saehe die Sitzung kein Lager.
+    """
+    mandant = message.get("tenant")
+    if isinstance(mandant, str) and mandant.strip():
+        return mandant.strip()
+    logger.warning("%s ohne Mandant im Umschlag ignoriert", ereignis)
+    return None
 
 
 class InventoryEventSubscribers:
@@ -49,9 +62,13 @@ class InventoryEventSubscribers:
         if not warehouse_id or not location_id:
             logger.warning("purchase.receipt.posted ohne Warehouse/Location ignoriert: %s", json.dumps(payload))
             return
+        mandant = _mandant(message, "purchase.receipt.posted")
+        if mandant is None:
+            return
 
         async with self._session_factory() as session:
-            service = InventoryService(session)
+            session.info[SITZUNGS_MANDANT] = mandant
+            service = InventoryService(session, tenant_id=mandant)
             for line in lines:
                 try:
                     receipt = ReceiptCreate(
@@ -85,9 +102,13 @@ class InventoryEventSubscribers:
         if not warehouse_id:
             logger.warning("sales.shipment.confirmed ohne WarehouseId ignoriert: %s", json.dumps(payload))
             return
+        mandant = _mandant(message, "sales.shipment.confirmed")
+        if mandant is None:
+            return
 
         async with self._session_factory() as session:
-            service = InventoryService(session)
+            session.info[SITZUNGS_MANDANT] = mandant
+            service = InventoryService(session, tenant_id=mandant)
             for line in shipments:
                 try:
                     await service.issue_stock(
@@ -140,6 +161,7 @@ class InventoryEventSubscribers:
             sku=sku,
             quantity=quantity,
             extensions=None,
+            tenant_id=session.info[SITZUNGS_MANDANT],
         )
         # Auto-Remediation: bis zu 3 Versuche mit Eskalation
         for attempt in range(1, 4):

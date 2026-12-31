@@ -3,12 +3,12 @@
  "summary": {
   "tables": 862,
   "by_class": {
-   "A": 808,
+   "A": 810,
    "B": 17,
-   "C": 5,
+   "C": 3,
    "D": 32
   },
-  "rls_enabled": 782,
+  "rls_enabled": 787,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 151,
+   "character varying(64)": 153,
    "character varying(80)": 24,
    "text": 120,
    "uuid": 4
@@ -6695,9 +6695,9 @@
    "table": "public.finance_accounting_periods",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.finance_erechnungen",
@@ -6765,42 +6765,35 @@
   },
   {
    "table": "public.inventory_goods_receipt_lines",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.inventory_goods_receipts",
-    "public.inventory_warehouses"
-   ]
+   "policies": 4
   },
   {
    "table": "public.inventory_goods_receipts",
    "class": "A",
    "tenant_type": "character varying(64)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.inventory_locations",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.inventory_warehouses"
-   ]
+   "policies": 4
   },
   {
    "table": "public.inventory_warehouses",
    "class": "A",
    "tenant_type": "character varying(64)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.kunden",

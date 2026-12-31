@@ -47,6 +47,8 @@ class Location(Base):
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     warehouse_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("inventory_warehouses.id"), nullable=False, index=True)
+    # Mandant des Lagers; die Datenbank haelt beide ueber (warehouse_id, tenant_id) zusammen (rls_dienst_tabellen_20261231).
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     code: Mapped[str] = mapped_column(String(32), nullable=False)
     location_type: Mapped[str] = mapped_column(String(32), nullable=False, default="STANDARD")
     capacity_units: Mapped[int | None] = mapped_column(Integer)
@@ -143,6 +145,8 @@ class GoodsReceiptLine(Base):
     goods_receipt_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("inventory_goods_receipts.id"), nullable=False, index=True
     )
+    # Mandant des Wareneingangs; Verbundschluessel zu Kopf, Lager und Lagerplatz (rls_dienst_tabellen_20261231).
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     po_line_number: Mapped[int] = mapped_column(Integer, nullable=False)
     sku: Mapped[str] = mapped_column(String(64), nullable=False)
     description: Mapped[str] = mapped_column(String(256), default="")

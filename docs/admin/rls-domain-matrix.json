@@ -2,14 +2,14 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 48,
+  "tabellen": 43,
   "nach_klasse": {
-   "A": 29,
+   "A": 26,
    "B": 14,
-   "C": 5
+   "C": 3
   },
   "nach_ursache": {
-   "dienst": 5,
+   "dienst": 0,
    "position": 3,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
@@ -32,14 +32,10 @@
     "mandant_nullbar": 1,
     "referenzdaten": 1
    },
-   "finance": {
-    "dienst": 1
-   },
    "infrastructure": {
     "position": 1
    },
    "inventory": {
-    "dienst": 4,
     "referenzdaten": 7
    },
    "mfg": {
@@ -1036,46 +1032,6 @@
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
-   "table": "public.finance_accounting_periods",
-   "domain": "finance",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst"
-   ],
-   "modell": [],
-   "leser": [
-    "app/api/v1/endpoints/closing_checklists.py",
-    "app/core/finance_periods.py",
-    "app/services/finance_closing_service.py",
-    "services/finance/app/domains/finance/service.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/accounting_periods.py",
-    "app/services/finance_period_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "nutzlast": 1,
-    "token": 2
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
    "table": "infrastructure.audit_log",
    "domain": "infrastructure",
    "class": "C",
@@ -1469,206 +1425,6 @@
    },
    "bereinigung": [],
    "policy": "getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "public.inventory_goods_receipt_lines",
-   "domain": "inventory",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.inventory_goods_receipts",
-    "public.inventory_warehouses"
-   ],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "position",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "services/inventory/app/api/v1/endpoints/goods_receipt.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 3
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.inventory_goods_receipts",
-   "domain": "inventory",
-   "class": "A",
-   "tenant_type": "character varying(64)",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "app/services/wf_trigger_service.py",
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "services/inventory/app/api/v1/endpoints/goods_receipt.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 2,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.inventory_locations",
-   "domain": "inventory",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.inventory_warehouses"
-   ],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "position",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "app/api/v1/schemas/crm.py",
-    "app/api/v1/schemas/inventory.py",
-    "app/core/edi_integration.py",
-    "app/core/validation_contracts.py",
-    "app/finance/schemas.py",
-    "app/seeds/translations_seed.py",
-    "services/crm-core/app/schemas/farm_profile.py",
-    "services/inventory/app/api/v1/endpoints/locations.py",
-    "services/inventory/app/db/__init__.py",
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/betriebsstaetten.py",
-    "services/inventory/app/integration/subscribers.py",
-    "services/inventory/app/services/inventory_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "kopfzeile": 1,
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 1
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.inventory_warehouses",
-   "domain": "inventory",
-   "class": "A",
-   "tenant_type": "character varying(64)",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "app/api/v1/schemas/__init__.py",
-    "app/api/v1/schemas/inventory.py",
-    "app/core/address.py",
-    "app/core/flow_spine_registry.py",
-    "app/domains/inventory/domain/entities/__init__.py",
-    "app/domains/inventory/domain/entities/warehouse.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/l3c_models.py",
-    "app/infrastructure/models/wms_models.py",
-    "services/inventory/app/api/v1/endpoints/inventory.py",
-    "services/inventory/app/db/__init__.py",
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/articles.py",
-    "app/api/v1/endpoints/warehouse_transfers.py",
-    "app/api/v1/endpoints/warehouses.py",
-    "app/domains/inventory/api/warehouses.py",
-    "app/domains/inventory/application/services/inventory_service.py",
-    "app/infrastructure/repositories/implementations.py",
-    "app/infrastructure/repositories/interfaces.py",
-    "app/services/harvest_acceptance_service.py",
-    "app/services/studio_process_simulation.py",
-    "services/inventory/app/api/v1/endpoints/warehouses.py",
-    "services/inventory/app/integration/subscribers.py",
-    "services/inventory/app/services/inventory_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "nutzlast": 2,
-    "standardmandant": 1,
-    "token": 2
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 1,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
   },
   {
    "table": "domain_mfg.bill_of_material",
