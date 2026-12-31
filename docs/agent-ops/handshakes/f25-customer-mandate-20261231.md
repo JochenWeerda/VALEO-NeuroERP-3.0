@@ -12,3 +12,11 @@
 19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
 
 Abgleich mit main 1bedaaa am 31.12.2026. Nur der Zeitstempel im Architekturindex kollidierte. Index aus dem zusammengeführten Stand neu erzeugt. Nach CI weiter mit Prüfung des Widerrufs im Beratungsfall.
+
+## F25-ACTOR · 01.01.2027
+
+Acht neue Fälle reproduzierten die Freigabe mit übereinstimmenden Ersatzkennungen
+oder unsichtbaren Zeichen auf Kunden- bzw. Beraterseite. Alle 27 Tests bestehen
+nach der Angleichung an F24. Der Widerruf zwischen Berechnung und Speicherung
+ist auf Ebene der Policy geprüft. Nächster Schritt bleibt die transaktionale
+Prüfung mit serverseitig neu geladenem Mandat. Keine Portalaktivierung.

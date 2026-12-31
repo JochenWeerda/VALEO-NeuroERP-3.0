@@ -58,6 +58,10 @@ def evaluate_customer_mandate(
                   customer_actor_id, assigned_advisor_id, mandate.granted_by_actor_id)
     if any(not isinstance(key, str) or not key or key.strip() != key for key in identities):
         return MandateDecision(False, "MANDATE_CONTEXT_INCOMPLETE", "Mandatskontext ist unvollständig.")
+    # Match the consulting API subject rules even if both records share a fallback.
+    actors = (customer_actor_id, advisor_actor_id, assigned_advisor_id, mandate.granted_by_actor_id)
+    if any(not actor.isprintable() or actor.casefold() == "unknown" for actor in actors):
+        return MandateDecision(False, "MANDATE_CONTEXT_INCOMPLETE", "Eindeutige Benutzerkennung erforderlich.")
     if mandate.tenant_id != tenant_id:
         return MandateDecision(False, "MANDATE_TENANT_MISMATCH", "Mandant des Mandats stimmt nicht überein.")
     if mandate.customer_id != customer_id:

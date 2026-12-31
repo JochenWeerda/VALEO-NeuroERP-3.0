@@ -76,3 +76,19 @@ def test_recheck_before_draft_write():
     context["assigned_advisor_id"] = "new-advisor"
     with pytest.raises(PermissionError, match="ADVISOR_MISMATCH"):
         require_ration_operation(mandate(), automated=False, save_draft=True, **context)
+
+
+@pytest.mark.parametrize("subject", ["unknown", "UNKNOWN", "user\x00id", "user\u200bid"])
+@pytest.mark.parametrize("role", ["customer", "advisor"])
+def test_matching_fallback_subject_cannot_authorize_draft(subject, role):
+    from app.services.customer_mandate_policy import require_ration_operation
+
+    customer = subject if role == "customer" else "customer-7"
+    advisor = subject if role == "advisor" else "advisor-3"
+    grant = mandate(granted_by_actor_id=customer, advisor_actor_id=advisor)
+    with pytest.raises(PermissionError, match="MANDATE_CONTEXT_INCOMPLETE"):
+        require_ration_operation(
+            grant, tenant_id="tenant-a", customer_id="customer-7",
+            customer_actor_id=customer, advisor_actor_id=advisor,
+            assigned_advisor_id=advisor, automated=True, save_draft=True, now=NOW,
+        )

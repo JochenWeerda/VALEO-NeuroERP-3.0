@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-ACTOR — reserviert · Codex
+## F25-ACTOR — zur CI-Abnahme · Codex
 
 Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratung und Kundenfreigabe ablehnen.
 
