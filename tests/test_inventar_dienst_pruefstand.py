@@ -220,5 +220,7 @@ def test_endpunkte_binden_die_sitzung_vor_der_antwort():
     wurzel = Path(__file__).resolve().parents[1] / "services" / "inventory" / "app"
     roh = [str(p.relative_to(wurzel)) for p in wurzel.rglob("*.py") if SITZUNG_ROH.search(p.read_text(encoding="utf-8"))]
     assert roh == []
+    assert INV.session.SITZUNG.dependency is INV.session.get_session
+    assert INV.session.SITZUNG.scope == "function"
     assert SITZUNG_ROH.search("session=Depends(get_session)")
     assert not SITZUNG_ROH.search('session=Depends(get_session, scope="function")')

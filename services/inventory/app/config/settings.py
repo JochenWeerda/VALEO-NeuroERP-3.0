@@ -58,7 +58,6 @@ class Settings(BaseSettings):
 
     # Ops Notifications (optional)
     TEAMS_WEBHOOK_URL: str | None = None
-    ESCALATION_EMAIL: str | None = None
 
     # Schutz & Resilienz
     RATE_LIMIT_PER_MINUTE: int = 600
