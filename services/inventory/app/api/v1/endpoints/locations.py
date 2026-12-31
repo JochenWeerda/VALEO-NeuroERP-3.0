@@ -18,7 +18,7 @@ router = APIRouter()
 async def add_location(
     warehouse_id: UUID,
     payload: LocationCreate,
-    session=Depends(get_session),
+    session=Depends(get_session, scope="function"),
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> LocationRead:

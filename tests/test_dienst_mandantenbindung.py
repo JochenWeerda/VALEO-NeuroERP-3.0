@@ -79,7 +79,7 @@ def _lade_inventar() -> SimpleNamespace:
             for name, modul in (("tenant", "tenant"), ("session", "db.session"),
                                 ("subscribers", "integration.subscribers"),
                                 ("service", "services.inventory_service"), ("dependencies", "dependencies"),
-                                ("models", "db.models"), ("schemas", "schemas"))
+                                ("models", "db.models"), ("schemas", "schemas"), ("api", "api.v1.api"))
         })
     finally:
         sys.path.remove(pfad)
@@ -121,6 +121,7 @@ class _Sitzung:
     def __init__(self):
         self.info: dict = {}
         self.added: list = []
+        self.committed = False
 
     async def __aenter__(self):
         return self
@@ -130,6 +131,12 @@ class _Sitzung:
 
     def add(self, objekt):
         self.added.append(objekt)
+
+    def begin_nested(self):
+        return self
+
+    async def commit(self):
+        self.committed = True
 
     async def flush(self):
         # Was die Datenbank beim INSERT vergibt: Schluessel und Zeitstempel.
@@ -200,6 +207,7 @@ async def test_warenausgang_schreibt_das_epcis_ereignis_im_mandanten(inventar, m
     assert _Dienst.aufrufe == [("init", "t-b", "t-b"), ("issue", "B")]
     ereignisse = [o for o in sitzung.added if isinstance(o, inventar.models.EpcisEvent)]
     assert [e.tenant_id for e in ereignisse] == ["t-b"]
+    assert sitzung.committed
 
 
 @pytest.mark.unit

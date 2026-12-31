@@ -358,56 +358,6 @@ jobs:
         run: |
           pytest services/finance/tests/compliance/test_gobd.py -q || true
 
-  inventory-epcis-tests:
-    name: Inventory EPCIS Tests
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: mirror.gcr.io/library/postgres:15
-        env:
-          POSTGRES_DB: valeo_neuro_erp
-          POSTGRES_USER: valeo_dev
-          POSTGRES_PASSWORD: REDACTED_PASSWORD
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U valeo_dev"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      nats:
-        image: mirror.gcr.io/library/nats:2.10-alpine
-        ports:
-          - 4222:4222
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install dependencies (inventory)
-        working-directory: services/inventory
-        run: |
-          pip install -r requirements.txt
-
-      - name: Run EPCIS API tests
-        env:
-          PYTHONPATH: services/inventory
-          INVENTORY_DATABASE_URL: postgresql+asyncpg://valeo_dev:REDACTED_PASSWORD@localhost:5432/valeo_neuro_erp
-        run: |
-          pytest services/inventory/tests/test_epcis.py -q || true
-
-      - name: Run EPCIS NATS integration test
-        env:
-          PYTHONPATH: services/inventory
-          INVENTORY_DATABASE_URL: postgresql+asyncpg://valeo_dev:REDACTED_PASSWORD@localhost:5432/valeo_neuro_erp
-        run: |
-          pytest services/inventory/tests/test_nats_integration.py -q || true
-
   staging-dry-run:
     name: Staging Dry-Run (Helm Lint & Template)
     runs-on: ubuntu-latest

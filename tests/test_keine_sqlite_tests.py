@@ -28,3 +28,25 @@ def test_muster_erkennt_die_alten_formen():
                   'sqlite3.connect(":memory:")', 'url = "sqlite+pysqlite://"'):
         assert MUSTER.search(zeile), zeile
     assert not MUSTER.search('create_engine(os.environ["TEST_DATABASE_URL"])')
+
+
+DIENSTE = TESTS.parent / "services"
+# Noch auf SQLite (Finanz-Dienst, in ci.yml mit "|| true"); die Liste darf nur schrumpfen.
+DIENST_ALTLAST = {
+    "finance/tests/compliance/test_gobd.py",
+    "finance/tests/unit/test_finance_api.py",
+}
+
+
+def test_dienst_tests_bauen_keine_neue_sqlite_datenbank():
+    """Die Tests des Inventar-Dienstes liefen auf SQLite und konnten nie rot werden; seit 31.12.2026
+    laufen seine Ablaeufe auf dem Pruefstand (tests/test_inventar_dienst_pruefstand.py)."""
+    muster = re.compile(MUSTER.pattern + r"""|['"]sqlite\+aiosqlite""")
+    treffer = {
+        str(pfad.relative_to(DIENSTE)).replace("\\", "/")
+        for pfad in sorted(DIENSTE.glob("*/tests/**/*.py"))
+        if any(muster.search(z) for z in pfad.read_text(encoding="utf-8", errors="replace").splitlines())
+    }
+    assert treffer <= DIENST_ALTLAST, "SQLite statt Pruefstand: " + ", ".join(sorted(treffer - DIENST_ALTLAST))
+    assert treffer == DIENST_ALTLAST, "Altlast erledigt - aus DIENST_ALTLAST streichen: " + ", ".join(
+        sorted(DIENST_ALTLAST - treffer))

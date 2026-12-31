@@ -14,7 +14,7 @@ router = APIRouter()
 
 @router.get("/articles", response_model=dict[str, list[ArticleSummary]])
 async def list_articles(
-    session=Depends(get_session),
+    session=Depends(get_session, scope="function"),
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> dict[str, list[ArticleSummary]]:
@@ -26,7 +26,7 @@ async def list_articles(
 @router.get("/stock-movements", response_model=dict[str, list[StockMovementRecord]])
 async def list_stock_movements(
     limit: int = Query(default=100, ge=1, le=500),
-    session=Depends(get_session),
+    session=Depends(get_session, scope="function"),
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> dict[str, list[StockMovementRecord]]:
@@ -42,7 +42,7 @@ async def list_stock_movements(
 )
 async def create_stock_movement(
     payload: StockMovementCreate,
-    session=Depends(get_session),
+    session=Depends(get_session, scope="function"),
     tenant_id: str = Depends(resolve_tenant_id),
     event_bus=Depends(get_event_bus),
 ) -> StockMovementRecord:

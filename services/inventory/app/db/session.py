@@ -62,8 +62,19 @@ async def dispose_engine() -> None:
 
 
 async def get_session(tenant_id: str = Depends(resolve_tenant_id)) -> AsyncGenerator[AsyncSession, None]:
-    """Sitzung der Anfrage, gebunden an den geprueften Mandanten."""
+    """Sitzung der Anfrage, gebunden an den geprueften Mandanten; am Ende committet, bei Fehler zurueckgerollt.
+
+    Bis 31.12.2026 committete nur der Wareneingang: Lager, Lagerplaetze, Bewegungen, Inventur und EPCIS meldeten
+    Erfolg und verwarfen die Aenderung beim Schliessen der Sitzung. Endpunkte binden die Sitzung mit
+    ``Depends(get_session, scope="function")`` - nur dann laeuft der commit vor dem Senden der Antwort, und ein
+    fehlgeschlagener commit wird 500 statt 201.
+    """
     session_factory = get_session_factory()
     async with session_factory() as session:
         session.info[SITZUNGS_MANDANT] = tenant_id
-        yield session
+        try:
+            yield session
+        except BaseException:
+            await session.rollback()
+            raise
+        await session.commit()
