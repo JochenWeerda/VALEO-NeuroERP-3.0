@@ -93,7 +93,8 @@ class InventoryEventSubscribers:
                             quantity=receipt.quantity,
                             lot_number=receipt.lot_number,
                         )
-                except Exception as exc:  # noqa: BLE001 - Zeile verworfen und protokolliert, die anderen gelten
+                # Zeile verworfen und protokolliert, die anderen gelten.
+                except Exception as exc:  # noqa: BLE001
                     logger.warning("Konnte purchase.receipt.posted nicht verarbeiten: %s", exc)
             # Ohne commit verwarf das Schliessen der Sitzung jede Buchung (bis 31.12.2026).
             await session.commit()
@@ -134,7 +135,8 @@ class InventoryEventSubscribers:
                             quantity=float(line.get("quantity") or line.get("qty") or 0),
                             lot_number=line.get("lotNumber"),
                         )
-                except Exception as exc:  # noqa: BLE001 - Zeile verworfen und protokolliert, die anderen gelten
+                # Zeile verworfen und protokolliert, die anderen gelten.
+                except Exception as exc:  # noqa: BLE001
                     logger.warning("Konnte sales.shipment.confirmed nicht verarbeiten: %s", exc)
             await session.commit()
 
