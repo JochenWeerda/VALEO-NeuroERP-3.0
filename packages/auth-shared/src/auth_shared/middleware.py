@@ -28,6 +28,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self._config = config or AuthConfig()
         self._validator = JWTValidator(self._config)
+        if self._config.DEV_MODE:
+            logger.warning("AUTH_DEV_MODE aktiv: Anfragen werden ohne Token-Pruefung zugelassen")
         self._rate_limits: Dict[str, List[float]] = defaultdict(list)
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:

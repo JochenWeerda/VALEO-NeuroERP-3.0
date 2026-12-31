@@ -316,6 +316,9 @@ services:
       INVENTORY_DATABASE_URL: ${VALEO_APP_CONTAINER_ASYNC_DATABASE_URL:-postgresql+asyncpg://valeo_dev:valeo_dev_2024@postgres:5432/valeo_neuro_erp}
       MIGRATION_DATABASE_URL: ${VALEO_MIGRATOR_CONTAINER_ASYNC_DATABASE_URL:-postgresql+asyncpg://valeo_dev:valeo_dev_2024@postgres:5432/valeo_neuro_erp}
       INVENTORY_DEBUG: "true"
+      # Entwicklungsstapel: Token-Pruefung ausdruecklich aus. Ohne die Variable
+      # prueft auth_shared seit 31.12.2026 jedes Token (Vorgabe: aus).
+      AUTH_DEV_MODE: ${AUTH_DEV_MODE:-true}
       INVENTORY_EVENT_BUS_ENABLED: "true"
       INVENTORY_EVENT_BUS_URL: nats://nats:4222
       INVENTORY_DEFAULT_TENANT_ID: 00000000-0000-0000-0000-000000000001
@@ -592,6 +595,8 @@ services:
       API_DEV_TOKEN: dev-token
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       DEBUG: "true"
+      # Entwicklungsstapel: Token-Pruefung ausdruecklich aus (auth_shared, Vorgabe seit 31.12.2026: an).
+      AUTH_DEV_MODE: ${AUTH_DEV_MODE:-true}
     ports:
       - "5000:5000"
       - "5001:5001"

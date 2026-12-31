@@ -15,6 +15,10 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - NATS_SERVERS=nats://nats:4222
       - LOG_LEVEL=INFO
+      - AUTH_DEV_MODE=${AUTH_DEV_MODE:-false}
+      - OIDC_ISSUER=${OIDC_ISSUER:-}
+      - OIDC_JWKS_URI=${OIDC_JWKS_URI:-}
+      - OIDC_AUDIENCE=${OIDC_AUDIENCE:-valeo-neuro-erp-backend}
     ports:
       - "8001:8001"
     depends_on:
@@ -44,6 +48,10 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - NATS_SERVERS=nats://nats:4222
       - LOG_LEVEL=INFO
+      - AUTH_DEV_MODE=${AUTH_DEV_MODE:-false}
+      - OIDC_ISSUER=${OIDC_ISSUER:-}
+      - OIDC_JWKS_URI=${OIDC_JWKS_URI:-}
+      - OIDC_AUDIENCE=${OIDC_AUDIENCE:-valeo-neuro-erp-backend}
     ports:
       - "8002:8002"
     depends_on:
@@ -73,6 +81,10 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - NATS_SERVERS=nats://nats:4222
       - LOG_LEVEL=INFO
+      - AUTH_DEV_MODE=${AUTH_DEV_MODE:-false}
+      - OIDC_ISSUER=${OIDC_ISSUER:-}
+      - OIDC_JWKS_URI=${OIDC_JWKS_URI:-}
+      - OIDC_AUDIENCE=${OIDC_AUDIENCE:-valeo-neuro-erp-backend}
     ports:
       - "8003:8003"
     depends_on:
