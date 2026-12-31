@@ -31,22 +31,17 @@ def test_muster_erkennt_die_alten_formen():
 
 
 DIENSTE = TESTS.parent / "services"
-# Noch auf SQLite (Finanz-Dienst, in ci.yml mit "|| true"); die Liste darf nur schrumpfen.
-DIENST_ALTLAST = {
-    "finance/tests/compliance/test_gobd.py",
-    "finance/tests/unit/test_finance_api.py",
-}
 
 
-def test_dienst_tests_bauen_keine_neue_sqlite_datenbank():
-    """Die Tests des Inventar-Dienstes liefen auf SQLite und konnten nie rot werden; seit 31.12.2026
-    laufen seine Ablaeufe auf dem Pruefstand (tests/test_inventar_dienst_pruefstand.py)."""
+def test_dienst_tests_bauen_keine_sqlite_datenbank():
+    """Die Tests der Dienste liefen auf SQLite und in ci.yml mit "|| true" - sie konnten nie rot werden.
+    Seit 31.12.2026 laufen die Ablaeufe des Inventar-Dienstes auf dem Pruefstand
+    (tests/test_inventar_dienst_pruefstand.py); der Finanz-Prototyp ist stillgelegt."""
     muster = re.compile(MUSTER.pattern + r"""|['"]sqlite\+aiosqlite""")
-    treffer = {
+    treffer = [
         str(pfad.relative_to(DIENSTE)).replace("\\", "/")
         for pfad in sorted(DIENSTE.glob("*/tests/**/*.py"))
         if any(muster.search(z) for z in pfad.read_text(encoding="utf-8", errors="replace").splitlines())
-    }
-    assert treffer <= DIENST_ALTLAST, "SQLite statt Pruefstand: " + ", ".join(sorted(treffer - DIENST_ALTLAST))
-    assert treffer == DIENST_ALTLAST, "Altlast erledigt - aus DIENST_ALTLAST streichen: " + ", ".join(
-        sorted(DIENST_ALTLAST - treffer))
+    ]
+    assert treffer == [], "SQLite statt Pruefstand: " + ", ".join(treffer)
+    assert muster.search('DATABASE_URL = "sqlite+aiosqlite:///:memory:"')

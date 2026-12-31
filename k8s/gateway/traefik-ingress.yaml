@@ -27,16 +27,6 @@ spec:
         - name: rate-limit
         - name: auth-check
     
-    # Finance Service
-    - match: Host(`api.valeo-erp.com`) && PathPrefix(`/api/v1`)
-      kind: Rule
-      services:
-        - name: finance-service
-          port: 8003
-      middlewares:
-        - name: rate-limit
-        - name: auth-check
-
   tls:
     secretName: valeo-api-tls
 ---

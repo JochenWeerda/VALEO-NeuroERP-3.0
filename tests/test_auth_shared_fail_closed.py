@@ -28,7 +28,7 @@ from auth_shared.jwt_validator import JWTValidator  # noqa: E402
 from auth_shared.middleware import AuthMiddleware  # noqa: E402
 
 # Dienste, deren main.py die AuthMiddleware aus auth_shared einbindet.
-DIENSTE = ("ai", "crm", "finance", "inventory", "workflow")
+DIENSTE = ("ai", "crm", "inventory", "workflow")
 
 
 def _fremdes_token() -> str:
@@ -117,7 +117,7 @@ def test_containermuster_erkennt_nur_dienstbauten(tmp_path, monkeypatch):
     datei = tmp_path / "docker-compose.x.yml"
     datei.write_text(yaml.safe_dump({"services": {
         "a": {"build": {"context": ".", "dockerfile": "services/inventory/Dockerfile"}, "environment": ["X=1"]},
-        "b": {"build": {"context": "./services/finance", "dockerfile": "Dockerfile"}},
+        "b": {"build": {"context": "./services/workflow", "dockerfile": "Dockerfile"}},
         "c": {"build": {"context": "./services/crm-core"}},
         "d": {"image": "postgres:15"},
     }}), encoding="utf-8")

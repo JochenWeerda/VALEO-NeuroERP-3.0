@@ -1,8 +1,7 @@
-"""Mandantenbindung der Dienste Inventar und Finanzen (auth_shared.tenant, RLS seit 31.12.2026).
+"""Mandantenbindung des Inventar-Dienstes (auth_shared.tenant, RLS seit 31.12.2026).
 
 Geprueft wird das Verhalten der Dienstmodule selbst: der Mandant kommt aus dem geprueften Token
-in die Sitzung, ein NATS-Ereignis ohne Mandant oeffnet keine Sitzung, und der Mandant einer
-Anfrage bleibt nicht an der wiederverwendeten Sitzung haengen. Die Wirkung in der Datenbank
+in die Sitzung, und ein NATS-Ereignis ohne Mandant oeffnet keine Sitzung. Die Wirkung in der Datenbank
 (RLS, Verbundschluessel) prueft ``tests/test_rls_dienst_tabellen.py``.
 
 Der Inventar-Dienst heisst intern ``app`` wie das Backend; die Fixture ``inventar`` laedt ihn mit
@@ -23,7 +22,7 @@ import pytest
 from fastapi import HTTPException
 
 ROOT = Path(__file__).resolve().parents[1]
-for _pfad in ("packages/auth-shared/src", "packages/finance-shared/src"):
+for _pfad in ("packages/auth-shared/src",):
     if str(ROOT / _pfad) not in sys.path:
         sys.path.insert(0, str(ROOT / _pfad))
 
@@ -32,34 +31,6 @@ from auth_shared.tenant import SITZUNGS_MANDANT  # noqa: E402
 
 def _anfrage(claims=None):
     return SimpleNamespace(state=SimpleNamespace(auth_claims=claims) if claims is not None else SimpleNamespace())
-
-
-# ── Finanz-Dienst ─────────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_finanzdienst_nimmt_den_mandanten_aus_dem_token():
-    api = importlib.import_module("services.finance.app.domains.finance.api")
-    assert api.get_tenant_id(_anfrage({"tenant_id": "t-a"}), None) == "t-a"
-    assert api.get_tenant_id(_anfrage({"tenant_id": "t-a"}), "t-a") == "t-a"
-    with pytest.raises(HTTPException) as fehler:
-        api.get_tenant_id(_anfrage({"tenant_id": "t-a"}), "t-b")
-    assert fehler.value.status_code == 403
-
-
-@pytest.mark.unit
-def test_finanzdienst_bindet_die_sitzung_und_loest_sie_nach_der_anfrage():
-    api = importlib.import_module("services.finance.app.domains.finance.api")
-    database = importlib.import_module("services.finance.app.core.database")
-    anfrage = database.get_db()
-    db = next(anfrage)
-    service = api.get_finance_service(db=db, tenant_id="t-a")
-    assert db.info[SITZUNGS_MANDANT] == "t-a"
-    assert service is not None
-    anfrage.close()
-    # scoped_session: derselbe Thread bekommt dieselbe Sitzung - ohne Mandant der Vorgaenger-Anfrage.
-    assert SITZUNGS_MANDANT not in database.SessionLocal().info
-    database.SessionLocal.remove()
 
 
 # ── Inventar-Dienst ───────────────────────────────────────────────────────────

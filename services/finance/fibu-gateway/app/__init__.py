@@ -1,2 +1,0 @@
-"""FiBu-Gateway Application Package."""
-

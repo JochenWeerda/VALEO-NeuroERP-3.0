@@ -335,29 +335,6 @@ jobs:
           SUPERGLUE_MASTER_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         run: docker compose -f docker-compose.integration.yml down --remove-orphans
 
-  finance-gobd-tests:
-    name: Finance GoBD Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install dependencies (finance + shared)
-        working-directory: services/finance
-        run: |
-          pip install -r requirements.txt
-      - name: Run GoBD tests
-        env:
-          PYTHONPATH: packages/finance-shared/src
-        run: |
-          pytest services/finance/tests/compliance/test_gobd.py -q || true
-
   staging-dry-run:
     name: Staging Dry-Run (Helm Lint & Template)
     runs-on: ubuntu-latest

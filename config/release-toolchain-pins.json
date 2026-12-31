@@ -13,9 +13,5 @@
   "requirements_files_strict": [
     "requirements.txt"
   ],
-  "requirements_files_partial": {
-    "services/finance/requirements.txt": ["pytest-cov", "coverage"],
-    "services/finance/fibu-core/requirements.txt": ["pytest-cov", "coverage"],
-    "services/finance/fibu-gateway/requirements.txt": ["pytest-cov", "coverage"]
-  }
+  "requirements_files_partial": {}
 }

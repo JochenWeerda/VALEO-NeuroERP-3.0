@@ -242,7 +242,6 @@ classes:
       - "app/**/self_billing*"
       - "app/**/steuerschluessel*"
       - "**/self_billing*"
-      - "services/finance/**"
       - "tests/**/test_journal*"
       - "tests/**/self_billing*"
       - "tests/**/gobd*"
