@@ -11,13 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F24-ACTOR — reserviert, Codex
+## F24-ACTOR — zur CI-Abnahme, Codex
 
 #649 · Besitz feeding_consulting.py, eigene Identitätsprüfung und Tests, F24-Übergabe. Abnahme durch Ablehnung fehlender Identität vor Fall- und Berichtszugriff.
 
 ## F24-CASE-GROUP — zur CI-Abnahme, Codex
 
-[Übergabe](handshakes/f24-case-group.md) · Sechs isolierte Fälle bestanden. PostgreSQL und Beraterrechte offen.
+[Übergabe](handshakes/f24-case-group.md) · PostgreSQL-Gruppenbindung auf 1e79643 bestanden. Beraterrechte offen.
 
 #649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
 

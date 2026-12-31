@@ -14,3 +14,16 @@ Im PR den Lauf mit needs_live_db prüfen. Lokaler Prüfstand fehlt.
 
 Weiter offen sind betriebsbezogene Beraterrechte für Liste, Detail und Schreiben,
 zwei Mandanten mit je zwei Kunden, Widerruf sowie die Behandlung alter Fälle ohne Betrieb.
+
+## F24-ACTOR
+
+[PostgreSQL-Nachweis der Gruppenbindung auf 1e79643](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/52991423960/job/164074699645).
+Fall- und Berichtsrouten lehnen fehlende, nicht druckbare oder uneindeutige
+Benutzerkennungen mit 403 ab. Die bisherige Sammelkennung unknown ist reserviert.
+Gültige Kennungen bleiben unverändert. 50 isolierte Identitäts- und Routertests
+sowie sechs Gruppenprüfungen und fünf Rollenprüfungen bestanden. Alle DB-freien
+Architekturprüfungen gegen 0ef76f0 sind grün. PostgreSQL-Abnahme des neuen Stands per CI.
+
+Nächster Schritt ist der Abgleich der Betriebsfreigabe je Aktion.
+Ein gültiges sub allein belegt weder Kundenzustimmung noch Beraterzuständigkeit.
+Widerruf auch bei selbst erstellten Berichten prüfen.
