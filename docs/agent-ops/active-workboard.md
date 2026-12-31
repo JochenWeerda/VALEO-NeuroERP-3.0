@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## FEED-A00-F24-INVENTAR — reserviert, Codex
+
+#649 · Abgleich der 24 Fachpakete mit Code und Tests, Prüfpfade der Betriebsrechte. Besitz nur Bestandsmatrix und Verweis im Gesamtmodell. Keine Änderung der Rechte.
+
 ## FEED-UML-649 — zur Prüfung, Codex
 
 Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation und Fahrplan sowie Übergabe. Abnahme durch Modell-, Link- und Abhängigkeitsprüfung.
