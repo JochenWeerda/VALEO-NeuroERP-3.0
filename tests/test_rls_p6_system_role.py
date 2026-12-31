@@ -78,16 +78,26 @@ def test_systemrolle_sieht_alle_mandanten_anwendung_ohne_mandant_keinen():
 
 
 @pytest.mark.unit
+def _gebundene_dienste(service_files) -> set[str]:
+    """Dienste, deren Sitzung den Mandanten in jede Transaktion traegt (``auth_shared.tenant``)."""
+    bindung = re.compile(r"event\.listen\([^)]*\"after_begin\",\s*setze_db_mandant\)")
+    return {rel.split("/")[1] for rel, text in service_files if bindung.search(text)}
+
+
 def test_kein_dienst_liest_eine_tabelle_mit_rls():
-    """Dienste unter services/* setzen kein app.tenant_id (Mandant nicht tokengebunden); eine
-    Tabelle mit RLS waere fuer sie still leer. Die Rollout-Analyse haelt solche Tabellen mit
-    Grund ``dienst`` zurueck; dieser Vertrag prueft das Ergebnis direkt."""
+    """Ein Dienst unter services/*, der kein app.tenant_id setzt, saehe eine Tabelle mit RLS still leer.
+    Die Rollout-Analyse haelt solche Tabellen mit Grund ``dienst`` zurueck; dieser Vertrag prueft das
+    Ergebnis direkt. Ausgenommen sind Dienste, die den geprueften Mandanten per
+    ``auth_shared.tenant.setze_db_mandant`` in jede Transaktion binden (Inventar, Finanzen seit 31.12.2026)."""
     import json
     sys.path.insert(0, str(ROOT / "scripts"))
     import rls_rollout
     inventory = json.loads(rls_rollout.INVENTORY.read_text(encoding="utf-8"))
     protected = [t["table"] for t in inventory["tables"] if t["rls"]]
     service_files = [(rel, text) for rel, text in rls_rollout._code_files() if rel.startswith("services/")]
+    gebunden = _gebundene_dienste(service_files)
+    assert {"inventory", "finance"} <= gebunden, gebunden
+    service_files = [(rel, text) for rel, text in service_files if rel.split("/")[1] not in gebunden]
     hits = []
     for table in protected:
         schema, name = table.split(".")
@@ -95,3 +105,13 @@ def test_kein_dienst_liest_eine_tabelle_mit_rls():
                         else rf"(?:\bpublic\.{name}\b|(?:FROM|JOIN|INTO|UPDATE)\s+\"?{name}\b)", re.I)
         hits += [(table, rel) for rel, text in service_files if rx.search(text)]
     assert hits == [], hits[:10]
+
+
+@pytest.mark.unit
+def test_bindungsmuster_erkennt_nur_den_listener():
+    dateien = [
+        ("services/a/app/db.py", 'event.listen(MandantenSession, "after_begin", setze_db_mandant)'),
+        ("services/b/app/db.py", "# setze_db_mandant kommt spaeter"),
+        ("services/c/app/db.py", 'event.listen(factory, "after_commit", setze_db_mandant)'),
+    ]
+    assert _gebundene_dienste(dateien) == {"a"}
