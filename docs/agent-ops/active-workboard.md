@@ -11,6 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-FUTTERAUFNAHME-PRAXIS — reserviert · Codex · 31.12.2026
+
+Portal Milchvieh. Ziel und Abnahme: Gemessene TMR-Aufnahme mit separater TM der Reste in die Optimierung übernehmen. Kein pauschales Plausibilitätsversprechen, keine positive Ampel bei fehlenden Belegen oder verfehltem Ziel.
+Besitz: ration-optimization-surface.tsx, eigene Helfer und Tests im Frontend, Praxisnachweis unter docs/quality-assurance. Bestehende Solver-API bleibt bestehen. Risiko: zusätzliche Futterquellen bei PMR. Abnahme per Rechentest, Bedienweg und CI.
+Erweiterung für Bestandsgruppen: Antworttyp FeedingGroup in rations-lifecycle.ts und Rationstests. Auswahl über bestehende Gruppen-API, Abgleich von Gruppen-ID und Revision vor Einreichung.
+
 ## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
