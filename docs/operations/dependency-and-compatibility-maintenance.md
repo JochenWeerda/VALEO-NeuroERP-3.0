@@ -4,14 +4,14 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Claude Code
 status: aktiv
-last_reviewed: 2026-09-15
+last_reviewed: 2026-12-31
 version: 3.0.0
 description: Release-Kompatibilitätsmatrix, Toolchain-Pins, Dependency-Update-Prozess für VALEO NeuroERP.
 ---
 
 # Dependency and Compatibility Maintenance
 
-Stand: 2026-09-15
+Stand: 2026-12-31
 
 ## Release-Kompatibilitaetsmatrix
 
@@ -146,6 +146,19 @@ Dependabot oeffnet Security-PRs als Sensor. Patch/Minor werden nicht
 automatisch gemergt. Major-Upgrades brauchen Kompatibilitaetsnachweis und
 Review (ADR-071). Ein monatlicher Testzweig fuer Major-Proben bleibt sinnvoll,
 damit der erste Kontakt nicht erst bei einer erreichbaren Luecke erfolgt.
+
+### GitHub-Actions-Majors (Stand 31.12.2026)
+
+Dependabot-PRs fuer Actions aendern Workflows ohne Doku und bleiben deshalb
+im Docs/Code-Abgleich rot. Sie werden in einem eigenen PR mit diesem Abschnitt
+gebuendelt und die Dependabot-PRs als ersetzt geschlossen (#594-#597).
+
+| Action | Von | Auf | Bruchstellen laut Release-Notes | Befund im Repo |
+|---|---|---|---|---|
+| `actions/setup-python` | v5 | v7 | Eingabe `pip-install` entfernt; EOL-Pythons entfernt; Node 24 | kein `pip-install`; der einzige 3.9-Job (`procurement-domain-ci.yml`, AI Model Validation) laeuft jetzt auf 3.11 und `ubuntu-latest` |
+| `docker/build-push-action` | v5/v6 | v7 | Node 24 (Runner >= 2.327.1); `DOCKER_BUILD_NO_SUMMARY` und `DOCKER_BUILD_EXPORT_RETENTION_DAYS` entfernt | keine der beiden Variablen gesetzt |
+| `actions/dependency-review-action` | v4 | v5 | Node 24 (Runner >= 2.327.1) | GitHub-gehostete Runner |
+| `actions/create-github-app-token` | v3.4.0 | v3.5.0 | Minor | SHA-Pin `acaece7d` gegen das Tag v3.5.0 geprueft |
 
 ## AI-gestuetzte Major-Update-Arbeit
 
