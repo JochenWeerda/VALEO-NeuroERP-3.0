@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-LOCK — reserviert · Codex
+
+Zwei-Sitzungs-Test für delegierte Rationsentwürfe und F25-Übergabe. Nur synthetische eigene Zeilen auf autorisiertem Prüfstand.
+
 ## F25-BIND — zur CI-Abnahme · Codex
 
 Mandatsmodul, Tests, Register und Übergabe. Kundenbindung des Betriebs und aktive Schreibfreigabe beim Speichern sperren.
