@@ -82,7 +82,6 @@
    "services/crm-service/app/db/session.py": 1,
    "services/crm-workflow/app/db/session.py": 1,
    "services/inventory/app/db/session.py": 1,
-   "services/inventory/main.py": 1,
    "services/workflow/app/db/session.py": 1
   },
   "driver_connect": {},
