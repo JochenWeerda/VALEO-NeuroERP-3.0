@@ -34,17 +34,26 @@ class FeedingConsultingService:
             raise LookupError(message)
 
     def create_case(self, payload: dict[str, Any]) -> dict[str, Any]:
-        self._assert_ref("feeding_businesses", payload.get("business_id"),
+        business_id = payload.get("business_id")
+        group_id = payload.get("group_id")
+        if group_id is not None:
+            # Keep the association stable until the case has been inserted.
+            group = self.db.execute(text("""
+              SELECT business_id FROM domain_agrar.feeding_groups
+              WHERE tenant_id=:tenant_id AND id=:group_id FOR SHARE
+            """), {"tenant_id": self.tenant_id, "group_id": group_id}).mappings().first()
+            if group is None or (business_id is not None and business_id != group["business_id"]):
+                raise LookupError("Fuetterungsgruppe nicht gefunden.")
+            business_id = group["business_id"]
+        self._assert_ref("feeding_businesses", business_id,
                          "Fuetterungsbetrieb nicht gefunden.")
-        self._assert_ref("feeding_groups", payload.get("group_id"),
-                         "Fuetterungsgruppe nicht gefunden.")
         row = self.db.execute(text("""
           INSERT INTO domain_agrar.consulting_cases
             (id,tenant_id,business_id,group_id,case_type,title,initial_situation,created_by)
           VALUES (:id,:tenant_id,:business_id,:group_id,:case_type,:title,:initial_situation,:actor)
           RETURNING *
         """), {"id": str(uuid7()), "tenant_id": self.tenant_id,
-               "business_id": payload.get("business_id"), "group_id": payload.get("group_id"),
+               "business_id": business_id, "group_id": group_id,
                "case_type": payload["case_type"], "title": payload["title"],
                "initial_situation": payload.get("initial_situation"),
                "actor": self.actor}).mappings().one()

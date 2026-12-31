@@ -3531,6 +3531,7 @@
             "app/services/feeding_actual_service.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
+            "app/services/feeding_consulting_service.py",
             "app/services/feeding_herd_snapshot_service.py",
             "app/services/feeding_plan_service.py",
             "app/services/feeding_ration_editor_service.py",

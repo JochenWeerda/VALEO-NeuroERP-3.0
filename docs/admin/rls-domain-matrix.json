@@ -510,6 +510,7 @@
     "app/api/v1/endpoints/feeding_ration_templates.py",
     "app/services/feeding_actual_service.py",
     "app/services/feeding_consulting_report_service.py",
+    "app/services/feeding_consulting_service.py",
     "app/services/feeding_plan_service.py",
     "app/services/feeding_ration_editor_service.py",
     "app/services/feeding_ration_template_service.py",

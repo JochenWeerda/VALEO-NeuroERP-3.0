@@ -11,7 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F24-CASE-GROUP — reserviert, Codex
+## F24-CASE-GROUP — zur CI-Abnahme, Codex
+
+[Übergabe](handshakes/f24-case-group.md) · Sechs isolierte Fälle bestanden. PostgreSQL und Beraterrechte offen.
 
 #649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
 
