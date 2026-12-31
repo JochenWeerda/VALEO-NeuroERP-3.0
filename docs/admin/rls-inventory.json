@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 862,
+  "tables": 866,
   "by_class": {
-   "A": 810,
+   "A": 814,
    "B": 17,
    "C": 3,
    "D": 32
   },
-  "rls_enabled": 787,
+  "rls_enabled": 791,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 153,
+   "character varying(64)": 157,
    "character varying(80)": 24,
    "text": 120,
    "uuid": 4
@@ -6764,6 +6764,14 @@
    "policies": 4
   },
   {
+   "table": "public.inventory_epcis_events",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "public.inventory_goods_receipt_lines",
    "class": "A",
    "tenant_type": "character varying(64)",
@@ -6781,6 +6789,30 @@
   },
   {
    "table": "public.inventory_locations",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_lots",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_stock_items",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_transactions",
    "class": "A",
    "tenant_type": "character varying(64)",
    "rls": true,

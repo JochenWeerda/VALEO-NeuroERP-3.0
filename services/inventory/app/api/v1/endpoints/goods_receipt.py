@@ -110,6 +110,7 @@ async def create_goods_receipt(
         if lot is None:
             lot = Lot(
                 id=uuid4(),
+                tenant_id=tenant_id,
                 sku=line_data.sku,
                 lot_number=lot_number,
                 production_date=line_data.production_date,
@@ -130,6 +131,7 @@ async def create_goods_receipt(
         if stock_item is None:
             stock_item = StockItem(
                 id=uuid4(),
+                tenant_id=tenant_id,
                 warehouse_id=line_data.warehouse_id,
                 location_id=line_data.location_id,
                 lot_id=lot.id,
@@ -145,6 +147,7 @@ async def create_goods_receipt(
         # Create inventory transaction
         txn = InventoryTransaction(
             id=uuid4(),
+            tenant_id=tenant_id,
             stock_item_id=stock_item.id,
             transaction_type=InventoryTransactionType.RECEIPT,
             quantity=line_data.received_quantity,
@@ -287,6 +290,7 @@ async def cancel_goods_receipt(
                 # Create reversal transaction
                 txn = InventoryTransaction(
                     id=uuid4(),
+                    tenant_id=tenant_id,
                     stock_item_id=stock_item.id,
                     transaction_type=InventoryTransactionType.ADJUSTMENT,
                     quantity=-float(line.received_quantity),

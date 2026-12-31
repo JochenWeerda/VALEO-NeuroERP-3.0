@@ -27606,6 +27606,43 @@
     ]
    ]
   },
+  "public.inventory_epcis_events": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "fk_inventory_epcis_events_lot_tenant",
+     "FOREIGN KEY (lot_id, tenant_id) REFERENCES inventory_lots(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_epcis_events_lot_id_fkey",
+     "FOREIGN KEY (lot_id) REFERENCES inventory_lots(id)"
+    ],
+    [
+     "primaerschluessel",
+     "inventory_epcis_events_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "inventory_epcis_events_pkey",
+     "CREATE UNIQUE INDEX inventory_epcis_events_pkey ON public.inventory_epcis_events USING btree (id)"
+    ],
+    [
+     "ix_inventory_epcis_events_event_key",
+     "CREATE UNIQUE INDEX ix_inventory_epcis_events_event_key ON public.inventory_epcis_events USING btree (event_key)"
+    ],
+    [
+     "ix_inventory_epcis_events_event_time",
+     "CREATE INDEX ix_inventory_epcis_events_event_time ON public.inventory_epcis_events USING btree (event_time)"
+    ],
+    [
+     "ix_inventory_epcis_events_tenant_id",
+     "CREATE INDEX ix_inventory_epcis_events_tenant_id ON public.inventory_epcis_events USING btree (tenant_id)"
+    ]
+   ]
+  },
   "public.inventory_goods_receipt_lines": {
    "regeln": [
     [
@@ -27742,6 +27779,157 @@
     [
      "uq_inventory_locations_id_tenant",
      "CREATE UNIQUE INDEX uq_inventory_locations_id_tenant ON public.inventory_locations USING btree (id, tenant_id)"
+    ]
+   ]
+  },
+  "public.inventory_lots": {
+   "regeln": [
+    [
+     "eindeutig",
+     "uq_inventory_lots_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "inventory_lots_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "inventory_lots_pkey",
+     "CREATE UNIQUE INDEX inventory_lots_pkey ON public.inventory_lots USING btree (id)"
+    ],
+    [
+     "ix_inventory_lots_tenant_id",
+     "CREATE INDEX ix_inventory_lots_tenant_id ON public.inventory_lots USING btree (tenant_id)"
+    ],
+    [
+     "uq_inventory_lots_id_tenant",
+     "CREATE UNIQUE INDEX uq_inventory_lots_id_tenant ON public.inventory_lots USING btree (id, tenant_id)"
+    ]
+   ]
+  },
+  "public.inventory_stock_items": {
+   "regeln": [
+    [
+     "eindeutig",
+     "uq_inventory_stock_items_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_stock_items_location_tenant",
+     "FOREIGN KEY (location_id, tenant_id) REFERENCES inventory_locations(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_stock_items_lot_tenant",
+     "FOREIGN KEY (lot_id, tenant_id) REFERENCES inventory_lots(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_stock_items_warehouse_tenant",
+     "FOREIGN KEY (warehouse_id, tenant_id) REFERENCES inventory_warehouses(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_stock_items_location_id_fkey",
+     "FOREIGN KEY (location_id) REFERENCES inventory_locations(id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_stock_items_lot_id_fkey",
+     "FOREIGN KEY (lot_id) REFERENCES inventory_lots(id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_stock_items_warehouse_id_fkey",
+     "FOREIGN KEY (warehouse_id) REFERENCES inventory_warehouses(id)"
+    ],
+    [
+     "primaerschluessel",
+     "inventory_stock_items_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "inventory_stock_items_pkey",
+     "CREATE UNIQUE INDEX inventory_stock_items_pkey ON public.inventory_stock_items USING btree (id)"
+    ],
+    [
+     "ix_inventory_stock_items_location_id",
+     "CREATE INDEX ix_inventory_stock_items_location_id ON public.inventory_stock_items USING btree (location_id)"
+    ],
+    [
+     "ix_inventory_stock_items_lot_id",
+     "CREATE INDEX ix_inventory_stock_items_lot_id ON public.inventory_stock_items USING btree (lot_id)"
+    ],
+    [
+     "ix_inventory_stock_items_tenant_id",
+     "CREATE INDEX ix_inventory_stock_items_tenant_id ON public.inventory_stock_items USING btree (tenant_id)"
+    ],
+    [
+     "ix_inventory_stock_items_warehouse_id",
+     "CREATE INDEX ix_inventory_stock_items_warehouse_id ON public.inventory_stock_items USING btree (warehouse_id)"
+    ],
+    [
+     "uq_inventory_stock_items_id_tenant",
+     "CREATE UNIQUE INDEX uq_inventory_stock_items_id_tenant ON public.inventory_stock_items USING btree (id, tenant_id)"
+    ]
+   ]
+  },
+  "public.inventory_transactions": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "fk_inventory_transactions_from_location_tenant",
+     "FOREIGN KEY (from_location_id, tenant_id) REFERENCES inventory_locations(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_transactions_stock_item_tenant",
+     "FOREIGN KEY (stock_item_id, tenant_id) REFERENCES inventory_stock_items(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_transactions_to_location_tenant",
+     "FOREIGN KEY (to_location_id, tenant_id) REFERENCES inventory_locations(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_transactions_from_location_id_fkey",
+     "FOREIGN KEY (from_location_id) REFERENCES inventory_locations(id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_transactions_stock_item_id_fkey",
+     "FOREIGN KEY (stock_item_id) REFERENCES inventory_stock_items(id)"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_transactions_to_location_id_fkey",
+     "FOREIGN KEY (to_location_id) REFERENCES inventory_locations(id)"
+    ],
+    [
+     "primaerschluessel",
+     "inventory_transactions_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "inventory_transactions_pkey",
+     "CREATE UNIQUE INDEX inventory_transactions_pkey ON public.inventory_transactions USING btree (id)"
+    ],
+    [
+     "ix_inventory_transactions_stock_item_id",
+     "CREATE INDEX ix_inventory_transactions_stock_item_id ON public.inventory_transactions USING btree (stock_item_id)"
+    ],
+    [
+     "ix_inventory_transactions_tenant_id",
+     "CREATE INDEX ix_inventory_transactions_tenant_id ON public.inventory_transactions USING btree (tenant_id)"
     ]
    ]
   },

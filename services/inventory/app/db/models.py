@@ -29,7 +29,7 @@ class Warehouse(Base):
     code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(128), nullable=False)
     address: Mapped[str | None] = mapped_column(Text)
-    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, default="default")
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -64,6 +64,8 @@ class Lot(Base):
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     sku: Mapped[str] = mapped_column(String(64), nullable=False)
     lot_number: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Mandant; die Datenbank haelt ihn ueber Verbundschluessel mit Lager, Lagerplatz und Partie gleich (rls_inventar_bestand_20261231).
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     production_date: Mapped[datetime | None] = mapped_column(DateTime)
     expiry_date: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -78,6 +80,8 @@ class StockItem(Base):
     warehouse_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("inventory_warehouses.id"), nullable=False, index=True)
     location_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("inventory_locations.id"), nullable=False, index=True)
     lot_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("inventory_lots.id"), nullable=False, index=True)
+    # Mandant; die Datenbank haelt ihn ueber Verbundschluessel mit Lager, Lagerplatz und Partie gleich (rls_inventar_bestand_20261231).
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     quantity: Mapped[float] = mapped_column(Numeric(16, 3), nullable=False, default=0)
     reserved_quantity: Mapped[float] = mapped_column(Numeric(16, 3), nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -92,6 +96,8 @@ class InventoryTransaction(Base):
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
     stock_item_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), ForeignKey("inventory_stock_items.id"), nullable=False, index=True)
+    # Mandant; die Datenbank haelt ihn ueber Verbundschluessel mit Lager, Lagerplatz und Partie gleich (rls_inventar_bestand_20261231).
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     transaction_type: Mapped[InventoryTransactionType] = mapped_column(
         SQLEnum(InventoryTransactionType, name="inventory_transaction_type"),
         nullable=False,
@@ -116,7 +122,7 @@ class GoodsReceipt(Base):
     __tablename__ = "inventory_goods_receipts"
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
-    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, default="default", index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     gr_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     po_number: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     po_id: Mapped[UUID | None] = mapped_column(PGUUID(as_uuid=True))
@@ -176,7 +182,7 @@ class EpcisEvent(Base):
     __tablename__ = "inventory_epcis_events"
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
-    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, default="default", index=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     # Idempotenz-/Deduplikationsschlüssel (optional, aber falls gesetzt: eindeutig)
     event_key: Mapped[str | None] = mapped_column(String(128), unique=True, index=True)
     event_type: Mapped[EpcisEventType] = mapped_column(SQLEnum(EpcisEventType, name="epcis_event_type"), nullable=False)
