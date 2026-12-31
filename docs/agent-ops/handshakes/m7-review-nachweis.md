@@ -1,0 +1,7 @@
+# SOC2-CC8 – Prüfung vom 29.12.2026
+
+Die [klassische Regel](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/settings/branch_protection_rules/83057950) zeigt PR-Pflicht, ein Approval, Verwerfen veralteter Freigaben, CODEOWNERS, Gesprächsauflösung, aktuellen Zweig und die drei Checks der Vorlage. Die Durchsetzung für Administratoren ist nicht aktiviert. Der [aktive Regelsatz](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/settings/rules/21723408) sperrt Löschungen und Force-Pushes auf allen Zweigen bei leerer Ausnahmeliste.
+
+Abweichung: Die Reviewlisten der integrierten PRs #610, #611, #612, #615, #617, #620, #622, #623 und #624 waren beim Abruf leer. Die erfolgreichen Merges belegen keine Freigabe. Unabhängige Nachprüfung der Änderungen offen. Keine rückwirkende Freigabe, keine Änderung der Regeln.
+
+Vor einem weiteren Merge mit python scripts/check_pr_review.py PR_NUMMER HEAD_SHA prüfen. Nur Exit 0 bestätigt die abgefragte Reviewentscheidung und ein Approval für den aktuellen Commit. Exit 1 oder 2 bedeutet keine Übernahme. CI und Schutzregeln separat prüfen. Das Skript ist eine lokale Vorprüfung und erzwingt keine Serverregel. Vier Tests bestanden, lokaler gh-Abruf ohne Anmeldung nicht möglich. Nächster Schritt ist ein unabhängiges berechtigtes Review für #625 und dieses Paket. Bei ausschließlich selbst zugeordneten CODEOWNERS muss die Zuständigkeit durch den Betreiber geklärt werden.

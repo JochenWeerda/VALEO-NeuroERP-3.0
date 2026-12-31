@@ -76,8 +76,21 @@ def main() -> int:
         problems.append(f"status={status!r} (erwartet 'passed')")
     if not rto_met:
         problems.append("rto_met != true")
-    if age_days > args.max_age_days:
-        problems.append(f"Protokoll ist {age_days} Tage alt (max {args.max_age_days})")
+    # run_restore_drill.sh rounds partial minutes up. SPEC-P0-08 caps
+    # the acceptance target at 15 minutes even for a custom drill.
+    target = data.get("rto_target_minutes")
+    seconds = data.get("duration_seconds")
+    minutes = data.get("duration_minutes")
+    if type(target) is not int or not 1 <= target <= 15:
+        problems.append("rto_target_minutes muss zwischen 1 und 15 liegen (Ganzzahl)")
+    elif type(seconds) is not int or seconds < 0:
+        problems.append("duration_seconds muss eine nichtnegative Ganzzahl sein")
+    elif type(minutes) is not int or minutes != (seconds + 59) // 60:
+        problems.append("duration_minutes stimmt nicht mit duration_seconds überein")
+    elif seconds > target * 60:
+        problems.append("Gemessene Dauer überschreitet das RTO-Ziel")
+    if age.total_seconds() > args.max_age_days * 86400:
+        problems.append(f"Protokoll ist {age} alt (max {args.max_age_days} Tage)")
 
     if problems:
         print(f"FEHLER: {latest.name}: " + "; ".join(problems))

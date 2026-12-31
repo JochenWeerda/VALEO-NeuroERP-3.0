@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal, Optional
-from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, ConfigDict as _ConfigDict, field_validator, model_validator
 from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.docflow_screen_context import DocflowScreenContextIn, DocflowScreenContextOut
 
@@ -72,10 +72,19 @@ class DocflowHeaderOut(BaseModel):
     exported_by: Optional[str] = None
 
 
+def _keine_boolesche_menge(value: Any) -> Any:
+    if isinstance(value, bool):
+        raise ValueError("Eine Positionsmenge darf kein Wahrheitswert sein.")
+    return value
+
+
+Positionsmenge = Annotated[float, Field(ge=0, allow_inf_nan=False), BeforeValidator(_keine_boolesche_menge)]
+
+
 class DocflowConvertRequest(BaseModel):
     target_doc_type: str = Field(..., min_length=3, max_length=40)
     idempotency_key: str = Field(..., min_length=8, max_length=120)
-    quantities_by_source_item_id: dict[str, Annotated[float, Field(ge=0, allow_inf_nan=False)]] = Field(default_factory=dict)
+    quantities_by_source_item_id: dict[str, Positionsmenge] = Field(default_factory=dict)
     expected_version: Optional[int] = Field(default=None, ge=1)
     created_by: Optional[str] = Field(default=None, max_length=100)
     dry_run: bool = False
@@ -147,7 +156,15 @@ class DocflowQuelleUebernehmen(BaseModel):
     quelle: str = Field(..., min_length=1, max_length=64, description="Kennung oder Belegnummer")
     idempotency_key: str = Field(..., min_length=8, max_length=120)
     expected_version: Optional[int] = Field(default=None, ge=1)
-    quantities_by_source_item_id: Optional[dict[str, Annotated[float, Field(ge=0, allow_inf_nan=False)]]] = None
+    quantities_by_source_item_id: Optional[dict[str, Positionsmenge]] = None
+
+    @field_validator("quantities_by_source_item_id")
+    @classmethod
+    def _keine_leere_quellauswahl(cls, value: Optional[dict[str, float]]) -> Optional[dict[str, float]]:
+        # Nur None bedeutet Vollübernahme. Der Wiederholungsschlüssel unterscheidet None und {} nicht.
+        if value == {}:
+            raise ValueError("Mindestens eine Position auswählen oder die Mengenangabe weglassen.")
+        return value
 
 
 class DocflowReverseRequest(BaseModel):

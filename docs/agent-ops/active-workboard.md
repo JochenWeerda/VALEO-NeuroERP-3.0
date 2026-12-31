@@ -59,6 +59,10 @@ Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, 
 
 Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
 
+## M7-RESTORE-EVIDENZ — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz scripts/check_restore_drill_evidence.py, scripts/test_check_restore_drill_evidence.py und Handshake m7-restore-evidenz. Nur Offline-Prüfung von Messwerten und Alter.
+
 ## M5-RESTORE-EVIDENZ-ZEIT-20261226 — zur CI-Abnahme, Codex (M5)
 
 Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser Workboard-Eintrag, Slice und Handoff. Abnahme: Zukunftsdaten, fehlende Zeitzone und fehlerhafte Protokolle werden als ungültige Evidenz gemeldet. Die reale Restore-Probe bleibt ein Betreibertor.
@@ -485,6 +489,10 @@ Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Hand
 ## M3-BANK-PARALLEL — zur CI-Abnahme, Codex (M3)
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bank_payment_matching_integrity.py und Handshake m3-bank-parallel. Gleichzeitige Zuordnung derselben Bankzeile.
+
+## M7-CC8-CHECK — zur CI-Abnahme, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz scripts/check_main_protection.py, scripts/test_main_protection.py und Handshake m7-cc8-check. Nur lesender Abgleich mit der vorhandenen Vorlage.
 
 ## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
@@ -1205,6 +1213,15 @@ Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: Nutzerbefund action-matrix-report.md (32 Gaps/38 Aktionen) ehrlich integrieren: zwei green/vier partial sind nur YAML-Status, ohne Aktions-ID/Testfall/Run/SHA-Verknuepfung und mit schwachen/veralteten Tests. Besitz scripts/generate_action_matrix_report.py, generierter Bericht, neue gezielte Generatorvertraege und QA action-matrix-audit-20261114.md. Bestehende acht YAML-Gaps nicht gruenfaerben, keine API-/Browserabnahme vortaeuschen. Abnahme: deklarierte Statuszahlen deutlich von verifiziertem Laufnachweis trennen; Tags/Dateiexistenz duerfen kein bestandenes Ergebnis erzeugen. Nachweisbedarf/konkrete alte-Routen-/Fehlerakzeptanzbefunde dokumentieren; fehlerhafte/duplizierte/ungueltige Matrixeintraege nicht still als gruen behandeln. --check bleibt hart.
 AI-Harness: Fachvertrag Nachweis fachlicher Wirkung statt Navigation/503; Architektur bestehende Matrix und Evidencekette, kein … (gekuerzt; Volltext unter ACTION-MATRIX-NACHWEIS-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
+## M4-DOCFLOW-MENGENTYP — zur CI-Abnahme, Codex (M4)
+
+Besitz: Positionsmengen in docflow_schemas.py, test_beleg_teilmengen_adapter.py und Handshake m4-docflow-mengentyp.
+Stand 30.12.2026 · PR #637 lehnt auch leere Positionszuordnungen beim Hinzufügen einer Quelle vor der Wiederholungsprüfung ab. 46 isolierte Tests grün. Offen bleiben Prüfstand und Review.
+
+## M4-DOCFLOW-DECIMALBOOL — abgeschlossen, Codex (M4)
+
+Die bestehenden Decimal-Felder lehnen Wahrheitswerte bereits nativ ab. Ein isolierter Vertragstest hält dieses Verhalten für Positionskorrekturen und Qualitätsabrechnungen fest.
+
 ## STUDIO-TEILMENGEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead) (M2)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -1410,6 +1427,10 @@ M2-WORKSPACE-PRODUCTION-NAV umgesetzt. Druckaktion fuehrt zur vorhandenen Druckm
 Ziel: vorhandenen Belegsprung deklarieren. Dateibesitz: Definition des Pruefkorbs und abgeleiteter Versionskatalog. Abnahme: serverseitige Belegroute, bestehender UI-Handler und Studio-Inventar.
 
 M2-PRUEFKORB-NAV umgesetzt: Zum Beleg nutzt die serverseitig abgeleitete Belegroute. Drei gezielte Maskenvertraege bestanden, Studio-Inventar 283 -> 282 auf diesem Zweig. Browserabnahme offen.
+
+## M7-REVIEW-NACHWEIS — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz scripts/check_pr_review.py, scripts/test_pr_review.py und Handshake m7-review-nachweis. Lesende Freigabeprüfung vor Merge.
 
 ## M2-ADMIN-BRANCHES-RUNTIME — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
@@ -1634,6 +1655,10 @@ Nur Sichtprüfung des CI-Artefakts 18092034520 und Ergebnisprotokoll. Keine Änd
 
 [Sichtprüfung](handshakes/codex-crm-poi-evidenz-20261229.md) bestanden. Integrierte Karte nach Zustimmung bleibt offen.
 
+## M4-CRM-KARTENRETRY — CI grün vor Workboard-Abgleich, Review offen, Codex (M4)
+
+Besitz: poi-map.tsx, poi-map.test.tsx und poi-karte-smoke.spec.ts, Handshake m4-crm-kartenretry. Manueller Wiederanlauf nach Kartenfehler. Gemeinsame Prüfung mit #628 am 30.12.2026 mit 46 bestandenen Tests. Nächster Schritt ist das Codeowner-Review.
+
 ## M4-CRM-KML-POPUP — integriert (#620), Codex (M4)
 Ergänzung M4-KML-SICHT zur CI-Abnahme, Codex. Popup-Grenzen und Sichtnachweis in derselben Spec und Übergabe.
 
@@ -1656,6 +1681,10 @@ Der Grenzfall mit 50 breiten Zeichen überschritt den rechten Rand. Der Renderer
 Teilpaket der offenen Abnahmesimulation. Nur evaluate und neue Regressionen für leere, fehlende und unlesbare Nachweise. Markdown-Ausgabe bleibt unverändert.
 
 29.12.2026 auf Basis 83567f1f: Zwei Tests bestanden. Sechs Profile mit 17 bestandenen Prüfungen und elf externen Nachweisen. Nächster Schritt ist der Abgleich der offenen Betriebsnachweise, insbesondere GOBD-04 und KASSE-04. Keine Freigabe durch Simulation.
+
+## M7-NACHWEIS-JSON — zur CI-Abnahme, Codex (M7)
+
+Besitz: JSON-Einlesen in scripts/release_evidence_report.py und scripts/test_release_evidence_external.py, Handshake m7-nachweis-json.
 
 ## M7-ABNAHME-GESAMTSTATUS — zur CI-Abnahme, Codex (M7)
 
