@@ -8,3 +8,5 @@
 - Risiko: API- und Persistenzverdrahtung ist noch nicht Teil dieses Pakets. Bis F26 bleibt der Vertrag ein sicherer Baustein ohne produktive Freischaltung.
 - Nachweis: pytest tests/test_customer_mandate_policy.py und DB-freier Preflight.
 - Nächster Schritt: F26 verdrahtet den Vertrag mit bestehendem Consent-/Freigabe-Engine-Endpunkt und speichert Mandatsversionen.
+
+19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.

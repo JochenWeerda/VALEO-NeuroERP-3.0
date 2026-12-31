@@ -27,3 +27,9 @@ Freigabe gilt **deny by default**.
 
 F26 ergänzt API und persistente Versionierung. F27 ergänzt Job-Start-/Save-Recheck
 und eine unveränderliche Auditspur.
+
+## Stand des Prüfmoduls
+
+19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
+
+Der Server muss die berechtigte Kundenidentität und die aktuelle Außendienstzuordnung unabhängig vom Mandat ermitteln. `feeding_advice` und `personalized_offers` erfordern getrennte Mandate. Eine allgemeine Einwilligung genügt nicht.

@@ -24,9 +24,9 @@ class CustomerMandate:
     granted_by_actor_id: str
     permissions: frozenset[str]
     valid_from: datetime
+    purpose: str
     valid_until: datetime | None = None
     revoked_at: datetime | None = None
-    purpose: str = "feeding_advice"
     policy_version: str = "f25-v1"
 
 @dataclass(frozen=True)
@@ -42,7 +42,8 @@ def _utc(value: datetime) -> datetime:
 
 def evaluate_customer_mandate(
     mandate: CustomerMandate | None, *, tenant_id: str, customer_id: str,
-    advisor_actor_id: str, permission: CustomerMandatePermission | str,
+    advisor_actor_id: str, customer_actor_id: str, assigned_advisor_id: str,
+    permission: CustomerMandatePermission | str,
     now: datetime | None = None,
 ) -> MandateDecision:
     """Evaluate one request against the exact customer mandate.
@@ -50,28 +51,66 @@ def evaluate_customer_mandate(
     Every failure is explicit and deny-by-default. The caller supplies tenant
     and customer from authenticated context, never from a client payload.
     """
-    requested = permission.value if isinstance(permission, CustomerMandatePermission) else str(permission)
+    requested = permission.value if isinstance(permission, CustomerMandatePermission) else permission
     if mandate is None:
         return MandateDecision(False, "MANDATE_REQUIRED", "Kein aktives Kundenmandat vorhanden.")
-    if not all((tenant_id, customer_id, advisor_actor_id, mandate.mandate_id)):
+    identities = (tenant_id, customer_id, advisor_actor_id, mandate.mandate_id,
+                  customer_actor_id, assigned_advisor_id, mandate.granted_by_actor_id)
+    if any(not isinstance(key, str) or not key or key.strip() != key for key in identities):
         return MandateDecision(False, "MANDATE_CONTEXT_INCOMPLETE", "Mandatskontext ist unvollständig.")
     if mandate.tenant_id != tenant_id:
         return MandateDecision(False, "MANDATE_TENANT_MISMATCH", "Mandant des Mandats stimmt nicht überein.")
     if mandate.customer_id != customer_id:
         return MandateDecision(False, "MANDATE_CUSTOMER_MISMATCH", "Kunde des Mandats stimmt nicht überein.")
-    if mandate.advisor_actor_id != advisor_actor_id:
+    if mandate.advisor_actor_id != advisor_actor_id or assigned_advisor_id != advisor_actor_id:
         return MandateDecision(False, "MANDATE_ADVISOR_MISMATCH", "Außendienst ist nicht der freigeschaltete Akteur.")
     if mandate.granted_by_actor_id == advisor_actor_id:
         return MandateDecision(False, "MANDATE_SELF_GRANT", "Der freigeschaltete Akteur darf sich nicht selbst autorisieren.")
+    if mandate.granted_by_actor_id != customer_actor_id:
+        return MandateDecision(False, "MANDATE_GRANTOR_MISMATCH", "Kundenfreigabe fehlt.")
     if mandate.revoked_at is not None:
         return MandateDecision(False, "MANDATE_REVOKED", "Das Mandat wurde widerrufen.")
-    if not mandate.purpose.strip():
+    if not isinstance(mandate.purpose, str) or not mandate.purpose.strip():
         return MandateDecision(False, "MANDATE_PURPOSE_REQUIRED", "Zweckbindung des Mandats fehlt.")
-    if requested not in mandate.permissions:
+    if mandate.policy_version != "f25-v1" or not isinstance(requested, str):
+        return MandateDecision(False, "MANDATE_INVALID", "Ungültiger Mandatsvertrag.")
+    known = {item.value for item in CustomerMandatePermission}
+    if (not isinstance(mandate.permissions, frozenset) or not mandate.permissions <= known
+            or requested not in mandate.permissions):
         return MandateDecision(False, "MANDATE_PERMISSION_MISSING", f"Berechtigung {requested} fehlt.")
-    current = _utc(now or datetime.now(timezone.utc))
+    expected = "personalized_offers" if requested == "offers.personalized" else "feeding_advice"
+    if mandate.purpose != expected:
+        return MandateDecision(False, "MANDATE_PURPOSE_MISMATCH", "Zweck stimmt nicht überein.")
+    current = _utc(now if now is not None else datetime.now(timezone.utc))
     if current < _utc(mandate.valid_from):
         return MandateDecision(False, "MANDATE_NOT_YET_VALID", "Das Mandat ist noch nicht gültig.")
     if mandate.valid_until is not None and current >= _utc(mandate.valid_until):
         return MandateDecision(False, "MANDATE_EXPIRED", "Das Mandat ist abgelaufen.")
     return MandateDecision(True, "MANDATE_ALLOWED", "Mandat und Zweckbindung sind gültig.")
+
+
+def require_ration_operation(
+    mandate: CustomerMandate | None, *, tenant_id: str, customer_id: str,
+    customer_actor_id: str, advisor_actor_id: str, assigned_advisor_id: str,
+    automated: bool, save_draft: bool, now: datetime | None = None,
+) -> None:
+    """Use fresh server-side context at calculation and again under lock at save.
+
+    Automated operations additionally need the separate ERP autonomy gate.
+    """
+    if type(automated) is not bool or type(save_draft) is not bool:
+        raise PermissionError("MANDATE_INVALID")
+    rights = CustomerMandatePermission
+    required = [rights.READ_RATIONS, rights.CALCULATE_RATIONS]
+    if automated:
+        required.append(rights.AI_ADVICE)
+    if save_draft:
+        required.append(rights.WRITE_DRAFTS)
+    for right in required:
+        decision = evaluate_customer_mandate(
+            mandate, tenant_id=tenant_id, customer_id=customer_id,
+            customer_actor_id=customer_actor_id, advisor_actor_id=advisor_actor_id,
+            assigned_advisor_id=assigned_advisor_id, permission=right, now=now,
+        )
+        if not decision.allowed:
+            raise PermissionError(decision.code)
