@@ -112,6 +112,19 @@ def check_slice_harness() -> dict:
     }
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Doppelter JSON-Schlüssel")
+        result[key] = value
+    return result
+
+
+def _reject_constant(_value: str) -> None:
+    raise ValueError("Ungültige JSON-Zahl")
+
+
 def check_external() -> dict:
     assessment = ARTIFACTS / "production-readiness-assessment.json"
     if not assessment.exists():
@@ -122,7 +135,13 @@ def check_external() -> dict:
             "exit_code": 1,
         }
     try:
-        data = json.loads(assessment.read_text(encoding="utf-8"))
+        data = json.loads(
+            assessment.read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_object,
+            parse_constant=_reject_constant,
+        )
+        if not isinstance(data, dict):
+            raise ValueError("JSON-Objekt erwartet")
 
         # simulate_external_assessors.py-Format: {date, profiles: [{id, status, ...}]}
         profiles = data.get("profiles")
@@ -188,8 +207,10 @@ def check_external() -> dict:
             "detail": f"External assessment: {summary_detail or 'status=unknown'}, score={score}",
             "exit_code": int(status == "fail"),
         }
-    except Exception as e:
-        return {"dimension": "external", "status": "warn", "detail": f"Parse-Fehler: {e}", "exit_code": 1}
+    except (OSError, ValueError, RecursionError):
+        return {"dimension": "external", "status": "fail",
+                "detail": "Assessment unlesbar, ungültig oder mit doppelten JSON-Schlüsseln",
+                "exit_code": 1}
 
 
 STATUS_EMOJI = {"pass": "PASS", "warn": "WARN", "fail": "FAIL"}

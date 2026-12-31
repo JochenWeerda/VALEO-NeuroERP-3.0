@@ -9,9 +9,12 @@ import release_evidence_report as report
 
 class ExternalAssessmentTests(unittest.TestCase):
     def evaluate(self, data):
+        return self.evaluate_raw(json.dumps(data))
+
+    def evaluate_raw(self, raw):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "production-readiness-assessment.json").write_text(json.dumps(data), encoding="utf-8")
+            (root / "production-readiness-assessment.json").write_text(raw, encoding="utf-8")
             with patch.object(report, "ARTIFACTS", root):
                 return report.check_external()
 
@@ -58,3 +61,13 @@ class ExternalAssessmentTests(unittest.TestCase):
         result = self.evaluate({"passed": True, "overall_status": "GREEN", "profiles": [
             {"status": "green", "checks": [{"status": "pass"}]}]})
         self.assertEqual(result["status"], "pass")
+
+    def test_invalid_or_ambiguous_documents_block_release_without_echoing_input(self):
+        for raw in ('{"passed":false,"passed":true}',
+                    '{"profiles":[{"status":"pass","checks":[{"status":"fail","status":"pass"}]}]}',
+                    '{"passed":true,"private":1,"private":2}',
+                    '{"passed":true,"score":NaN}', '{"private":', '[]', 'null'):
+            with self.subTest(raw=raw):
+                result = self.evaluate_raw(raw)
+                self.assertEqual((result["status"], result["exit_code"]), ("fail", 1))
+                self.assertNotIn("private", result["detail"])
