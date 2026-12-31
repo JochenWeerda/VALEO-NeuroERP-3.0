@@ -11,7 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## FEED-A00-F24-INVENTAR — reserviert, Codex
+## FEED-A00-F24-INVENTAR — zur Prüfung, Codex
+
+[Übergabe](../specs/feeding/abgleich-a00.md) – API- und Testeinstiege erfasst. Nächster Schritt ist der PostgreSQL-Nachweis für Beratungsfälle innerhalb eines Mandanten.
 
 #649 · Abgleich der 24 Fachpakete mit Code und Tests, Prüfpfade der Betriebsrechte. Besitz nur Bestandsmatrix und Verweis im Gesamtmodell. Keine Änderung der Rechte.
 

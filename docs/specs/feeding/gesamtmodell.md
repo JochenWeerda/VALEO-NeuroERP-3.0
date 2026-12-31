@@ -121,6 +121,8 @@ Fachliche Zustände, keine neuen Datenbankwerte. Der Plan hat einen eigenen Lebe
 
 ## 5. Arbeitspakete bis zur Abnahme
 
+[Bestandsmatrix der 24 Fachpakete und Prüfauftrag für Betriebsrechte](abgleich-a00.md)
+
 A-Nummern bündeln bestehende FEED-Slices zur Abnahme. F24–F30 entsprechen #649. Jede Zeile beginnt mit dem Abgleich vorhandener Funktionen und Tests. Bereits belegte Teile werden wiederverwendet. Ohne verlinkten Nachweis bleibt die Zeile offen.
 
 | ID | Nach | Lieferung und Bezug | Abnahmekriterium |
