@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-ACTOR — reserviert · Codex
+
+Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratung und Kundenfreigabe ablehnen.
+
 ## F25-CUSTOMER-MANDATE-20261231 — zur CI-Abnahme · Codex
 
 **Ziel:** Kunden- und Mandantentrennung für Fütterungsberatung mit expliziter Freischaltung des zuständigen Außendienstes. Der erste Lieferumfang definiert ein fail-closed Prüfmodul für Gültigkeit, Zweckbindung, Widerruf und Berechtigungen. Keine automatische Aktivierung, Bestellung oder externe Kommunikation.
