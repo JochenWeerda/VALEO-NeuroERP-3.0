@@ -1,0 +1,99 @@
+"""Real PostgreSQL grant races, with the editor and draft writer isolated."""
+
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import pytest
+
+from app.services.customer_mandate_policy import (
+    CustomerMandate, GroupMandateContext, create_advisor_draft,
+)
+
+
+@pytest.mark.needs_live_db
+@pytest.mark.parametrize("revoke_early", [True, False], ids=["before-recheck", "during-save"])
+def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+    from sqlalchemy.orm import Session
+
+    from app.core.database import engine
+    from app.services.feeding_ration_editor_service import FeedingRationEditorService
+    from app.services.rations_lifecycle_service import RationLifecycleService
+
+    tenant = "00000000-0000-0000-0000-000000000001"
+    key = str(uuid4())
+    customer, group, advisor = (str(uuid4()) for _ in range(3))
+    params = {"t": tenant, "k": key, "customer": customer, "group_id": group, "advisor": advisor}
+    grant = CustomerMandate(
+        mandate_id=key, tenant_id=tenant, customer_id=customer, advisor_actor_id=advisor,
+        granted_by_actor_id="customer", purpose="feeding_advice",
+        permissions=frozenset({"rations.read", "rations.calculate", "rations.drafts.write"}),
+        valid_from=datetime(2020, 1, 1, tzinfo=timezone.utc),
+    )
+    context = GroupMandateContext(grant, customer, "customer", advisor)
+
+    def scope(conn):
+        conn.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": tenant})
+        conn.execute(text("SET LOCAL lock_timeout = '2s'"))
+
+    def revoke():
+        with engine.begin() as other:
+            scope(other)
+            changed = other.execute(text("""
+                UPDATE domain_agrar.feeding_business_grants SET revoked_at=clock_timestamp()
+                WHERE tenant_id=:t AND id=:k AND subject=:advisor AND revoked_at IS NULL
+            """), params)
+            assert changed.rowcount == 1
+
+    def evaluate(self, **kwargs):
+        if revoke_early:
+            revoke()
+        return {"requirement_profile_id": key}
+
+    def save(self, **kwargs):
+        assert not revoke_early
+        with pytest.raises(DBAPIError) as caught:
+            revoke()
+        error = caught.value.orig
+        assert getattr(error, "sqlstate", None) == "55P03" or getattr(error, "pgcode", None) == "55P03"
+        return {"id": key}
+
+    monkeypatch.setattr(FeedingRationEditorService, "evaluate", evaluate)
+    monkeypatch.setattr(RationLifecycleService, "create_ration", save)
+    with engine.begin() as conn:
+        scope(conn)
+        conn.execute(text("""
+            INSERT INTO domain_agrar.feeding_businesses
+            (id,tenant_id,business_partner_id,name,created_by,updated_by)
+            VALUES (:k,:t,:customer,:k,:k,:k)
+        """), params)
+        conn.execute(text("""
+            INSERT INTO domain_agrar.feeding_groups
+            (id,tenant_id,business_id,name,animal_count,created_by,updated_by)
+            VALUES (:group_id,:t,:k,:k,5,:k,:k)
+        """), params)
+        conn.execute(text("""
+            INSERT INTO domain_agrar.feeding_business_grants
+            (id,tenant_id,business_id,subject,scope,granted_by)
+            VALUES (:k,:t,:k,:advisor,'write','customer')
+        """), params)
+
+    try:
+        with Session(engine) as db:
+            scope(db)
+            args = dict(tenant_id=tenant, advisor_id=advisor, group_id=group, name="Test",
+                        components=[{"feed_id": key, "kg_fm": 2}], load_context=lambda *_: context)
+            if revoke_early:
+                with pytest.raises(PermissionError, match="GROUP_WRITE_REQUIRED"):
+                    create_advisor_draft(db, **args)
+            else:
+                assert create_advisor_draft(db, **args) == {"id": key}
+                db.rollback()
+                revoke()
+    finally:
+        with engine.begin() as conn:
+            scope(conn)
+            conn.execute(text("DELETE FROM domain_agrar.feeding_business_grants WHERE tenant_id=:t AND id=:k"), params)
+            conn.execute(text("DELETE FROM domain_agrar.feeding_groups WHERE tenant_id=:t AND id=:group_id"), params)
+            conn.execute(text("DELETE FROM domain_agrar.feeding_businesses WHERE tenant_id=:t AND id=:k"), params)

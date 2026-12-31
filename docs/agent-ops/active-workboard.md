@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-LOCK — reserviert · Codex
+## F25-LOCK — zur CI-Abnahme · Codex
 
 Zwei-Sitzungs-Test für delegierte Rationsentwürfe und F25-Übergabe. Nur synthetische eigene Zeilen auf autorisiertem Prüfstand.
 

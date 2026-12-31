@@ -44,3 +44,13 @@ Ein Betriebswechsel bricht ab. Die Mandatsgültigkeit wird nach der Sperranforde
 39 isolierte Tests. SQL und konkurrierender Widerruf sind noch mit PostgreSQL nachzuweisen.
 Die Sperre für das Kundenmandat und die Zuordnung zum Außendienst bleibt Aufgabe des
 noch fehlenden serverseitigen Resolvers. Keine Portal- oder KI-Freigabe.
+
+## F25-LOCK · 01.01.2027
+
+tests/test_customer_mandate_lock.py verwendet require_db und eigene UUIDs.
+before-recheck muss nach einem bestätigten Widerruf die Anlage verweigern.
+during-save erwartet bei konkurrierendem UPDATE SQLSTATE 55P03 und nach
+Freigabe der Sperre ein erfolgreiches UPDATE. Editor, Mandatsresolver und
+Schreibziel sind isoliert. Geprüft wird die Betriebsfreigabe in PostgreSQL.
+39 lokale Tests bestanden. Beide neuen Fälle sind ausgewählt, der Nachweis
+im Strict-Job steht aus. Danach Widerruf des Kundenmandats selbst prüfen.
