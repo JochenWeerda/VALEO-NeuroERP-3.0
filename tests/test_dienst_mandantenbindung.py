@@ -11,6 +11,7 @@ zeitweise getauschtem ``sys.modules`` und stellt das Backend-Paket danach wieder
 
 from __future__ import annotations
 
+import functools
 import importlib
 import sys
 from datetime import datetime, timezone
@@ -64,11 +65,13 @@ def test_finanzdienst_bindet_die_sitzung_und_loest_sie_nach_der_anfrage():
 # ── Inventar-Dienst ───────────────────────────────────────────────────────────
 
 
+@functools.lru_cache(maxsize=1)
 def _lade_inventar() -> SimpleNamespace:
     """Inventar-Module laden und das Backend-Paket ``app`` sofort zurueckstellen.
 
     Die Module behalten ihre eigenen Referenzen (keines laedt spaeter nach); waehrend der Tests
-    ist ``app`` wieder das Backend, das die Fixtures aus ``conftest`` brauchen.
+    ist ``app`` wieder das Backend, das die Fixtures aus ``conftest`` brauchen. Einmal je Prozess: ein zweiter
+    Import meldete die Prometheus-Metriken der Endpunkte doppelt an (ValueError im CI-Gesamtlauf).
     """
     backend = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "app" or k.startswith("app.")}
     pfad = str(ROOT / "services" / "inventory")
@@ -79,7 +82,7 @@ def _lade_inventar() -> SimpleNamespace:
             for name, modul in (("tenant", "tenant"), ("session", "db.session"),
                                 ("subscribers", "integration.subscribers"),
                                 ("service", "services.inventory_service"), ("dependencies", "dependencies"),
-                                ("models", "db.models"), ("schemas", "schemas"))
+                                ("models", "db.models"), ("schemas", "schemas"), ("api", "api.v1.api"))
         })
     finally:
         sys.path.remove(pfad)
@@ -121,6 +124,7 @@ class _Sitzung:
     def __init__(self):
         self.info: dict = {}
         self.added: list = []
+        self.committed = False
 
     async def __aenter__(self):
         return self
@@ -130,6 +134,12 @@ class _Sitzung:
 
     def add(self, objekt):
         self.added.append(objekt)
+
+    def begin_nested(self):
+        return self
+
+    async def commit(self):
+        self.committed = True
 
     async def flush(self):
         # Was die Datenbank beim INSERT vergibt: Schluessel und Zeitstempel.
@@ -200,6 +210,7 @@ async def test_warenausgang_schreibt_das_epcis_ereignis_im_mandanten(inventar, m
     assert _Dienst.aufrufe == [("init", "t-b", "t-b"), ("issue", "B")]
     ereignisse = [o for o in sitzung.added if isinstance(o, inventar.models.EpcisEvent)]
     assert [e.tenant_id for e in ereignisse] == ["t-b"]
+    assert sitzung.committed
 
 
 @pytest.mark.unit

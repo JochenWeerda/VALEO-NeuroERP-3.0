@@ -90,7 +90,7 @@ alembic -c services/inventory/alembic.ini revision --autogenerate -m "epcis indi
 - `EPCIS_ANONYMIZE_KEYS` (Default: `["userName","email","phone","address","personalId"]`)
 - `RATE_LIMIT_PER_MINUTE` (z. B. 600)
 - `NATS_FAILURE_THRESHOLD`, `NATS_CIRCUIT_BREAKER_OPEN_SECONDS`
-- `TEAMS_WEBHOOK_URL`, `ESCALATION_EMAIL` (für Eskalation)
+- `TEAMS_WEBHOOK_URL` (für Eskalation)
 
 ### Auto-Remediation & Eskalation
 - Automatischer Retry (exponentielles Backoff) für NATS/DB-Fehler bis zur definierten Grenze
