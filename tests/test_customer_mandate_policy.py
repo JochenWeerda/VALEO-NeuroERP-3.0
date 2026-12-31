@@ -108,3 +108,41 @@ def test_mandate_permissions_belong_to_one_purpose(purpose, requested, permissio
     )
     assert decision.allowed is allowed
     assert decision.code == ("MANDATE_ALLOWED" if allowed else "MANDATE_PURPOSE_MISMATCH")
+
+
+@pytest.mark.parametrize("event", ["ok", "missing", "revoked", "reassigned", "replaced", "lost_write"])
+def test_advisor_draft_reloads_authority_before_write(event):
+    from dataclasses import replace
+    from unittest.mock import Mock, patch
+    from app.services.customer_mandate_policy import GroupMandateContext, create_advisor_draft
+    from app.services.feeding_ration_editor_service import FeedingRationEditorService
+    from app.services.rations_lifecycle_service import RationLifecycleService
+
+    db = Mock()
+    first = GroupMandateContext(mandate(valid_until=None), "customer-7", "customer-7", "advisor-3")
+    second = {
+        "revoked": replace(first, mandate=replace(first.mandate, revoked_at=NOW)),
+        "reassigned": replace(first, assigned_advisor_id="other"),
+        "replaced": replace(first, mandate=replace(first.mandate, mandate_id="new")),
+    }.get(event, first)
+    load = Mock(side_effect=[None if event == "missing" else first, second])
+    args = dict(tenant_id="tenant-a", advisor_id="advisor-3", group_id="g", name="Test",
+                components=[{"feed_id": "f", "kg_fm": 2}], load_context=load)
+    with patch.object(FeedingRationEditorService, "evaluate", return_value={"requirement_profile_id": "p"}) as evaluate, \
+         patch.object(RationLifecycleService, "has_group_access", side_effect=[True, event != "lost_write"]), \
+         patch.object(RationLifecycleService, "create_ration") as save:
+        if event == "ok":
+            create_advisor_draft(db, **args)
+            save.assert_called_once()
+            assert save.call_args.kwargs["snapshot"]["mandate_id"] == "mandate-1"
+            db.rollback.assert_not_called()
+        else:
+            with pytest.raises(PermissionError):
+                create_advisor_draft(db, **args)
+            save.assert_not_called()
+            db.rollback.assert_called_once()
+        assert evaluate.call_count == (0 if event == "missing" else 1)
+        assert [c.args for c in load.call_args_list] == [
+            (db, "tenant-a", "g", "advisor-3", lock)
+            for lock in ([False] if event == "missing" else [False, True])
+        ]

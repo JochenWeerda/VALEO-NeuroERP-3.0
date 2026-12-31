@@ -7,6 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
+from typing import Any, Callable, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 class CustomerMandatePermission(str, Enum):
     READ_RATIONS = "rations.read"
@@ -127,3 +131,67 @@ def require_ration_operation(
         )
         if not decision.allowed:
             raise PermissionError(decision.code)
+
+
+@dataclass(frozen=True)
+class GroupMandateContext:
+    mandate: CustomerMandate
+    customer_id: str
+    customer_actor_id: str
+    assigned_advisor_id: str
+
+
+def create_advisor_draft(
+    db: Session, *, tenant_id: str, advisor_id: str, group_id: str,
+    name: str, components: list[dict[str, Any]],
+    load_context: Callable[[Session, str, str, str, bool], GroupMandateContext | None],
+) -> dict[str, Any]:
+    """Manual advisor path. Caller supplies an isolated session and trusted resolver.
+
+    Resolve the group's current customer, grantor, assignment and mandate from
+    server data. On the second read the resolver must lock those rows in this
+    session until the lifecycle service commits. Never accept a client resolver.
+    """
+    from math import isfinite
+    from app.services.feeding_ration_editor_service import FeedingRationEditorService
+    from app.services.rations_lifecycle_service import RationLifecycleService
+
+    if not name.strip() or len(name) > 240 or not components:
+        raise ValueError("INVALID_DRAFT")
+    items = []
+    for row in components:
+        feed, amount = row.get("feed_id"), row.get("kg_fm")
+        if (not isinstance(feed, str) or not feed.strip() or type(amount) not in (int, float)
+                or not isfinite(amount) or amount <= 0):
+            raise ValueError("INVALID_COMPONENT")
+        items.append({"feed_id": feed, "kg_fm": amount})
+    lifecycle = RationLifecycleService(db, tenant_id, advisor_id)
+
+    def authorize(lock: bool) -> GroupMandateContext:
+        context = load_context(db, tenant_id, group_id, advisor_id, lock)
+        if context is None:
+            raise PermissionError("MANDATE_REQUIRED")
+        require_ration_operation(
+            context.mandate, tenant_id=tenant_id, customer_id=context.customer_id,
+            customer_actor_id=context.customer_actor_id, advisor_actor_id=advisor_id,
+            assigned_advisor_id=context.assigned_advisor_id, automated=False, save_draft=True,
+        )
+        if not lifecycle.has_group_access(group_id, advisor_id, "write"):
+            raise PermissionError("GROUP_WRITE_REQUIRED")
+        return context
+
+    try:
+        initial = authorize(False)
+        result = FeedingRationEditorService(db, tenant_id, advisor_id).evaluate(
+            group_id=group_id, requirement_profile_id=None, components=items,
+        )
+        if authorize(True) != initial:
+            raise PermissionError("MANDATE_CONTEXT_CHANGED")
+        return lifecycle.create_ration(
+            group_id=group_id, name=name, description=None, source="editor", comment=None,
+            snapshot={"components": items, "requirement_profile_id": result["requirement_profile_id"],
+                      "mandate_id": initial.mandate.mandate_id},
+        )
+    except Exception:
+        db.rollback()
+        raise

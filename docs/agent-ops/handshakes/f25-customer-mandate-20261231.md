@@ -25,3 +25,13 @@ Prüfung mit serverseitig neu geladenem Mandat. Keine Portalaktivierung.
 
 Zwei negative Tests reproduzierten die Annahme eines gemischten Mandats für den jeweils passenden Teilzweck. Die Prüfung umfasst jetzt alle Rechte des Mandats. Zwei positive Kontrollen bestätigen getrennte Einzelmandate. 31 Tests bestanden.
 Die Policy hat noch keinen produktiven Aufrufer. Bestehende Betriebsrechte allein belegen keine Kundenfreigabe. Vor dem Speichern ist das zweckgebundene Mandat zusammen mit der aktuellen Zuordnung unter Sperre zu prüfen.
+
+## F25-DRAFT · 01.01.2027
+
+create_advisor_draft verbindet die manuelle Bewertung mit der Entwurfsanlage.
+Die zweite Abfrage fordert Sperren an und prüft Mandat, Zuordnung und Gruppenschreibrecht erneut.
+37 Tests bestanden, davon sechs mit simulierten Dienstzugriffen.
+Vor API-Freigabe fehlt ein persistenter Resolver für die Kunden- und Beraterzuordnung
+sowie die Freigabe des Kunden. Er muss die aktuelle Gruppenzuordnung und Berechtigungen
+bis zum Commit sperren. Widerruf in zwei PostgreSQL-Sitzungen prüfen.
+Keine Aktivierung für Portal oder KI. Der bestehende interne Einstieg bleibt unverändert.
