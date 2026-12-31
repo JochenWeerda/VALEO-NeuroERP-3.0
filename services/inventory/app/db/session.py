@@ -66,8 +66,11 @@ event.listen(MandantenSession, "after_begin", setze_db_mandant)
 
 
 def _create_engine() -> AsyncEngine:
+    # DATABASE_URL ist ein str (seit 3442ee2df): ``.unicode_string()`` brach den ersten Datenbankzugriff ab.
+    if not settings.DATABASE_URL:
+        raise RuntimeError("INVENTORY_DATABASE_URL fehlt")
     return create_async_engine(
-        settings.DATABASE_URL.unicode_string(),
+        settings.DATABASE_URL,
         echo=settings.DB_ECHO,
         pool_pre_ping=True,
         pool_size=5,
