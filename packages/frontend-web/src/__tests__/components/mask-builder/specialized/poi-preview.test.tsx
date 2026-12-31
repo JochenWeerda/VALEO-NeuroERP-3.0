@@ -109,3 +109,22 @@ it('bounds GeoJSON diagnostics and omits rejected source values', async () => {
   expect(screen.getAllByText(/Ungültiger GeoJSON-Eintrag/)).toHaveLength(10)
   expect(screen.queryByText(/Nicht anzeigen/)).toBeNull()
 })
+
+it('clears stale layers, explains incompatible CRS and accepts a corrected file with the same name', async () => {
+  render(<PoiPreview />)
+  const input = screen.getByLabelText('Kartendatei auswählen')
+  const upload = (crs?: unknown) => {
+    const features = [{ type: 'Feature', geometry: { type: 'Point', coordinates: [7, 53] }, properties: { layer: 'Nord' } }]
+    const text = async () => JSON.stringify({ type: 'FeatureCollection', features, crs })
+    fireEvent.change(input, { target: { files: [{ name: 'test.geojson', size: 200, text }] } })
+  }
+  upload()
+  await screen.findByText('1 gültig · 0 verworfen · 1 sichtbar')
+  upload({ type: 'name', properties: { name: 'EPSG:3857' } })
+  await screen.findByText(/WGS 84/)
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  expect(screen.queryByText('OpenStreetMap laden')).toBeNull()
+  upload()
+  await screen.findByText('1 gültig · 0 verworfen · 1 sichtbar')
+  expect(screen.queryByText(/WGS 84/)).toBeNull()
+})

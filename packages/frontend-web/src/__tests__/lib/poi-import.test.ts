@@ -101,3 +101,27 @@ describe('local POI import preview', () => {
     expect(() => parsePoiImport(kml('<Folder>'.repeat(33) + '</Folder>'.repeat(33)), 'kml')).toThrow('32')
   })
 })
+
+describe('GeoJSON coordinate system', () => {
+  const named = (name: string) => ({ type: 'name', properties: { name } })
+  const geometry = { type: 'Point', coordinates: [7, 53] }
+  const point = { type: 'Feature', geometry, properties: { crs: 'custom field' } }
+  const collection = { type: 'FeatureCollection', features: [point] }
+  const preview = (value: unknown) => parsePoiImport(JSON.stringify(value), 'geojson')
+
+  it('keeps geographic coordinates and unrelated metadata', () => {
+    for (const crs of [undefined, named('urn:ogc:def:crs:OGC:1.3:CRS84'), named('EPSG:4326')]) {
+      const result = preview({ ...collection, crs }).layers[0].data.features[0]
+      expect(result.geometry.coordinates).toEqual([7, 53])
+      expect(result.properties.sourceProperties).toEqual(point.properties)
+    }
+  })
+
+  it('rejects the entire preview for unknown, linked or projected coordinates', () => {
+    for (const crs of [null, {}, { type: 'link' }, named('EPSG:3857')]) {
+      expect(() => preview({ ...collection, crs })).toThrow(/Koordinatensystem/)
+      expect(() => preview({ ...collection, features: [point, { ...point, crs }] })).toThrow(/Koordinatensystem/)
+      expect(() => preview({ ...collection, features: [point, { ...point, geometry: { ...geometry, crs } }] })).toThrow(/Koordinatensystem/)
+    }
+  })
+})
