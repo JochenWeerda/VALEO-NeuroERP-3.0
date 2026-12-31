@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## FEED-UML-649 — reserviert, Codex
+## FEED-UML-649 — zur Prüfung, Codex
 
 Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation und Fahrplan sowie Übergabe. Abnahme durch Modell-, Link- und Abhängigkeitsprüfung.
+
+[Übergabe und Abnahmefolge](../specs/feeding/gesamtmodell.md) – A00 mit F0–F23 abgleichen, dann F24 je Betriebszugriff nachweisen. Keine Produktfreigabe.
 
 ## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
