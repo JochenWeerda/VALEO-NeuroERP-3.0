@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-DRAFT — reserviert · Codex
+
+Mandatsmodul, eigene Tests und Übergabe. Delegierte Entwürfe vor Bewertung und Speicherung neu autorisieren.
+
 ## F25-PURPOSE — zur CI-Abnahme · Codex
 
 Mandatsprüfung, Tests und Übergabe. Gemischte Rechte für Angebote und Beratung vollständig ablehnen.
