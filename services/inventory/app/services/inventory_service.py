@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Iterable, Optional
 from uuid import UUID, uuid4
 
+from auth_shared.tenant import SITZUNGS_MANDANT
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -40,7 +41,8 @@ class InventoryService:
     def __init__(self, session: AsyncSession, *, event_bus: EventBus | None = None, tenant_id: Optional[str] = None) -> None:
         self._session = session
         self._event_bus = event_bus
-        self._tenant_id = tenant_id or settings.DEFAULT_TENANT
+        # Ohne ausdruecklichen Mandanten gilt der der Sitzung (get_session bindet den geprueften Mandanten).
+        self._tenant_id = tenant_id or session.info.get(SITZUNGS_MANDANT) or settings.DEFAULT_TENANT
 
     async def create_warehouse(self, payload: WarehouseCreate) -> WarehouseRead:
         warehouse = models.Warehouse(
@@ -98,6 +100,7 @@ class InventoryService:
     async def add_location(self, warehouse_id: UUID, payload: LocationCreate) -> LocationRead:
         location = models.Location(
             warehouse_id=warehouse_id,
+            tenant_id=self._tenant_id,
             code=payload.code,
             location_type=payload.location_type,
             capacity_units=payload.capacity_units,

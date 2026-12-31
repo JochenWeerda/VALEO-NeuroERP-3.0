@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -537,6 +537,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_crm_farm_profiles_20261229` | Zeilenschutz fuer die Betriebsprofile ``domain_crm.farm_profiles``. |
 | `rls_crm_leads_20261229` | Zeilenschutz fuer die Verkaufschancen am Kunden ``domain_crm.leads``. |
 | `rls_crm_opportunities_20261229` | Zeilenschutz fuer die Verkaufschancen ``domain_crm.crm_opportunities``. |
+| `rls_dienst_tabellen_20261231` | Zeilenschutz fuer die Tabellen der Dienste: Buchungsperioden und Lager/Wareneingang. |
 | `rls_docflow_child_keys_20261027` | Tenant-bound keys for the children of the document backbone (P5 tables). |
 | `rls_domain_audit_compliance_20261027` | Row-level security for audit attestations and compliance records (RLS domain slice). |
 | `rls_domain_crm_20261027` | Row-level security for the CRM master data (RLS domain slice crm). |

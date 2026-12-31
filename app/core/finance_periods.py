@@ -99,6 +99,24 @@ def sperre_periode(db: Any, tenant_id: str, period: str, *, exklusiv: bool = Fal
                {"key": f"finance-period:{tenant_id}:{period}"})
 
 
+def pruefe_mandantenkontext(db: Any, tenant_id: str) -> None:
+    """Die Periodentabelle steht unter Zeilenschutz: eine fremde Sitzung saehe die Periode nicht.
+
+    "Keine Zeile" heisst hier "buchen erlaubt". Liefe die Pruefung in einer Sitzung, deren
+    ``app.tenant_id`` nicht der gepruefte Mandant ist, waere eine geschlossene Periode unsichtbar
+    und die Buchung ginge durch. Darum bricht die Pruefung ab, wenn der Zeilenschutz fuer die
+    Sitzung greift und ihr Mandant abweicht. Systemsitzungen (BYPASSRLS) sehen jede Periode.
+    """
+    geschuetzt, kontext = tuple(db.execute(
+        text(f"SELECT row_security_active('{TABELLE}'), public.rls_current_tenant()")  # nosec B608  # reviewed-safe: TABELLE ist ein Code-Literal
+    ).one())
+    if geschuetzt and kontext != tenant_id:
+        raise RuntimeError(
+            f"Periodenpruefung fuer Mandant {tenant_id!r} in einer Sitzung des Mandanten {kontext!r}: "
+            "die Periode waere unsichtbar, gebucht wird nicht"
+        )
+
+
 def gesperrter_zustand(db: Any, tenant_id: str, period: str, *, sperren: bool = False) -> Optional[str]:
     """Gibt den sperrenden Zustand der Periode zurueck, sonst ``None``.
 
@@ -110,6 +128,7 @@ def gesperrter_zustand(db: Any, tenant_id: str, period: str, *, sperren: bool = 
     """
     if sperren:
         sperre_periode(db, tenant_id, period)
+    pruefe_mandantenkontext(db, tenant_id)
     zeile = db.execute(
         text(
             f"SELECT status FROM {TABELLE} "  # nosec B608  # reviewed-safe: TABELLE ist ein Code-Literal

@@ -75,6 +75,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
                     content={"detail": "Rate limit exceeded"},
                 )
 
+        # Gepruefte Angaben fuer die Endpunkte ablegen: der Mandant kommt aus ihnen (auth_shared.tenant),
+        # nicht aus der Kopfzeile.
+        request.state.auth_claims = claims
+
         # Proceed with request
         response = await call_next(request)
         return response

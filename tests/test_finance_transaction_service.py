@@ -113,6 +113,7 @@ def test_invalid_transitions(current, target):
 def test_period_open_no_row():
     db = MagicMock()
     db.execute.return_value.scalar_one.return_value = "read committed"
+    db.execute.return_value.one.return_value = (False, None)  # kein Zeilenschutz
     db.execute.return_value.fetchone.return_value = None
     svc = FinanceTransactionService(db, TENANT)
     svc.check_period_open("2026-01")  # no exception — no row means allow through
@@ -121,6 +122,7 @@ def test_period_open_no_row():
 def test_period_open_open():
     db = MagicMock()
     db.execute.return_value.scalar_one.return_value = "read committed"
+    db.execute.return_value.one.return_value = (False, None)  # kein Zeilenschutz
     db.execute.return_value.fetchone.return_value = ("OPEN",)
     svc = FinanceTransactionService(db, TENANT)
     svc.check_period_open("2026-01")  # no exception
@@ -129,6 +131,7 @@ def test_period_open_open():
 def test_period_closed_raises():
     db = MagicMock()
     db.execute.return_value.scalar_one.return_value = "read committed"
+    db.execute.return_value.one.return_value = (False, None)  # kein Zeilenschutz
     db.execute.return_value.fetchone.return_value = ("CLOSED",)
     svc = FinanceTransactionService(db, TENANT)
     with pytest.raises(ValidationFailedError, match="CLOSED"):

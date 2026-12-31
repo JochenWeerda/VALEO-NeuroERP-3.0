@@ -86,6 +86,7 @@ async def create_goods_receipt(
         line = GoodsReceiptLine(
             id=uuid4(),
             goods_receipt_id=gr.id,
+            tenant_id=tenant_id,
             po_line_number=line_data.po_line_number,
             sku=line_data.sku,
             description=line_data.description,

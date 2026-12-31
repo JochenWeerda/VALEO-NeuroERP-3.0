@@ -49,3 +49,26 @@ def test_backend_kopien_entsprechen_der_dienstbasis():
     assert set(backend) == set(SHARED_TABLES)
     for table in SHARED_TABLES:
         assert backend[table] == service[table], f"{table}: Backend-Kopie weicht von der Dienstbasis ab"
+
+
+SCHUTZ_BACKEND = ROOT / "alembic" / "versions" / "rls_dienst_tabellen_20261231.py"
+SCHUTZ_DIENST = ROOT / "services" / "inventory" / "alembic" / "versions" / "inventory_0002_mandant_rls.py"
+SCHUTZ_FUNKTIONEN = ("_vorhanden", "_pruefen", "_policies", "_zeilenschutz_inventar")
+
+
+def funktionen(source: str, namen: tuple[str, ...]) -> dict[str, str]:
+    """Benannte Funktionen als normalisierter AST-Dump."""
+    return {
+        node.name: ast.dump(node)
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name in namen
+    }
+
+
+def test_zeilenschutz_der_inventartabellen_ist_in_beiden_ketten_gleich():
+    """Der Zeilenschutz der vier Tabellen kommt aus der Kette, die zuerst laeuft - beide muessen dasselbe tun."""
+    backend = funktionen(SCHUTZ_BACKEND.read_text(encoding="utf-8"), SCHUTZ_FUNKTIONEN)
+    dienst = funktionen(SCHUTZ_DIENST.read_text(encoding="utf-8"), SCHUTZ_FUNKTIONEN)
+    assert set(backend) == set(dienst) == set(SCHUTZ_FUNKTIONEN)
+    for name in SCHUTZ_FUNKTIONEN:
+        assert backend[name] == dienst[name], f"{name}: Backend-Kopie weicht vom Dienst ab"
