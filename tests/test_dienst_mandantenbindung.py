@@ -11,6 +11,7 @@ zeitweise getauschtem ``sys.modules`` und stellt das Backend-Paket danach wieder
 
 from __future__ import annotations
 
+import functools
 import importlib
 import sys
 from datetime import datetime, timezone
@@ -64,11 +65,13 @@ def test_finanzdienst_bindet_die_sitzung_und_loest_sie_nach_der_anfrage():
 # ── Inventar-Dienst ───────────────────────────────────────────────────────────
 
 
+@functools.lru_cache(maxsize=1)
 def _lade_inventar() -> SimpleNamespace:
     """Inventar-Module laden und das Backend-Paket ``app`` sofort zurueckstellen.
 
     Die Module behalten ihre eigenen Referenzen (keines laedt spaeter nach); waehrend der Tests
-    ist ``app`` wieder das Backend, das die Fixtures aus ``conftest`` brauchen.
+    ist ``app`` wieder das Backend, das die Fixtures aus ``conftest`` brauchen. Einmal je Prozess: ein zweiter
+    Import meldete die Prometheus-Metriken der Endpunkte doppelt an (ValueError im CI-Gesamtlauf).
     """
     backend = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "app" or k.startswith("app.")}
     pfad = str(ROOT / "services" / "inventory")
