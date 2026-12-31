@@ -21,7 +21,7 @@ from app.db.models import (
     Lot,
     StockItem,
 )
-from app.db.session import get_session
+from app.db.session import SITZUNG
 from app.dependencies import get_event_bus, resolve_tenant_id
 from app.schemas.goods_receipt import (
     GoodsReceiptCreate,
@@ -53,7 +53,7 @@ async def _next_gr_number(session: AsyncSession, tenant_id: str) -> str:
 @router.post("/goods-receipts", response_model=GoodsReceiptRead, status_code=status.HTTP_201_CREATED)
 async def create_goods_receipt(
     payload: GoodsReceiptCreate,
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ):
     """Create a new Goods Receipt (Wareneingang) against a Purchase Order.
@@ -193,7 +193,7 @@ async def list_goods_receipts(
     status_filter: Optional[GoodsReceiptStatus] = Query(None, alias="status"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ):
     """List goods receipts with optional filters."""
@@ -236,7 +236,7 @@ async def list_goods_receipts(
 @router.get("/goods-receipts/{gr_id}", response_model=GoodsReceiptRead)
 async def get_goods_receipt(
     gr_id: UUID,
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ):
     """Get a single goods receipt by ID."""
@@ -254,7 +254,7 @@ async def get_goods_receipt(
 @router.post("/goods-receipts/{gr_id}/cancel", response_model=GoodsReceiptRead)
 async def cancel_goods_receipt(
     gr_id: UUID,
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ):
     """Cancel a goods receipt and reverse inventory bookings."""
@@ -311,7 +311,7 @@ async def perform_three_way_match(
     po_number: str = Query(..., description="Purchase order number"),
     invoice_number: Optional[str] = Query(None, description="Invoice number for 3-way match"),
     tolerance_percent: float = Query(2.0, ge=0, le=10, description="Tolerance in %"),
-    session: AsyncSession = Depends(get_session, scope="function"),
+    session: AsyncSession = SITZUNG,
     tenant_id: str = Depends(resolve_tenant_id),
 ):
     """Perform 2-way (PO vs GR) or 3-way (PO vs GR vs Invoice) matching.

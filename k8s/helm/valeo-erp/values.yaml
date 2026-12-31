@@ -281,7 +281,6 @@ inventory:
     INVENTORY_DEFAULT_TENANT: "default"
     # Optional Eskalation
     INVENTORY_TEAMS_WEBHOOK_URL: ""
-    INVENTORY_ESCALATION_EMAIL: ""
   secretRefs: []
   servicePort: 5400
   resources: {}
