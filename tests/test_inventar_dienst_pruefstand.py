@@ -105,7 +105,8 @@ async def test_gleiche_partienummer_bleibt_je_mandant_getrennt(fabrik):
                 warehouse_id=lager.id, location_id=platz.id, sku=sku, lot_number="LOT-XYZ", quantity=7.5))
             partien[mandant] = eingang.lot_id
             liste = await dienst.list_lots(search=sku)
-            assert liste.total == 1 and liste.items[0].lot_number == "LOT-XYZ"
+            assert liste.total == 1
+            assert liste.items[0].lot_number == "LOT-XYZ"
             await sitzung.commit()
     assert partien[A] != partien[B]
 
@@ -132,10 +133,13 @@ async def test_eingang_in_fremdes_lager_wird_abgewiesen(fabrik):
     async with _sitzung(fabrik, A) as sitzung:
         lager, (platz,) = await _lager(INV.service.InventoryService(sitzung), "X1")
         await sitzung.commit()
+    eingang = INV.schemas.ReceiptCreate(warehouse_id=lager.id, location_id=platz.id, sku=_kennung("SKU"),
+                                        lot_number="L", quantity=1)
     async with _sitzung(fabrik, B) as sitzung:
-        with pytest.raises(Exception) as fehler:  # noqa: B017 - geprueft wird die Meldung der Datenbank
-            await INV.service.InventoryService(sitzung).receive_stock(INV.schemas.ReceiptCreate(
-                warehouse_id=lager.id, location_id=platz.id, sku=_kennung("SKU"), lot_number="L", quantity=1))
+        dienst = INV.service.InventoryService(sitzung)
+        # Geprueft wird die Meldung der Datenbank (Verbundschluessel oder RLS), nicht ein Ausnahmetyp.
+        with pytest.raises(Exception) as fehler:  # noqa: B017
+            await dienst.receive_stock(eingang)
     assert "fk_inventory_stock_items" in str(fehler.value) or "row-level security" in str(fehler.value)
 
 

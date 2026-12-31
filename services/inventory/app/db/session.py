@@ -82,4 +82,4 @@ async def get_session(tenant_id: str = Depends(resolve_tenant_id)) -> AsyncGener
 
 # Die eine Bindung fuer alle Endpunkte. ``scope`` gibt es seit FastAPI 0.120; die Stubs des Sonar-Scanners
 # kennen es nicht (python:S930 meldet "unexpected named argument") - daher nur hier, mit Begruendung.
-SITZUNG = Depends(get_session, scope="function")  # NOSONAR(python:S930) FastAPI>=0.120 kennt scope
+SITZUNG = Depends(get_session, scope="function")  # NOSONAR - FastAPI>=0.120 kennt scope (S930-Fehlalarm)
