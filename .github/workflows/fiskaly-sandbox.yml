@@ -36,7 +36,7 @@ jobs:
         run: echo "::notice title=fiskaly Sandbox::Keine Secrets FISKALY_API_KEY/FISKALY_API_SECRET - Sandbox-Lauf entfaellt."
       - uses: actions/checkout@v7
         if: env.FISKALY_API_KEY != '' && env.FISKALY_API_SECRET != ''
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: env.FISKALY_API_KEY != '' && env.FISKALY_API_SECRET != ''
         with:
           python-version: '3.11'
