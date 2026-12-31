@@ -13,7 +13,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func
+from sqlalchemy import extract, func
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.business_time import business_today
@@ -648,8 +648,6 @@ async def get_duengebilanz(
     Basiert auf den kanonischen Reinnährstoffen dokumentierter Düngemaßnahmen.
     """
     jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
-    from sqlalchemy import extract
-
     q = (
         db.query(FeldbuchMassnahme)
         .filter(
@@ -761,8 +759,6 @@ async def get_duengemittelmengen(
 ) -> dict[str, Any]:
     """Mandantensichere, flache Mengenliste für die gleichnamige L3-Maske."""
     jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
-    from sqlalchemy import extract
-
     query = db.query(FeldbuchMassnahme).filter(
         FeldbuchMassnahme.tenant_id == tenant_id,
         FeldbuchMassnahme.typ == "duengung",
@@ -834,8 +830,6 @@ async def get_cross_compliance_report(
     Prüft: Spritztagebuch-Vollständigkeit, Düngebilanz, Schlag-Dokumentation.
     """
     jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
-    from sqlalchemy import extract
-
     # 1. Spritztagebuch: alle PSM-Maßnahmen im Jahr
     psm_q = db.query(FeldbuchMassnahme).filter(
         FeldbuchMassnahme.tenant_id == tenant_id,
@@ -1030,7 +1024,6 @@ async def qs_export(
     Liefert strukturierte Feldbuch-Daten für QS-Audits.
     """
     jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
-    from sqlalchemy import extract
     q = db.query(FeldbuchMassnahme).options(
         selectinload(FeldbuchMassnahme.schlag)
     ).filter(

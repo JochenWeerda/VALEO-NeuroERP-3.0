@@ -2,7 +2,7 @@
   "description": "Exakte, nur sinkende Baseline produktiver Python-Endpunkte ueber 1000 LOC.",
   "loc_limit": 1000,
   "files": {
-    "app/api/v1/endpoints/agrar_feldbuch.py": 1096,
+    "app/api/v1/endpoints/agrar_feldbuch.py": 1095,
     "app/api/v1/endpoints/business_partners.py": 2630,
     "app/api/v1/endpoints/compat.py": 2421,
     "app/api/v1/endpoints/flow_spines.py": 1498,
