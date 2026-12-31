@@ -36,20 +36,13 @@ Die aktiven Werte können zur Laufzeit über `settings.get_module_mode("<modul>"
 pytest services/inventory/tests
 ```
 
-## Migrationen (Alembic)
+## Schema
 
-- Konfiguration: `services/inventory/alembic.ini`
-- DB-URL via `INVENTORY_DATABASE_URL`
-
-Migration ausführen:
-```bash
-alembic -c services/inventory/alembic.ini upgrade head
-```
-
-Neue Migration erzeugen:
-```bash
-alembic -c services/inventory/alembic.ini revision --autogenerate -m "epcis indices"
-```
+Der Dienst hat keine eigene Migrationskette (Nutzerentscheidung 31.12.2026). Die Tabellen
+`public.inventory_*` samt Mandantenspalten, Verbundschluesseln und Zeilenschutz legt die Backend-Kette
+an (`alembic upgrade head` im Repository-Wurzelverzeichnis, in der Produktion `db-einrichtung`).
+Neue Spalten oder Tabellen des Dienstes sind Backend-Migrationen; `tests/test_inventar_dienst_schema.py`
+prueft, dass die Modelle des Dienstes zum migrierten Schema passen.
 
 ## EPCIS – API & Betriebsleitfaden
 

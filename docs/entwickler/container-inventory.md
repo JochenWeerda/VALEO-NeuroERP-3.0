@@ -15,7 +15,7 @@ description: Docker-Compose-Services (Dev + Production) — Basis fuer C4 Contai
 
 Architektur-Sicht: [C4 Container](../architecture/views/c4-02-containers.md).
 
-**Stand:** 2026-12-31 — **38** Services (alle Compose-Dateien)
+**Stand:** 2026-12-31 — **39** Services (alle Compose-Dateien)
 
 ## Development (`docker-compose.yml`)
 
@@ -95,7 +95,7 @@ Architektur-Sicht: [C4 Container](../architecture/views/c4-02-containers.md).
 
 ## Production (`docker-compose.production.yml`)
 
-**11** Services
+**12** Services
 
 ### Presentation
 
@@ -137,6 +137,18 @@ Architektur-Sicht: [C4 Container](../architecture/views/c4-02-containers.md).
 | `grafana` | ja |
 | `loki` | ja |
 | `prometheus` | ja |
+
+### Sonstige
+
+| Service | In C4 dokumentiert |
+|---|---|
+| `db-einrichtung` | prüfen |
+
+## Drift-Hinweis
+
+Folgende Compose-Services fehlen in `C4_DOCUMENTED` (Generator) — ggf. [c4-02-containers.md](../architecture/views/c4-02-containers.md) ergänzen:
+
+- `db-einrichtung`
 
 ## Regenerieren
 
