@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-BIND — reserviert · Codex
+
+Mandatsmodul, Tests, Register und Übergabe. Kundenbindung des Betriebs und aktive Schreibfreigabe beim Speichern sperren.
+
 ## F25-DRAFT — zur CI-Abnahme · Codex
 
 Mandatsmodul, eigene Tests und Übergabe. Delegierte Entwürfe vor Bewertung und Speicherung neu autorisieren.
