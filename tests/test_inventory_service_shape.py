@@ -72,3 +72,27 @@ def test_zeilenschutz_der_inventartabellen_ist_in_beiden_ketten_gleich():
     assert set(backend) == set(dienst) == set(SCHUTZ_FUNKTIONEN)
     for name in SCHUTZ_FUNKTIONEN:
         assert backend[name] == dienst[name], f"{name}: Backend-Kopie weicht vom Dienst ab"
+
+
+BESTAND_BACKEND = ROOT / "alembic" / "versions" / "rls_inventar_bestand_20261231.py"
+BESTAND_DIENST = ROOT / "services" / "inventory" / "alembic" / "versions" / "inventory_0003_bestand_rls.py"
+BESTAND_TABELLEN = ("inventory_lots", "inventory_epcis_events", "inventory_stock_items", "inventory_transactions")
+BESTAND_FUNKTIONEN = ("_vorhanden", "_pruefen", "_policies", "_mandant_spalte", "_verbund", "_eindeutig",
+                      "_zeilenschutz_bestand")
+
+
+def test_bestandstabellen_der_backend_kette_entsprechen_der_dienstbasis():
+    """Die Backend-Kette legt die vier nur vom Dienst gefuehrten Tabellen an - genau wie die Dienstbasis."""
+    backend = create_functions(BESTAND_BACKEND.read_text(encoding="utf-8"))
+    service = create_functions(SERVICE.read_text(encoding="utf-8"))
+    assert set(backend) == set(BESTAND_TABELLEN)
+    for table in BESTAND_TABELLEN:
+        assert backend[table] == service[table], f"{table}: Backend-Kopie weicht von der Dienstbasis ab"
+
+
+def test_zeilenschutz_des_bestands_ist_in_beiden_ketten_gleich():
+    backend = funktionen(BESTAND_BACKEND.read_text(encoding="utf-8"), BESTAND_FUNKTIONEN)
+    dienst = funktionen(BESTAND_DIENST.read_text(encoding="utf-8"), BESTAND_FUNKTIONEN)
+    assert set(backend) == set(dienst) == set(BESTAND_FUNKTIONEN)
+    for name in BESTAND_FUNKTIONEN:
+        assert backend[name] == dienst[name], f"{name}: Backend-Kopie weicht vom Dienst ab"

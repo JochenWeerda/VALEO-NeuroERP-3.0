@@ -126,6 +126,7 @@ class InventoryService:
         stock_item.quantity = float(stock_item.quantity) + payload.quantity
 
         transaction = models.InventoryTransaction(
+            tenant_id=self._tenant_id,
             stock_item_id=stock_item.id,
             transaction_type=models.InventoryTransactionType.RECEIPT,
             quantity=payload.quantity,
@@ -183,6 +184,7 @@ class InventoryService:
         destination_stock.quantity = float(destination_stock.quantity) + payload.quantity
 
         transaction = models.InventoryTransaction(
+            tenant_id=self._tenant_id,
             stock_item_id=stock_item.id,
             transaction_type=models.InventoryTransactionType.TRANSFER,
             quantity=payload.quantity,
@@ -418,6 +420,7 @@ class InventoryService:
         stock_item.quantity = float(stock_item.quantity) - quantity
 
         txn = models.InventoryTransaction(
+            tenant_id=self._tenant_id,
             stock_item_id=stock_item.id,
             transaction_type=models.InventoryTransactionType.ADJUSTMENT,
             quantity=quantity,
@@ -465,6 +468,7 @@ class InventoryService:
         stock_item.quantity = max(float(stock_item.quantity) - quantity, 0)
 
         txn = models.InventoryTransaction(
+            tenant_id=self._tenant_id,
             stock_item_id=stock_item.id,
             transaction_type=models.InventoryTransactionType.ADJUSTMENT,
             quantity=quantity,
@@ -521,6 +525,7 @@ class InventoryService:
         if lot:
             return lot
         lot = models.Lot(
+            tenant_id=self._tenant_id,
             sku=payload.sku,
             lot_number=payload.lot_number,
             production_date=payload.production_date,
@@ -544,6 +549,7 @@ class InventoryService:
         if stock_item:
             return stock_item
         stock_item = models.StockItem(
+            tenant_id=self._tenant_id,
             warehouse_id=warehouse_id,
             location_id=location_id,
             lot_id=lot_id,
