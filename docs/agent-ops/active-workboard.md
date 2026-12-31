@@ -1,4 +1,4 @@
-## F25-CUSTOMER-MANDATE-20261231 — reserviert · Codex
+## F25-CUSTOMER-MANDATE-20261231 — zur CI-Abnahme · Codex
 
 **Ziel:** Kunden- und Mandantentrennung für Fütterungsberatung mit expliziter Freischaltung des zuständigen Außendienstes. Der erste Lieferumfang definiert ein fail-closed Prüfmodul für Gültigkeit, Zweckbindung, Widerruf und Berechtigungen. Keine automatische Aktivierung, Bestellung oder externe Kommunikation.
 
@@ -6,7 +6,7 @@
 
 **Abnahme:** DB-freie Vertragstests grün, Mandant/Kunde/Außendienst strikt gebunden, Selbstfreigabe und abgelaufene oder widerrufene Mandate abgelehnt. API- und Persistenzverdrahtung folgt in F26 mit bestehendem Consent-/Freigabe-Engine-Vertrag.
 
-**Status:** reserviert · Issue #649 · Claim-Commit.
+**Status:** zur CI-Abnahme · Issue #649 · PR #653 offen, Merge gesperrt bis CI und unabhängiges Review.
 
 ---
 title: Active Workboard
