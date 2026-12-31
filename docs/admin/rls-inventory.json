@@ -64,7 +64,8 @@
    "app/services/studio_entity_simulation.py": 2,
    "app/services/studio_process_simulation.py": 3,
    "services/compliance/infrastat/main.py": 1,
-   "services/compliance/zoll/main.py": 1
+   "services/compliance/zoll/main.py": 1,
+   "services/inventory/app/db/session.py": 1
   },
   "new_engine": {
    "app/core/database.py": 2,
