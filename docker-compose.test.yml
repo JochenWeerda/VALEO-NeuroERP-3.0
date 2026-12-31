@@ -30,6 +30,7 @@ services:
       dockerfile: services/inventory/Dockerfile.test
     environment:
       INVENTORY_EVENT_BUS_URL: nats://nats:4222
+      AUTH_DEV_MODE: "true"
       # Let unit tests that use sqlite manage their own DB;
       # integration test sets its own ENV to postgres or uses nats url above.
     depends_on:

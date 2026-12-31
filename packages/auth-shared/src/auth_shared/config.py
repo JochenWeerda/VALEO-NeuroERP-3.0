@@ -11,8 +11,10 @@ from typing import List
 class AuthConfig:
     """Configuration for JWT validation.
 
-    All values are read from environment variables with sensible defaults
-    for local development (where auth is bypassed via DEV_MODE).
+    All values are read from environment variables. Without configuration the
+    service fails closed: DEV_MODE is off and a token without a verifiable
+    signature (no OIDC_JWKS_URI) is rejected. Local development switches the
+    bypass on explicitly with AUTH_DEV_MODE=true.
     """
 
     # OIDC / JWT
@@ -23,8 +25,9 @@ class AuthConfig:
         default_factory=lambda: os.getenv("JWT_ALGORITHMS", "RS256").split(",")
     )
 
-    # Dev mode – NEVER enable in production!
-    DEV_MODE: bool = os.getenv("AUTH_DEV_MODE", "true").lower() in ("true", "1", "yes")
+    # Dev mode – NEVER enable in production! Off unless set explicitly: an unset
+    # variable used to switch token checks off (31.12.2026).
+    DEV_MODE: bool = os.getenv("AUTH_DEV_MODE", "false").lower() in ("true", "1", "yes")
     DEV_USER_ID: str = os.getenv("AUTH_DEV_USER_ID", "dev-user")
     DEV_TENANT_ID: str = os.getenv("AUTH_DEV_TENANT_ID", "default")
     DEV_ROLES: List[str] = field(
