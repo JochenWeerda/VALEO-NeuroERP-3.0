@@ -15,6 +15,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
 
+## M0-EVIDENCE-TRANSIENT — reserviert · Codex · 31.12.2026
+
+Lauf 52928228271 scheiterte beim Nachweisabruf mit URLError. Besitz: scripts/consume_backend_evidence.py, tests/test_consume_backend_evidence.py und eigener Handshake. Abnahme: Transportfehler begrenzt wiederholen, fehlende oder ungültige Evidenz weiterhin ablehnen.
+
 ## M2-FAHRZEUGAKTE-PDF — integriert (#598), Codex (M2)
 
 Teilpaket aus M2-FACHVERTRAEGE: Fahrzeugakte liefert ein mandantengebundenes PDF statt einer Scheinbestätigung. Besitz: Druck-Endpunkt, PDF-Renderer, eigene Tests und Nachweis.
