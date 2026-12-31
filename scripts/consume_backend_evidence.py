@@ -168,6 +168,32 @@ def write_context():
     Path('backend-context.json').write_text(json.dumps(context, sort_keys=True) + '\n', encoding='utf-8')
 
 
+def carried_backend(api, prefix, job, source):
+    """GitHub can copy a completed job under a new ID during a partial rerun."""
+    if type(source) is not int or not 1 <= source < job['run_attempt']:
+        return False
+    keys = ('run_id', 'head_sha', 'runner_id', 'started_at', 'completed_at', 'steps')
+    if not all(job.get(key) for key in keys) or not job.get('created_at'):
+        return False
+    if not (job['started_at'] < job['completed_at'] < job['created_at']):
+        return False
+    path = f"{prefix}/actions/runs/{job['run_id']}/attempts/{source}/jobs?per_page=100"
+    payload = api(path)
+    jobs = payload['jobs']
+    candidates = [item for item in jobs if item['name'] == job['name']]
+    if payload.get('total_count') != len(jobs) or len(candidates) != 1:
+        return False
+    original = candidates[0]
+    return (
+        original.get('run_attempt') == source
+        and original.get('status') == 'completed'
+        and original.get('conclusion') == 'success'
+        and original.get('id') and original['id'] != job['id']
+        and original.get('created_at', 'Z') <= job['started_at']
+        and all(original.get(key) == job[key] for key in keys)
+    )
+
+
 def consume(api, fetch, identity, repository, checkout_sha, output, *, consumer_created_at, timeout=4500, interval=30, clock=time.monotonic, sleep=time.sleep):
     prefix = f'/repos/{repository}'
     workflow = api(f'{prefix}/actions/workflows/quality-gate.yml')
@@ -220,7 +246,13 @@ def consume(api, fetch, identity, repository, checkout_sha, output, *, consumer_
         matching = []
         for artifact in evidence:
             files = read_evidence(fetch(f"{prefix}/actions/artifacts/{artifact['id']}/zip"))
-            if json.loads(files['backend-context.json']) == expected:
+            context = json.loads(files['backend-context.json'])
+            if not isinstance(context, dict) or type(context.get('run_attempt')) is not int:
+                continue
+            source = context['run_attempt']
+            if context != {**expected, 'run_attempt': source}:
+                continue
+            if source == backend_attempt or carried_backend(api, prefix, backend[0], source):
                 matching.append(files)
         if len(matching) != 1:
             raise ValueError('Missing or ambiguous run-attempt artifact')

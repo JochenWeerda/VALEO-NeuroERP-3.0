@@ -41,7 +41,7 @@ def archive(identity=IDENTITY, checkout=SHA, run_id=40, attempt=1, *, contents=b
     return stream.getvalue()
 
 
-def invoke(tmp_path, monkeypatch, *, runs=None, job=None, data=None, current=None, timeout=20):
+def invoke(tmp_path, monkeypatch, *, runs=None, job=None, data=None, current=None, timeout=20, history=None):
     run = run_record()
     runs = runs if runs is not None else [run]
     job = job if job is not None else {'id': 70, 'run_id': 40, 'run_attempt': 1, 'name': 'Backend (pytest + Postgres)',
@@ -52,6 +52,8 @@ def invoke(tmp_path, monkeypatch, *, runs=None, job=None, data=None, current=Non
             return {'id': 17, 'state': 'active', 'path': '.github/workflows/quality-gate.yml'}
         if '/actions/workflows/17/runs?' in path:
             return {'workflow_runs': runs, 'total_count': len(runs)}
+        if "/attempts/1/jobs?" in path:
+            return history
         if '/jobs?' in path:
             return {'jobs': [job], 'total_count': 1}
         if path.endswith('/artifacts?per_page=100'):
@@ -355,3 +357,22 @@ def test_workflow_contracts_fail_before_heavy_backend_without_duplicate_executio
     product = next(step['run'] for step in backend['steps'] if step.get('name') == 'Run tests')
     assert '--ignore=tests/test_consume_backend_evidence.py' in product
     assert '--ignore=tests/test_fsx003_quality_gate_wiring.py' in product
+
+
+@pytest.mark.parametrize('change', [None, {'runner_id': 9}, {'head_sha': BASE}, {'steps': []},
+                                    {'conclusion': 'failure'}, {'run_id': 41}, {'run_attempt': 2},
+                                    {'completed_at': NOW}, {'created_at': '2026-12-31T15:59:00Z'}])
+def test_copied_job_requires_original_execution(tmp_path, monkeypatch, change):
+    original = dict(id=70, run_id=40, run_attempt=1, name='Backend (pytest + Postgres)',
+                    status='completed', conclusion='success', runner_id=8, head_sha=SHA,
+                    created_at='2026-12-31T14:18:59Z', started_at='2026-12-31T14:19:06Z',
+                    completed_at='2026-12-31T15:02:32Z', steps=[{'name': 'pytest', 'conclusion': 'success'}])
+    copied = dict(original, id=71, run_attempt=2, created_at='2026-12-31T15:58:44Z')
+    history = {'jobs': [dict(original, **(change or {}))], 'total_count': 1}
+    kwargs = dict(runs=[run_record(run_attempt=2)], job=copied, history=history)
+    if change:
+        with pytest.raises(ValueError, match='Missing or ambiguous'):
+            invoke(tmp_path, monkeypatch, **kwargs)
+    else:
+        invoke(tmp_path, monkeypatch, **kwargs)
+        assert (tmp_path / 'coverage.xml').read_bytes() == b'<coverage/>'

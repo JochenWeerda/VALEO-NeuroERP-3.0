@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-EVIDENCE-CARRY — reserviert · Codex
+## M0-EVIDENCE-CARRY — lokal geprüft · Codex
 
 Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene Backend-Jobs nur bei identischer Ausführung anerkennen.
 
