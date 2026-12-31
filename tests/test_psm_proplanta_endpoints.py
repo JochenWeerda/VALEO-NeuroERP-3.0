@@ -188,12 +188,24 @@ def test_sync_not_configured_returns_503():
 def test_import_to_local_starts_background_task(configured, monkeypatch):
     calls = []
     monkeypatch.setattr(psm_module, "_perform_psm_import",
-                        lambda tenant_id, update_existing, db: calls.append(tenant_id))
+                        lambda tenant_id, update_existing: calls.append(tenant_id))
     # Der Mandant kommt aus der geprueften Identitaet; bis 27.10.2026 waehlte ?tenant_id= ihn (Vorgabe "system").
     resp = client.post(f"{BASE}/import-to-local", headers=HEADERS)
     assert resp.status_code == 200
     assert resp.json()["status"] == "running"
     assert calls == [HEADERS["X-Tenant-Id"]]
+
+
+def test_import_laeuft_im_mandantenkontext(monkeypatch):
+    """Ohne tenant_scope traegt die Transaktion kein app.tenant_id - unter RLS fand der Import nichts."""
+    from app.core.tenant_context import current_tenant_or_none
+
+    gesehen = []
+    monkeypatch.setattr(psm_module, "_import_psm",
+                        lambda tenant_id, update_existing, db: gesehen.append(current_tenant_or_none()))
+    psm_module._perform_psm_import("t1", True, object())
+    assert gesehen == ["t1"]
+    assert current_tenant_or_none() is None
 
 
 def test_import_to_local_not_configured_returns_503():

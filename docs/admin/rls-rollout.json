@@ -2,11 +2,11 @@
  "_note": "Generiert von scripts/rls_rollout.py aus docs/admin/rls-inventory.json und rls-exceptions.json; nicht von Hand aendern.",
  "summary": {
   "ready": 0,
-  "pending": 26,
+  "pending": 21,
   "reasons": {
    "dienst": 0,
    "mandant_ermitteln": 1,
-   "standardmandant": 7,
+   "standardmandant": 2,
    "mandant_null": 13,
    "uebergreifend": 0,
    "identitaet": 4,
@@ -15,15 +15,6 @@
  },
  "ready": [],
  "pending": {
-  "domain_agrar.agrar_duenger": [
-   "standardmandant"
-  ],
-  "domain_agrar.agrar_psm": [
-   "standardmandant"
-  ],
-  "domain_agrar.agrar_sachkunde": [
-   "standardmandant"
-  ],
   "domain_agrar.feeding_feed_products": [
    "mandant_null"
   ],
@@ -35,9 +26,6 @@
   ],
   "domain_agrar.feeding_groups": [
    "mandant_null"
-  ],
-  "domain_agrar.feeding_logs": [
-   "standardmandant"
   ],
   "domain_agrar.feldbuch_schlaege": [
    "abnahme_ausstehend"
@@ -77,9 +65,6 @@
   ],
   "domain_ops.ops_fahrzeuge": [
    "mandant_null"
-  ],
-  "domain_ops.reklamationen": [
-   "standardmandant"
   ],
   "domain_shared.admin_api_keys": [
    "identitaet"
