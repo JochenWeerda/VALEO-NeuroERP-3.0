@@ -20,3 +20,8 @@ oder unsichtbaren Zeichen auf Kunden- bzw. Beraterseite. Alle 27 Tests bestehen
 nach der Angleichung an F24. Der Widerruf zwischen Berechnung und Speicherung
 ist auf Ebene der Policy geprüft. Nächster Schritt bleibt die transaktionale
 Prüfung mit serverseitig neu geladenem Mandat. Keine Portalaktivierung.
+
+## F25-PURPOSE · 01.01.2027
+
+Zwei negative Tests reproduzierten die Annahme eines gemischten Mandats für den jeweils passenden Teilzweck. Die Prüfung umfasst jetzt alle Rechte des Mandats. Zwei positive Kontrollen bestätigen getrennte Einzelmandate. 31 Tests bestanden.
+Die Policy hat noch keinen produktiven Aufrufer. Bestehende Betriebsrechte allein belegen keine Kundenfreigabe. Vor dem Speichern ist das zweckgebundene Mandat zusammen mit der aktuellen Zuordnung unter Sperre zu prüfen.

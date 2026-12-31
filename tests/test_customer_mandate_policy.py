@@ -92,3 +92,19 @@ def test_matching_fallback_subject_cannot_authorize_draft(subject, role):
             customer_actor_id=customer, advisor_actor_id=advisor,
             assigned_advisor_id=advisor, automated=True, save_draft=True, now=NOW,
         )
+
+
+@pytest.mark.parametrize(("purpose", "requested", "permissions", "allowed"), [
+    ("feeding_advice", "rations.read", {"rations.read", "offers.personalized"}, False),
+    ("personalized_offers", "offers.personalized", {"rations.read", "offers.personalized"}, False),
+    ("personalized_offers", "offers.personalized", {"offers.personalized"}, True),
+    ("feeding_advice", "rations.read", {"rations.read"}, True),
+])
+def test_mandate_permissions_belong_to_one_purpose(purpose, requested, permissions, allowed):
+    decision = evaluate_customer_mandate(
+        mandate(purpose=purpose, permissions=frozenset(permissions)),
+        tenant_id="tenant-a", customer_id="customer-7", customer_actor_id="customer-7",
+        advisor_actor_id="advisor-3", assigned_advisor_id="advisor-3", permission=requested, now=NOW,
+    )
+    assert decision.allowed is allowed
+    assert decision.code == ("MANDATE_ALLOWED" if allowed else "MANDATE_PURPOSE_MISMATCH")

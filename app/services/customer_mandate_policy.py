@@ -82,8 +82,17 @@ def evaluate_customer_mandate(
     if (not isinstance(mandate.permissions, frozenset) or not mandate.permissions <= known
             or requested not in mandate.permissions):
         return MandateDecision(False, "MANDATE_PERMISSION_MISSING", f"Berechtigung {requested} fehlt.")
-    expected = "personalized_offers" if requested == "offers.personalized" else "feeding_advice"
-    if mandate.purpose != expected:
+    offer = CustomerMandatePermission.PERSONALIZED_OFFERS.value
+    purpose_rights = {
+        "personalized_offers": {offer},
+        "feeding_advice": {
+            CustomerMandatePermission.READ_RATIONS.value,
+            CustomerMandatePermission.CALCULATE_RATIONS.value,
+            CustomerMandatePermission.WRITE_DRAFTS.value,
+            CustomerMandatePermission.AI_ADVICE.value,
+        },
+    }
+    if not mandate.permissions <= purpose_rights.get(mandate.purpose, set()):
         return MandateDecision(False, "MANDATE_PURPOSE_MISMATCH", "Zweck stimmt nicht überein.")
     current = _utc(now if now is not None else datetime.now(timezone.utc))
     if current < _utc(mandate.valid_from):

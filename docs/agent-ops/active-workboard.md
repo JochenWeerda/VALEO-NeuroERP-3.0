@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-PURPOSE — reserviert · Codex
+## F25-PURPOSE — zur CI-Abnahme · Codex
 
 Mandatsprüfung, Tests und Übergabe. Gemischte Rechte für Angebote und Beratung vollständig ablehnen.
 
