@@ -59,6 +59,10 @@ Nachtrag zu #546. Besitz: Mengenverteilung der Rückforderung, Regressionstest, 
 
 Rückforderung bei abweichenden Einheiten zur Selbsterfassung kennzeichnen. 11 isolierte Fälle grün, PR-CI erneut prüfen.
 
+## M7-RESTORE-EVIDENZ — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
+
+Teilfall der Abnahmesimulation. Besitz scripts/check_restore_drill_evidence.py, scripts/test_check_restore_drill_evidence.py und Handshake m7-restore-evidenz. Nur Offline-Prüfung von Messwerten und Alter.
+
 ## M5-RESTORE-EVIDENZ-ZEIT-20261226 — zur CI-Abnahme, Codex (M5)
 
 Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser Workboard-Eintrag, Slice und Handoff. Abnahme: Zukunftsdaten, fehlende Zeitzone und fehlerhafte Protokolle werden als ungültige Evidenz gemeldet. Die reale Restore-Probe bleibt ein Betreibertor.
