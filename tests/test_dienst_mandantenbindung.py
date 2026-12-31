@@ -196,3 +196,13 @@ async def test_inventardienst_uebernimmt_den_mandanten_der_sitzung(inventar):
     await dienst.add_location(uuid4(), schemas.LocationCreate(code="L1", location_type="bin"))
     plaetze = [o for o in sitzung.added if isinstance(o, inventar.models.Location)]
     assert [p.tenant_id for p in plaetze] == ["t-a"]
+
+
+def test_engine_entsteht_aus_der_konfigurierten_url(inventar, monkeypatch):
+    """Die URL ist ein str; ``.unicode_string()`` liess jeden ersten Datenbankzugriff scheitern (31.12.2026)."""
+    monkeypatch.setattr(inventar.session.settings, "DATABASE_URL", "postgresql+asyncpg://u:p@localhost:5432/db")
+    engine = inventar.session._create_engine()
+    assert engine.url.database == "db"
+    monkeypatch.setattr(inventar.session.settings, "DATABASE_URL", "")
+    with pytest.raises(RuntimeError, match="INVENTORY_DATABASE_URL"):
+        inventar.session._create_engine()
