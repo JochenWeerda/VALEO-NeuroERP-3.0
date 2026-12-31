@@ -19,6 +19,13 @@ export type RationStatus = 'draft' | 'in_review' | 'approved' | 'scheduled' | 'a
 
 export interface FeedingGroup {
   id: string
+  revision?: number
+  animal_type?: string
+  profile_code?: string
+  milk_fat_pct?: number | null
+  milk_protein_pct?: number | null
+  valid_from?: string
+  valid_until?: string | null
   business_id?: string | null
   herd_id?: string | null
   external_ref?: string | null

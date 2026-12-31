@@ -15,6 +15,7 @@ vi.mock('@/lib/api/rations-optimization', async importOriginal => ({
   fetchDlgInfo: vi.fn(async () => ({})), fetchFeedingControlLogs: vi.fn(async () => []),
 }))
 vi.mock('@/lib/api/rations-lifecycle', () => ({
+  fetchFeedingGroups: vi.fn(async () => []),
   ensureFeedingGroup: api.group, evaluateFeedReadiness: api.readiness,
   createRationDraft: api.draft, transitionRationVersion: api.transition,
 }))
@@ -33,10 +34,10 @@ function mount() {
 async function calculate() {
   mount()
   await waitFor(() => expect(api.feeds).toHaveBeenCalledOnce())
-  fireEvent.click(screen.getByRole('button', { name: 'Neue Ration', exact: true }))
-  fireEvent.click(screen.getByRole('button', { name: 'Weiter', exact: true }))
-  fireEvent.click(screen.getByRole('button', { name: 'Weiter', exact: true }))
-  fireEvent.click(screen.getByRole('button', { name: 'Optimierung starten', exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: 'Neue Ration' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Weiter' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Weiter' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Optimierung starten' }))
   await waitFor(() => expect(api.optimize).toHaveBeenCalledOnce())
   await screen.findByText('Synthetische Maissilage')
 }
@@ -70,9 +71,9 @@ describe('Neuberechnung in der Werkbank', () => {
     fireEvent.change(field, { target: { value: '42' } })
     fireEvent.blur(field)
     expect(await screen.findByText('Solver nicht erreichbar')).toBeTruthy()
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Review & Freigabe', exact: true }))
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Review & Freigabe' }))
     expect((screen.getByRole('button', { name: 'Zur Pruefung einreichen' }) as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Rations-Workbench', exact: true }))
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Rations-Workbench' }))
     const retry = screen.getByRole('spinbutton', { name: /Leistungsniveau kg ECM/ })
     fireEvent.change(retry, { target: { value: '43' } })
     fireEvent.blur(retry)
@@ -86,9 +87,9 @@ describe('Neuberechnung in der Werkbank', () => {
     api.optimize.mockImplementationOnce(() => new Promise<OptimizationResult>(resolve => { resolveOld = resolve }))
     const field = screen.getByRole('spinbutton', { name: /Leistungsniveau kg ECM/ })
     fireEvent.change(field, { target: { value: '42' } })
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Review & Freigabe', exact: true }))
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Review & Freigabe' }))
     expect((screen.getByRole('button', { name: 'Zur Pruefung einreichen' }) as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Rations-Workbench', exact: true }))
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Rations-Workbench' }))
     const next = screen.getByRole('spinbutton', { name: /Leistungsniveau kg ECM/ })
     fireEvent.change(next, { target: { value: '42' } })
     fireEvent.blur(next)
@@ -98,7 +99,7 @@ describe('Neuberechnung in der Werkbank', () => {
     fireEvent.blur(newer)
     await waitFor(() => expect(api.optimize).toHaveBeenCalledTimes(3))
     await act(async () => { resolveOld({ ...result(), status: 'infeasible' }) })
-    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Review & Freigabe', exact: true }))
+    fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Review & Freigabe' }))
     expect((screen.getByRole('button', { name: 'Zur Pruefung einreichen' }) as HTMLButtonElement).disabled).toBe(false)
   })
 })

@@ -11,7 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-FUTTERAUFNAHME-PRAXIS — reserviert · Codex · 31.12.2026
+## M4-FUTTERAUFNAHME-PRAXIS — lokale Teilprüfung bestanden · Codex · 31.12.2026
+
+[Prüfprotokoll und Übergabe](../quality-assurance/portal-futteraufnahme-praxis.md). Auf Basis c52061b sind 94 Frontendtests einschließlich CRM und 28 Solver-Tests grün. Drei direkte Modellläufe bestätigen die Zielunterscheidung. Nächster Schritt ist der integrierte Abgleich mit freigegebenen Vergleichsrationen. Fachliche Freigabe und Übernahme in main stehen aus.
 
 Portal Milchvieh. Ziel und Abnahme: Gemessene TMR-Aufnahme mit separater TM der Reste in die Optimierung übernehmen. Kein pauschales Plausibilitätsversprechen, keine positive Ampel bei fehlenden Belegen oder verfehltem Ziel.
 Besitz: ration-optimization-surface.tsx, eigene Helfer und Tests im Frontend, Praxisnachweis unter docs/quality-assurance. Bestehende Solver-API bleibt bestehen. Risiko: zusätzliche Futterquellen bei PMR. Abnahme per Rechentest, Bedienweg und CI.
