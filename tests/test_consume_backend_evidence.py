@@ -1,8 +1,10 @@
 import hashlib
 import io
 import json
+import socket
+import ssl
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 import zipfile
 
 import pytest
@@ -221,6 +223,49 @@ def test_producer_context_supports_dispatch_without_consumer_fallback(tmp_path, 
         'event': 'workflow_dispatch', 'head_sha': SHA, 'branch': 'feature', 'head_repo': REPO, 'pr': None, 'sender': 42}
     with pytest.raises(ValueError):
         consumer.event_identity('workflow_dispatch', event, SHA, REPO, 'refs/tags/v1')
+
+
+@pytest.mark.parametrize('error', [
+    URLError(TimeoutError()), URLError(ConnectionResetError()),
+    URLError(socket.gaierror(socket.EAI_AGAIN, 'temporary')),
+    HTTPError('https://example.invalid/', 502, 'gateway', {}, None),
+])
+def test_transient_api_read_retries_without_disclosing_urls(error, monkeypatch, capsys):
+    delays = []
+    monkeypatch.setattr(consumer.time, 'sleep', delays.append)
+
+    class Opener:
+        def open(self, request, timeout):
+            if len(delays) < 2:
+                raise error
+            return io.BytesIO(b'{"id": 42}')
+
+    monkeypatch.setattr(consumer, 'build_opener', lambda handler: Opener())
+    assert consumer.get_api('/repos/owner/repo?marker=private-url', 'private-token') == {'id': 42}
+    assert delays == [1, 2]
+    log = capsys.readouterr().err
+    assert 'private-' not in log and 'example.invalid' not in log
+
+
+@pytest.mark.parametrize('error, delays', [
+    (URLError(ssl.SSLCertVerificationError()), []),
+    (URLError('unclassified'), []),
+    (HTTPError('https://example.invalid/', 403, 'denied', {}, None), []),
+    (HTTPError('https://example.invalid/', 503, 'unavailable', {}, None), [1, 2]),
+])
+def test_download_never_substitutes_missing_evidence(error, delays, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(consumer.time, 'sleep', sleeps.append)
+
+    class Opener:
+        def open(self, request, timeout):
+            raise error
+
+    monkeypatch.setattr(consumer, 'build_opener', lambda handler: Opener())
+    with pytest.raises(URLError) as raised:
+        consumer.download('/repos/owner/repo/actions/artifacts/1/zip', 'test')
+    assert raised.value is error
+    assert sleeps == delays
 
 
 def test_api_errors_and_missing_artifact_fail_closed(tmp_path, monkeypatch):

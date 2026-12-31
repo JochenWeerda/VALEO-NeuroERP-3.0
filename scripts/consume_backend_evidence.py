@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import io
 from datetime import datetime
+from functools import wraps
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
+import socket
+import ssl
 import subprocess
 import sys
 import tempfile
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
@@ -27,6 +31,31 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def retry_read(read):
+    """Retry only transient transport failures on idempotent evidence reads."""
+    @wraps(read)
+    def bounded(*args, **kwargs):
+        for attempt in range(3):
+            try:
+                return read(*args, **kwargs)
+            except (URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
+                if isinstance(exc, HTTPError):
+                    transient = exc.code in (408, 500, 502, 503, 504)
+                else:
+                    reason = exc.reason if isinstance(exc, URLError) else exc
+                    transient = (
+                        isinstance(reason, (TimeoutError, ConnectionError, IncompleteRead))
+                        or isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_AGAIN
+                    ) and not isinstance(reason, ssl.SSLError)
+                if not transient or attempt == 2:
+                    raise
+                # Never print a signed redirect, a token, or the exception message.
+                print(f'Evidence read interrupted ({type(exc).__name__}), retry {attempt + 1}/2.', file=sys.stderr)
+                time.sleep(2 ** attempt)
+    return bounded
+
+
+@retry_read
 def get_api(path, token):
     if not path.startswith('/repos/') or '\\' in path or '..' in path:
         raise ValueError('Untrusted API path')
@@ -36,6 +65,7 @@ def get_api(path, token):
         return json.load(response)
 
 
+@retry_read
 def download(path, token):
     request = Request(API + path, headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'})
     try:
