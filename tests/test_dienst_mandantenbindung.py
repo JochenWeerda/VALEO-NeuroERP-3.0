@@ -1,8 +1,7 @@
-"""Mandantenbindung der Dienste Inventar und Finanzen (auth_shared.tenant, RLS seit 31.12.2026).
+"""Mandantenbindung des Inventar-Dienstes (auth_shared.tenant, RLS seit 31.12.2026).
 
 Geprueft wird das Verhalten der Dienstmodule selbst: der Mandant kommt aus dem geprueften Token
-in die Sitzung, ein NATS-Ereignis ohne Mandant oeffnet keine Sitzung, und der Mandant einer
-Anfrage bleibt nicht an der wiederverwendeten Sitzung haengen. Die Wirkung in der Datenbank
+in die Sitzung, und ein NATS-Ereignis ohne Mandant oeffnet keine Sitzung. Die Wirkung in der Datenbank
 (RLS, Verbundschluessel) prueft ``tests/test_rls_dienst_tabellen.py``.
 
 Der Inventar-Dienst heisst intern ``app`` wie das Backend; die Fixture ``inventar`` laedt ihn mit
@@ -11,6 +10,7 @@ zeitweise getauschtem ``sys.modules`` und stellt das Backend-Paket danach wieder
 
 from __future__ import annotations
 
+import functools
 import importlib
 import sys
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ import pytest
 from fastapi import HTTPException
 
 ROOT = Path(__file__).resolve().parents[1]
-for _pfad in ("packages/auth-shared/src", "packages/finance-shared/src"):
+for _pfad in ("packages/auth-shared/src",):
     if str(ROOT / _pfad) not in sys.path:
         sys.path.insert(0, str(ROOT / _pfad))
 
@@ -33,42 +33,16 @@ def _anfrage(claims=None):
     return SimpleNamespace(state=SimpleNamespace(auth_claims=claims) if claims is not None else SimpleNamespace())
 
 
-# ── Finanz-Dienst ─────────────────────────────────────────────────────────────
-
-
-@pytest.mark.unit
-def test_finanzdienst_nimmt_den_mandanten_aus_dem_token():
-    api = importlib.import_module("services.finance.app.domains.finance.api")
-    assert api.get_tenant_id(_anfrage({"tenant_id": "t-a"}), None) == "t-a"
-    assert api.get_tenant_id(_anfrage({"tenant_id": "t-a"}), "t-a") == "t-a"
-    with pytest.raises(HTTPException) as fehler:
-        api.get_tenant_id(_anfrage({"tenant_id": "t-a"}), "t-b")
-    assert fehler.value.status_code == 403
-
-
-@pytest.mark.unit
-def test_finanzdienst_bindet_die_sitzung_und_loest_sie_nach_der_anfrage():
-    api = importlib.import_module("services.finance.app.domains.finance.api")
-    database = importlib.import_module("services.finance.app.core.database")
-    anfrage = database.get_db()
-    db = next(anfrage)
-    service = api.get_finance_service(db=db, tenant_id="t-a")
-    assert db.info[SITZUNGS_MANDANT] == "t-a"
-    assert service is not None
-    anfrage.close()
-    # scoped_session: derselbe Thread bekommt dieselbe Sitzung - ohne Mandant der Vorgaenger-Anfrage.
-    assert SITZUNGS_MANDANT not in database.SessionLocal().info
-    database.SessionLocal.remove()
-
-
 # ── Inventar-Dienst ───────────────────────────────────────────────────────────
 
 
+@functools.lru_cache(maxsize=1)
 def _lade_inventar() -> SimpleNamespace:
     """Inventar-Module laden und das Backend-Paket ``app`` sofort zurueckstellen.
 
     Die Module behalten ihre eigenen Referenzen (keines laedt spaeter nach); waehrend der Tests
-    ist ``app`` wieder das Backend, das die Fixtures aus ``conftest`` brauchen.
+    ist ``app`` wieder das Backend, das die Fixtures aus ``conftest`` brauchen. Einmal je Prozess: ein zweiter
+    Import meldete die Prometheus-Metriken der Endpunkte doppelt an (ValueError im CI-Gesamtlauf).
     """
     backend = {k: sys.modules.pop(k) for k in list(sys.modules) if k == "app" or k.startswith("app.")}
     pfad = str(ROOT / "services" / "inventory")
@@ -79,7 +53,7 @@ def _lade_inventar() -> SimpleNamespace:
             for name, modul in (("tenant", "tenant"), ("session", "db.session"),
                                 ("subscribers", "integration.subscribers"),
                                 ("service", "services.inventory_service"), ("dependencies", "dependencies"),
-                                ("models", "db.models"), ("schemas", "schemas"))
+                                ("models", "db.models"), ("schemas", "schemas"), ("api", "api.v1.api"))
         })
     finally:
         sys.path.remove(pfad)
@@ -121,6 +95,7 @@ class _Sitzung:
     def __init__(self):
         self.info: dict = {}
         self.added: list = []
+        self.committed = False
 
     async def __aenter__(self):
         return self
@@ -130,6 +105,12 @@ class _Sitzung:
 
     def add(self, objekt):
         self.added.append(objekt)
+
+    def begin_nested(self):
+        return self
+
+    async def commit(self):
+        self.committed = True
 
     async def flush(self):
         # Was die Datenbank beim INSERT vergibt: Schluessel und Zeitstempel.
@@ -200,6 +181,7 @@ async def test_warenausgang_schreibt_das_epcis_ereignis_im_mandanten(inventar, m
     assert _Dienst.aufrufe == [("init", "t-b", "t-b"), ("issue", "B")]
     ereignisse = [o for o in sitzung.added if isinstance(o, inventar.models.EpcisEvent)]
     assert [e.tenant_id for e in ereignisse] == ["t-b"]
+    assert sitzung.committed
 
 
 @pytest.mark.unit
@@ -214,3 +196,13 @@ async def test_inventardienst_uebernimmt_den_mandanten_der_sitzung(inventar):
     await dienst.add_location(uuid4(), schemas.LocationCreate(code="L1", location_type="bin"))
     plaetze = [o for o in sitzung.added if isinstance(o, inventar.models.Location)]
     assert [p.tenant_id for p in plaetze] == ["t-a"]
+
+
+def test_engine_entsteht_aus_der_konfigurierten_url(inventar, monkeypatch):
+    """Die URL ist ein str; ``.unicode_string()`` liess jeden ersten Datenbankzugriff scheitern (31.12.2026)."""
+    monkeypatch.setattr(inventar.session.settings, "DATABASE_URL", "postgresql+asyncpg://u:p@localhost:5432/db")
+    engine = inventar.session._create_engine()
+    assert engine.url.database == "db"
+    monkeypatch.setattr(inventar.session.settings, "DATABASE_URL", "")
+    with pytest.raises(RuntimeError, match="INVENTORY_DATABASE_URL"):
+        inventar.session._create_engine()

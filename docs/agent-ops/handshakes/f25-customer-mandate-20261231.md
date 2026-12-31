@@ -10,3 +10,5 @@
 - Nächster Schritt: F26 verdrahtet den Vertrag mit bestehendem Consent-/Freigabe-Engine-Endpunkt und speichert Mandatsversionen.
 
 19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
+
+Abgleich mit main 1bedaaa am 31.12.2026. Nur der Zeitstempel im Architekturindex kollidierte. Index aus dem zusammengeführten Stand neu erzeugt. Nach CI weiter mit Prüfung des Widerrufs im Beratungsfall.

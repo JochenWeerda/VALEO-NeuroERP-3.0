@@ -52,7 +52,6 @@
    "services/compliance/infrastat/main.py": 1,
    "services/compliance/zoll/app/db/session.py": 1,
    "services/crm-core/app/db/session.py": 1,
-   "services/finance/app/core/database.py": 2,
    "services/workflow/app/db/session.py": 1
   },
   "engine_direct": {
@@ -65,7 +64,8 @@
    "app/services/studio_entity_simulation.py": 2,
    "app/services/studio_process_simulation.py": 3,
    "services/compliance/infrastat/main.py": 1,
-   "services/compliance/zoll/main.py": 1
+   "services/compliance/zoll/main.py": 1,
+   "services/inventory/app/db/session.py": 1
   },
   "new_engine": {
    "app/core/database.py": 2,
@@ -81,9 +81,7 @@
    "services/crm-sales/app/db/session.py": 1,
    "services/crm-service/app/db/session.py": 1,
    "services/crm-workflow/app/db/session.py": 1,
-   "services/finance/app/core/database.py": 1,
    "services/inventory/app/db/session.py": 1,
-   "services/inventory/main.py": 1,
    "services/workflow/app/db/session.py": 1
   },
   "driver_connect": {},
