@@ -1,0 +1,10 @@
+# F25 Kundenmandat · Übergabe
+
+- Branch: codex/f25-customer-mandate-20261231
+- Claim-Commit: 35413afbfa98c8405b29af39a6cfbe6d3fb79f04
+- Issue: https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/issues/649
+- Dateibesitz: Policy-Modul, DB-freie Vertragstests, Spezifikation und diese Übergabe.
+- Abnahme: Fail-closed bei fehlendem Mandat, falschem Mandant/Kunde/Außendienst, Selbstfreigabe, fehlender Berechtigung, fehlender Zweckbindung, Widerruf und Zeitgrenzen. Gültige Rationsberechnung wird erlaubt.
+- Risiko: API- und Persistenzverdrahtung ist noch nicht Teil dieses Pakets. Bis F26 bleibt der Vertrag ein sicherer Baustein ohne produktive Freischaltung.
+- Nachweis: pytest tests/test_customer_mandate_policy.py und DB-freier Preflight.
+- Nächster Schritt: F26 verdrahtet den Vertrag mit bestehendem Consent-/Freigabe-Engine-Endpunkt und speichert Mandatsversionen.
