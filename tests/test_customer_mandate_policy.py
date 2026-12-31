@@ -110,7 +110,7 @@ def test_mandate_permissions_belong_to_one_purpose(purpose, requested, permissio
     assert decision.code == ("MANDATE_ALLOWED" if allowed else "MANDATE_PURPOSE_MISMATCH")
 
 
-@pytest.mark.parametrize("event", ["ok", "missing", "revoked", "reassigned", "replaced", "lost_write"])
+@pytest.mark.parametrize("event", ["ok", "missing", "revoked", "reassigned", "replaced", "lost_write", "business_changed", "unbound"])
 def test_advisor_draft_reloads_authority_before_write(event):
     from dataclasses import replace
     from unittest.mock import Mock, patch
@@ -119,6 +119,10 @@ def test_advisor_draft_reloads_authority_before_write(event):
     from app.services.rations_lifecycle_service import RationLifecycleService
 
     db = Mock()
+    db.execute.return_value.scalar_one_or_none.side_effect = [
+        None if event == "unbound" else "farm",
+        {"lost_write": None, "business_changed": "other"}.get(event, "farm"),
+    ]
     first = GroupMandateContext(mandate(valid_until=None), "customer-7", "customer-7", "advisor-3")
     second = {
         "revoked": replace(first, mandate=replace(first.mandate, revoked_at=NOW)),
@@ -129,11 +133,15 @@ def test_advisor_draft_reloads_authority_before_write(event):
     args = dict(tenant_id="tenant-a", advisor_id="advisor-3", group_id="g", name="Test",
                 components=[{"feed_id": "f", "kg_fm": 2}], load_context=load)
     with patch.object(FeedingRationEditorService, "evaluate", return_value={"requirement_profile_id": "p"}) as evaluate, \
-         patch.object(RationLifecycleService, "has_group_access", side_effect=[True, event != "lost_write"]), \
          patch.object(RationLifecycleService, "create_ration") as save:
         if event == "ok":
             create_advisor_draft(db, **args)
             save.assert_called_once()
+            read, write = db.execute.call_args_list
+            assert "FOR SHARE" not in str(read.args[0])
+            assert "FOR SHARE OF g, b, a" in str(write.args[0])
+            assert write.args[1] == dict(tenant="tenant-a", group_id="g",
+                                         customer="customer-7", advisor="advisor-3")
             assert save.call_args.kwargs["snapshot"]["mandate_id"] == "mandate-1"
             db.rollback.assert_not_called()
         else:
@@ -141,8 +149,8 @@ def test_advisor_draft_reloads_authority_before_write(event):
                 create_advisor_draft(db, **args)
             save.assert_not_called()
             db.rollback.assert_called_once()
-        assert evaluate.call_count == (0 if event == "missing" else 1)
+        assert evaluate.call_count == (0 if event in ("missing", "unbound") else 1)
         assert [c.args for c in load.call_args_list] == [
             (db, "tenant-a", "g", "advisor-3", lock)
-            for lock in ([False] if event == "missing" else [False, True])
+            for lock in ([False] if event in ("missing", "unbound") else [False, True])
         ]

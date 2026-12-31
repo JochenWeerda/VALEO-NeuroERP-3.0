@@ -153,6 +153,7 @@ def create_advisor_draft(
     session until the lifecycle service commits. Never accept a client resolver.
     """
     from math import isfinite
+    from sqlalchemy import text
     from app.services.feeding_ration_editor_service import FeedingRationEditorService
     from app.services.rations_lifecycle_service import RationLifecycleService
 
@@ -167,18 +168,39 @@ def create_advisor_draft(
         items.append({"feed_id": feed, "kg_fm": amount})
     lifecycle = RationLifecycleService(db, tenant_id, advisor_id)
 
-    def authorize(lock: bool) -> GroupMandateContext:
+    def authorize(lock: bool) -> tuple[GroupMandateContext, str]:
         context = load_context(db, tenant_id, group_id, advisor_id, lock)
         if context is None:
             raise PermissionError("MANDATE_REQUIRED")
+        # Delegation always requires an explicit grant, even for a group creator.
+        query = """
+            SELECT g.business_id
+            FROM domain_agrar.feeding_groups g
+            JOIN domain_agrar.feeding_businesses b
+              ON b.tenant_id=g.tenant_id AND b.id=g.business_id
+            JOIN domain_agrar.feeding_business_grants a
+              ON a.tenant_id=b.tenant_id AND a.business_id=b.id
+            WHERE g.tenant_id=:tenant AND g.id=:group_id AND g.active AND b.active
+              AND b.business_partner_id=:customer AND a.subject=:advisor
+              AND a.scope IN ('write','approve','admin') AND a.revoked_at IS NULL
+              AND a.valid_from <= clock_timestamp()
+              AND (a.valid_until IS NULL OR a.valid_until > clock_timestamp())
+            ORDER BY a.id LIMIT 1
+        """
+        if lock:
+            query += " FOR SHARE OF g, b, a"
+        binding = db.execute(text(query), {
+            "tenant": tenant_id, "group_id": group_id,
+            "customer": context.customer_id, "advisor": advisor_id,
+        }).scalar_one_or_none()
+        if not binding:
+            raise PermissionError("GROUP_WRITE_REQUIRED")
         require_ration_operation(
             context.mandate, tenant_id=tenant_id, customer_id=context.customer_id,
             customer_actor_id=context.customer_actor_id, advisor_actor_id=advisor_id,
             assigned_advisor_id=context.assigned_advisor_id, automated=False, save_draft=True,
         )
-        if not lifecycle.has_group_access(group_id, advisor_id, "write"):
-            raise PermissionError("GROUP_WRITE_REQUIRED")
-        return context
+        return context, binding
 
     try:
         initial = authorize(False)
@@ -190,7 +212,7 @@ def create_advisor_draft(
         return lifecycle.create_ration(
             group_id=group_id, name=name, description=None, source="editor", comment=None,
             snapshot={"components": items, "requirement_profile_id": result["requirement_profile_id"],
-                      "mandate_id": initial.mandate.mandate_id},
+                      "mandate_id": initial[0].mandate.mandate_id},
         )
     except Exception:
         db.rollback()

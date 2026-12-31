@@ -35,3 +35,12 @@ Vor API-Freigabe fehlt ein persistenter Resolver für die Kunden- und Beraterzuo
 sowie die Freigabe des Kunden. Er muss die aktuelle Gruppenzuordnung und Berechtigungen
 bis zum Commit sperren. Widerruf in zwei PostgreSQL-Sitzungen prüfen.
 Keine Aktivierung für Portal oder KI. Der bestehende interne Einstieg bleibt unverändert.
+
+## F25-BIND · 01.01.2027
+
+Für den delegierten Entwurf muss customer_id die Geschäftspartner-ID des aktiven Betriebs sein.
+Gruppe, Betrieb und explizite Schreibfreigabe werden vor der Anlage mit FOR SHARE gesperrt.
+Ein Betriebswechsel bricht ab. Die Mandatsgültigkeit wird nach der Sperranforderung geprüft.
+39 isolierte Tests. SQL und konkurrierender Widerruf sind noch mit PostgreSQL nachzuweisen.
+Die Sperre für das Kundenmandat und die Zuordnung zum Außendienst bleibt Aufgabe des
+noch fehlenden serverseitigen Resolvers. Keine Portal- oder KI-Freigabe.
