@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.business_time import business_today
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
@@ -638,7 +639,7 @@ _DUENGER_N_GEHALT: dict[str, float] = {
 async def get_duengebilanz(
     customer_id: Optional[str] = Query(None),
     schlag_id: Optional[str] = Query(None),
-    jahr: int = Query(default=datetime.now().year),
+    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -646,6 +647,7 @@ async def get_duengebilanz(
     AGR-COM-01: Berechnet die Nährstoffbilanz (N/P2O5/K2O) für ein Jahr.
     Basiert auf den kanonischen Reinnährstoffen dokumentierter Düngemaßnahmen.
     """
+    jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
     from sqlalchemy import extract
 
     q = (
@@ -748,7 +750,7 @@ async def get_duengebilanz(
     response_model=AgrarFeldbuchOut,
 )
 async def get_duengemittelmengen(
-    jahr: int = Query(default=datetime.now().year),
+    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
     customer_id: Optional[str] = Query(default=None),
     schlag_id: Optional[str] = Query(default=None),
     q: Optional[str] = Query(default=None, max_length=120),
@@ -758,6 +760,7 @@ async def get_duengemittelmengen(
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     """Mandantensichere, flache Mengenliste für die gleichnamige L3-Maske."""
+    jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
     from sqlalchemy import extract
 
     query = db.query(FeldbuchMassnahme).filter(
@@ -822,7 +825,7 @@ async def get_duengemittelmengen(
 )
 async def get_cross_compliance_report(
     customer_id: Optional[str] = Query(None),
-    jahr: int = Query(default=datetime.now().year),
+    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -830,6 +833,7 @@ async def get_cross_compliance_report(
     AGR-COM-03: Zusammenfassender Cross-Compliance-Bericht.
     Prüft: Spritztagebuch-Vollständigkeit, Düngebilanz, Schlag-Dokumentation.
     """
+    jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
     from sqlalchemy import extract
 
     # 1. Spritztagebuch: alle PSM-Maßnahmen im Jahr
@@ -1016,7 +1020,7 @@ async def get_feldblockfinder_config() -> dict[str, Any]:
 @router.post("/compliance/qs-export", summary="Export qs",
     response_model=AgrarFeldbuchOut, dependencies=SCHREIBEN["AGRAR"])
 async def qs_export(
-    jahr: int = Query(default=datetime.now().year),
+    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
     format: str = Query("json", description="json | csv"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
@@ -1025,6 +1029,7 @@ async def qs_export(
     AGR-COM-04: QS/GQS-Export-Stub für Qualitätssicherung.
     Liefert strukturierte Feldbuch-Daten für QS-Audits.
     """
+    jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
     from sqlalchemy import extract
     q = db.query(FeldbuchMassnahme).options(
         selectinload(FeldbuchMassnahme.schlag)
@@ -1039,7 +1044,7 @@ async def qs_export(
 @router.post("/compliance/lea-export", summary="Export lea",
     response_model=AgrarFeldbuchOut, dependencies=SCHREIBEN["AGRAR"])
 async def lea_export(
-    jahr: int = Query(default=datetime.now().year),
+    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -1047,6 +1052,7 @@ async def lea_export(
     AGR-COM-05: LEA-Export-Stub (Förderanträge).
     Liefert aggregierte Flächen- und Kulturdaten für LEA-Anträge.
     """
+    jahr = jahr or business_today().year  # zur Anfragezeit, nicht beim Serverstart
     schlaege = db.query(FeldbuchSchlag).filter(
         FeldbuchSchlag.tenant_id == tenant_id,
         FeldbuchSchlag.status == "aktiv",

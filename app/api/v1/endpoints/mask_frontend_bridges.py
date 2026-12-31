@@ -8,6 +8,7 @@ den Feldschluesseln, die die Maske bereits verwendet.
 
 from __future__ import annotations
 
+from app.core.business_time import business_today
 from app.auth.finance_roles import beleg_read, beleg_write, finance_admin, finance_read, finance_write
 import json
 import uuid
@@ -665,10 +666,11 @@ def list_fixed_assets_detail(
 @router.get("/finance/fixed-assets/{asset_id}/depreciation", response_model=BridgeOut, summary="AfA einer Anlage", dependencies=[Depends(finance_read)])
 def get_fixed_asset_depreciation(
     asset_id: str,
-    year: int = Query(date.today().year),
+    year: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
+    year = year or business_today().year  # zur Anfragezeit, nicht beim Serverstart
     rows = _safe_rows(
         db,
         "SELECT * FROM domain_finance.fixed_assets WHERE id = :id AND tenant_id = :t",
