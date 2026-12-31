@@ -112,7 +112,6 @@ services:
     container_name: valeo-inventory
     environment:
       INVENTORY_DATABASE_URL: postgresql+asyncpg://valeo_app:${VALEO_DB_PASSWORD_APP:?VALEO_DB_PASSWORD_APP fehlt (Produktionsgeheimnis)}@postgres:5432/valeo_neuro_erp
-      MIGRATION_DATABASE_URL: postgresql+asyncpg://valeo_migrator:${VALEO_DB_PASSWORD_MIGRATOR:?VALEO_DB_PASSWORD_MIGRATOR fehlt (Produktionsgeheimnis)}@postgres:5432/valeo_neuro_erp
       APP_ENV: production
       INVENTORY_EVENT_BUS_ENABLED: "true"
       INVENTORY_EVENT_BUS_URL: nats://nats:4222

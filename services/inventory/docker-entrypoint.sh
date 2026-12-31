@@ -15,16 +15,9 @@ if [ -n "${INVENTORY_DATABASE_URL}" ]; then
     sleep 2
   done
   
-  # Run Alembic migrations
-  echo "📦 Führe Datenbank-Migrationen aus..."
-  # Migrationen mit der Migratorrolle (DB-Governance), die Anwendung laeuft als valeo_app
-  if INVENTORY_DATABASE_URL="${MIGRATION_DATABASE_URL:-$INVENTORY_DATABASE_URL}" alembic -c /app/alembic.ini upgrade head 2>&1; then
-    echo "✅ Migrationen erfolgreich!"
-  else
-    echo "⚠️  Migration: Bereits aktuell oder Fehler"
-  fi
+  # Kein eigenes Schema: Tabellen und Zeilenschutz legt die Backend-Kette an (31.12.2026).
 else
-  echo "ℹ️  INVENTORY_DATABASE_URL nicht gesetzt, überspringe Migrationen."
+  echo "ℹ️  INVENTORY_DATABASE_URL nicht gesetzt."
 fi
 
 echo "🌐 Starte Server..."

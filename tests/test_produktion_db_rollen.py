@@ -56,8 +56,13 @@ def test_nur_die_einrichtung_verbindet_als_superuser():
 def test_anwendungen_laufen_als_valeo_app(dienst, schluessel):
     env = _umgebung(_dienste()[dienst])
     assert _nutzer(env[schluessel]) == "valeo_app"
-    assert _nutzer(env["MIGRATION_DATABASE_URL"]) == "valeo_migrator"
     assert env.get("APP_ENV") == "production", "ohne APP_ENV=production protokolliert die Startsperre nur"
+
+
+def test_nur_das_backend_migriert():
+    """Der Inventar-Dienst hat keine eigene Kette (31.12.2026) und braucht die Migratorrolle nicht."""
+    assert _nutzer(_umgebung(_dienste()["valeo-app"])["MIGRATION_DATABASE_URL"]) == "valeo_migrator"
+    assert "MIGRATION_DATABASE_URL" not in _umgebung(_dienste()["inventory-service"])
 
 
 def test_systemrolle_nur_fuer_freigegebene_worker():
