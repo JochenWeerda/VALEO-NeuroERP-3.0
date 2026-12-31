@@ -1,3 +1,13 @@
+## F25-CUSTOMER-MANDATE-20261231 — reserviert · Codex
+
+**Ziel:** Kunden- und Mandantentrennung für Fütterungsberatung mit expliziter Freischaltung des zuständigen Außendienstes. Der erste Lieferumfang definiert ein fail-closed Prüfmodul für Gültigkeit, Zweckbindung, Widerruf und Berechtigungen. Keine automatische Aktivierung, Bestellung oder externe Kommunikation.
+
+**Dateibesitz:** `app/services/customer_mandate_policy.py`, `tests/test_customer_mandate_policy.py`, `docs/specs/feeding/customer-mandate.md`, `docs/agent-ops/handshakes/f25-customer-mandate-20261231.md`.
+
+**Abnahme:** DB-freie Vertragstests grün, Mandant/Kunde/Außendienst strikt gebunden, Selbstfreigabe und abgelaufene oder widerrufene Mandate abgelehnt. API- und Persistenzverdrahtung folgt in F26 mit bestehendem Consent-/Freigabe-Engine-Vertrag.
+
+**Status:** reserviert · Issue #649 · Claim-Commit.
+
 ---
 title: Active Workboard
 type: reference
