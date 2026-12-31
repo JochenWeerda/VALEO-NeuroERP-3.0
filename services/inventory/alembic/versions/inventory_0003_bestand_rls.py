@@ -65,7 +65,7 @@ def _policies(tabelle: str) -> None:
 def _mandant_spalte(bind, tabelle: str, nachziehen: str, pruefung: str) -> None:
     """tenant_id anlegen, aus der Elterntabelle nachziehen, pruefen; NOT NULL mit Vorgabe aus dem Kontext."""
     op.execute("ALTER TABLE " + tabelle + " ADD COLUMN IF NOT EXISTS tenant_id character varying(64)")
-    op.execute(nachziehen)
+    op.execute(sa.text(nachziehen))
     _pruefen(bind, tabelle + " c", pruefung)
     op.execute("ALTER TABLE " + tabelle + " ALTER COLUMN tenant_id SET NOT NULL")
     op.execute("ALTER TABLE " + tabelle + " ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()")
