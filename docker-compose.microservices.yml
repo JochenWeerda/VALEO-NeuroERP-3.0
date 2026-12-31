@@ -71,39 +71,7 @@ services:
       retries: 3
 
   # Finance Service
-  finance-service:
-    build:
-      context: .
-      dockerfile: services/finance/Dockerfile
-    container_name: valeo-finance
-    environment:
-      - DATABASE_URL=postgresql://valeo:${POSTGRES_PASSWORD}@postgres:5432/valeo_neuro_erp
-      - REDIS_URL=redis://redis:6379/0
-      - NATS_SERVERS=nats://nats:4222
-      - LOG_LEVEL=INFO
-      - AUTH_DEV_MODE=${AUTH_DEV_MODE:-false}
-      - OIDC_ISSUER=${OIDC_ISSUER:-}
-      - OIDC_JWKS_URI=${OIDC_JWKS_URI:-}
-      - OIDC_AUDIENCE=${OIDC_AUDIENCE:-valeo-neuro-erp-backend}
-    ports:
-      - "8003:8003"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      nats:
-        condition: service_healthy
-    networks:
-      - valeo-network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
-  # API Gateway (Traefik)
   gateway:
     image: traefik:v2.11
     container_name: valeo-gateway

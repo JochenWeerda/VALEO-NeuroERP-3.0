@@ -1,5 +1,5 @@
 # Build-Kontext fuer Wurzelkontext-Images (services/ai, services/crm,
-# services/finance, services/inventory, services/workflow). Diese Dienste
+# services/inventory, services/workflow). Diese Dienste
 # brauchen den Wurzelkontext, weil sie packages/auth-shared ins Image installieren
 # (SILENT-FAILURE-20260914). Ohne Ausschluesse wuerde jeder dieser Builds das
 # vollstaendige Repository an den Daemon senden.
