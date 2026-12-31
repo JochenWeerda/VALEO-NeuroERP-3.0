@@ -27610,6 +27610,21 @@
    "regeln": [
     [
      "fremdschluessel",
+     "fk_inventory_gr_lines_location_tenant",
+     "FOREIGN KEY (location_id, tenant_id) REFERENCES inventory_locations(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_gr_lines_receipt_tenant",
+     "FOREIGN KEY (goods_receipt_id, tenant_id) REFERENCES inventory_goods_receipts(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_gr_lines_warehouse_tenant",
+     "FOREIGN KEY (warehouse_id, tenant_id) REFERENCES inventory_warehouses(id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
      "inventory_goods_receipt_lines_goods_receipt_id_fkey",
      "FOREIGN KEY (goods_receipt_id) REFERENCES inventory_goods_receipts(id)"
     ],
@@ -27639,6 +27654,10 @@
      "CREATE INDEX ix_inventory_goods_receipt_lines_goods_receipt_id ON public.inventory_goods_receipt_lines USING btree (goods_receipt_id)"
     ],
     [
+     "ix_inventory_goods_receipt_lines_tenant_id",
+     "CREATE INDEX ix_inventory_goods_receipt_lines_tenant_id ON public.inventory_goods_receipt_lines USING btree (tenant_id)"
+    ],
+    [
      "ix_inventory_gr_lines_receipt",
      "CREATE INDEX ix_inventory_gr_lines_receipt ON public.inventory_goods_receipt_lines USING btree (goods_receipt_id, po_line_number)"
     ]
@@ -27646,6 +27665,11 @@
   },
   "public.inventory_goods_receipts": {
    "regeln": [
+    [
+     "eindeutig",
+     "uq_inventory_goods_receipts_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
     [
      "primaerschluessel",
      "inventory_goods_receipts_pkey",
@@ -27672,11 +27696,25 @@
     [
      "ix_inventory_gr_tenant_po",
      "CREATE INDEX ix_inventory_gr_tenant_po ON public.inventory_goods_receipts USING btree (tenant_id, po_number, po_id)"
+    ],
+    [
+     "uq_inventory_goods_receipts_id_tenant",
+     "CREATE UNIQUE INDEX uq_inventory_goods_receipts_id_tenant ON public.inventory_goods_receipts USING btree (id, tenant_id)"
     ]
    ]
   },
   "public.inventory_locations": {
    "regeln": [
+    [
+     "eindeutig",
+     "uq_inventory_locations_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_inventory_locations_warehouse_tenant",
+     "FOREIGN KEY (warehouse_id, tenant_id) REFERENCES inventory_warehouses(id, tenant_id)"
+    ],
     [
      "fremdschluessel",
      "inventory_locations_warehouse_id_fkey",
@@ -27694,13 +27732,26 @@
      "CREATE UNIQUE INDEX inventory_locations_pkey ON public.inventory_locations USING btree (id)"
     ],
     [
+     "ix_inventory_locations_tenant_id",
+     "CREATE INDEX ix_inventory_locations_tenant_id ON public.inventory_locations USING btree (tenant_id)"
+    ],
+    [
      "ix_inventory_locations_warehouse_id",
      "CREATE INDEX ix_inventory_locations_warehouse_id ON public.inventory_locations USING btree (warehouse_id)"
+    ],
+    [
+     "uq_inventory_locations_id_tenant",
+     "CREATE UNIQUE INDEX uq_inventory_locations_id_tenant ON public.inventory_locations USING btree (id, tenant_id)"
     ]
    ]
   },
   "public.inventory_warehouses": {
    "regeln": [
+    [
+     "eindeutig",
+     "uq_inventory_warehouses_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
     [
      "primaerschluessel",
      "inventory_warehouses_pkey",
@@ -27715,6 +27766,10 @@
     [
      "ix_inventory_warehouses_code",
      "CREATE UNIQUE INDEX ix_inventory_warehouses_code ON public.inventory_warehouses USING btree (code)"
+    ],
+    [
+     "uq_inventory_warehouses_id_tenant",
+     "CREATE UNIQUE INDEX uq_inventory_warehouses_id_tenant ON public.inventory_warehouses USING btree (id, tenant_id)"
     ]
    ]
   },
