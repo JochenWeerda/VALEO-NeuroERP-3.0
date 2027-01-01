@@ -209,3 +209,23 @@ def test_geltende_zeilen_tragen_die_einheit_ihrer_groesse(db):
 
     falsch = sorted({(s, e) for s, e in zeilen if e != erwartet(s)})
     assert not falsch
+
+
+@pytest.mark.integration
+def test_einheit_kommt_von_der_nicht_abgeloesten_zeile_auch_bei_gleichem_zeitstempel(db):
+    """CI 01.01.2027: Startwerte und Einheitenkorrektur entstehen in derselben Migrationstransaktion (gleiches
+    ``erfasst_am``); die Einheit eines neuen Werts kam dann zufaellig von der abgeloesten Zeile."""
+    alt = db.execute(sa.text("""
+        INSERT INTO domain_hr.lohn_parameter (schluessel, block, wert, einheit, gueltig_ab, anwendbar_ab_periode,
+            status, quelle_fundstelle, erfasst_von, freigegeben_von, freigegeben_am)
+        VALUES ('kv_additional_rate_avg', 'beitragssaetze', 0.03, 'EUR/Jahr', DATE '2031-01-01', DATE '2031-01-01',
+                'enacted', 'Test', 'a', 'b', now()) RETURNING id
+    """)).scalar_one()
+    db.execute(sa.text("""
+        INSERT INTO domain_hr.lohn_parameter (schluessel, block, wert, einheit, gueltig_ab, anwendbar_ab_periode,
+            status, quelle_fundstelle, ersetzt_id, erfasst_von, freigegeben_von, freigegeben_am)
+        VALUES ('kv_additional_rate_avg', 'beitragssaetze', 0.03, 'Satz', DATE '2031-01-01', DATE '2031-01-01',
+                'enacted', 'Test', :alt, 'a', 'b', now())
+    """), {"alt": alt})
+    for _ in range(5):
+        assert pflege._art(db, "kv_additional_rate_avg") == ("beitragssaetze", "Satz")
