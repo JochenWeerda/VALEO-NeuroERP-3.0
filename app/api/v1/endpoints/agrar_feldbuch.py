@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import extract, func
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.business_time import business_today
+from app.core.business_time import LAUFENDES_JAHR, business_today
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
@@ -639,7 +639,7 @@ _DUENGER_N_GEHALT: dict[str, float] = {
 async def get_duengebilanz(
     customer_id: Optional[str] = Query(None),
     schlag_id: Optional[str] = Query(None),
-    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
+    jahr: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -748,7 +748,7 @@ async def get_duengebilanz(
     response_model=AgrarFeldbuchOut,
 )
 async def get_duengemittelmengen(
-    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
+    jahr: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     customer_id: Optional[str] = Query(default=None),
     schlag_id: Optional[str] = Query(default=None),
     q: Optional[str] = Query(default=None, max_length=120),
@@ -821,7 +821,7 @@ async def get_duengemittelmengen(
 )
 async def get_cross_compliance_report(
     customer_id: Optional[str] = Query(None),
-    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
+    jahr: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -1014,7 +1014,7 @@ async def get_feldblockfinder_config() -> dict[str, Any]:
 @router.post("/compliance/qs-export", summary="Export qs",
     response_model=AgrarFeldbuchOut, dependencies=SCHREIBEN["AGRAR"])
 async def qs_export(
-    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
+    jahr: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     format: str = Query("json", description="json | csv"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
@@ -1037,7 +1037,7 @@ async def qs_export(
 @router.post("/compliance/lea-export", summary="Export lea",
     response_model=AgrarFeldbuchOut, dependencies=SCHREIBEN["AGRAR"])
 async def lea_export(
-    jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
+    jahr: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
