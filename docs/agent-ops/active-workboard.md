@@ -11,9 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-DRAFT-AUDIT — reserviert · Codex
+## F26-DRAFT-AUDIT — zur CI-Abnahme · Codex
 
 #665 · Mandatsbezug im Versionsereignis, Rationsdienst, Mandatsdienst, Tests, Inventar und Übergabe.
+[Übergabe](handshakes/f26-mandate-history.md) · 61 isolierte Tests grün. PostgreSQL-Nachweis für das Versionsereignis offen.
 
 ## F26-VERSION — zur CI-Abnahme · Codex
 

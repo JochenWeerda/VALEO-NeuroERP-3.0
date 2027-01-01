@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-31
+# Architecture Index — generiert 2027-01-01
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-31T22:23:24Z'
+generated_at: '2027-01-01T10:19:06Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -836,6 +836,7 @@ domains:
     - crm_opportunity_reference
     - crm_ownership_service
     - crm_segment_service
+    - customer_mandate_audit
     - customer_mandate_policy
     - customer_master_profile_service
     - customer_reference
@@ -2579,8 +2580,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1185
   frontend_routes_mapped: 1185
-  backend_services_total: 425
-  backend_services_mapped: 425
+  backend_services_total: 426
+  backend_services_mapped: 426
   backend_endpoints_total: 520
   backend_endpoints_mapped: 520
 unmapped:

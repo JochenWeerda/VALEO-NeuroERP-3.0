@@ -113,7 +113,7 @@ def require_ration_operation(
     mandate: CustomerMandate | None, *, tenant_id: str, customer_id: str,
     customer_actor_id: str, advisor_actor_id: str, assigned_advisor_id: str,
     automated: bool, save_draft: bool, now: datetime | None = None,
-) -> None:
+) -> MandateDecision:
     """Use fresh server-side context at calculation and again under lock at save.
 
     Automated operations additionally need the separate ERP autonomy gate.
@@ -134,6 +134,7 @@ def require_ration_operation(
         )
         if not decision.allowed:
             raise PermissionError(decision.code)
+    return decision
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,8 @@ def create_advisor_draft(
     server data. On the second read the resolver must lock those rows in this
     session until the lifecycle service commits. Never accept a client resolver.
     """
+    from app.core.uuid7 import uuid7
+    from app.services.customer_mandate_audit import build_mandate_audit_event
     from math import isfinite
     from sqlalchemy import text
     from app.services.feeding_ration_editor_service import FeedingRationEditorService
@@ -171,7 +174,7 @@ def create_advisor_draft(
         items.append({"feed_id": feed, "kg_fm": amount})
     lifecycle = RationLifecycleService(db, tenant_id, advisor_id)
 
-    def authorize(lock: bool) -> tuple[GroupMandateContext, str]:
+    def authorize(lock: bool) -> tuple[GroupMandateContext, str, MandateDecision]:
         context = load_context(db, tenant_id, group_id, advisor_id, lock)
         if context is None:
             raise PermissionError("MANDATE_REQUIRED")
@@ -198,21 +201,27 @@ def create_advisor_draft(
         }).scalar_one_or_none()
         if not binding:
             raise PermissionError("GROUP_WRITE_REQUIRED")
-        require_ration_operation(
+        decision = require_ration_operation(
             context.mandate, tenant_id=tenant_id, customer_id=context.customer_id,
             customer_actor_id=context.customer_actor_id, advisor_actor_id=advisor_id,
             assigned_advisor_id=context.assigned_advisor_id, automated=False, save_draft=True,
         )
-        return context, binding
+        return context, binding, decision
 
     try:
         initial = authorize(False)
         result = FeedingRationEditorService(db, tenant_id, advisor_id).evaluate(
             group_id=group_id, requirement_profile_id=None, components=items,
         )
-        if authorize(True) != initial:
+        locked = authorize(True)
+        if locked != initial:
             raise PermissionError("MANDATE_CONTEXT_CHANGED")
+        audit = build_mandate_audit_event(
+            event_id=str(uuid7()), mandate=locked[0].mandate, actor_id=advisor_id,
+            action=CustomerMandatePermission.WRITE_DRAFTS.value, decision=locked[2],
+        )
         return lifecycle.create_ration(
+            mandate_event=audit,
             group_id=group_id, name=name, description=None, source="editor", comment=None,
             snapshot={"components": items, "requirement_profile_id": result["requirement_profile_id"],
                       "mandate_id": initial[0].mandate.mandate_id,
