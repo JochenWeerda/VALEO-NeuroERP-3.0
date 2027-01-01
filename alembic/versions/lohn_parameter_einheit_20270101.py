@@ -38,5 +38,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # Lohnparameter werden nie geloescht (Trigger); die Nachfolgerinnen bleiben, die Werte sind gleich.
+    # irreversibel: Lohnparameter werden nie geloescht (Trigger lohn_parameter_aenderung); die Nachfolgerinnen
+    # bleiben, Wert und Gueltigkeit sind dieselben wie bei den abgeloesten Zeilen. Ein erneutes upgrade() ist leer.
     pass

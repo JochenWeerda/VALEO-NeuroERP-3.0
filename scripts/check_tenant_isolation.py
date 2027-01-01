@@ -30,6 +30,7 @@ TENANT_ISOLATED: set[str] = set()  # dynamically detected — see _has_tenant_id
 # These models have no tenant_id column — adding isolation requires a DB migration.
 # TODO: add tenant_id to these models in a future migration wave.
 SHARED_DATA: set[str] = {
+    "personal_lohnparameter.py",  # domain_hr.lohn_parameter — Lohn-/SV-Parameter fuer alle Mandanten (Klasse D), Pflege nur Plattformrecht
     "fuhrpark.py",             # Fahrzeug/FuhrparkRechnung — physical fleet, no tenant_id in model
     "waage.py",                # Waage/Wiegung — physical weighbridges, no tenant_id in model
     "tours.py",                # Tour/TourStop — verladung domain, no tenant_id in model
