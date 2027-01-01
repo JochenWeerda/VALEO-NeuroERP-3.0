@@ -272,3 +272,33 @@ def test_ics_token_is_rotatable_and_feed_is_read_only(monkeypatch):
     assert "Abo-Rechnung" in feed_response.text
     # Ohne Anmeldung liest der Feed im Kontext des Token-Mandanten, sonst saehe RLS keine Termine.
     assert gebunden == ["tenant-calendar-uix063"]
+
+
+def test_mandant_fuer_ics_token_liest_nur_ueber_die_systemsitzung(monkeypatch):
+    """Nachschlagen vor der Mandantenbindung: mandantenuebergreifend, nur lesend, Sitzung danach verworfen."""
+    import app.core.database as database
+    from app.core.tenant_context import cross_tenant_reason
+    from app.services.calendar_projection_service import mandant_fuer_ics_token
+
+    db = _CalendarDb()
+    token = CalendarProjectionService(db).issue_ics_token("tenant-calendar-uix063")
+    ablauf: list[str] = []
+
+    class _Systemsitzung:
+        def execute(self, statement, params=None):
+            sql = str(statement)
+            ablauf.append("nur_lesen" if "READ ONLY" in sql else "lesen")
+            assert cross_tenant_reason() == "ICS-Feed: Mandant aus dem Abo-Token"
+            return db.execute(statement, params or {})
+
+        def rollback(self):
+            ablauf.append("rollback")
+
+        def close(self):
+            ablauf.append("close")
+
+    monkeypatch.setattr(database, "system_session", lambda: _Systemsitzung())
+    assert mandant_fuer_ics_token(token) == "tenant-calendar-uix063"
+    assert mandant_fuer_ics_token("unbekannt-unbekannt") is None
+    assert ablauf == ["nur_lesen", "lesen", "rollback", "close"] * 2
+    assert cross_tenant_reason() is None
