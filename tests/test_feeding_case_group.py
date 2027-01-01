@@ -45,25 +45,53 @@ def test_case_group_postgres(require_db):
     from app.services.feeding_business_service import FeedingBusinessService
     from app.services.rations_lifecycle_service import RationLifecycleService
 
-    tenant = "00000000-0000-0000-0000-000000000001"
     actor = str(uuid4())
+    tenants = [str(uuid4()), str(uuid4())]
+    partners = [str(uuid4()), str(uuid4())]
+    records = {}
+
     with engine.connect() as conn:
         outer = conn.begin()
         try:
-            conn.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": tenant})
-            with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
-                businesses = FeedingBusinessService(db, tenant, actor)
-                a, b = [businesses.upsert_business({"name": f"{label}-{actor}"})["id"]
-                        for label in ("A", "B")]
-                group = FeedingGroupIn(name=f"Test-{actor}", animal_count=20, feeding_system="TMR",
-                                       profile_code="fresh_cow", pregnancy_status="unknown", business_id=a)
-                gid = RationLifecycleService(db, tenant, actor).create_group(group.model_dump())["id"]
-                cases = FeedingConsultingService(db, tenant, actor)
-                data = dict(title=actor, case_type="visit", group_id=gid)
-                with pytest.raises(LookupError):
-                    cases.create_case(dict(data, business_id=b))
-                assert db.scalar(text("SELECT count(*) FROM domain_agrar.consulting_cases "
-                                      "WHERE tenant_id=:t AND group_id=:g"), {"t": tenant, "g": gid}) == 0
-                assert cases.create_case(data)["business_id"] == a
+            for tenant in tenants:
+                conn.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": tenant})
+                conn.execute(text("INSERT INTO domain_shared.tenants (id, name) VALUES (:t, :t)"),
+                             {"t": tenant})
+                with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
+                    businesses = FeedingBusinessService(db, tenant, actor)
+                    groups = RationLifecycleService(db, tenant, actor)
+                    cases = FeedingConsultingService(db, tenant, actor)
+                    records[tenant] = []
+                    # Identical partner keys in both tenants must remain independent.
+                    for partner in partners:
+                        bid = businesses.upsert_business({"name": partner, "business_partner_id": partner})["id"]
+                        group = FeedingGroupIn(name=partner, animal_count=20, feeding_system="TMR",
+                                               profile_code="fresh_cow", pregnancy_status="unknown", business_id=bid)
+                        gid = groups.create_group(group.model_dump())["id"]
+                        case = cases.create_case(dict(title=partner, case_type="visit", group_id=gid))
+                        assert case["business_id"] == bid
+                        records[tenant].append((bid, gid, case["id"]))
+
+            for tenant, other in (tenants, tenants[::-1]):
+                conn.execute(text("SELECT set_config('app.tenant_id', :t, true)"), {"t": tenant})
+                with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
+                    cases = FeedingConsultingService(db, tenant, actor)
+                    for i, (bid, gid, cid) in enumerate(records[tenant]):
+                        foreign_bid, foreign_gid, foreign_cid = records[other][i]
+                        wrong_bid = records[tenant][1 - i][0]
+                        for refs in (dict(group_id=gid, business_id=wrong_bid),
+                                     dict(group_id=foreign_gid), dict(business_id=foreign_bid)):
+                            with pytest.raises(LookupError, match="nicht gefunden"):
+                                cases.create_case(dict(title=actor, case_type="visit", **refs))
+                        with pytest.raises(LookupError, match="Beratungsfall nicht gefunden"):
+                            cases.get_case(foreign_cid)
+                        with pytest.raises(LookupError, match="Beratungsfall nicht gefunden"):
+                            cases.add_observation(foreign_cid, {"category": "fuetterung", "text": "Test"})
+                        with pytest.raises(LookupError, match="Beratungsfall nicht gefunden"):
+                            cases.close_case(foreign_cid, "Test")
+                        own = cases.get_case(cid)
+                        assert (own["business_id"], own["group_id"]) == (bid, gid)
+                        assert own["status"] == "open" and own["observations"] == []
+                    assert {row["id"] for row in cases.list_cases()} == {r[2] for r in records[tenant]}
         finally:
             outer.rollback()

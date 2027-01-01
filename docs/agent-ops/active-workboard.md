@@ -11,9 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F24-CASE-MATRIX — reserviert · Codex
+## F24-CASE-MATRIX — zur CI-Abnahme · Codex
 
-#649 · Zwei Mandanten mit je zwei Kunden. Besitz tests/test_feeding_case_group.py und eigene Übergabe.
+#649 · tests/test_feeding_case_group.py prüft vier synthetische Kundenkontexte mit gleichen Partnerschlüsseln über zwei Mandanten, falsche Gruppenbindung und fremde Fallzugriffe. Äußere Transaktion mit Rollback. PostgreSQL-Nachweis per CI offen. Danach Beraterrechte je Aktion und Widerruf innerhalb desselben Mandanten prüfen.
 
 ## F24-ACTOR — zur CI-Abnahme, Codex
 
