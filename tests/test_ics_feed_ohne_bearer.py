@@ -66,3 +66,17 @@ def test_token_ausstellen_bleibt_hinter_der_anmeldung(client):
 def test_nur_der_feed_ist_oeffentlich():
     kalender = {p for p in BearerAuthMiddleware.PUBLIC_PATHS if "kalender" in p}
     assert kalender == {ICS}
+
+
+@pytest.mark.unit
+def test_feed_durch_alle_anmeldeschichten_der_produktionsapp(monkeypatch):
+    """Die Anwendung, die uvicorn startet (``main:app``), mit Middleware *und* der globalen Bearer-Abhaengigkeit des
+    Sammelrouters. #673 befreite nur die Middleware; ``require_bearer_token`` fuehrt eine eigene Liste
+    (``_is_path_exempt``) und antwortete im laufenden Backend weiter 401 - die Tests oben sahen den Router allein."""
+    from main import app as produktion
+
+    monkeypatch.setattr(planung_kalender, "mandant_fuer_ics_token", lambda token: None)
+    c = TestClient(produktion)
+    assert c.get(ICS, params={"token": "c" * 43}).status_code == 404  # eigene Tokenpruefung, nicht 401
+    assert c.get("/api/v1/planung/kalender/ics-token").status_code == 401
+    assert c.get("/api/v1/planung/kalender").status_code == 401
