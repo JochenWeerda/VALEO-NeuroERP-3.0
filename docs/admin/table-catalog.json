@@ -30016,8 +30016,12 @@
             "id"
           ],
           "read_by": [
+            "app/services/lohn_parameter_pflege.py",
             "app/services/lohn_parameter_service.py",
             "app/services/lohn_service.py"
+          ],
+          "written_by": [
+            "app/services/lohn_parameter_pflege.py"
           ]
         },
         "onboarding_checklists": {

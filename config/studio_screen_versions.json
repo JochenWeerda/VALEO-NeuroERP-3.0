@@ -7169,6 +7169,16 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "personal/lohnparameter": {
+      "definition_hash": "9fc9526bfdc3e5a070b4f89866e93858ebf5c7280fbe327248cbaffe3abfc8e0",
+      "gates_passed": [
+        "A",
+        "B",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "personal/mitarbeiter": {
       "definition_hash": "8ee4492f4bfaf9c9e79032303e45c47b9657967813f0b240e27713fc75e05ce2",
       "gates_passed": [

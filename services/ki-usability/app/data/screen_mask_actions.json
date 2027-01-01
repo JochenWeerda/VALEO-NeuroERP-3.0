@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1182,
-    "screens_with_actions": 521,
+    "actions": 1185,
+    "screens_with_actions": 522,
     "domains": 52
   },
   "actions": [
@@ -22853,6 +22853,77 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/lohnparameter:erfassen",
+      "label": "Wert erfassen",
+      "description": "Wert erfassen (personal/lohnparameter)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/lohnparameter",
+      "intent_phrases": [
+        "Wert erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "personal/lohnparameter",
+        "actionKey": "erfassen",
+        "commandEndpoint": "/api/v1/personal/lohn/parameter",
+        "navigationRoute": null,
+        "command": "personal.lohnparameter.erfassen.v1",
+        "method": "POST",
+        "permission": "admin:all",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:personal/lohnparameter:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (personal/lohnparameter)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/lohnparameter",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "personal/lohnparameter",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/lohnparameter:freigeben",
+      "label": "Freigeben",
+      "description": "Freigeben (personal/lohnparameter)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/lohnparameter",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/lohnparameter",
+        "actionKey": "freigeben",
+        "commandEndpoint": "/api/v1/personal/lohn/parameter/{entity_id}/freigeben",
+        "navigationRoute": null,
+        "command": "personal.lohnparameter.freigeben.v1",
+        "method": "POST",
+        "permission": "admin:all",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
