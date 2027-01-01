@@ -184,17 +184,19 @@ def create_advisor_draft(
             FROM domain_agrar.feeding_groups g
             JOIN domain_agrar.feeding_businesses b
               ON b.tenant_id=g.tenant_id AND b.id=g.business_id
+            JOIN domain_crm.customers c
+              ON c.tenant_id=b.tenant_id AND c.business_partner_id=b.business_partner_id
             JOIN domain_agrar.feeding_business_grants a
               ON a.tenant_id=b.tenant_id AND a.business_id=b.id
             WHERE g.tenant_id=:tenant AND g.id=:group_id AND g.active AND b.active
-              AND b.business_partner_id=:customer AND a.subject=:advisor
+              AND c.id=:customer AND c.is_active IS TRUE AND c.deleted_at IS NULL AND a.subject=:advisor
               AND a.scope IN ('write','approve','admin') AND a.revoked_at IS NULL
               AND a.valid_from <= clock_timestamp()
               AND (a.valid_until IS NULL OR a.valid_until > clock_timestamp())
             ORDER BY a.id LIMIT 1
         """
         if lock:
-            query += " FOR SHARE OF g, b, a"
+            query += " FOR SHARE OF g, b, a, c"
         binding = db.execute(text(query), {
             "tenant": tenant_id, "group_id": group_id,
             "customer": context.customer_id, "advisor": advisor_id,

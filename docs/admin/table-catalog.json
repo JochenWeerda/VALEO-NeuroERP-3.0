@@ -14398,6 +14398,7 @@
             "app/services/crm_activity_service.py",
             "app/services/crm_lead_gen_service.py",
             "app/services/crm_lead_service.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/customer_reference.py",
             "app/services/customer_sales_eligibility.py",
             "app/services/customer_service.py",

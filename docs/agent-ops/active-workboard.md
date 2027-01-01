@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-CRM-BINDUNG — reserviert · Codex
+## F25-CRM-BINDUNG — zur CI-Abnahme · Codex
 
 #665 · Mandatsdienst, Sperrtest, Tabellenkatalog, RLS-Inventar und Übergabe. CRM-Kunde über die Partnerzuordnung prüfen.
 

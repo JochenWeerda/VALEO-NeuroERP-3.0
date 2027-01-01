@@ -141,7 +141,9 @@ def test_advisor_draft_reloads_authority_before_write(event):
             save.assert_called_once()
             read, write = db.execute.call_args_list
             assert "FOR SHARE" not in str(read.args[0])
-            assert "FOR SHARE OF g, b, a" in str(write.args[0])
+            assert "FOR SHARE OF g, b, a, c" in str(write.args[0])
+            assert "c.tenant_id=b.tenant_id AND c.business_partner_id=b.business_partner_id" in str(write.args[0])
+            assert "c.id=:customer AND c.is_active IS TRUE AND c.deleted_at IS NULL" in str(write.args[0])
             assert write.args[1] == dict(tenant="tenant-a", group_id="g",
                                          customer="customer-7", advisor="advisor-3")
             assert save.call_args.kwargs["snapshot"]["mandate_id"] == "mandate-1"
