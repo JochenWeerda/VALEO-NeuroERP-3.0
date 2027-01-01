@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-FREMDKUNDE — in Arbeit · Codex
+## F25-FREMDKUNDE — PostgreSQL offen · Codex
 
 #665 · Sperrtest und Übergabe f25-crm-bindung. Fremden aktiven Kunden vor Berechnung abweisen.
 

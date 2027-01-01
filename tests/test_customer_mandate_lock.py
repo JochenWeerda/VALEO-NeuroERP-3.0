@@ -1,5 +1,6 @@
 """Real PostgreSQL grant races, with the editor and draft writer isolated."""
 
+from dataclasses import replace
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -25,7 +26,7 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
     key = str(uuid4())
     customer, group, advisor = (str(uuid4()) for _ in range(3))
     params = {"t": tenant, "k": key, "customer": customer, "group_id": group, "advisor": advisor}
-    params.update(partner=str(uuid4()), nr=key[:16])
+    params.update(partner=str(uuid4()), nr=key[:16], other_partner=str(uuid4()), other_nr=key[-16:])
     grant = CustomerMandate(
         mandate_id=key, mandate_version=1, tenant_id=tenant, customer_id=customer, advisor_actor_id=advisor,
         granted_by_actor_id="customer", purpose="feeding_advice",
@@ -67,12 +68,14 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
         conn.execute(text("""
             INSERT INTO domain_crm.business_partners
             (partner_id,tenant_id,partner_number,name_1,status,is_customer)
-            VALUES (:partner,:t,:nr,'Testbetrieb','active',true)
+            VALUES (:partner,:t,:nr,'Testbetrieb','active',true),
+                   (:other_partner,:t,:other_nr,'Fremdbetrieb','active',true)
         """), params)
         conn.execute(text("""
             INSERT INTO domain_crm.customers
             (id,tenant_id,customer_number,company_name,business_partner_id,is_active)
-            VALUES (:customer,:t,:nr,'Testbetrieb',:partner,true)
+            VALUES (:customer,:t,:nr,'Testbetrieb',:partner,true),
+                   (:partner,:t,:other_nr,'Fremdbetrieb',:other_partner,true)
         """), params)
         conn.execute(text("""
             INSERT INTO domain_agrar.feeding_businesses
@@ -95,6 +98,20 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
             scope(db)
             args = dict(tenant_id=tenant, advisor_id=advisor, group_id=group, name="Test",
                         components=[{"feed_id": key, "kg_fm": 2}], load_context=lambda *_: context)
+            # Deliberate cross-table collision: the other customer's ID is this
+            # business's partner ID. A direct ID comparison would grant access.
+            foreign = replace(context, customer_id=params["partner"],
+                              mandate=replace(grant, customer_id=params["partner"]))
+            with monkeypatch.context() as guard:
+                def unexpected_call(*args, **kwargs):
+                    pytest.fail("Foreign customer reached evaluation or persistence")
+
+                guard.setattr(FeedingRationEditorService, "evaluate", unexpected_call)
+                guard.setattr(RationLifecycleService, "create_ration", unexpected_call)
+                with pytest.raises(PermissionError, match="^GROUP_WRITE_REQUIRED$"):
+                    create_advisor_draft(db, **{**args, "load_context": lambda *_: foreign})
+            assert not db.in_transaction()
+            scope(db)
             if revoke_early:
                 with pytest.raises(PermissionError, match="GROUP_WRITE_REQUIRED"):
                     create_advisor_draft(db, **args)
@@ -108,5 +125,5 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
             conn.execute(text("DELETE FROM domain_agrar.feeding_business_grants WHERE tenant_id=:t AND id=:k"), params)
             conn.execute(text("DELETE FROM domain_agrar.feeding_groups WHERE tenant_id=:t AND id=:group_id"), params)
             conn.execute(text("DELETE FROM domain_agrar.feeding_businesses WHERE tenant_id=:t AND id=:k"), params)
-            conn.execute(text("DELETE FROM domain_crm.customers WHERE tenant_id=:t AND id=:customer"), params)
-            conn.execute(text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t AND partner_id=:partner"), params)
+            conn.execute(text("DELETE FROM domain_crm.customers WHERE tenant_id=:t AND id IN (:customer,:partner)"), params)
+            conn.execute(text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t AND partner_id IN (:partner,:other_partner)"), params)
