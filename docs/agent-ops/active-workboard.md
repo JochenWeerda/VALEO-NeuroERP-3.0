@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-CONSENT-COMMIT — reserviert · Codex
+
+01.01.2027 · app/services/consent_engine.py, tests/test_consent_commit.py und Übergabe m0-consent-commit.md.
+Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transaktion.
+
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
