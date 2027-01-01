@@ -1,4 +1,4 @@
-"""Real PostgreSQL grant races, with the editor and draft writer isolated."""
+"""Real PostgreSQL grant races, and draft persistence with isolated evaluation."""
 
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -12,8 +12,9 @@ from app.services.customer_mandate_policy import (
 
 
 @pytest.mark.needs_live_db
-@pytest.mark.parametrize("revoke_early", [True, False], ids=["before-recheck", "during-save"])
-def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
+@pytest.mark.parametrize("scenario", ["before-recheck", "during-save", "persist", "rollback"])
+def test_advisor_grant_race(require_db, monkeypatch, scenario):
+    revoke_early = scenario == "before-recheck"
     from sqlalchemy import text
     from sqlalchemy.exc import DBAPIError
     from sqlalchemy.orm import Session
@@ -62,7 +63,8 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
         return {"id": key}
 
     monkeypatch.setattr(FeedingRationEditorService, "evaluate", evaluate)
-    monkeypatch.setattr(RationLifecycleService, "create_ration", save)
+    if scenario in ("before-recheck", "during-save"):
+        monkeypatch.setattr(RationLifecycleService, "create_ration", save)
     with engine.begin() as conn:
         scope(conn)
         conn.execute(text("""
@@ -112,6 +114,10 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
                     create_advisor_draft(db, **{**args, "load_context": lambda *_: foreign})
             assert not db.in_transaction()
             scope(db)
+            if scenario in ("persist", "rollback"):
+                db.rollback()
+                _check_persistence(engine, scope, args, params, scenario)
+                return
             if revoke_early:
                 with pytest.raises(PermissionError, match="GROUP_WRITE_REQUIRED"):
                     create_advisor_draft(db, **args)
@@ -127,3 +133,46 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
             conn.execute(text("DELETE FROM domain_agrar.feeding_businesses WHERE tenant_id=:t AND id=:k"), params)
             conn.execute(text("DELETE FROM domain_crm.customers WHERE tenant_id=:t AND id IN (:customer,:partner)"), params)
             conn.execute(text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t AND partner_id IN (:partner,:other_partner)"), params)
+
+
+def _check_persistence(engine, scope, args, params, scenario):
+    from sqlalchemy import event, text
+    from sqlalchemy.orm import Session
+
+    def interrupt_after_audit(conn, cursor, statement, parameters, context, executemany):
+        if "INSERT INTO domain_agrar.ration_audit_events" in statement:
+            raise RuntimeError("audit interrupted")
+
+    # The outer transaction contains the service's commit and is always discarded.
+    with engine.connect() as conn:
+        outer = conn.begin()
+        try:
+            scope(conn)
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as writer:
+                if scenario == "rollback":
+                    event.listen(conn, "after_cursor_execute", interrupt_after_audit)
+                    with pytest.raises(RuntimeError, match="audit interrupted"):
+                        create_advisor_draft(writer, **args)
+                    assert not writer.in_transaction()
+                else:
+                    create_advisor_draft(writer, **args)
+            rows = conn.execute(text("""
+                SELECT v.snapshot, a.delta, a.actor
+                FROM domain_agrar.rations r
+                LEFT JOIN domain_agrar.ration_versions v
+                  ON v.tenant_id=r.tenant_id AND v.ration_id=r.id
+                LEFT JOIN domain_agrar.ration_audit_events a
+                  ON a.tenant_id=r.tenant_id AND a.ration_id=r.id AND a.version_id=v.id
+                WHERE r.tenant_id=:t AND r.group_id=:group_id
+            """), params).mappings().all()
+            if scenario == "rollback":
+                assert rows == []
+            else:
+                row, = rows
+                proof = row["delta"]["delegation"]
+                assert proof["mandate_id"] == row["snapshot"]["mandate_id"] == params["k"]
+                assert proof["customer_id"] == params["customer"]
+                assert proof["actor_id"] == row["actor"] == params["advisor"]
+                assert proof["allowed"] is True
+        finally:
+            outer.rollback()
