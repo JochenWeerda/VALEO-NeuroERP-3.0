@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-01
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -529,6 +529,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `repair_runtime_contract_columns_20260610` | Repair runtime columns required by current ORM and domain checks. |
 | `repair_runtime_model_alignment_20260610` | Align fresh installations with current CRM and article runtime models. |
 | `repair_runtime_schema_20260610` | Bring runtime models that predate Alembic under the migration contract. |
+| `rls_agrar_ernte_abrechnung_20261231` | Zeilenschutz fuer Ernteannahme und Erzeugerabrechnung in ``domain_agrar``. |
 | `rls_agrar_saatgut_20261229` | Zeilenschutz fuer den Saatgut-Katalog ``domain_agrar.agrar_saatgut``. |
 | `rls_artikel_kindtabellen_20261228` | Mandant und Zeilenschutz fuer die Artikel-Untertabellen Analysen und Druckeinstellungen. |
 | `rls_booking_templates_shared_20261027` | Shared booking templates: 'system' templates readable for every tenant. |

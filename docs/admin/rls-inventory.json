@@ -3,12 +3,12 @@
  "summary": {
   "tables": 866,
   "by_class": {
-   "A": 814,
-   "B": 17,
+   "A": 819,
+   "B": 12,
    "C": 3,
    "D": 32
   },
-  "rls_enabled": 791,
+  "rls_enabled": 796,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -202,11 +202,11 @@
   },
   {
    "table": "domain_agrar.agrar_partie_links",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_partien",
@@ -250,19 +250,19 @@
   },
   {
    "table": "domain_agrar.agrar_selbstabrechnung_status_log",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_selbstabrechnungen",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_sorten_gebuehren",
@@ -274,11 +274,11 @@
   },
   {
    "table": "domain_agrar.agrar_trocknung_abrechnungen",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.animal_group_snapshots",
@@ -642,11 +642,11 @@
   },
   {
    "table": "domain_agrar.harvest_acceptances",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.herd_data_connections",

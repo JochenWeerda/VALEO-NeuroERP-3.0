@@ -17,6 +17,8 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 DEFAULT_BUSINESS_TIMEZONE = "Europe/Berlin"
+# Beschreibung eines Jahresparameters, dessen Vorgabe zur Anfragezeit aus business_today() kommt
+LAUFENDES_JAHR = "Vorgabe: laufendes Jahr"
 
 
 def business_timezone() -> ZoneInfo:
