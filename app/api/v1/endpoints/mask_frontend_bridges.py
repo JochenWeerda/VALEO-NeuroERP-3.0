@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import BaseSchema
 from app.auth.deps import get_current_user
+from app.core.business_time import LAUFENDES_JAHR, business_today
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.infrastructure.models import Customer
@@ -665,7 +666,7 @@ def list_fixed_assets_detail(
 @router.get("/finance/fixed-assets/{asset_id}/depreciation", response_model=BridgeOut, summary="AfA einer Anlage", dependencies=[Depends(finance_read)])
 def get_fixed_asset_depreciation(
     asset_id: str,
-    year: int = Query(date.today().year),
+    year: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -680,7 +681,7 @@ def get_fixed_asset_depreciation(
     jahres_afa = round(anlage["anschaffungswert"] * (anlage["afa_satz"] / 100.0), 2) if anlage["afa_satz"] else 0.0
     return {
         "id": asset_id,
-        "year": year,
+        "year": year or business_today().year,  # zur Anfragezeit, nicht beim Serverstart
         "jahres_afa": jahres_afa,
         "kumulierte_afa": anlage["kumulierte_afa"] + jahres_afa,
         "buchwert": max(0.0, anlage["buchwert"] - jahres_afa),
@@ -1129,8 +1130,7 @@ def analytics_contract_positions(
         for r in rows
     ]
     if not data:
-        today = date.today().isoformat()
-        data = [{"date": today, "contract_long_tons": 0, "contract_short_tons": 0}]
+        data = [{"date": business_today().isoformat(), "contract_long_tons": 0, "contract_short_tons": 0}]
     return {"data": data}
 
 

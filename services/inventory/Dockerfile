@@ -21,13 +21,9 @@ RUN pip install --no-cache-dir /opt/auth-shared
 
 COPY services/inventory/app/ ./app/
 COPY services/inventory/main.py ./main.py
-COPY services/inventory/alembic.ini ./alembic.ini
-COPY services/inventory/alembic/ ./alembic/
-
-# Optional: set PYTHONPATH so Alembic env can import app.*
 ENV PYTHONPATH=/app
 
-# Entrypoint runs migrations before starting API
+# Entrypoint wartet auf die Datenbank; das Schema legt die Backend-Kette an.
 COPY --chown=root:root services/inventory/docker-entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 

@@ -18,7 +18,7 @@ Nutzerentscheid 25.11.2026. Geheimnisse: `docs/security/geheimnis-inventar-rotat
 | Umgebung | Artefakte | Tatsaechlich in Betrieb |
 |---|---|---|
 | LOCAL | `docker-compose.yml`, `docker-compose.dev.yml`, Dev-Datenbank `valeo_neuro_erp` | **ja** |
-| CI/TEST | GitHub Actions (`ci.yml`, `quality-gate.yml`, `release-gates.yml` u. a.), `docker-compose.test.yml`, Pruefstand `valeo_probe` | **ja** |
+| CI/TEST | GitHub Actions (`ci.yml`, `quality-gate.yml`, `release-gates.yml` u. a.), Pruefstand `valeo_probe` | **ja** |
 | STAGING | `docker-compose.staging.yml`, `docker-compose.staging-infra.yml`, Workflow `deploy-staging.yml` (Push auf `develop`, baut Images) | **nein** - kein Zielhost belegt; die letzten Laeufe scheiterten |
 | PRODUCTION | `docker-compose.production.yml` (Pflichtgeheimnisse, PR #177), Job in `ci.yml` nur bei `vars.ENABLE_DEPLOY == 'true'`, GitHub-Environment `production` | **nein** - `ENABLE_DEPLOY` nicht gesetzt, keine Instanz bekannt |
 

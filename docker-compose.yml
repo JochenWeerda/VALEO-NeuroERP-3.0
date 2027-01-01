@@ -314,7 +314,6 @@ services:
     restart: unless-stopped
     environment:
       INVENTORY_DATABASE_URL: ${VALEO_APP_CONTAINER_ASYNC_DATABASE_URL:-postgresql+asyncpg://valeo_dev:valeo_dev_2024@postgres:5432/valeo_neuro_erp}
-      MIGRATION_DATABASE_URL: ${VALEO_MIGRATOR_CONTAINER_ASYNC_DATABASE_URL:-postgresql+asyncpg://valeo_dev:valeo_dev_2024@postgres:5432/valeo_neuro_erp}
       INVENTORY_DEBUG: "true"
       # Entwicklungsstapel: Token-Pruefung ausdruecklich aus. Ohne die Variable
       # prueft auth_shared seit 31.12.2026 jedes Token (Vorgabe: aus).
@@ -323,7 +322,6 @@ services:
       INVENTORY_EVENT_BUS_URL: nats://nats:4222
       INVENTORY_DEFAULT_TENANT_ID: 00000000-0000-0000-0000-000000000001
       INVENTORY_TEAMS_WEBHOOK_URL: ""
-      INVENTORY_ESCALATION_EMAIL: ""
       INVENTORY_RATE_LIMIT_PER_MINUTE: "600"
       INVENTORY_NATS_FAILURE_THRESHOLD: "5"
       INVENTORY_NATS_CIRCUIT_BREAKER_OPEN_SECONDS: "60"

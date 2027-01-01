@@ -81,7 +81,7 @@
       "date.today": 2
     },
     "app/api/v1/endpoints/mask_frontend_bridges.py": {
-      "date.today": 4
+      "date.today": 2
     },
     "app/api/v1/endpoints/portal_preisspiegel.py": {
       "date.today": 1

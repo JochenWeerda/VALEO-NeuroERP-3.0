@@ -110,8 +110,8 @@
    "regeln": [
     [
      "eindeutig",
-     "agrar_biostimulanzien_artikelnummer_key",
-     "UNIQUE (artikelnummer)"
+     "uq_agrar_biostimulanzien_tenant_artikelnummer",
+     "UNIQUE (tenant_id, artikelnummer)"
     ],
     [
      "fremdschluessel",
@@ -126,12 +126,12 @@
    ],
    "indizes": [
     [
-     "agrar_biostimulanzien_artikelnummer_key",
-     "CREATE UNIQUE INDEX agrar_biostimulanzien_artikelnummer_key ON domain_agrar.agrar_biostimulanzien USING btree (artikelnummer)"
-    ],
-    [
      "agrar_biostimulanzien_pkey",
      "CREATE UNIQUE INDEX agrar_biostimulanzien_pkey ON domain_agrar.agrar_biostimulanzien USING btree (id)"
+    ],
+    [
+     "uq_agrar_biostimulanzien_tenant_artikelnummer",
+     "CREATE UNIQUE INDEX uq_agrar_biostimulanzien_tenant_artikelnummer ON domain_agrar.agrar_biostimulanzien USING btree (tenant_id, artikelnummer)"
     ]
    ]
   },
@@ -139,8 +139,8 @@
    "regeln": [
     [
      "eindeutig",
-     "agrar_duenger_artikelnummer_key",
-     "UNIQUE (artikelnummer)"
+     "uq_agrar_duenger_tenant_artikelnummer",
+     "UNIQUE (tenant_id, artikelnummer)"
     ],
     [
      "fremdschluessel",
@@ -155,12 +155,12 @@
    ],
    "indizes": [
     [
-     "agrar_duenger_artikelnummer_key",
-     "CREATE UNIQUE INDEX agrar_duenger_artikelnummer_key ON domain_agrar.agrar_duenger USING btree (artikelnummer)"
-    ],
-    [
      "agrar_duenger_pkey",
      "CREATE UNIQUE INDEX agrar_duenger_pkey ON domain_agrar.agrar_duenger USING btree (id)"
+    ],
+    [
+     "uq_agrar_duenger_tenant_artikelnummer",
+     "CREATE UNIQUE INDEX uq_agrar_duenger_tenant_artikelnummer ON domain_agrar.agrar_duenger USING btree (tenant_id, artikelnummer)"
     ]
    ]
   },
@@ -243,8 +243,8 @@
    "regeln": [
     [
      "eindeutig",
-     "agrar_partien_partie_number_key",
-     "UNIQUE (partie_number)"
+     "uq_agrar_partien_tenant_partie_number",
+     "UNIQUE (tenant_id, partie_number)"
     ],
     [
      "primaerschluessel",
@@ -254,16 +254,16 @@
    ],
    "indizes": [
     [
-     "agrar_partien_partie_number_key",
-     "CREATE UNIQUE INDEX agrar_partien_partie_number_key ON domain_agrar.agrar_partien USING btree (partie_number)"
-    ],
-    [
      "agrar_partien_pkey",
      "CREATE UNIQUE INDEX agrar_partien_pkey ON domain_agrar.agrar_partien USING btree (id)"
     ],
     [
      "ix_agrar_partien_tenant_id",
      "CREATE INDEX ix_agrar_partien_tenant_id ON domain_agrar.agrar_partien USING btree (tenant_id)"
+    ],
+    [
+     "uq_agrar_partien_tenant_partie_number",
+     "CREATE UNIQUE INDEX uq_agrar_partien_tenant_partie_number ON domain_agrar.agrar_partien USING btree (tenant_id, partie_number)"
     ]
    ]
   },
@@ -271,8 +271,8 @@
    "regeln": [
     [
      "eindeutig",
-     "agrar_psm_artikelnummer_key",
-     "UNIQUE (artikelnummer)"
+     "uq_agrar_psm_tenant_artikelnummer",
+     "UNIQUE (tenant_id, artikelnummer)"
     ],
     [
      "fremdschluessel",
@@ -287,12 +287,12 @@
    ],
    "indizes": [
     [
-     "agrar_psm_artikelnummer_key",
-     "CREATE UNIQUE INDEX agrar_psm_artikelnummer_key ON domain_agrar.agrar_psm USING btree (artikelnummer)"
-    ],
-    [
      "agrar_psm_pkey",
      "CREATE UNIQUE INDEX agrar_psm_pkey ON domain_agrar.agrar_psm USING btree (id)"
+    ],
+    [
+     "uq_agrar_psm_tenant_artikelnummer",
+     "CREATE UNIQUE INDEX uq_agrar_psm_tenant_artikelnummer ON domain_agrar.agrar_psm USING btree (tenant_id, artikelnummer)"
     ]
    ]
   },
@@ -300,8 +300,8 @@
    "regeln": [
     [
      "eindeutig",
-     "agrar_saatgut_artikelnummer_key",
-     "UNIQUE (artikelnummer)"
+     "uq_agrar_saatgut_tenant_artikelnummer",
+     "UNIQUE (tenant_id, artikelnummer)"
     ],
     [
      "fremdschluessel",
@@ -316,12 +316,12 @@
    ],
    "indizes": [
     [
-     "agrar_saatgut_artikelnummer_key",
-     "CREATE UNIQUE INDEX agrar_saatgut_artikelnummer_key ON domain_agrar.agrar_saatgut USING btree (artikelnummer)"
-    ],
-    [
      "agrar_saatgut_pkey",
      "CREATE UNIQUE INDEX agrar_saatgut_pkey ON domain_agrar.agrar_saatgut USING btree (id)"
+    ],
+    [
+     "uq_agrar_saatgut_tenant_artikelnummer",
+     "CREATE UNIQUE INDEX uq_agrar_saatgut_tenant_artikelnummer ON domain_agrar.agrar_saatgut USING btree (tenant_id, artikelnummer)"
     ]
    ]
   },

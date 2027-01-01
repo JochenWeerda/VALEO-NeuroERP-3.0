@@ -28,3 +28,20 @@ def test_muster_erkennt_die_alten_formen():
                   'sqlite3.connect(":memory:")', 'url = "sqlite+pysqlite://"'):
         assert MUSTER.search(zeile), zeile
     assert not MUSTER.search('create_engine(os.environ["TEST_DATABASE_URL"])')
+
+
+DIENSTE = TESTS.parent / "services"
+
+
+def test_dienst_tests_bauen_keine_sqlite_datenbank():
+    """Die Tests der Dienste liefen auf SQLite und in ci.yml mit "|| true" - sie konnten nie rot werden.
+    Seit 31.12.2026 laufen die Ablaeufe des Inventar-Dienstes auf dem Pruefstand
+    (tests/test_inventar_dienst_pruefstand.py); der Finanz-Prototyp ist stillgelegt."""
+    muster = re.compile(MUSTER.pattern + r"""|['"]sqlite\+aiosqlite""")
+    treffer = [
+        str(pfad.relative_to(DIENSTE)).replace("\\", "/")
+        for pfad in sorted(DIENSTE.glob("*/tests/**/*.py"))
+        if any(muster.search(z) for z in pfad.read_text(encoding="utf-8", errors="replace").splitlines())
+    ]
+    assert treffer == [], "SQLite statt Pruefstand: " + ", ".join(treffer)
+    assert muster.search('DATABASE_URL = "sqlite+aiosqlite:///:memory:"')
