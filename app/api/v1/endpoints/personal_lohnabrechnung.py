@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.core.tenant import get_tenant_id
+from app.services.lohn_service import NEUESTES_PARAMETERJAHR
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 router = APIRouter(prefix="/personal", tags=["personal", "hr", "lohn"])
@@ -29,7 +30,7 @@ class LohnBerechnungRequest(BaseModel):
     kinder_freibetraege: float = Field(0.0, ge=0)
     kirchensteuersatz: float = Field(0.09, ge=0, le=0.12, description="0,08 oder 0,09")
     zusatzbeitrag_kv: float = Field(0.029, ge=0, le=0.05, description="Individueller KV-Zusatzbeitrag")
-    jahr: int = Field(2026, ge=2025, le=2100)
+    jahr: int = Field(NEUESTES_PARAMETERJAHR, ge=2025, le=2100, description="Ohne Angabe das neueste hinterlegte Parameterjahr")
 
 
 class LohnBerechnungResponse(BaseModel):

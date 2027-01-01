@@ -73,6 +73,8 @@ _PARAMS_BY_YEAR = {
     # closeout must pass an explicit period year and inspect parameter_version.
     2025: PARAMS_2026,
 }
+# Vorgabejahr ohne Angabe: das neueste hinterlegte Parameterjahr, nie eine feste Jahreszahl (bis 01.01.2027 2026).
+NEUESTES_PARAMETERJAHR = max(_PARAMS_BY_YEAR)
 
 
 _SK_CONFIG = {
@@ -357,7 +359,7 @@ def berechne_netto(
     kinder_freibetraege: float = 0.0,
     kirchensteuersatz: float = 0.09,
     zusatzbeitrag_kv: float | None = None,
-    year: int = 2026,
+    year: int = NEUESTES_PARAMETERJAHR,
 ) -> LohnAbrechnungErgebnis:
     if steuerklasse not in _SK_CONFIG:
         raise ValueError(f"Ungueltige Steuerklasse: {steuerklasse}")

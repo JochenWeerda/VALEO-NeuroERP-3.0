@@ -446,9 +446,12 @@ def berechne_energie_co2e(
 
 def erstelle_beispiel_co2_bilanz(
     tenant_id: str = "TENANT-001",
-    jahr: int = 2026,
+    jahr: int | None = None,
 ) -> CO2Bilanz:
-    """Erstellt eine Beispiel-CO2-Bilanz für Demo und Tests."""
+    """Erstellt eine Beispiel-CO2-Bilanz für Demo und Tests (ohne Jahr: das laufende, bis 01.01.2027 fest 2026)."""
+    if jahr is None:
+        from app.core.business_time import business_calendar_year
+        jahr = business_calendar_year()
     positionen = [
         EmissionsPosition("P-001", EmissionsScope.SCOPE_1, EmissionsKategorie.TRANSPORT_LKW,
                           125_000.0, "t*km", 125_000 * 0.062, "Eigene LKW-Flotte"),
@@ -472,7 +475,7 @@ def erstelle_beispiel_co2_bilanz(
 
 def erstelle_beispiel_esg_bericht(
     tenant_id: str = "TENANT-001",
-    jahr: int = 2026,
+    jahr: int | None = None,
 ) -> ESGBericht:
     """Erstellt einen Beispiel-ESG-Bericht für Demo und Tests."""
     bilanz = erstelle_beispiel_co2_bilanz(tenant_id, jahr)
