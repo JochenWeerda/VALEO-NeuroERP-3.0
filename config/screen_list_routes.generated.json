@@ -378,6 +378,7 @@
     "nawaro/mitteilung-drucken": "/nawaro/mitteilung-drucken",
     "nawaro/raps-profil": "/nawaro/raps-profil",
     "personal/hrm-operations-gates": "/personal/hrm-freigaben",
+    "personal/lohnparameter": "/personal/lohnparameter",
     "personal/mitarbeiter": "/personal/mitarbeiter",
     "personal/mitarbeiter/neu": "/personal/mitarbeiter/:id",
     "personal/organigramm": "/personal/organigramm",

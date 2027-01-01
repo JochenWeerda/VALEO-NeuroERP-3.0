@@ -153,7 +153,8 @@ def test_vor_2025_fehlen_parameter(db):
 def test_unterjaehrige_aenderung_ersetzt_die_offene_zeile(db):
     alt = db.execute(sa.text(
         "SELECT id FROM domain_hr.lohn_parameter WHERE schluessel = 'kv_additional_rate_avg' "
-        "AND gueltig_ab = '2027-01-01' AND szenario = 'verbindlich'")).scalar_one()
+        "AND gueltig_ab = '2027-01-01' AND szenario = 'verbindlich' AND NOT EXISTS "
+        "(SELECT 1 FROM domain_hr.lohn_parameter n WHERE n.ersetzt_id = lohn_parameter.id)")).scalar_one()
     # Die offene Zeile wird durch eine begrenzte ersetzt, ab Juli gilt ein neuer Wert.
     _zeile(db, wert=Decimal("0.029"), gueltig_bis=date(2027, 6, 30), status="unverified", ersetzt_id=alt)
     _zeile(db, wert=Decimal("0.031"), gueltig_ab=date(2027, 7, 1))
@@ -205,7 +206,8 @@ def test_rueckwirkender_tarif_laesst_den_januar_mit_seinem_stand_nachrechenbar(d
     """PAP-Update zum 1. Januar, im Mai eingespielt: Januar-Lauf bleibt, die Rueckrechnung im Mai nimmt den neuen Wert."""
     alt = db.execute(sa.text(
         "SELECT id FROM domain_hr.lohn_parameter WHERE schluessel = 'grundfreibetrag_year' "
-        "AND gueltig_ab = '2027-01-01' AND szenario = 'verbindlich'")).scalar_one()
+        "AND gueltig_ab = '2027-01-01' AND szenario = 'verbindlich' AND NOT EXISTS "
+        "(SELECT 1 FROM domain_hr.lohn_parameter n WHERE n.ersetzt_id = lohn_parameter.id)")).scalar_one()
     _zeile(db, schluessel="grundfreibetrag_year", block="lohnsteuer", wert=Decimal("12600.00"), einheit="EUR/Jahr",
            anwendbar_ab_periode=date(2027, 5, 1), rueckrechnung_grundlage="§ 41c Abs. 1 EStG", ersetzt_id=alt)
     januar_wie_versandt = lade_parametersatz(db, date(2027, 1, 1))

@@ -632,6 +632,8 @@
   "mask:personal/bewerbungen:loeschen",
   "mask:personal/bewerbungen:speichern",
   "mask:personal/einwilligungserklaerungen:anlegen",
+  "mask:personal/lohnparameter:erfassen",
+  "mask:personal/lohnparameter:freigeben",
   "mask:personal/mitarbeiter/neu:edit",
   "mask:personal/mitarbeiter:edit",
   "mask:personal/onboarding:loeschen",
@@ -713,7 +715,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 808,
+  "kein_endpunkt": 809,
   "pfadparameter": 16
  }
 }

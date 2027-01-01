@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2027-01-01",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -20435,6 +20435,49 @@
           "commandEndpoint": null,
           "method": null,
           "stubReason": "Leert die Eingabe fuer eine neue Fassung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "hr.bewerbung.speichern",
+        "hr.einwilligung.anlegen",
+        "hr.onboarding.speichern",
+        "hr.qualifikation.speichern",
+        "hr.schulung.speichern"
+      ]
+    },
+    {
+      "mask_id": "personal/lohnparameter",
+      "title": "Lohnparameter",
+      "domain": "hr",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/personal__lohnparameter/:entityId",
+      "agent_contract_url": "/api/v1/masks/personal/lohnparameter/agent-contract",
+      "screen_definition_url": "/api/v1/masks/personal/lohnparameter/screen-definition",
+      "readiness_url": "/api/v1/masks/personal/lohnparameter/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        },
+        {
+          "key": "erfassen",
+          "label": "Wert erfassen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "admin:all",
+          "commandEndpoint": "/api/v1/personal/lohn/parameter",
+          "method": "POST",
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
