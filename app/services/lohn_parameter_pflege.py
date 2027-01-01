@@ -65,9 +65,16 @@ def liste(db: Session, *, schluessel: str | None = None, stand: str | None = Non
 
 def _art(db: Session, schluessel: str) -> tuple[str, str]:
     """Block und Einheit eines bekannten Schluessels; neue Schluessel kennt erst der Rechenkern (Code)."""
-    zeile = db.execute(text(
-        "SELECT block, einheit FROM domain_hr.lohn_parameter WHERE schluessel = :s ORDER BY erfasst_am DESC LIMIT 1"
-    ), {"s": schluessel}).first()
+    # Abgeloeste Zeilen zaehlen nicht: eine Korrektur (z. B. der Einheit) entsteht oft in derselben Transaktion wie
+    # ihre Vorgaengerin, gleiche Zeitstempel machten die Wahl sonst zufaellig (CI 01.01.2027: EUR/Jahr statt Satz).
+    zeile = db.execute(text("""
+        SELECT p.block, p.einheit FROM domain_hr.lohn_parameter p
+         WHERE p.schluessel = :s
+           AND NOT EXISTS (SELECT 1 FROM domain_hr.lohn_parameter n
+                            WHERE n.ersetzt_id = p.id AND n.freigegeben_von IS NOT NULL)
+         ORDER BY p.gueltig_ab DESC, p.erfasst_am DESC, p.id
+         LIMIT 1
+    """), {"s": schluessel}).first()
     if zeile is None:
         raise PflegeAbgelehnt(f"Unbekannter Lohnparameter {schluessel!r}: nur Werte, die die Lohnrechnung kennt")
     return str(zeile[0]), str(zeile[1])
