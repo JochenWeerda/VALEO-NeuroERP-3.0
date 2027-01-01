@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import BaseSchema
 from app.auth.deps import get_current_user
-from app.core.business_time import business_today
+from app.core.business_time import LAUFENDES_JAHR, business_today
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.infrastructure.models import Customer
@@ -666,7 +666,7 @@ def list_fixed_assets_detail(
 @router.get("/finance/fixed-assets/{asset_id}/depreciation", response_model=BridgeOut, summary="AfA einer Anlage", dependencies=[Depends(finance_read)])
 def get_fixed_asset_depreciation(
     asset_id: str,
-    year: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),
+    year: Optional[int] = Query(None, description=LAUFENDES_JAHR),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
