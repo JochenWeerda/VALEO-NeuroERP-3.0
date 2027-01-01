@@ -17,7 +17,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.core.tenant import get_tenant_id
-from app.services.lohn_service import NEUESTES_PARAMETERJAHR
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 router = APIRouter(prefix="/personal", tags=["personal", "hr", "lohn"])
@@ -30,7 +32,12 @@ class LohnBerechnungRequest(BaseModel):
     kinder_freibetraege: float = Field(0.0, ge=0)
     kirchensteuersatz: float = Field(0.09, ge=0, le=0.12, description="0,08 oder 0,09")
     zusatzbeitrag_kv: float = Field(0.029, ge=0, le=0.05, description="Individueller KV-Zusatzbeitrag")
-    jahr: int = Field(NEUESTES_PARAMETERJAHR, ge=2025, le=2100, description="Ohne Angabe das neueste hinterlegte Parameterjahr")
+    abrechnungsmonat: str | None = Field(
+        None, pattern=r"^\d{4}-\d{2}$", description="YYYY-MM; ohne Angabe der laufende Monat (Geschaeftstag Berlin)")
+    jahr: int | None = Field(None, ge=2025, le=2100, description="Alt: Januar dieses Jahres, wenn kein Monat genannt ist")
+    stand: str | None = Field(
+        None, pattern=r"^\d{4}-\d{2}$",
+        description="Kenntnisstand (Abrechnungslauf YYYY-MM); ohne Angabe der laufende Monat, fuer Zukunftsmonate der Monat")
     szenario: Literal["verbindlich", "entwurf"] = Field(
         "verbindlich", description="entwurf: Entwurfswerte als Szenario, nie abrechenbar")
 
@@ -58,6 +65,8 @@ class PayrollCloseoutEmployeeIn(BaseModel):
 
 class PayrollCloseoutPreviewIn(BaseModel):
     period: str = Field(..., pattern=r"^\d{4}-\d{2}$")
+    stand: str | None = Field(None, pattern=r"^\d{4}-\d{2}$",
+                              description="Kenntnisstand des Laufs (YYYY-MM); ohne Angabe die Periode selbst")
     employees: list[PayrollCloseoutEmployeeIn] = Field(..., min_length=1)
 
 
@@ -88,11 +97,18 @@ class PayrollCloseoutPreviewOut(BaseModel):
 async def berechne_lohn(
     payload: LohnBerechnungRequest,
     tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
 ) -> dict:
-    from app.services.lohn_service import berechne_netto, get_parameter_set
+    from app.core.business_time import business_today
+    from app.services.lohn_parameter_service import abrechnungsmonat, lade_parametersatz
+    from app.services.lohn_service import berechne_netto
 
+    heute = f"{business_today():%Y-%m}"
+    monat = payload.abrechnungsmonat or (f"{payload.jahr}-01" if payload.jahr else heute)
     try:
-        params = get_parameter_set(payload.jahr, payload.szenario)
+        # Die Vorschau rechnet mit dem heutigen Kenntnisstand (Rueckrechnung sichtbar), der Lauf mit seinem eigenen.
+        stand = abrechnungsmonat(payload.stand or max(monat, heute))
+        params = lade_parametersatz(db, abrechnungsmonat(monat), payload.szenario, stand=stand)
         ergebnis = berechne_netto(
             brutto=payload.brutto,
             steuerklasse=payload.steuerklasse,
@@ -100,10 +116,9 @@ async def berechne_lohn(
             kinder_freibetraege=payload.kinder_freibetraege,
             kirchensteuersatz=payload.kirchensteuersatz,
             zusatzbeitrag_kv=payload.zusatzbeitrag_kv,
-            year=payload.jahr,
-            szenario=payload.szenario,
+            params=params,
         )
-    except ValueError as exc:  # Jahr oder Szenario ohne Parameter
+    except ValueError as exc:  # Monat oder Szenario ohne (eindeutige) Parameter
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {
         "mandant": tenant_id,
@@ -126,9 +141,11 @@ async def berechne_lohn(
 async def preview_payroll_closeout(
     payload: PayrollCloseoutPreviewIn,
     tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
 ) -> dict:
     from decimal import Decimal
 
+    from app.services.lohn_parameter_service import abrechnungsmonat, lade_parametersatz
     from app.services.lohn_service import PayrollEmployeeInput, build_payroll_closeout
 
     try:
@@ -148,6 +165,8 @@ async def preview_payroll_closeout(
                 )
                 for row in payload.employees
             ],
+            lade_parametersatz(db, abrechnungsmonat(payload.period),
+                               stand=abrechnungsmonat(payload.stand) if payload.stand else None),
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

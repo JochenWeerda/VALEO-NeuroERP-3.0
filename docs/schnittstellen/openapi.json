@@ -112512,6 +112512,19 @@
       },
       "LohnBerechnungRequest": {
         "properties": {
+          "abrechnungsmonat": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM; ohne Angabe der laufende Monat (Geschaeftstag Berlin)",
+            "title": "Abrechnungsmonat"
+          },
           "brutto": {
             "description": "Monatliches Bruttogehalt EUR",
             "exclusiveMinimum": 0.0,
@@ -112524,12 +112537,18 @@
             "type": "boolean"
           },
           "jahr": {
-            "default": 2027,
-            "description": "Ohne Angabe das neueste hinterlegte Parameterjahr",
-            "maximum": 2100.0,
-            "minimum": 2025.0,
-            "title": "Jahr",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2025.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Alt: Januar dieses Jahres, wenn kein Monat genannt ist",
+            "title": "Jahr"
           },
           "kinder_freibetraege": {
             "default": 0.0,
@@ -112544,6 +112563,19 @@
             "minimum": 0.0,
             "title": "Kirchensteuersatz",
             "type": "number"
+          },
+          "stand": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kenntnisstand (Abrechnungslauf YYYY-MM); ohne Angabe der laufende Monat, fuer Zukunftsmonate der Monat",
+            "title": "Stand"
           },
           "steuerklasse": {
             "maximum": 6.0,
@@ -133912,6 +133944,19 @@
             "pattern": "^\\d{4}-\\d{2}$",
             "title": "Period",
             "type": "string"
+          },
+          "stand": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kenntnisstand des Laufs (YYYY-MM); ohne Angabe die Periode selbst",
+            "title": "Stand"
           }
         },
         "required": [

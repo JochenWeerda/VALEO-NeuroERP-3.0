@@ -1,12 +1,12 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 866,
+  "tables": 867,
   "by_class": {
    "A": 819,
    "B": 12,
    "C": 3,
-   "D": 32
+   "D": 33
   },
   "rls_enabled": 801,
   "tenant_types": {
@@ -2803,6 +2803,14 @@
    "rls": true,
    "force_rls": false,
    "policies": 4
+  },
+  {
+   "table": "domain_hr.lohn_parameter",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
   },
   {
    "table": "domain_hr.onboarding_checklists",
