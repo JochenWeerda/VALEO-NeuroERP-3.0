@@ -2,9 +2,9 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 33,
+  "tabellen": 30,
   "nach_klasse": {
-   "A": 21,
+   "A": 18,
    "B": 9,
    "C": 3
   },
@@ -13,8 +13,8 @@
    "position": 3,
    "referenzdaten": 15,
    "mandant_nullbar": 7,
-   "standardmandant": 2,
-   "identitaet": 2,
+   "standardmandant": 0,
+   "identitaet": 1,
    "abnahme_ausstehend": 4
   },
   "nach_domain": {
@@ -48,9 +48,7 @@
    },
    "shared": {
     "abnahme_ausstehend": 1,
-    "identitaet": 1,
-    "mandant_nullbar": 2,
-    "standardmandant": 2
+    "mandant_nullbar": 2
    }
   }
  },
@@ -1216,65 +1214,6 @@
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_portal.customer_orders"
   },
   {
-   "table": "domain_shared.admin_api_keys",
-   "domain": "shared",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "identitaet",
-   "gruende": [
-    "identitaet"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "Datenbefund fehlt (Tabelle nicht in der gewachsenen Datenbank)"
-   ],
-   "policy": "keine Mandanten-Policy: Nachschlagen vor der Mandantenbindung, Zugriff ueber valeo_system"
-  },
-  {
-   "table": "domain_shared.api_keys",
-   "domain": "shared",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant",
-    "identitaet"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/admin_core_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "app/services/admin_core_service.py:1058"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
    "table": "domain_shared.audit_logs",
    "domain": "shared",
    "class": "A",
@@ -1317,7 +1256,7 @@
     "app/workers/cleanup_worker.py"
    ],
    "identitaet": {
-    "token": 10
+    "token": 11
    },
    "standardmandant_stellen": [],
    "null_stellen": [],
@@ -1333,41 +1272,6 @@
     "1 'system'-Zeilen: gemeinsame Referenzdaten begruenden oder zuordnen"
    ],
    "policy": "keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme)"
-  },
-  {
-   "table": "domain_shared.calendar_ics_tokens",
-   "domain": "shared",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant",
-    "identitaet"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/calendar_projection_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "app/services/calendar_projection_service.py:914"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 9,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
    "table": "domain_shared.policy_rules",

@@ -18961,7 +18961,7 @@
         "type": "object"
       },
       "AuditLogCreate": {
-        "description": "Create audit log entry.",
+        "description": "Create audit log entry.\n\nMandant, Nutzer-ID und E-Mail stammen aus der Anmeldung. Die Felder bleiben\nfuer alte Aufrufer annehmbar; ein abweichender Mandant wird abgewiesen, Nutzer-\nangaben im Koerper werden nie uebernommen (bis 01.01.2027 konnte so jeder\nEintraege im Namen fremder Mandanten und Nutzer schreiben).",
         "properties": {
           "action": {
             "title": "Action",
@@ -18992,8 +18992,15 @@
             "title": "Ip Address"
           },
           "tenant_id": {
-            "title": "Tenant Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
           },
           "user_agent": {
             "anyOf": [
@@ -19007,18 +19014,29 @@
             "title": "User Agent"
           },
           "user_email": {
-            "title": "User Email",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Email"
           },
           "user_id": {
-            "title": "User Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
           }
         },
         "required": [
-          "user_id",
-          "user_email",
-          "tenant_id",
           "action",
           "entity_type",
           "entity_id",
@@ -112494,6 +112512,19 @@
       },
       "LohnBerechnungRequest": {
         "properties": {
+          "abrechnungsmonat": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM; ohne Angabe der laufende Monat (Geschaeftstag Berlin)",
+            "title": "Abrechnungsmonat"
+          },
           "brutto": {
             "description": "Monatliches Bruttogehalt EUR",
             "exclusiveMinimum": 0.0,
@@ -112506,11 +112537,18 @@
             "type": "boolean"
           },
           "jahr": {
-            "default": 2026,
-            "maximum": 2100.0,
-            "minimum": 2025.0,
-            "title": "Jahr",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2025.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Alt: Januar dieses Jahres, wenn kein Monat genannt ist",
+            "title": "Jahr"
           },
           "kinder_freibetraege": {
             "default": 0.0,
@@ -112526,11 +112564,34 @@
             "title": "Kirchensteuersatz",
             "type": "number"
           },
+          "stand": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kenntnisstand (Abrechnungslauf YYYY-MM); ohne Angabe der laufende Monat, fuer Zukunftsmonate der Monat",
+            "title": "Stand"
+          },
           "steuerklasse": {
             "maximum": 6.0,
             "minimum": 1.0,
             "title": "Steuerklasse",
             "type": "integer"
+          },
+          "szenario": {
+            "default": "verbindlich",
+            "description": "entwurf: Entwurfswerte als Szenario, nie abrechenbar",
+            "enum": [
+              "verbindlich",
+              "entwurf"
+            ],
+            "title": "Szenario",
+            "type": "string"
           },
           "zusatzbeitrag_kv": {
             "default": 0.029,
@@ -133883,6 +133944,19 @@
             "pattern": "^\\d{4}-\\d{2}$",
             "title": "Period",
             "type": "string"
+          },
+          "stand": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kenntnisstand des Laufs (YYYY-MM); ohne Angabe die Periode selbst",
+            "title": "Stand"
           }
         },
         "required": [
@@ -257780,22 +257854,6 @@
         "parameters": [
           {
             "in": "query",
-            "name": "tenant_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Tenant Id"
-            }
-          },
-          {
-            "in": "query",
             "name": "entity_type",
             "required": false,
             "schema": {
@@ -257913,6 +257971,24 @@
               "title": "Skip",
               "type": "integer"
             }
+          },
+          {
+            "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+              "title": "Tenant Id"
+            }
           }
         ],
         "responses": {
@@ -257960,6 +258036,7 @@
         "operationId": "get_audit_stats_api_v1_audit_stats_get",
         "parameters": [
           {
+            "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
             "in": "query",
             "name": "tenant_id",
             "required": false,
@@ -257972,6 +258049,7 @@
                   "type": "null"
                 }
               ],
+              "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
               "title": "Tenant Id"
             }
           }
@@ -409243,27 +409321,34 @@
     },
     "/api/v1/process/sustainability/esg-bericht": {
       "get": {
-        "description": "Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurück.\n\nQuery-Parameter:\n- tenant_id: Tenant-ID (default: TENANT-001)\n- jahr:      Berichtsjahr (default: 2026)",
+        "description": "Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurück.\n\nMandant aus der Anmeldung (bis 01.01.2027 ?tenant_id=, Vorgabe TENANT-001);\nBerichtsjahr zur Anfragezeit (bis dahin fest 2026).",
         "operationId": "get_esg_bericht_api_v1_process_sustainability_esg_bericht_get",
         "parameters": [
-          {
-            "in": "query",
-            "name": "tenant_id",
-            "required": false,
-            "schema": {
-              "default": "TENANT-001",
-              "title": "Tenant Id",
-              "type": "string"
-            }
-          },
           {
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Jahr",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+              "title": "Tenant Id"
             }
           }
         ],
@@ -433590,29 +433675,34 @@
         "operationId": "get_sustainability_catalog_api_v1_sustainability_catalog_get",
         "parameters": [
           {
-            "description": "Tenant context for the catalog",
-            "in": "query",
-            "name": "tenant_id",
-            "required": false,
-            "schema": {
-              "default": "TENANT-001",
-              "description": "Tenant context for the catalog",
-              "title": "Tenant Id",
-              "type": "string"
-            }
-          },
-          {
             "description": "Reporting year",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "description": "Reporting year",
               "maximum": 2100,
               "minimum": 2020,
               "title": "Jahr",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+              "title": "Tenant Id"
             }
           }
         ],
@@ -434092,29 +434182,34 @@
         "operationId": "get_sustainability_read_model_api_v1_sustainability_read_model_get",
         "parameters": [
           {
-            "description": "Tenant context for the read model",
-            "in": "query",
-            "name": "tenant_id",
-            "required": false,
-            "schema": {
-              "default": "TENANT-001",
-              "description": "Tenant context for the read model",
-              "title": "Tenant Id",
-              "type": "string"
-            }
-          },
-          {
             "description": "Reporting year",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "description": "Reporting year",
               "maximum": 2100,
               "minimum": 2020,
               "title": "Jahr",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+              "title": "Tenant Id"
             }
           }
         ],
@@ -434157,29 +434252,34 @@
         "operationId": "get_sustainability_reports_api_v1_sustainability_reports_get",
         "parameters": [
           {
-            "description": "Tenant context",
-            "in": "query",
-            "name": "tenant_id",
-            "required": false,
-            "schema": {
-              "default": "TENANT-001",
-              "description": "Tenant context",
-              "title": "Tenant Id",
-              "type": "string"
-            }
-          },
-          {
             "description": "Reporting year",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "description": "Reporting year",
               "maximum": 2100,
               "minimum": 2020,
               "title": "Jahr",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur zur Bestaetigung: muss der angemeldete Mandant sein; waehlt nie einen anderen.",
+              "title": "Tenant Id"
             }
           }
         ],

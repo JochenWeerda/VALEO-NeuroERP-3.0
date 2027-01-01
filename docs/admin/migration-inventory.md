@@ -416,6 +416,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `log_freight_tariff_storno_20260613` | Fracht-Tarif: Storno-Spalten (soft, auditierbar). |
 | `log_logistics_core_20260612` | Logistik Kern-Tabellen (domain_logistics) — Alembic statt Runtime-DDL. |
 | `log_touren_initial` | Verladung Domain Models Migration |
+| `lohn_parameter_tabelle_20270101` | Lohn- und SV-Parameter als versionierte Tabelle (Nutzerentscheidung 01.01.2027). |
 | `mahlbuchung_20261225` | Mahlbuchung: eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute zubuchen (M4 PM-08, 25.12.2026). |
 | `mahnstufen_verlauf_entfernen_20261123` | Der eigene Mahnstufen-Verlauf entfaellt - der Verlauf sind die Mahnungen (M3, ein Mahnweg). |
 | `mail_workspace_20260821` | Role based ERP mail workspace. |
@@ -563,6 +564,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_ops_chargen_20261229` | Zeilenschutz fuer die Chargen ``domain_ops.ops_chargen``. |
 | `rls_pilot_finance_20261026` | Row-level security pilot: domain_finance and the posting journal (RLS plan P3). |
 | `rls_rollout_20261026` | Roll row-level security out to the class-A tables cleared by the analysis (RLS plan P5). |
+| `rls_schluessel_ics_token_20270101` | Zeilenschutz fuer API-Schluessel und ICS-Abo-Token. |
 | `rls_shared_users_20261230` | Zeilenschutz fuer die Nutzerprofile ``domain_shared.users``: eigene Nutzer plus die technischen System-Konten. |
 | `rls_silos_touren_20261229` | Zeilenschutz fuer die Silos ``domain_inventory.silos`` und die Touren ``domain_log.log_touren``. |
 | `rls_system_read_justified_20261027` | Shared 'system' rows readable only where justified (RLS, system-wide). |

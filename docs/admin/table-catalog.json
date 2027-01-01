@@ -29904,6 +29904,126 @@
             "app/services/personal_service.py"
           ]
         },
+        "lohn_parameter": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "block",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wert",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "einheit",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "anwendbar_ab_periode",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "veroeffentlicht_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "rueckrechnung_grundlage",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "szenario",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle_fundstelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle_url",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle_abgerufen_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "ersetzt_id",
+              "nullable": true,
+              "type": "uuid"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ersetzt_id",
+              "references": "domain_hr.lohn_parameter.id"
+            }
+          ],
+          "owner_domain": "hr",
+          "ownership_reason": "Custodian domain_hr / Domain hr.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/lohn_parameter_service.py",
+            "app/services/lohn_service.py"
+          ]
+        },
         "onboarding_checklists": {
           "columns": [
             {
