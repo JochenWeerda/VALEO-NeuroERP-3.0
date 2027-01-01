@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F26-VERSION — reserviert · Codex
+
+01.01.2027 · PR #653 · customer_mandate_policy.py und zugehörige Tests, Mandatsspezifikation und F25-Übergabe.
+Versionswechsel trotz identischer Rechte sperrt den Entwurf. Mandatsversion im Snapshot nachweisen.
+
 ## F25-REVOKE — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #653 · tests/test_customer_mandate_revocation.py und F25-Übergabe.
