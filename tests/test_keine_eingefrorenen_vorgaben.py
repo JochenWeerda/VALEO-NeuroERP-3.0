@@ -2,7 +2,8 @@
 
 ``Query(default=datetime.now().year)`` rechnet einmal beim Serverstart: Ein Backend, das 2026 startete, nahm am
 1.1.2027 fuer Duengebilanz, Cross-Compliance, QS-/LEA-Export und AfA weiter 2026 an, und die erzeugte OpenAPI wechselte
-mit dem Kalenderjahr (jeder PR rot). Die Vorgabe gehoert in den Rumpf: ``None`` annehmen, dort ``business_today()``.
+mit dem Kalenderjahr (jeder PR rot). Die Vorgabe rechnet je Anfrage:
+``Query(default_factory=business_calendar_year)``.
 """
 
 from __future__ import annotations
@@ -40,3 +41,4 @@ def test_muster_trifft():
     assert _fundstellen("x: date = Field(business_today())") == [1]
     assert not _fundstellen('jahr: Optional[int] = Query(None, description="Vorgabe: laufendes Jahr"),')
     assert not _fundstellen("datum: date = Field(default_factory=date.today)")
+    assert not _fundstellen("jahr: int = Query(default_factory=business_calendar_year),")
