@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-FREMDKUNDE — in Arbeit · Codex
+
+#665 · Sperrtest und Übergabe f25-crm-bindung. Fremden aktiven Kunden vor Berechnung abweisen.
+
 ## F25-CRM-BINDUNG — zur CI-Abnahme · Codex
 
 #665 · Mandatsdienst, Sperrtest, Tabellenkatalog, RLS-Inventar und Übergabe. CRM-Kunde über die Partnerzuordnung prüfen.
