@@ -235,8 +235,22 @@ def test_calendar_api_lists_by_tenant_and_layer():
     assert all(item["tenant_id"] == "tenant-calendar-uix063" for item in body)
 
 
-def test_ics_token_is_rotatable_and_feed_is_read_only():
+def test_ics_token_is_rotatable_and_feed_is_read_only(monkeypatch):
     db = _CalendarDb()
+    from app.api.v1.endpoints import planung_kalender
+    from app.core.tenant_context import current_tenant_or_none
+
+    # Das Nachschlagen laeuft in der App ueber valeo_system; hier ueber dieselbe Testdatenbank.
+    monkeypatch.setattr(planung_kalender, "mandant_fuer_ics_token",
+                        lambda token: CalendarProjectionService(db).tenant_for_ics_token(token))
+    gebunden = []
+    echt = CalendarProjectionService.ics_content
+
+    def ics_content_mit_kontext(self, tenant_id, von, bis):
+        gebunden.append(current_tenant_or_none())
+        return echt(self, tenant_id, von, bis)
+
+    monkeypatch.setattr(CalendarProjectionService, "ics_content", ics_content_mit_kontext)
     service = CalendarProjectionService(db)
     service.reproject("tenant-calendar-uix063", now=NOW)
 
@@ -256,3 +270,5 @@ def test_ics_token_is_rotatable_and_feed_is_read_only():
     assert feed_response.status_code == 200
     assert "BEGIN:VCALENDAR" in feed_response.text
     assert "Abo-Rechnung" in feed_response.text
+    # Ohne Anmeldung liest der Feed im Kontext des Token-Mandanten, sonst saehe RLS keine Termine.
+    assert gebunden == ["tenant-calendar-uix063"]
