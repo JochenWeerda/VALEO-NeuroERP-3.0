@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-CRM-DATEIWECHSEL — reserviert · Codex
+## M4-CRM-DATEIWECHSEL — zur CI-Abnahme · Codex
 
 01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.
 Neue Datei braucht neue Zustimmung zur Kartenanzeige, auch bei gleichem Dateinamen.

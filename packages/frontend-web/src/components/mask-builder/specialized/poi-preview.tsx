@@ -22,7 +22,7 @@ export function PoiPreview(): JSX.Element {
   const request = useRef(0)
   // File.text() cannot be aborted. Ignore its result after the dialog closes.
   useEffect(() => () => { request.current += 1 }, [])
-  const [data, setData] = useState<PoiImport>()
+  const [data, setData] = useState<PoiImport & { importId: number }>()
   const [message, setMessage] = useState('')
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [page, setPage] = useState(0)
@@ -41,7 +41,7 @@ export function PoiPreview(): JSX.Element {
     try {
       const source = await file.text()
       if (id !== request.current) return
-      setData(parsePoiImport(source, ext))
+      setData({ ...parsePoiImport(source, ext), importId: id })
       setMessage('')
     } catch (error) {
       if (id === request.current) setMessage(poiImportMessage(error))
@@ -94,7 +94,7 @@ export function PoiPreview(): JSX.Element {
           }} /> {index + 1}. {layer.name} ({layer.data.features.length})
         </label>)}
       </fieldset>
-      {count > 0 && <PoiMap layers={visible} />}
+      {count > 0 && <PoiMap key={data.importId} layers={visible} />}
       {visible.map(layer => {
         const first = offset
         offset += layer.data.features.length
