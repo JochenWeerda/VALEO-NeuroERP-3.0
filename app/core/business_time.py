@@ -17,8 +17,6 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 DEFAULT_BUSINESS_TIMEZONE = "Europe/Berlin"
-# Beschreibung eines Jahresparameters, dessen Vorgabe zur Anfragezeit aus business_today() kommt
-LAUFENDES_JAHR = "Vorgabe: laufendes Jahr"
 
 
 def business_timezone() -> ZoneInfo:
@@ -48,3 +46,8 @@ def business_today() -> date:
 def business_date_after(days: int, *, from_date: date | None = None) -> date:
     """Kalendertage ab einem Geschaeftstag addieren, auch ueber Monatsgrenzen."""
     return (from_date if from_date is not None else business_today()) + timedelta(days=days)
+
+
+def business_calendar_year() -> int:
+    """Kalenderjahr am Geschäftsstandort zum Zeitpunkt der Anfrage."""
+    return business_today().year

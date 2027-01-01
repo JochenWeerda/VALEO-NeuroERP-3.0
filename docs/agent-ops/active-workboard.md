@@ -19,6 +19,24 @@ Portal Milchvieh. Ziel und Abnahme: Gemessene TMR-Aufnahme mit separater TM der 
 Besitz: ration-optimization-surface.tsx, eigene Helfer und Tests im Frontend, Praxisnachweis unter docs/quality-assurance. Bestehende Solver-API bleibt bestehen. Risiko: zusätzliche Futterquellen bei PMR. Abnahme per Rechentest, Bedienweg und CI.
 Erweiterung für Bestandsgruppen: Antworttyp FeedingGroup in rations-lifecycle.ts und Rationstests. Auswahl über bestehende Gruppen-API, Abgleich von Gruppen-ID und Revision vor Einreichung.
 
+## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
+Feldbuch-Zeitraum und AfA-Jahresauswahl über echte Routen prüfen.
+
+## M0-FELDBUCH-HTTP — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #660 · tests/test_feldbuch_http_jahreswechsel.py und Übergabe saatgut-jahreswechsel-20270101.md.
+Abnahme für alle fünf echten Routen bei Berliner Jahreswechsel und explizitem Jahr.
+
+## M0-OPENAPI-JAHR — zur CI-Abnahme · Codex
+
+Geschäftsjahr je Anfrage für agrar_feldbuch und mask_frontend_bridges, Geschäftsuhr, OpenAPI, Zeitbaseline, Tests und Übergabe.
+
+## M0-SAATGUT-JAHRESWECHSEL — zur CI-Abnahme · Codex
+
+Besitz tests/test_saatgut_aufzeichnungen.py und eigene Übergabe. Belegdatum und REST-Standardzeitraum vereinheitlichen.
+
 ## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.

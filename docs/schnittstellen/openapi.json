@@ -225396,21 +225396,12 @@
         "operationId": "lea_export_api_v1_agrar_compliance_lea_export_post",
         "parameters": [
           {
-            "description": "Vorgabe: laufendes Jahr",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Vorgabe: laufendes Jahr",
-              "title": "Jahr"
+              "title": "Jahr",
+              "type": "integer"
             }
           }
         ],
@@ -225456,21 +225447,12 @@
         "operationId": "qs_export_api_v1_agrar_compliance_qs_export_post",
         "parameters": [
           {
-            "description": "Vorgabe: laufendes Jahr",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Vorgabe: laufendes Jahr",
-              "title": "Jahr"
+              "title": "Jahr",
+              "type": "integer"
             }
           },
           {
@@ -227495,21 +227477,12 @@
             }
           },
           {
-            "description": "Vorgabe: laufendes Jahr",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Vorgabe: laufendes Jahr",
-              "title": "Jahr"
+              "title": "Jahr",
+              "type": "integer"
             }
           }
         ],
@@ -227587,21 +227560,12 @@
             }
           },
           {
-            "description": "Vorgabe: laufendes Jahr",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Vorgabe: laufendes Jahr",
-              "title": "Jahr"
+              "title": "Jahr",
+              "type": "integer"
             }
           }
         ],
@@ -227647,21 +227611,12 @@
         "operationId": "get_duengemittelmengen_api_v1_agrar_feldbuch_duengemittelmengen_get",
         "parameters": [
           {
-            "description": "Vorgabe: laufendes Jahr",
             "in": "query",
             "name": "jahr",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Vorgabe: laufendes Jahr",
-              "title": "Jahr"
+              "title": "Jahr",
+              "type": "integer"
             }
           },
           {
@@ -323840,21 +323795,12 @@
             }
           },
           {
-            "description": "Vorgabe: laufendes Jahr",
             "in": "query",
             "name": "year",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Vorgabe: laufendes Jahr",
-              "title": "Year"
+              "title": "Year",
+              "type": "integer"
             }
           }
         ],
