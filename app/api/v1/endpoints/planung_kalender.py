@@ -15,7 +15,9 @@ from app.core.tenant import get_tenant_id
 from app.services.calendar_projection_service import (
     CALENDAR_LAYERS,
     CalendarProjectionService,
+    mandant_fuer_ics_token,
 )
+from app.core.tenant_context import tenant_scope
 from app.core.akteur import akteur_aus_request
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
@@ -259,12 +261,13 @@ async def get_ics_feed(
     token: str = Query(..., min_length=16),
     db: Session = Depends(get_db),
 ) -> Response:
-    service = CalendarProjectionService(db)
-    tenant_id = service.tenant_for_ics_token(token)
+    tenant_id = mandant_fuer_ics_token(token)
     if not tenant_id:
         raise HTTPException(status_code=404, detail="ICS token not found")
     now = datetime.now(UTC)
-    content = service.ics_content(
-        tenant_id, now - timedelta(days=30), now + timedelta(days=366)
-    )
+    # Ohne Anmeldung ist kein Mandant gebunden; calendar_items steht unter RLS und saehe sonst nichts.
+    with tenant_scope(tenant_id, "ICS-Feed: Mandant aus dem Abo-Token"):
+        content = CalendarProjectionService(db).ics_content(
+            tenant_id, now - timedelta(days=30), now + timedelta(days=366)
+        )
     return Response(content=content, media_type="text/calendar; charset=utf-8")
