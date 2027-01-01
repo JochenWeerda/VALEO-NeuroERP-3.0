@@ -631,6 +631,7 @@
   "mask:personal/bewerbung-einwilligung:widerrufen",
   "mask:personal/bewerbungen:loeschen",
   "mask:personal/bewerbungen:speichern",
+  "mask:personal/dienst-ankuendigungen:zur_kenntnis_nehmen",
   "mask:personal/einwilligungserklaerungen:anlegen",
   "mask:personal/lohnparameter:erfassen",
   "mask:personal/lohnparameter:freigeben",
@@ -715,7 +716,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 809,
+  "kein_endpunkt": 810,
   "pfadparameter": 16
  }
 }

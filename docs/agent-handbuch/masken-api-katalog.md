@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (857 Masken).
+> Generiert aus `app/core/screen_definitions.py` (858 Masken).
 
 ## Übersicht
 
@@ -692,6 +692,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `nawaro/raps-profil` | Raps-Profile | agrar | niedrig | — | `GET /api/v1/masks/nawaro/raps-profil/agent-contract` |
 | `personal/bewerbung-einwilligung` | Einwilligung zur Aufbewahrung | hr | mittel | — | `GET /api/v1/masks/personal/bewerbung-einwilligung/agent-contract` |
 | `personal/bewerbungen` | Bewerbungen | hr | niedrig | — | `GET /api/v1/masks/personal/bewerbungen/agent-contract` |
+| `personal/dienst-ankuendigungen` | Dienstankündigungen | hr | niedrig | — | `GET /api/v1/masks/personal/dienst-ankuendigungen/agent-contract` |
 | `personal/einwilligungserklaerungen` | Einwilligungserklärungen | hr | niedrig | — | `GET /api/v1/masks/personal/einwilligungserklaerungen/agent-contract` |
 | `personal/hrm-operations-gates` | Hrm operations gates | personal | niedrig | — | `GET /api/v1/masks/personal/hrm-operations-gates/agent-contract` |
 | `personal/lohnparameter` | Lohnparameter | hr | mittel | — | `GET /api/v1/masks/personal/lohnparameter/agent-contract` |
@@ -19873,6 +19874,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `speichern` | Speichern | safe | nein | `/api/v1/personal/applications/actions/speichern` |
 | `neu` | Neu | safe | nein | `Leert die Eingabe fuer eine neue Bewerbung.` |
 | `erklaerungen` | Einwilligungserklärungen | safe | nein | `—` |
+
+---
+
+### `personal/dienst-ankuendigungen` — Dienstankündigungen
+
+**Zweck:** Parameteraenderungen der Plattform pruefen und fuer den Mandanten zur Kenntnis nehmen; die Uebergabe an den Steuerberater sperrt bis dahin.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/personal/dienst-ankuendigungen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/personal/dienst-ankuendigungen/agent-contract` |
+| Readiness | `GET /api/v1/masks/personal/dienst-ankuendigungen/readiness` |
+| Rollout-Route | `/mask-rollout/personal__dienst-ankuendigungen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/dienst-ankuendigungen`
+
+**MCP-Tools (Domäne):**
+
+- `hr.bewerbung.speichern` — scope `hr:write`, Risiko mittel
+- `hr.einwilligung.anlegen` — scope `hr:write`, Risiko mittel
+- `hr.onboarding.speichern` — scope `hr:write`, Risiko mittel
+- `hr.qualifikation.speichern` — scope `hr:write`, Risiko mittel
+- `hr.schulung.speichern` — scope `hr:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Parameteraenderungen sind noch nicht zur Kenntnis genommen?
+- Welche Aenderungen wirken rueckwirkend?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 

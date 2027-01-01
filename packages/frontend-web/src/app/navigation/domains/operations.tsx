@@ -1691,6 +1691,16 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'hr', scope: 'hr:read' },
       },
       {
+        id: 'dienst-ankuendigungen',
+        label: 'Dienstankündigungen',
+        icon: UserCog,
+        module: '@/pages/personal/dienst-ankuendigungen',
+        preferredPath: 'personal/dienst-ankuendigungen',
+        keywords: ['ankündigung', 'dienstankündigung', 'service update', 'parameteränderung', 'kenntnisnahme',
+          'lohnparameter', 'steuerberater', 'änderung'],
+        mcp: { businessDomain: 'hr', scope: 'hr:read' },
+      },
+      {
         id: 'einwilligungserklaerungen',
         label: 'Einwilligungserklärungen',
         icon: UserCog,

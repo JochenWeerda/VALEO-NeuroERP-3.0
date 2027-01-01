@@ -98,6 +98,9 @@ def test_closeout_preview_endpoint_returns_datev_and_fibu_contract(monkeypatch):
     app.dependency_overrides[get_db] = override_db
     import app.services.lohn_parameter_service as lps
     monkeypatch.setattr(lps, "lade_parametersatz", lambda *_a, **_k: BEISPIEL_2026)
+    # Ohne Datenbank: keine Parameteraenderung im Monat (Sperre und Liste prueft test_dienst_ankuendigungen.py).
+    import app.services.dienst_ankuendigungen as da
+    monkeypatch.setattr(da, "aenderungen_der_periode", lambda *_a, **_k: [])
     try:
         client = TestClient(app, raise_server_exceptions=False)
         response = client.post(

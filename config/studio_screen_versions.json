@@ -7147,6 +7147,16 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "personal/dienst-ankuendigungen": {
+      "definition_hash": "c4d2f3c3eb0ec9a22166936c9e3350a8c12578b732ffc7bd70ef2955268dc998",
+      "gates_passed": [
+        "A",
+        "B",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "personal/einwilligungserklaerungen": {
       "definition_hash": "d6f4a94dd5bb70df2f73887414bd6d2cda159f69a44fe1d766b8cd7444fff6f0",
       "gates_passed": [

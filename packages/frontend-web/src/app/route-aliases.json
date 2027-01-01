@@ -545,6 +545,10 @@
       "path": "personal/lohnparameter"
     },
     {
+      "module": "@/pages/personal/dienst-ankuendigungen",
+      "path": "personal/dienst-ankuendigungen"
+    },
+    {
       "module": "@/pages/personal/organigramm",
       "path": "personal/organigramm"
     },
