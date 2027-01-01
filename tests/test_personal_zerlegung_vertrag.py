@@ -132,8 +132,8 @@ class TestUmzugOhneAenderung:
         }
         # Der Vorbehalt der Lohnrechnung ist woertlich derselbe.
         assert "Produktiv massgeblich sind amtlicher BMF-PAP" in lohn
-        # Die Beitragsgrundlagen stehen unveraendert im Weg.
-        assert '"bbg_kv_monat": 5812.50' in lohn
+        # Die Beitragsgrundlagen stehen im Weg - seit 01.01.2027 aus dem gerechneten Parameterjahr statt fest 2026.
+        assert '"bbg_kv_monat": float(params.bbg_kv_pv_month)' in lohn
 
     def test_der_fremde_loeschweg_ist_mitgewandert(self):
         """`delete_application` stammt von einem anderen Agenten (f7fcbdd7c).

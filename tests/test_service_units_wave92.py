@@ -114,7 +114,7 @@ def test_get_parameter_set_valid_year() -> None:
     from app.services.lohn_service import get_parameter_set
     params = get_parameter_set(2025)
     assert params is not None
-    assert params.year in (2025, 2026)  # may return the nearest configured year
+    assert params.year == 2025
 
 
 @pytest.mark.unit

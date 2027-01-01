@@ -11,7 +11,7 @@ DATEV-/Steuerberaterfreigabe und freigegebene SV-Parameter.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -31,6 +31,8 @@ class LohnBerechnungRequest(BaseModel):
     kirchensteuersatz: float = Field(0.09, ge=0, le=0.12, description="0,08 oder 0,09")
     zusatzbeitrag_kv: float = Field(0.029, ge=0, le=0.05, description="Individueller KV-Zusatzbeitrag")
     jahr: int = Field(NEUESTES_PARAMETERJAHR, ge=2025, le=2100, description="Ohne Angabe das neueste hinterlegte Parameterjahr")
+    szenario: Literal["verbindlich", "entwurf"] = Field(
+        "verbindlich", description="entwurf: Entwurfswerte als Szenario, nie abrechenbar")
 
 
 class LohnBerechnungResponse(BaseModel):
@@ -87,26 +89,32 @@ async def berechne_lohn(
     payload: LohnBerechnungRequest,
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict:
-    from app.services.lohn_service import berechne_netto
+    from app.services.lohn_service import berechne_netto, get_parameter_set
 
-    ergebnis = berechne_netto(
-        brutto=payload.brutto,
-        steuerklasse=payload.steuerklasse,
-        hat_kinder=payload.hat_kinder,
-        kinder_freibetraege=payload.kinder_freibetraege,
-        kirchensteuersatz=payload.kirchensteuersatz,
-        zusatzbeitrag_kv=payload.zusatzbeitrag_kv,
-        year=payload.jahr,
-    )
+    try:
+        params = get_parameter_set(payload.jahr, payload.szenario)
+        ergebnis = berechne_netto(
+            brutto=payload.brutto,
+            steuerklasse=payload.steuerklasse,
+            hat_kinder=payload.hat_kinder,
+            kinder_freibetraege=payload.kinder_freibetraege,
+            kirchensteuersatz=payload.kirchensteuersatz,
+            zusatzbeitrag_kv=payload.zusatzbeitrag_kv,
+            year=payload.jahr,
+            szenario=payload.szenario,
+        )
+    except ValueError as exc:  # Jahr oder Szenario ohne Parameter
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {
         "mandant": tenant_id,
         "eingabe": payload.model_dump(),
         "ergebnis": ergebnis.as_dict(),
         "hinweis": "Preview-Berechnung. Produktiv massgeblich sind amtlicher BMF-PAP, DATEV-/Steuerberaterfreigabe und freigegebene SV-Parameter.",
+        # Bis 01.01.2027 fest die Werte 2026 (Grundfreibetrag sogar 2025), gleich welches Jahr gerechnet wurde.
         "beitragsgrundlagen": {
-            "bbg_kv_monat": 5812.50,
-            "bbg_rv_monat": 8450.00,
-            "grundfreibetrag_monat": 1008.0,
+            "bbg_kv_monat": float(params.bbg_kv_pv_month),
+            "bbg_rv_monat": float(params.bbg_rv_alv_month),
+            "grundfreibetrag_monat": float(round(params.grundfreibetrag_month, 2)),
         },
     }
 
