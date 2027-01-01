@@ -9,6 +9,7 @@ import logging
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -43,6 +44,17 @@ def check_consent(entity_id: str, consent_type: str, tenant_id: str, db: Session
     return {"entity_id": entity_id, "consent_type": consent_type, "status": "not_granted"}
 
 
+def _abort_consent_write(db: Session) -> None:
+    try:
+        db.rollback()
+    except Exception:
+        logger.error("Consent rollback failed")
+    raise HTTPException(
+        status_code=503,
+        detail="Änderung der Einwilligung nicht bestätigt. Bitte Status erneut prüfen.",
+    ) from None
+
+
 def grant_consent(entity_id: str, consent_type: str, purpose: str, tenant_id: str, db: Session) -> dict:
     consent_id = str(uuid4())
     now = datetime.now(timezone.utc).isoformat()
@@ -57,9 +69,8 @@ def grant_consent(entity_id: str, consent_type: str, purpose: str, tenant_id: st
             VALUES (:id, 'consent.granted', 'consent-engine', 'consent', :eid, :details, NOW())
         """), {"id": str(uuid4()), "eid": entity_id, "details": f"type={consent_type}, purpose={purpose}"})
         db.commit()
-    except Exception as exc:
-        logger.warning("Consent grant failed: %s", exc)
-        db.rollback()
+    except Exception:
+        _abort_consent_write(db)
     return {"consent_id": consent_id, "entity_id": entity_id, "consent_type": consent_type, "status": "granted"}
 
 
@@ -76,9 +87,8 @@ def revoke_consent(entity_id: str, consent_type: str, tenant_id: str, db: Sessio
             VALUES (:id, 'consent.revoked', 'consent-engine', 'consent', :eid, :details, NOW())
         """), {"id": str(uuid4()), "eid": entity_id, "details": f"type={consent_type}"})
         db.commit()
-    except Exception as exc:
-        logger.warning("Consent revoke failed: %s", exc)
-        db.rollback()
+    except Exception:
+        _abort_consent_write(db)
     return {"entity_id": entity_id, "consent_type": consent_type, "status": "revoked"}
 
 
