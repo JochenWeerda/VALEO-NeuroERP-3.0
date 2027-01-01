@@ -55619,6 +55619,160 @@
         "title": "DictRequest",
         "type": "object"
       },
+      "DienstAnkuendigungOut": {
+        "properties": {
+          "anwendbar_ab_periode": {
+            "description": "Abrechnungsmonat, ab dem die Aenderung angewendet wird",
+            "format": "date",
+            "title": "Anwendbar Ab Periode",
+            "type": "string"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "bereich": {
+            "title": "Bereich",
+            "type": "string"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lohn_parameter_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lohn Parameter Id"
+          },
+          "quelle_fundstelle": {
+            "title": "Quelle Fundstelle",
+            "type": "string"
+          },
+          "rueckrechnung_grundlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckrechnung Grundlage"
+          },
+          "rueckwirkend": {
+            "title": "Rueckwirkend",
+            "type": "boolean"
+          },
+          "stand": {
+            "enum": [
+              "offen",
+              "zur_kenntnis_genommen"
+            ],
+            "title": "Stand",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "titel": {
+            "title": "Titel",
+            "type": "string"
+          },
+          "veroeffentlicht_am": {
+            "format": "date-time",
+            "title": "Veroeffentlicht Am",
+            "type": "string"
+          },
+          "veroeffentlicht_von": {
+            "title": "Veroeffentlicht Von",
+            "type": "string"
+          },
+          "wert_alt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wert Alt"
+          },
+          "wert_neu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wert Neu"
+          },
+          "zur_kenntnis_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zur Kenntnis Am"
+          },
+          "zur_kenntnis_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zur Kenntnis Von"
+          }
+        },
+        "required": [
+          "id",
+          "bereich",
+          "art",
+          "titel",
+          "text",
+          "gueltig_ab",
+          "anwendbar_ab_periode",
+          "rueckwirkend",
+          "quelle_fundstelle",
+          "veroeffentlicht_von",
+          "veroeffentlicht_am",
+          "stand"
+        ],
+        "title": "DienstAnkuendigungOut",
+        "type": "object"
+      },
       "DifferenceItem": {
         "additionalProperties": false,
         "properties": {
@@ -134309,6 +134463,15 @@
           "mandant": {
             "title": "Mandant",
             "type": "string"
+          },
+          "parameterAenderungen": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Parameteraenderungen",
+            "type": "array"
           },
           "parameterVersion": {
             "title": "Parameterversion",
@@ -260850,7 +261013,7 @@
     },
     "/api/v1/benachrichtigungen": {
       "get": {
-        "description": "Benachrichtigungen fuer den aktuellen Mandanten.",
+        "description": "Dienstankuendigungen (geaenderte Lohnparameter) fuer die Rollen, die sie betreffen.\n\nBis 01.01.2027 las der Weg ``domain_shared.notifications`` - eine Tabelle, die keine Migration anlegt - und\nverschluckte den Fehler: die Liste war immer leer. ``gelesen`` ist die Kenntnisnahme des Mandanten.",
         "operationId": "list_benachrichtigungen_api_v1_benachrichtigungen_get",
         "responses": {
           "200": {
@@ -295012,6 +295175,132 @@
           "mock",
           "dev",
           "mock"
+        ]
+      }
+    },
+    "/api/v1/dienst-ankuendigungen": {
+      "get": {
+        "operationId": "ankuendigungen_liste_api_v1_dienst_ankuendigungen_get",
+        "parameters": [
+          {
+            "description": "Nur noch nicht zur Kenntnis genommene",
+            "in": "query",
+            "name": "nur_offen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Nur noch nicht zur Kenntnis genommene",
+              "title": "Nur Offen",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DienstAnkuendigungOut"
+                  },
+                  "title": "Response Ankuendigungen Liste Api V1 Dienst Ankuendigungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dienstankuendigungen mit der Kenntnisnahme des Mandanten",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn",
+          "plattform"
+        ]
+      }
+    },
+    "/api/v1/dienst-ankuendigungen/{ankuendigung_id}/kenntnisnahme": {
+      "post": {
+        "operationId": "zur_kenntnis_nehmen_api_v1_dienst_ankuendigungen__ankuendigung_id__kenntnisnahme_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ankuendigung_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ankuendigung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DienstAnkuendigungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dienstankuendigung fuer den Mandanten zur Kenntnis nehmen",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn",
+          "plattform"
         ]
       }
     },

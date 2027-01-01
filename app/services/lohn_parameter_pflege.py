@@ -17,6 +17,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
+from app.services.dienst_ankuendigungen import lohnparameter_ankuendigen
+
 STATUS = ("enacted", "transitional", "draft", "unverified")
 SZENARIEN = ("verbindlich", "entwurf")
 
@@ -137,6 +139,8 @@ def freigeben(db: Session, zeile_id: str, pruefer: str) -> dict[str, Any]:
                 "UPDATE domain_hr.lohn_parameter SET freigegeben_von = :p, freigegeben_am = now() "
                 "WHERE id = CAST(:i AS uuid)"
             ), {"p": pruefer, "i": zeile_id})
+            # Dieselbe Transaktion: kein freigegebener verbindlicher Wert ohne Ankuendigung an die Mandanten.
+            lohnparameter_ankuendigen(db, zeile_id, pruefer)
     except (IntegrityError, DBAPIError) as fehler:
         raise PflegeAbgelehnt(_meldung(fehler), konflikt=True) from None
     return _eine(db, zeile_id)
