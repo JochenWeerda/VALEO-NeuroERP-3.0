@@ -8,7 +8,7 @@
    "C": 3,
    "D": 33
   },
-  "rls_enabled": 801,
+  "rls_enabled": 804,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -4851,9 +4851,9 @@
    "table": "domain_shared.admin_api_keys",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_shared.admin_connector_configs",
@@ -5019,9 +5019,9 @@
    "table": "domain_shared.api_keys",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_shared.artikel_bestandteile_def",
@@ -5147,9 +5147,9 @@
    "table": "domain_shared.calendar_ics_tokens",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_shared.calendar_items",
