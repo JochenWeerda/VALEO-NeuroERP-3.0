@@ -24,74 +24,6 @@ branch_labels = None
 depends_on = None
 
 # tenant_id ist in allen drei Tabellen schon NOT NULL (Anlage-Migrationen); es wird nichts verengt.
-AUFBAU = {
-    "domain_shared.api_keys": (
-        "LOCK TABLE domain_shared.api_keys IN SHARE ROW EXCLUSIVE MODE",
-        "ALTER TABLE domain_shared.api_keys ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()",
-        "ALTER TABLE domain_shared.api_keys ENABLE ROW LEVEL SECURITY",
-        "DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.api_keys",
-        "CREATE POLICY tenant_isolation_select ON domain_shared.api_keys FOR SELECT USING (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.api_keys",
-        "CREATE POLICY tenant_isolation_insert ON domain_shared.api_keys FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.api_keys",
-        "CREATE POLICY tenant_isolation_update ON domain_shared.api_keys FOR UPDATE USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.api_keys",
-        "CREATE POLICY tenant_isolation_delete ON domain_shared.api_keys FOR DELETE USING (tenant_id = public.rls_current_tenant())",
-    ),
-    "domain_shared.admin_api_keys": (
-        "LOCK TABLE domain_shared.admin_api_keys IN SHARE ROW EXCLUSIVE MODE",
-        "ALTER TABLE domain_shared.admin_api_keys ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()",
-        "ALTER TABLE domain_shared.admin_api_keys ENABLE ROW LEVEL SECURITY",
-        "DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.admin_api_keys",
-        "CREATE POLICY tenant_isolation_select ON domain_shared.admin_api_keys FOR SELECT USING (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.admin_api_keys",
-        "CREATE POLICY tenant_isolation_insert ON domain_shared.admin_api_keys FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.admin_api_keys",
-        "CREATE POLICY tenant_isolation_update ON domain_shared.admin_api_keys FOR UPDATE USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.admin_api_keys",
-        "CREATE POLICY tenant_isolation_delete ON domain_shared.admin_api_keys FOR DELETE USING (tenant_id = public.rls_current_tenant())",
-    ),
-    "domain_shared.calendar_ics_tokens": (
-        "LOCK TABLE domain_shared.calendar_ics_tokens IN SHARE ROW EXCLUSIVE MODE",
-        "ALTER TABLE domain_shared.calendar_ics_tokens ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()",
-        "ALTER TABLE domain_shared.calendar_ics_tokens ENABLE ROW LEVEL SECURITY",
-        "DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.calendar_ics_tokens",
-        "CREATE POLICY tenant_isolation_select ON domain_shared.calendar_ics_tokens FOR SELECT USING (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.calendar_ics_tokens",
-        "CREATE POLICY tenant_isolation_insert ON domain_shared.calendar_ics_tokens FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.calendar_ics_tokens",
-        "CREATE POLICY tenant_isolation_update ON domain_shared.calendar_ics_tokens FOR UPDATE USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant())",
-        "DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.calendar_ics_tokens",
-        "CREATE POLICY tenant_isolation_delete ON domain_shared.calendar_ics_tokens FOR DELETE USING (tenant_id = public.rls_current_tenant())",
-    ),
-}
-
-RUECKBAU = {
-    "domain_shared.api_keys": (
-        "DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.api_keys",
-        "DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.api_keys",
-        "DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.api_keys",
-        "DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.api_keys",
-        "ALTER TABLE domain_shared.api_keys DISABLE ROW LEVEL SECURITY",
-        "ALTER TABLE domain_shared.api_keys ALTER COLUMN tenant_id DROP DEFAULT",
-    ),
-    "domain_shared.admin_api_keys": (
-        "DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.admin_api_keys",
-        "DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.admin_api_keys",
-        "DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.admin_api_keys",
-        "DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.admin_api_keys",
-        "ALTER TABLE domain_shared.admin_api_keys DISABLE ROW LEVEL SECURITY",
-        "ALTER TABLE domain_shared.admin_api_keys ALTER COLUMN tenant_id DROP DEFAULT",
-    ),
-    "domain_shared.calendar_ics_tokens": (
-        "DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.calendar_ics_tokens",
-        "DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.calendar_ics_tokens",
-        "DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.calendar_ics_tokens",
-        "DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.calendar_ics_tokens",
-        "ALTER TABLE domain_shared.calendar_ics_tokens DISABLE ROW LEVEL SECURITY",
-        "ALTER TABLE domain_shared.calendar_ics_tokens ALTER COLUMN tenant_id DROP DEFAULT",
-    ),
-}
 
 
 def _vorhanden(bind, tabelle: str) -> bool:
@@ -108,22 +40,76 @@ _PRUEFUNG = {
 }
 
 
+def _pruefen(bind, tabelle: str) -> None:
+    offen = bind.execute(sa.text(_PRUEFUNG[tabelle])).scalar()
+    if offen:
+        raise RuntimeError(f"{tabelle}: {offen} Zeilen ohne eindeutigen Mandanten; Herkunft klaeren, "
+                           "nicht pauschal zuordnen (rls-domaenen-entscheidungsmatrix.md)")
+
+
 def upgrade() -> None:
     bind = op.get_bind()
-    for tabelle, schritte in AUFBAU.items():
-        if not _vorhanden(bind, tabelle):
-            continue
-        offen = bind.execute(sa.text(_PRUEFUNG[tabelle])).scalar()
-        if offen:
-            raise RuntimeError(f"{tabelle}: {offen} Zeilen ohne eindeutigen Mandanten; Herkunft klaeren, "
-                               "nicht pauschal zuordnen (rls-domaenen-entscheidungsmatrix.md)")
-        for schritt in schritte:
-            op.execute(schritt)
+    if _vorhanden(bind, "domain_shared.api_keys"):
+        _pruefen(bind, "domain_shared.api_keys")
+        op.execute("LOCK TABLE domain_shared.api_keys IN SHARE ROW EXCLUSIVE MODE")
+        op.execute("ALTER TABLE domain_shared.api_keys ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()")
+        op.execute("ALTER TABLE domain_shared.api_keys ENABLE ROW LEVEL SECURITY")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.api_keys")
+        op.execute("CREATE POLICY tenant_isolation_select ON domain_shared.api_keys FOR SELECT USING (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.api_keys")
+        op.execute("CREATE POLICY tenant_isolation_insert ON domain_shared.api_keys FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.api_keys")
+        op.execute("CREATE POLICY tenant_isolation_update ON domain_shared.api_keys FOR UPDATE USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.api_keys")
+        op.execute("CREATE POLICY tenant_isolation_delete ON domain_shared.api_keys FOR DELETE USING (tenant_id = public.rls_current_tenant())")
+    if _vorhanden(bind, "domain_shared.admin_api_keys"):
+        _pruefen(bind, "domain_shared.admin_api_keys")
+        op.execute("LOCK TABLE domain_shared.admin_api_keys IN SHARE ROW EXCLUSIVE MODE")
+        op.execute("ALTER TABLE domain_shared.admin_api_keys ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()")
+        op.execute("ALTER TABLE domain_shared.admin_api_keys ENABLE ROW LEVEL SECURITY")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.admin_api_keys")
+        op.execute("CREATE POLICY tenant_isolation_select ON domain_shared.admin_api_keys FOR SELECT USING (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.admin_api_keys")
+        op.execute("CREATE POLICY tenant_isolation_insert ON domain_shared.admin_api_keys FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.admin_api_keys")
+        op.execute("CREATE POLICY tenant_isolation_update ON domain_shared.admin_api_keys FOR UPDATE USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.admin_api_keys")
+        op.execute("CREATE POLICY tenant_isolation_delete ON domain_shared.admin_api_keys FOR DELETE USING (tenant_id = public.rls_current_tenant())")
+    if _vorhanden(bind, "domain_shared.calendar_ics_tokens"):
+        _pruefen(bind, "domain_shared.calendar_ics_tokens")
+        op.execute("LOCK TABLE domain_shared.calendar_ics_tokens IN SHARE ROW EXCLUSIVE MODE")
+        op.execute("ALTER TABLE domain_shared.calendar_ics_tokens ALTER COLUMN tenant_id SET DEFAULT public.rls_current_tenant()")
+        op.execute("ALTER TABLE domain_shared.calendar_ics_tokens ENABLE ROW LEVEL SECURITY")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.calendar_ics_tokens")
+        op.execute("CREATE POLICY tenant_isolation_select ON domain_shared.calendar_ics_tokens FOR SELECT USING (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.calendar_ics_tokens")
+        op.execute("CREATE POLICY tenant_isolation_insert ON domain_shared.calendar_ics_tokens FOR INSERT WITH CHECK (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.calendar_ics_tokens")
+        op.execute("CREATE POLICY tenant_isolation_update ON domain_shared.calendar_ics_tokens FOR UPDATE USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant())")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.calendar_ics_tokens")
+        op.execute("CREATE POLICY tenant_isolation_delete ON domain_shared.calendar_ics_tokens FOR DELETE USING (tenant_id = public.rls_current_tenant())")
 
 
 def downgrade() -> None:
     bind = op.get_bind()
-    for tabelle, schritte in RUECKBAU.items():
-        if _vorhanden(bind, tabelle):
-            for schritt in schritte:
-                op.execute(schritt)
+    if _vorhanden(bind, "domain_shared.api_keys"):
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.api_keys")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.api_keys")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.api_keys")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.api_keys")
+        op.execute("ALTER TABLE domain_shared.api_keys DISABLE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE domain_shared.api_keys ALTER COLUMN tenant_id DROP DEFAULT")
+    if _vorhanden(bind, "domain_shared.admin_api_keys"):
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.admin_api_keys")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.admin_api_keys")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.admin_api_keys")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.admin_api_keys")
+        op.execute("ALTER TABLE domain_shared.admin_api_keys DISABLE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE domain_shared.admin_api_keys ALTER COLUMN tenant_id DROP DEFAULT")
+    if _vorhanden(bind, "domain_shared.calendar_ics_tokens"):
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_select ON domain_shared.calendar_ics_tokens")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_insert ON domain_shared.calendar_ics_tokens")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_update ON domain_shared.calendar_ics_tokens")
+        op.execute("DROP POLICY IF EXISTS tenant_isolation_delete ON domain_shared.calendar_ics_tokens")
+        op.execute("ALTER TABLE domain_shared.calendar_ics_tokens DISABLE ROW LEVEL SECURITY")
+        op.execute("ALTER TABLE domain_shared.calendar_ics_tokens ALTER COLUMN tenant_id DROP DEFAULT")
