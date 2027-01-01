@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F26-DRAFT-AUDIT — reserviert · Codex
+
+#665 · Mandatsbezug im Versionsereignis, Rationsdienst, Mandatsdienst, Tests, Inventar und Übergabe.
+
 ## F26-VERSION — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #653 · customer_mandate_policy.py und zugehörige Tests, Mandatsspezifikation und F25-Übergabe.
