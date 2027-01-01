@@ -10,7 +10,8 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 import logging
 
-from ....core.database import get_db
+from ....core.database import SessionLocal, get_db
+from ....core.tenant_context import tenant_scope
 from ....integrations.proplanta_psm_client import (
     psm_client,
     ProplantaPSMContractError,
@@ -263,7 +264,7 @@ async def import_proplanta_psm_to_local(
             )
 
         # Start import in background
-        background_tasks.add_task(_perform_psm_import, tenant_id, update_existing, db)
+        background_tasks.add_task(_perform_psm_import, tenant_id, update_existing)
 
         return {
             "message": "PSM import to local database started",
@@ -292,8 +293,25 @@ def _parse_expiry(expiry_date: str) -> Optional[datetime]:
         return None
 
 
-def _perform_psm_import(tenant_id: str, update_existing: bool, db: Session):
-    """Background task to import PSM data into local database."""
+def _perform_psm_import(tenant_id: str, update_existing: bool, db: Optional[Session] = None) -> None:
+    """Hintergrundaufgabe: Import im Mandantenkontext mit eigener Sitzung.
+
+    Die Sitzung der Anfrage ist geschlossen, wenn die Aufgabe laeuft, und ``agrar_psm`` steht unter RLS: ohne
+    ``tenant_scope`` traegt die Transaktion kein ``app.tenant_id`` und der Import fand und schrieb nichts.
+    """
+    with tenant_scope(tenant_id, "psm-import"):
+        if db is not None:
+            _import_psm(tenant_id, update_existing, db)
+            return
+        sitzung = SessionLocal()
+        try:
+            _import_psm(tenant_id, update_existing, sitzung)
+        finally:
+            sitzung.close()
+
+
+def _import_psm(tenant_id: str, update_existing: bool, db: Session) -> None:
+    """Importiert die Proplanta-Mittel in ``agrar_psm`` des Mandanten."""
     try:
         from ....infrastructure.models import PSM as PSMModel
 
