@@ -46,3 +46,8 @@ def business_today() -> date:
 def business_date_after(days: int, *, from_date: date | None = None) -> date:
     """Kalendertage ab einem Geschaeftstag addieren, auch ueber Monatsgrenzen."""
     return (from_date if from_date is not None else business_today()) + timedelta(days=days)
+
+
+def business_calendar_year() -> int:
+    """Kalenderjahr am Geschäftsstandort zum Zeitpunkt der Anfrage."""
+    return business_today().year

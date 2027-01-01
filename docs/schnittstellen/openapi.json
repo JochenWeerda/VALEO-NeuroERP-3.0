@@ -225400,7 +225400,6 @@
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Jahr",
               "type": "integer"
             }
@@ -225452,7 +225451,6 @@
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Jahr",
               "type": "integer"
             }
@@ -227483,7 +227481,6 @@
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Jahr",
               "type": "integer"
             }
@@ -227567,7 +227564,6 @@
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Jahr",
               "type": "integer"
             }
@@ -227619,7 +227615,6 @@
             "name": "jahr",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Jahr",
               "type": "integer"
             }
@@ -323804,7 +323799,6 @@
             "name": "year",
             "required": false,
             "schema": {
-              "default": 2026,
               "title": "Year",
               "type": "integer"
             }

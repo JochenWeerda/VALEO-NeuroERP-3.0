@@ -5,3 +5,9 @@ Im [PostgreSQL-Lauf](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/
 Die Fixture verwendet business_today. test_csv_rest_und_maske prüft 22 und 23 Uhr UTC am 31.12.2026 mit den erwarteten Geschäftstagen 31.12. und 01.01. sowie Liste und CSV ohne explizite Datumsfilter. Die produktive Abfrage bleibt unverändert.
 
 14 lokale Tests für Geschäftstag und Maskenvertrag bestanden. Auf dem PostgreSQL-Prüfstand beide Varianten ohne Skip nachweisen. Danach den betroffenen PR #653 mit dem korrigierten Hauptzweig aktualisieren.
+
+## M0-OPENAPI-JAHR
+
+Der [Strict-Lauf](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53059099484/job/164299385072) bestätigt alle fünf PostgreSQL-Fälle einschließlich beider Jahreswechselvarianten. Der [Backend-Job](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53059099486/job/164301631555) stoppte vor pytest wegen sechs eingefrorener Jahreswerte.
+Feldbuch, Agrar-Exporte und Anlagenabschreibung bestimmen das lokale Kalenderjahr jetzt je Anfrage. Explizite Jahre bleiben erhalten. Im generierten Schema entfielen ausschließlich sechs Vorgaben für 2026 bei unverändert 3511 Pfaden. Die Zeitbaseline wurde um eine direkte Datumsabfrage abgesenkt.
+16 lokale Tests bestanden. Nächster Schritt ist der Abgleich der Generatoren und der vollständigen Backend-Suite im PR.

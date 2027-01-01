@@ -1,9 +1,8 @@
 """Frontend-Pfade, die der Maskengenerator und die Fachmasken schon rufen.
 
-Die Aufrufe zeigten auf Routen, die es nicht gab. Der 404 landete im catch und
-die Maske zeigte eine leere Liste statt eines Fehlers. Hier liegen die fehlenden
-Endpunkte — entweder als Adapter auf den echten Stamm, oder als Fachroute mit
-den Feldschluesseln, die die Maske bereits verwendet.
+Die Aufrufe führten zu einem 404 und die Maske zeigte eine leere Liste.
+Hier liegen die fehlenden Endpunkte als Adapter oder Fachroute mit den
+Feldschluesseln, die die Masken bereits verwenden.
 """
 
 from __future__ import annotations
@@ -23,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import BaseSchema
 from app.auth.deps import get_current_user
+from app.core.business_time import business_calendar_year
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.infrastructure.models import Customer
@@ -665,7 +665,7 @@ def list_fixed_assets_detail(
 @router.get("/finance/fixed-assets/{asset_id}/depreciation", response_model=BridgeOut, summary="AfA einer Anlage", dependencies=[Depends(finance_read)])
 def get_fixed_asset_depreciation(
     asset_id: str,
-    year: int = Query(date.today().year),
+    year: int = Query(default_factory=business_calendar_year),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:

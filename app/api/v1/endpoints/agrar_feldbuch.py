@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.business_time import business_calendar_year
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
@@ -638,7 +639,7 @@ _DUENGER_N_GEHALT: dict[str, float] = {
 async def get_duengebilanz(
     customer_id: Optional[str] = Query(None),
     schlag_id: Optional[str] = Query(None),
-    jahr: int = Query(default=datetime.now().year),
+    jahr: int = Query(default_factory=business_calendar_year),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -748,7 +749,7 @@ async def get_duengebilanz(
     response_model=AgrarFeldbuchOut,
 )
 async def get_duengemittelmengen(
-    jahr: int = Query(default=datetime.now().year),
+    jahr: int = Query(default_factory=business_calendar_year),
     customer_id: Optional[str] = Query(default=None),
     schlag_id: Optional[str] = Query(default=None),
     q: Optional[str] = Query(default=None, max_length=120),
@@ -822,7 +823,7 @@ async def get_duengemittelmengen(
 )
 async def get_cross_compliance_report(
     customer_id: Optional[str] = Query(None),
-    jahr: int = Query(default=datetime.now().year),
+    jahr: int = Query(default_factory=business_calendar_year),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
@@ -953,9 +954,8 @@ async def get_feldkalender(
     """
     AGR-OPS-04: Feldkalender — geplante und durchgeführte Maßnahmen nach Datum.
     """
-    from datetime import datetime as dt
-    von_dt = dt.fromisoformat(von)
-    bis_dt = dt.fromisoformat(bis)
+    von_dt = datetime.fromisoformat(von)
+    bis_dt = datetime.fromisoformat(bis)
 
     q = (
         db.query(FeldbuchMassnahme)
@@ -1016,7 +1016,7 @@ async def get_feldblockfinder_config() -> dict[str, Any]:
 @router.post("/compliance/qs-export", summary="Export qs",
     response_model=AgrarFeldbuchOut, dependencies=SCHREIBEN["AGRAR"])
 async def qs_export(
-    jahr: int = Query(default=datetime.now().year),
+    jahr: int = Query(default_factory=business_calendar_year),
     format: str = Query("json", description="json | csv"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
@@ -1039,7 +1039,7 @@ async def qs_export(
 @router.post("/compliance/lea-export", summary="Export lea",
     response_model=AgrarFeldbuchOut, dependencies=SCHREIBEN["AGRAR"])
 async def lea_export(
-    jahr: int = Query(default=datetime.now().year),
+    jahr: int = Query(default_factory=business_calendar_year),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:

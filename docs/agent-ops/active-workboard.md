@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-OPENAPI-JAHR — reserviert · Codex
+## M0-OPENAPI-JAHR — zur CI-Abnahme · Codex
 
 Geschäftsjahr je Anfrage für agrar_feldbuch und mask_frontend_bridges, Geschäftsuhr, OpenAPI, Zeitbaseline, Tests und Übergabe.
 
