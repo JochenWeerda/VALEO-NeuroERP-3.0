@@ -36,10 +36,7 @@
   "domain_mfg.production_order": "mandant_nullbar",
   "domain_ops.ops_fahrzeuge": "referenzdaten",
   "domain_portal.customer_order_items": "position",
-  "domain_shared.admin_api_keys": "identitaet",
-  "domain_shared.api_keys": "standardmandant",
   "domain_shared.audit_logs": "abnahme_ausstehend",
-  "domain_shared.calendar_ics_tokens": "standardmandant",
   "domain_shared.policy_rules": "mandant_nullbar",
   "public.outbox_events": "mandant_nullbar"
  },
