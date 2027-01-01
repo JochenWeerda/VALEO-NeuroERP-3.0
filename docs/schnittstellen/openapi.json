@@ -112524,7 +112524,7 @@
             "type": "boolean"
           },
           "jahr": {
-            "default": 2026,
+            "default": 2027,
             "description": "Ohne Angabe das neueste hinterlegte Parameterjahr",
             "maximum": 2100.0,
             "minimum": 2025.0,
@@ -112550,6 +112550,16 @@
             "minimum": 1.0,
             "title": "Steuerklasse",
             "type": "integer"
+          },
+          "szenario": {
+            "default": "verbindlich",
+            "description": "entwurf: Entwurfswerte als Szenario, nie abrechenbar",
+            "enum": [
+              "verbindlich",
+              "entwurf"
+            ],
+            "title": "Szenario",
+            "type": "string"
           },
           "zusatzbeitrag_kv": {
             "default": 0.029,

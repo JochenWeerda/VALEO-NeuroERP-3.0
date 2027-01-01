@@ -18,7 +18,7 @@ def test_lohn_service_calculates_employee_and_employer_side_for_2026():
         year=2026,
     )
 
-    assert result.parameter_version == "DE-PAYROLL-2026-PREVIEW-1"
+    assert result.parameter_version == "DE-PAYROLL-2026-PREVIEW-2"
     assert result.employee_social.total > Decimal("0")
     assert result.employer_social.total > Decimal("0")
     assert result.netto < result.brutto
@@ -48,7 +48,7 @@ def test_payroll_closeout_builds_balanced_fibu_and_datev_handoff():
     credit = sum(Decimal(str(row["amount"])) for row in entries if row["side"] == "credit")
 
     assert body["status"] == "ready_for_external_approval"
-    assert body["parameterVersion"] == "DE-PAYROLL-2026-PREVIEW-1"
+    assert body["parameterVersion"] == "DE-PAYROLL-2026-PREVIEW-2"
     assert debit == credit
     assert {row["lohnart"] for row in line["datevAsciiRows"]} >= {"1000", "9010", "9020", "9030"}
     assert line["datevAsciiRows"][0]["personalnummer"] == "PN-1"
@@ -77,7 +77,7 @@ def test_lohn_berechnung_endpoint_uses_payroll_response_model():
 
     assert response.status_code == 200
     body = response.json()
-    assert body["ergebnis"]["parameter_version"] == "DE-PAYROLL-2026-PREVIEW-1"
+    assert body["ergebnis"]["parameter_version"] == "DE-PAYROLL-2026-PREVIEW-2"
     assert "employee_social" in body["ergebnis"]
     assert "id" not in body
 
