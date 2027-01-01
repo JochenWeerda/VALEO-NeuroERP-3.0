@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-PG-NACHWEIS — in Arbeit · Codex
+
+#665 · Sperrtestbeleg in Übergabe f25-crm-bindung und Abgleich mit #673.
+
 ## F25-SYNC — CI und PostgreSQL offen · Codex
 
 #665 · Register mit main 6bf98de abgeglichen, Sperrtest und CI nachweisen.
