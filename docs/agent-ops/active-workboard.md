@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-JAHR-ABDECKUNG — reserviert · Codex
+
+01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
+Feldbuch-Zeitraum und AfA-Jahresauswahl über echte Routen prüfen.
+
 ## M0-FELDBUCH-HTTP — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #660 · tests/test_feldbuch_http_jahreswechsel.py und Übergabe saatgut-jahreswechsel-20270101.md.
