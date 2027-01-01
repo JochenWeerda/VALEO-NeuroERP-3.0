@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F24-M01-WECHSEL — reserviert · Codex
+## F24-M01-WECHSEL — zur CI-Abnahme · Codex
 
 Erweiterung von #671 in derselben Testdatei und Übergabe. Zwei Betriebe, eine Sitzung, strikte PostgreSQL-Auswahl.
 

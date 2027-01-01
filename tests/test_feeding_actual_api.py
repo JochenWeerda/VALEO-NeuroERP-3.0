@@ -157,7 +157,7 @@ def _plan_with_business(
     return plan.json(), feed_id, business.json()["id"]
 
 
-def test_actual_replay_after_business_revocation() -> None:
+def test_actual_replay_after_business_revocation(require_db) -> None:
     plan, feed_id, business_id = _plan_with_business()
     subject = str(uuid4())
     grant = {"subject": subject, "scope": "write"}
@@ -189,6 +189,31 @@ def test_actual_replay_after_business_revocation() -> None:
         assert writer.post(path, json=payload).status_code == 404
         fresh = dict(payload, idempotency_key=str(uuid4()), source_ref=f"mobile-{uuid4()}")
         assert writer.post(path, json=fresh).status_code == 404
+        assert writer.get(path).json() == []
+
+        other_plan, other_feed, other_business = _plan_with_business()
+        assert other_business != business_id
+        other_grants = f"{BASE}/feeding/businesses/{other_business}/grants"
+        other = dict(
+            fresh,
+            plan_version_id=other_plan["id"],
+            components=[{"feed_id": other_feed, "actual_kg": "96"}],
+            idempotency_key=str(uuid4()),
+            source_ref=f"mobile-{uuid4()}",
+        )
+        assert writer.post(path, json=other).status_code == 404
+        assert client.post(other_grants, headers=HEADERS, json=grant).status_code == 201
+        try:
+            accepted = writer.post(path, json=other)
+            assert accepted.status_code == 201
+            assert writer.post(path, json=payload).status_code == 404
+            assert writer.post(path, json=fresh).status_code == 404
+            visible = writer.get(path)
+            assert visible.status_code == 200
+            assert [row["id"] for row in visible.json()] == [accepted.json()["id"]]
+        finally:
+            revoked = client.delete(other_grants, headers=HEADERS, params=grant)
+            assert revoked.status_code == 200 and revoked.json()["removed"] == 1
         assert writer.get(path).json() == []
         with SessionLocal() as db:
             count = db.scalar(text(
