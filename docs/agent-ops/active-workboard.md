@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-OPENAPI-JAHR — reserviert · Codex
+
+Geschäftsjahr je Anfrage für agrar_feldbuch und mask_frontend_bridges, Geschäftsuhr, OpenAPI, Zeitbaseline, Tests und Übergabe.
+
 ## M0-SAATGUT-JAHRESWECHSEL — zur CI-Abnahme · Codex
 
 Besitz tests/test_saatgut_aufzeichnungen.py und eigene Übergabe. Belegdatum und REST-Standardzeitraum vereinheitlichen.
