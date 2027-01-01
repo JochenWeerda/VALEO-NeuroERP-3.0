@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## FEED-ZIELE-19 — reserviert · Codex
+
+#649 · Entwicklungsziele im [Gesamtmodell](../specs/feeding/gesamtmodell.md) ergänzen und Abhängigkeiten prüfen. Besitz nur Pakettabelle und eigener Eintrag.
+
 ## FEED-A00-F24-INVENTAR — zur Prüfung, Codex
 
 [Übergabe](../specs/feeding/abgleich-a00.md) – API- und Testeinstiege erfasst. Nächster Schritt ist der PostgreSQL-Nachweis für Beratungsfälle innerhalb eines Mandanten.
