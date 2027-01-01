@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-GRUPPENGRENZE — in Arbeit · Codex
+## F26-GRUPPENGRENZE — CI offen · Codex
 
 #665 · Mandatstest und Übergabe f25-crm-bindung. Fremdprofil bei impliziter und expliziter Auswahl ausschließen.
 

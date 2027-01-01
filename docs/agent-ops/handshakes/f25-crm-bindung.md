@@ -37,3 +37,8 @@ Nach Abgleich mit a1dc090 ergänzen persist und rollback den Sperrtest. Der echt
 ## F26 – gespeicherter Gruppenbedarf
 
 [PostgreSQL ed6f378](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53199424103/job/164742874098) bestätigt vier Fälle mit Katalogzugriff in persist und rollback. Der Folgestand erzeugt für diese beiden Fälle über FeedingRequirementsService ein Profil mit 680 kg Körpermasse und 32 kg Tagesmilch. Isolierter Modelllauf mit den übrigen Standardwerten ergibt 226,00 MJ ME und 21,8 kg Ziel-TM. Synthetische Rechenprobe ohne fachliche Freigabe. Der Test prüft Gruppenzuordnung, Mandant, Systemversion, Schätzkennzeichen, Editorziele und Profil-ID im Entwurf. Die beiden Sperrfälle behalten feste Eingaben. Nächster Schritt nach CI ist die Gegenprobe mit einem Profil einer anderen Gruppe vor F28.
+
+
+## F26 – Tiergruppen desselben Betriebs
+
+[PostgreSQL 4657ef2](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53206487140/job/164765280717) bestätigt alle vier Fälle inklusive gespeicherter Bedarfsprofile in persist und rollback. Am 02.01.2027 wurden diese beiden Fälle um eine zweite Gruppe im selben Betrieb ergänzt. Deren Profil muss für die eigene Gruppe lesbar sein. Die Zielgruppe darf es weder automatisch ohne eigenes Profil noch explizit mit vorhandenem eigenem Profil übernehmen. Die Energieziele unterscheiden sich. Syntax und SQL-Filter statisch geprüft. Nächster Schritt ist der CI-Nachweis, dann F28 mit serverseitig gebundener Kundenfreigabe. Die Mandatsauflösung ist im Test noch vorgegeben.

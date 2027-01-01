@@ -169,6 +169,7 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
 
 def _check_persistence(engine, scope, args, params, scenario):
     from sqlalchemy import event, text
+    from app.services.feeding_ration_editor_service import FeedingRationEditorService
     from app.services.feeding_requirements_service import FeedingRequirementsService, REQUIREMENTS_SYSTEM_ID
     from app.services.feeding_feed_catalog_service import FeedingFeedCatalogService
     from sqlalchemy.orm import Session
@@ -191,6 +192,21 @@ def _check_persistence(engine, scope, args, params, scenario):
                     "energie": 11, "protein": 15, "preis_pro_t": 70, "min_bestand_t": 0,
                 })
                 service = FeedingRequirementsService(setup, params["t"], params["advisor"])
+                other_group = str(uuid4())
+                setup.execute(text("""
+                    INSERT INTO domain_agrar.feeding_groups
+                    (id,tenant_id,business_id,name,animal_count,created_by,updated_by)
+                    VALUES (:other,:t,:k,:other,8,:advisor,:advisor)
+                """), {**params, "other": other_group})
+                foreign = service.create_requirement_profile(other_group, {
+                    "milk_kg_day": 18, "body_weight_kg": 600,
+                })
+                editor = FeedingRationEditorService(setup, params["t"], params["advisor"])
+                assert editor._requirements(other_group, foreign["id"])[0] == foreign["id"]
+                # No profile yet for the requested group. Never fall back to another group.
+                with pytest.raises(LookupError, match="Kein Bedarfsprofil"):
+                    editor.evaluate(group_id=params["group_id"], requirement_profile_id=None,
+                                    components=args["components"])
                 saved = service.create_requirement_profile(params["group_id"], {
                     "milk_kg_day": 32, "body_weight_kg": 680,
                 })
@@ -203,6 +219,11 @@ def _check_persistence(engine, scope, args, params, scenario):
                     SELECT system_id FROM domain_agrar.evaluation_system_versions
                     WHERE id=:version AND is_current
                 """), {"version": saved["system_version_id"]}).scalar_one() == REQUIREMENTS_SYSTEM_ID
+                assert saved["requirements"]["me_mj"] != foreign["requirements"]["me_mj"]
+                # Even with a valid local profile, reject a foreign explicit selection.
+                with pytest.raises(LookupError, match="Kein Bedarfsprofil"):
+                    editor.evaluate(group_id=params["group_id"], requirement_profile_id=foreign["id"],
+                                    components=args["components"])
                 params["expected_profile"] = saved
             with Session(bind=conn, join_transaction_mode="create_savepoint") as writer:
                 if scenario == "rollback":
