@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-SAATGUT-JAHRESWECHSEL — reserviert · Codex
+## M0-SAATGUT-JAHRESWECHSEL — zur CI-Abnahme · Codex
 
 Besitz tests/test_saatgut_aufzeichnungen.py und eigene Übergabe. Belegdatum und REST-Standardzeitraum vereinheitlichen.
 
