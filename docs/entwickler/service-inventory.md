@@ -268,6 +268,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `logistics_disposition_service` | DOM-LOG-004.2 — Tour-Dispositions-Service (Kapazität + Zeitfenster). |
 | `logistics_epod_service` | DOM-LOG-004.3 — ePOD-Lifecycle-Service (Ablieferungsbeleg → Settlement). |
 | `logistics_fahrzeugakte_pdf` | Kompakte Druckfassung der Fahrzeugstammdaten. |
+| `lohn_parameter_pflege` | Pflege der Lohnparameter: erfassen und durch eine zweite Person freigeben (Nutzerentscheidung 01.01.2027). |
 | `lohn_parameter_service` | Lohnparameter aus ``domain_hr.lohn_parameter`` fuer einen Abrechnungsmonat (Nutzerentscheidung 01.01.2027). |
 | `lohn_service` | Payroll calculation and closeout contracts. |
 | `made_by_studio_gates` | Made-by-Studio Qualitätsgates A–C und E für registrierte ScreenDefinitions. |

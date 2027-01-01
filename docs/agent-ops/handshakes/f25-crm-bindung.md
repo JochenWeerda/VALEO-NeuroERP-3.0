@@ -17,3 +17,8 @@ Python-Syntax und sechs isolierte SQL-Prüfungen im flüchtigen SQLite-Speicher 
 [Strict-Job für e0531ea](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53169951304/job/164649546220) meldet um 17:05:37 UTC zwei bestandene Fälle in tests/test_customer_mandate_lock.py. Beide prüfen den fremden Kunden. Widerruf vor erneuter Prüfung und Sperre während des Speicherns sind belegt. Insgesamt 1025 bestanden, drei andere übersprungen.
 
 Nach Abgleich mit b580237 CI erneut prüfen. Berechnung und Speicherung waren im Sperrtest ersetzt. Als Nächstes echten Entwurf mit Versionsereignis und atomarem Rollback prüfen.
+
+
+## F26 – Speicherung und Rollback
+
+Nach Abgleich mit a1dc090 ergänzen persist und rollback den Sperrtest. Der echte Rationsdienst schreibt innerhalb einer äußeren Testtransaktion. Nach dem Audit-INSERT wird im Fehlerfall gezielt abgebrochen. Die separate Leseprüfung erwartet dann keine Ration für die Testgruppe. Im Erfolgsfall müssen Mandat, Kunde und Berater zum gespeicherten Entwurf passen. Die äußere Transaktion wird verworfen. Syntax geprüft, vier PostgreSQL-Fälle in CI nachweisen. Die Auswertung des Editors ist weiterhin ersetzt, vollständige Berechnung separat prüfen.

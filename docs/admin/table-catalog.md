@@ -391,7 +391,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_hr.hrm_operations_gate_evidence` | `app/services/personal_service.py` | `app/services/personal_service.py` | — |
 | `domain_hr.hrm_operations_gate_probes` | — | `app/services/personal_service.py` | — |
 | `domain_hr.hrm_operations_gates` | `app/services/personal_service.py` | `app/services/personal_service.py` | — |
-| `domain_hr.lohn_parameter` | `app/services/lohn_parameter_service.py`, `app/services/lohn_service.py` | — | — |
+| `domain_hr.lohn_parameter` | `app/services/lohn_parameter_pflege.py`, `app/services/lohn_parameter_service.py`, `app/services/lohn_service.py` | `app/services/lohn_parameter_pflege.py` | — |
 | `domain_hr.onboarding_checklists` | `app/api/v1/command_handlers/training.py`, `app/api/v1/endpoints/training.py`, `app/services/mcp_execution_service.py` | `app/api/v1/endpoints/training.py` | — |
 | `domain_hr.onboarding_runs` | `app/api/v1/endpoints/training.py`, `app/services/hr_row_delete_commands.py` | `app/api/v1/endpoints/training.py`, `app/services/hr_row_delete_commands.py` | — |
 | `domain_hr.org_units` | `app/api/v1/endpoints/personal.py`, `app/services/personal_organisation_service.py` | — | — |

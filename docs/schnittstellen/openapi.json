@@ -112788,6 +112788,318 @@
         "title": "LohnImportTrigger",
         "type": "object"
       },
+      "LohnParameterIn": {
+        "properties": {
+          "anwendbar_ab_periode": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Monatserster; ohne Angabe der Monat des Gueltigkeitsbeginns",
+            "title": "Anwendbar Ab Periode"
+          },
+          "ersetzt_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zeile, die dieser Wert abloest",
+            "title": "Ersetzt Id"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "quelle_abgerufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Abgerufen Am"
+          },
+          "quelle_fundstelle": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Quelle Fundstelle",
+            "type": "string"
+          },
+          "quelle_url": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Url"
+          },
+          "rueckrechnung_grundlage": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckrechnung Grundlage"
+          },
+          "schluessel": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9_]+$",
+            "title": "Schluessel",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "enacted",
+              "transitional",
+              "draft",
+              "unverified"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "szenario": {
+            "default": "verbindlich",
+            "enum": [
+              "verbindlich",
+              "entwurf"
+            ],
+            "title": "Szenario",
+            "type": "string"
+          },
+          "veroeffentlicht_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veroeffentlicht Am"
+          },
+          "wert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Wert"
+          }
+        },
+        "required": [
+          "schluessel",
+          "wert",
+          "gueltig_ab",
+          "status",
+          "quelle_fundstelle"
+        ],
+        "title": "LohnParameterIn",
+        "type": "object"
+      },
+      "LohnParameterOut": {
+        "properties": {
+          "anwendbar_ab_periode": {
+            "description": "Abrechnungsmonat, ab dem die Software den Wert anwendet",
+            "format": "date",
+            "title": "Anwendbar Ab Periode",
+            "type": "string"
+          },
+          "block": {
+            "title": "Block",
+            "type": "string"
+          },
+          "einheit": {
+            "title": "Einheit",
+            "type": "string"
+          },
+          "erfasst_am": {
+            "format": "date-time",
+            "title": "Erfasst Am",
+            "type": "string"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "ersetzt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ersetzt Id"
+          },
+          "freigegeben_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Am"
+          },
+          "freigegeben_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Von"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quelle_fundstelle": {
+            "title": "Quelle Fundstelle",
+            "type": "string"
+          },
+          "quelle_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Url"
+          },
+          "rueckrechnung_grundlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckrechnung Grundlage"
+          },
+          "schluessel": {
+            "title": "Schluessel",
+            "type": "string"
+          },
+          "stand": {
+            "description": "offen (nicht freigegeben) | gueltig | abgeloest",
+            "enum": [
+              "offen",
+              "gueltig",
+              "abgeloest"
+            ],
+            "title": "Stand",
+            "type": "string"
+          },
+          "status": {
+            "description": "enacted | transitional | draft | unverified",
+            "title": "Status",
+            "type": "string"
+          },
+          "szenario": {
+            "description": "verbindlich | entwurf",
+            "title": "Szenario",
+            "type": "string"
+          },
+          "veroeffentlicht_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veroeffentlicht Am"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schluessel",
+          "block",
+          "wert",
+          "einheit",
+          "gueltig_ab",
+          "anwendbar_ab_periode",
+          "status",
+          "szenario",
+          "quelle_fundstelle",
+          "erfasst_von",
+          "erfasst_am",
+          "stand"
+        ],
+        "title": "LohnParameterOut",
+        "type": "object"
+      },
       "LohndienstStatus": {
         "enum": [
           "angefragt",
@@ -382156,6 +382468,205 @@
           }
         ],
         "summary": "Payroll Monats-Closeout als DATEV-/FIBU-Uebergabevertrag vorbereiten",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn"
+        ]
+      }
+    },
+    "/api/v1/personal/lohn/parameter": {
+      "get": {
+        "operationId": "parameter_liste_api_v1_personal_lohn_parameter_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "schluessel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Schluessel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stand",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "offen",
+                    "gueltig",
+                    "abgeloest"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stand"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 2000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LohnParameterOut"
+                  },
+                  "title": "Response Parameter Liste Api V1 Personal Lohn Parameter Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lohnparameter mit Gueltigkeit, Herkunft und Freigabe",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn"
+        ]
+      },
+      "post": {
+        "operationId": "parameter_erfassen_api_v1_personal_lohn_parameter_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LohnParameterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LohnParameterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lohnparameter erfassen (gilt erst nach Freigabe durch eine zweite Person)",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn"
+        ]
+      }
+    },
+    "/api/v1/personal/lohn/parameter/{zeile_id}/freigeben": {
+      "post": {
+        "operationId": "parameter_freigeben_api_v1_personal_lohn_parameter__zeile_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zeile_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Zeile Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LohnParameterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lohnparameter freigeben (Vier Augen: nicht durch die erfassende Person)",
         "tags": [
           "personal",
           "hr",

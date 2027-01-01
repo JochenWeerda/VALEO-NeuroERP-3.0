@@ -3394,6 +3394,13 @@
         ]
       ]
     },
+    "personal/lohnparameter": {
+      "admin:all": [
+        [
+          "admin"
+        ]
+      ]
+    },
     "personal/mitarbeiter": {
       "personal.mitarbeiter.update": [
         [

@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-PG-AUDIT — in Arbeit · Codex
+## F26-PG-AUDIT — CI offen · Codex
 
 #665 · Registerabgleich #672, Mandats-Sperrtest und Übergabe für echte Speicherung und Rollback.
 

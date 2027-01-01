@@ -416,6 +416,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `log_freight_tariff_storno_20260613` | Fracht-Tarif: Storno-Spalten (soft, auditierbar). |
 | `log_logistics_core_20260612` | Logistik Kern-Tabellen (domain_logistics) — Alembic statt Runtime-DDL. |
 | `log_touren_initial` | Verladung Domain Models Migration |
+| `lohn_parameter_einheit_20270101` | Einheit des durchschnittlichen KV-Zusatzbeitrags: Satz statt EUR/Jahr. |
 | `lohn_parameter_tabelle_20270101` | Lohn- und SV-Parameter als versionierte Tabelle (Nutzerentscheidung 01.01.2027). |
 | `mahlbuchung_20261225` | Mahlbuchung: eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute zubuchen (M4 PM-08, 25.12.2026). |
 | `mahnstufen_verlauf_entfernen_20261123` | Der eigene Mahnstufen-Verlauf entfaellt - der Verlauf sind die Mahnungen (M3, ein Mahnweg). |
