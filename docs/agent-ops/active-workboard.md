@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-REVOKE — reserviert · Codex
+
+01.01.2027 · PR #653 · tests/test_customer_mandate_revocation.py und F25-Übergabe.
+Parallel widerrufenes Kundenmandat vor dem Entwurf erneut prüfen, auch bei weiter bestehendem Betriebsrecht.
+
 ## F25-LOCK — zur CI-Abnahme · Codex
 
 Zwei-Sitzungs-Test für delegierte Rationsentwürfe und F25-Übergabe. Nur synthetische eigene Zeilen auf autorisiertem Prüfstand.
