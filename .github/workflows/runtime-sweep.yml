@@ -83,6 +83,21 @@ jobs:
       - name: Generate documentation drift report
         run: python scripts/doc_drift_report.py
 
+      - name: Provision isolated runtime portal directory
+        run: |
+          # Credentials and grants exist only in this ephemeral job database.
+          directory_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$directory_password"
+          export VALEO_DB_PASSWORD_MIGRATOR="$directory_password"
+          export VALEO_DB_PASSWORD_APP="$directory_password"
+          export VALEO_DB_PASSWORD_AGENT="$directory_password"
+          export VALEO_DB_PASSWORD_AUDIT="$directory_password"
+          export VALEO_DB_PASSWORD_SYSTEM="$directory_password"
+          python scripts/provision_db_roles.py --url "$DATABASE_URL" --anwenden
+          python scripts/provision_portal_directory_reads.py --url "$DATABASE_URL" --apply
+          echo "SYSTEM_DATABASE_URL=postgresql://valeo_system:$directory_password@127.0.0.1:5432/valeo_sweep" >> "$GITHUB_ENV"
+          unset directory_password VALEO_DB_PASSWORD_MIGRATOR VALEO_DB_PASSWORD_APP VALEO_DB_PASSWORD_AGENT VALEO_DB_PASSWORD_AUDIT VALEO_DB_PASSWORD_SYSTEM
+
       - name: Start backend
         run: |
           # Bewusst die Wurzel-``main``: app.main ist die auth-freie
