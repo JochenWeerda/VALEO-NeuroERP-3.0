@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-PROFIL — in Arbeit · Codex
+## F26-PROFIL — CI offen · Codex
 
 #665 · Mandatstest und Übergabe f25-crm-bindung. Persistierten Gruppenbedarf mit Systemversion prüfen.
 

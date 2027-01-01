@@ -283,5 +283,9 @@ def _is_path_exempt(path: str) -> bool:
     """
     normalized = path.rstrip("/")
     # Explicit operational probes only; callbacks require their own documented trust boundary.
+    # ICS-Abo (UIX-063): Kalender-Apps senden keinen Bearer-Token. Eigene Vertrauensgrenze: der Weg prueft den
+    # Abo-Token selbst, schlaegt den Mandanten nur lesend ueber valeo_system nach und liest im tenant_scope (#669).
+    # Dieselbe Ausnahme steht in BearerAuthMiddleware.PUBLIC_PATHS (main.py, #673); beide Schichten pruefen.
     return normalized in {"/api/v1/health", "/api/v1/health/live", "/api/v1/health/ready",
-                          "/api/v1/health/startup", "/api/v1/health/database"}
+                          "/api/v1/health/startup", "/api/v1/health/database",
+                          "/api/v1/planung/kalender/ics"}

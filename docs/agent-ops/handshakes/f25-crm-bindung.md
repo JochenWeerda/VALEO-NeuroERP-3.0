@@ -32,3 +32,8 @@ Nach Abgleich mit a1dc090 ergänzen persist und rollback den Sperrtest. Der echt
 ## F26 – Katalogzugriff
 
 [PostgreSQL bc21c7d](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53191898971/job/164718942325) bestätigt alle vier Editorfälle. Für persist und rollback legt jetzt eine eigene Sitzung im äußeren Testvorgang ein synthetisches Futtermittel über den Katalogdienst an. Der Editor liest es in der Schreibsitzung. 70 EUR/t Frischmasse bei 35 % TM ergeben 0,20 EUR/kg TM. Konvertierung für Preis, TM, Energie und Protein isoliert geprüft. Sperrfälle verwenden weiterhin feste Futterdaten. Nächster Schritt nach CI ist der Ersatz des simulierten Bedarfsprofils durch ein gruppengebundenes Profil mit Systemversion.
+
+
+## F26 – gespeicherter Gruppenbedarf
+
+[PostgreSQL ed6f378](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53199424103/job/164742874098) bestätigt vier Fälle mit Katalogzugriff in persist und rollback. Der Folgestand erzeugt für diese beiden Fälle über FeedingRequirementsService ein Profil mit 680 kg Körpermasse und 32 kg Tagesmilch. Isolierter Modelllauf mit den übrigen Standardwerten ergibt 226,00 MJ ME und 21,8 kg Ziel-TM. Synthetische Rechenprobe ohne fachliche Freigabe. Der Test prüft Gruppenzuordnung, Mandant, Systemversion, Schätzkennzeichen, Editorziele und Profil-ID im Entwurf. Die beiden Sperrfälle behalten feste Eingaben. Nächster Schritt nach CI ist die Gegenprobe mit einem Profil einer anderen Gruppe vor F28.

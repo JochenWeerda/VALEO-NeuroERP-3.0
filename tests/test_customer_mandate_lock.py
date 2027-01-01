@@ -63,13 +63,19 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
         assert feed_id == key
         return {"solver_feed": feed}
 
-    monkeypatch.setattr(FeedingRationEditorService, "_requirements", requirements)
     if scenario in ("before-recheck", "during-save"):
+        monkeypatch.setattr(FeedingRationEditorService, "_requirements", requirements)
         monkeypatch.setattr(FeedingFeedCatalogService, "get_feed", get_feed)
     real_evaluate = FeedingRationEditorService.evaluate
 
     def evaluate(self, **kwargs):
         result = real_evaluate(self, **kwargs)
+        if scenario in ("persist", "rollback"):
+            expected = params["expected_profile"]
+            assert result["requirement_profile_id"] == expected["id"]
+            targets_by_metric = {item["metric"]: item["target"] for item in result["deltas"]}
+            assert targets_by_metric["me_mj"] == pytest.approx(expected["requirements"]["me_mj"])
+            assert targets_by_metric["dm_kg"] == pytest.approx(expected["requirements"]["dmi_target_kg"])
         totals = result["totals"]
         assert totals["dm_kg"] == pytest.approx(0.7)
         assert totals["me_mj"] == pytest.approx(7.7)
@@ -142,7 +148,7 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
             scope(db)
             if scenario in ("persist", "rollback"):
                 db.rollback()
-                _check_persistence(engine, scope, args, params, scenario, profile)
+                _check_persistence(engine, scope, args, params, scenario)
                 return
             if revoke_early:
                 with pytest.raises(PermissionError, match="GROUP_WRITE_REQUIRED"):
@@ -161,8 +167,9 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
             conn.execute(text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t AND partner_id IN (:partner,:other_partner)"), params)
 
 
-def _check_persistence(engine, scope, args, params, scenario, profile):
+def _check_persistence(engine, scope, args, params, scenario):
     from sqlalchemy import event, text
+    from app.services.feeding_requirements_service import FeedingRequirementsService, REQUIREMENTS_SYSTEM_ID
     from app.services.feeding_feed_catalog_service import FeedingFeedCatalogService
     from sqlalchemy.orm import Session
 
@@ -183,7 +190,20 @@ def _check_persistence(engine, scope, args, params, scenario, profile):
                     "art": "Silage", "feed_kind": "forage", "trockensubstanz": 35,
                     "energie": 11, "protein": 15, "preis_pro_t": 70, "min_bestand_t": 0,
                 })
-                setup.commit()
+                service = FeedingRequirementsService(setup, params["t"], params["advisor"])
+                saved = service.create_requirement_profile(params["group_id"], {
+                    "milk_kg_day": 32, "body_weight_kg": 680,
+                })
+                assert saved["group_id"] == params["group_id"]
+                assert saved["tenant_id"] == params["t"]
+                assert "breed" in saved["estimated_inputs"]
+                assert "milk_kg_day" not in saved["estimated_inputs"]
+                assert saved["requirements"]["me_mj"] > 0
+                assert setup.execute(text("""
+                    SELECT system_id FROM domain_agrar.evaluation_system_versions
+                    WHERE id=:version AND is_current
+                """), {"version": saved["system_version_id"]}).scalar_one() == REQUIREMENTS_SYSTEM_ID
+                params["expected_profile"] = saved
             with Session(bind=conn, join_transaction_mode="create_savepoint") as writer:
                 if scenario == "rollback":
                     event.listen(conn, "after_cursor_execute", interrupt_after_audit)
@@ -205,7 +225,7 @@ def _check_persistence(engine, scope, args, params, scenario, profile):
                 assert rows == []
             else:
                 row, = rows
-                assert row["snapshot"]["requirement_profile_id"] == profile
+                assert row["snapshot"]["requirement_profile_id"] == saved["id"]
                 assert row["snapshot"]["components"] == args["components"]
                 proof = row["delta"]["delegation"]
                 assert proof["mandate_id"] == row["snapshot"]["mandate_id"] == params["k"]
