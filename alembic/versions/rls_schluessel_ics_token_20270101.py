@@ -19,7 +19,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "rls_schluessel_ics_token_20270101"
-down_revision = "agrar_stammdaten_mandant_20270101"
+down_revision = "lohn_parameter_tabelle_20270101"
 branch_labels = None
 depends_on = None
 

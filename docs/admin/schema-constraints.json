@@ -11515,6 +11515,100 @@
     ]
    ]
   },
+  "domain_hr.lohn_parameter": {
+   "regeln": [
+    [
+     "check",
+     "ck_lohn_parameter_anwendbar_monat",
+     "CHECK (((anwendbar_ab_periode = (date_trunc('month'::text, (anwendbar_ab_periode)::timestamp with time zone))::date) AND (anwendbar_ab_periode >= (date_trunc('month'::text, (gueltig_ab)::timestamp with time zone))::date)))"
+    ],
+    [
+     "check",
+     "ck_lohn_parameter_entwurf",
+     "CHECK (((szenario = 'verbindlich'::text) OR (status = 'draft'::text)))"
+    ],
+    [
+     "check",
+     "ck_lohn_parameter_freigabe_vollstaendig",
+     "CHECK (((freigegeben_von IS NULL) = (freigegeben_am IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_lohn_parameter_nicht_sich_selbst",
+     "CHECK (((ersetzt_id IS NULL) OR (ersetzt_id <> id)))"
+    ],
+    [
+     "check",
+     "ck_lohn_parameter_rueckwirkung_begruendet",
+     "CHECK (((anwendbar_ab_periode = (date_trunc('month'::text, (gueltig_ab)::timestamp with time zone))::date) OR (length(btrim(COALESCE(rueckrechnung_grundlage, ''::text))) > 0)))"
+    ],
+    [
+     "check",
+     "ck_lohn_parameter_vier_augen",
+     "CHECK (((freigegeben_von IS NULL) OR (freigegeben_von <> erfasst_von)))"
+    ],
+    [
+     "check",
+     "lohn_parameter_block_check",
+     "CHECK ((block = ANY (ARRAY['sozialversicherung'::text, 'beitragssaetze'::text, 'lohnsteuer'::text])))"
+    ],
+    [
+     "check",
+     "lohn_parameter_check",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_bis >= gueltig_ab)))"
+    ],
+    [
+     "check",
+     "lohn_parameter_einheit_check",
+     "CHECK ((einheit = ANY (ARRAY['EUR/Monat'::text, 'EUR/Jahr'::text, 'Satz'::text, 'Faktor'::text])))"
+    ],
+    [
+     "check",
+     "lohn_parameter_erfasst_von_check",
+     "CHECK ((length(btrim(erfasst_von)) > 0))"
+    ],
+    [
+     "check",
+     "lohn_parameter_quelle_fundstelle_check",
+     "CHECK ((length(btrim(quelle_fundstelle)) > 0))"
+    ],
+    [
+     "check",
+     "lohn_parameter_schluessel_check",
+     "CHECK ((schluessel ~ '^[a-z0-9_]+$'::text))"
+    ],
+    [
+     "check",
+     "lohn_parameter_status_check",
+     "CHECK ((status = ANY (ARRAY['enacted'::text, 'transitional'::text, 'draft'::text, 'unverified'::text])))"
+    ],
+    [
+     "check",
+     "lohn_parameter_szenario_check",
+     "CHECK ((szenario = ANY (ARRAY['verbindlich'::text, 'entwurf'::text])))"
+    ],
+    [
+     "fremdschluessel",
+     "lohn_parameter_ersetzt_id_fkey",
+     "FOREIGN KEY (ersetzt_id) REFERENCES domain_hr.lohn_parameter(id)"
+    ],
+    [
+     "primaerschluessel",
+     "lohn_parameter_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_lohn_parameter_gueltig",
+     "CREATE INDEX ix_lohn_parameter_gueltig ON domain_hr.lohn_parameter USING btree (schluessel, szenario, gueltig_ab)"
+    ],
+    [
+     "lohn_parameter_pkey",
+     "CREATE UNIQUE INDEX lohn_parameter_pkey ON domain_hr.lohn_parameter USING btree (id)"
+    ]
+   ]
+  },
   "domain_hr.onboarding_checklists": {
    "regeln": [
     [

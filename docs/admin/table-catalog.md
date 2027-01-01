@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 774 Tabellen, 10135 Spalten.**
+**31 Schemas, 775 Tabellen, 10155 Spalten.**
 
 ## Schemas
 
@@ -36,7 +36,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_erp` | `finance` | 67 | 870 |
 | `domain_finance` | `finance` | 20 | 205 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
-| `domain_hr` | `hr` | 30 | 361 |
+| `domain_hr` | `hr` | 31 | 381 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
 | `domain_inventory` | `inventory` | 91 | 1263 |
@@ -391,6 +391,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_hr.hrm_operations_gate_evidence` | `app/services/personal_service.py` | `app/services/personal_service.py` | — |
 | `domain_hr.hrm_operations_gate_probes` | — | `app/services/personal_service.py` | — |
 | `domain_hr.hrm_operations_gates` | `app/services/personal_service.py` | `app/services/personal_service.py` | — |
+| `domain_hr.lohn_parameter` | `app/services/lohn_parameter_service.py`, `app/services/lohn_service.py` | — | — |
 | `domain_hr.onboarding_checklists` | `app/api/v1/command_handlers/training.py`, `app/api/v1/endpoints/training.py`, `app/services/mcp_execution_service.py` | `app/api/v1/endpoints/training.py` | — |
 | `domain_hr.onboarding_runs` | `app/api/v1/endpoints/training.py`, `app/services/hr_row_delete_commands.py` | `app/api/v1/endpoints/training.py`, `app/services/hr_row_delete_commands.py` | — |
 | `domain_hr.org_units` | `app/api/v1/endpoints/personal.py`, `app/services/personal_organisation_service.py` | — | — |
@@ -1211,6 +1212,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `hrm_operations_gate_evidence` | `hr` | native | `id` | id, tenant_id, gate_id, evidence_type, title, artifact_ref, submitted_by, submitted_at, metadata |
 | `hrm_operations_gate_probes` | `hr` | native | `id` | id, tenant_id, gate_id, provider, probe_type, result, performed_by, performed_at, details |
 | `hrm_operations_gates` | `hr` | native | `tenant_id`, `gate_id` | tenant_id, gate_id, status, owner_role, go_live_blocking, last_probe_status, last_probe_at, approved_by, approved_at, rejection_reason, metadata, created_at, updated_at |
+| `lohn_parameter` | `hr` | native | `id` | id, schluessel, block, wert, einheit, gueltig_ab, gueltig_bis, anwendbar_ab_periode, veroeffentlicht_am, rueckrechnung_grundlage, status, szenario, quelle_fundstelle, quelle_url, quelle_abgerufen_am, ersetzt_id, erfasst_von, erfasst_am, freigegeben_von, freigegeben_am |
 | `onboarding_checklists` | `hr` | native | `id` | id, tenant_id, checklist_code, title, description, role_scope, tasks, is_active, created_at, updated_at |
 | `onboarding_runs` | `hr` | native | `id` | id, tenant_id, checklist_id, employee_ref, assigned_by, started_at, due_date, completed_at, status, progress_percent, state, created_at, updated_at |
 | `org_units` | `hr` | native | `id` | id, tenant_id, unit_code, name, unit_type, parent_id, cost_center_id, manager_ref, aktiv, created_at, updated_at |

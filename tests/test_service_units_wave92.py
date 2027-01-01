@@ -4,6 +4,8 @@ lohn_service (pure domain functions)."""
 from __future__ import annotations
 
 import pytest
+
+from lohn_beispielsatz import BEISPIEL_2025
 from decimal import Decimal
 
 
@@ -110,18 +112,17 @@ def test_produktgruppen_potenzial_larger_herd_larger_potential() -> None:
 # ---------------------------------------------------------------------------
 
 @pytest.mark.unit
-def test_get_parameter_set_valid_year() -> None:
-    from app.services.lohn_service import get_parameter_set
-    params = get_parameter_set(2025)
-    assert params is not None
-    assert params.year == 2025
+def test_abrechnungsmonat_ist_der_monatserste() -> None:
+    from datetime import date
+    from app.services.lohn_parameter_service import abrechnungsmonat
+    assert abrechnungsmonat("2025-07") == date(2025, 7, 1)
 
 
 @pytest.mark.unit
-def test_get_parameter_set_invalid_year_raises() -> None:
-    from app.services.lohn_service import get_parameter_set
+def test_abrechnungsmonat_falsches_format_raises() -> None:
+    from app.services.lohn_parameter_service import abrechnungsmonat
     with pytest.raises(ValueError):
-        get_parameter_set(2020)  # year not configured
+        abrechnungsmonat("2025")
 
 
 @pytest.mark.unit
@@ -129,7 +130,7 @@ def test_berechne_netto_returns_ergebnis() -> None:
     from app.services.lohn_service import berechne_netto
     result = berechne_netto(
         brutto=3000, steuerklasse=1, hat_kinder=False, kinder_freibetraege=0,
-        kirchensteuersatz=0, zusatzbeitrag_kv=0.016, year=2025,
+        kirchensteuersatz=0, zusatzbeitrag_kv=0.016, params=BEISPIEL_2025,
     )
     assert result is not None
     assert result.netto < result.brutto
@@ -140,7 +141,7 @@ def test_berechne_netto_deducts_sv() -> None:
     from app.services.lohn_service import berechne_netto
     result = berechne_netto(
         brutto=3000, steuerklasse=1, hat_kinder=False, kinder_freibetraege=0,
-        kirchensteuersatz=0, zusatzbeitrag_kv=0.016, year=2025,
+        kirchensteuersatz=0, zusatzbeitrag_kv=0.016, params=BEISPIEL_2025,
     )
     # Social security deductions should be positive
     assert result.employee_social is not None
@@ -156,7 +157,7 @@ def test_build_payroll_closeout_returns_closeout() -> None:
             health_additional_rate=0.016,
         )
     ]
-    result = build_payroll_closeout("2025-01", employees)
+    result = build_payroll_closeout("2025-01", employees, BEISPIEL_2025)
     assert result is not None
     assert result.period == "2025-01"
 
@@ -171,6 +172,6 @@ def test_build_payroll_closeout_has_lines() -> None:
             health_additional_rate=0.016,
         )
     ]
-    result = build_payroll_closeout("2025-02", employees)
+    result = build_payroll_closeout("2025-02", employees, BEISPIEL_2025)
     assert isinstance(result.lines, list)
     assert len(result.lines) >= 1
