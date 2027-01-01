@@ -6,19 +6,15 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
-from app.core.business_time import business_today
+from app.core import business_time
 
 pytestmark = pytest.mark.integration
-
-# Geschaeftstag wie der Weg (_zeitraum), nicht die Uhr des Rechners: am 31.12. nach 23 Uhr UTC ist in Berlin schon
-# der 1.1., und ein Beleg von "heute" (UTC) lag vor dem Vorgabebeginn 1. Januar.
-HEUTE = business_today()
 
 
 @pytest.fixture
@@ -66,7 +62,7 @@ def s(require_db, monkeypatch):
             "INSERT INTO domain_inventory.inventory_lots (id, tenant_id, article_id, warehouse_id, lot_number, "
             "initial_qty, current_qty, unit, saatgut_partie_id) VALUES (:id, :t, :a, 'LAGER-1', 'SYN-CH-1', 100, 100, "
             "'kg', :p)"), {"id": str(uuid.uuid4()), "t": t, "a": f"{t}-SYN-GERSTE", "p": partie})
-        yield {"db": db, "t": t, "kunde": kunde, "lieferant": lieferant, "sorte": sorte}
+        yield {"heute": business_time.business_today(), "db": db, "t": t, "kunde": kunde, "lieferant": lieferant, "sorte": sorte}
     finally:
         db.close()
         aussen.rollback()
@@ -80,7 +76,7 @@ def _beleg(s, doc_type: str, positionen: list[dict], freigeben: bool = True) -> 
     partner = {"supplier_id": s["lieferant"]} if doc_type == "goods_receipt" else {"customer_id": s["kunde"]}
     svc = DocflowService(s["db"], s["t"], "anna")
     beleg = svc.create_document(DocflowCreateRequest.model_validate({
-        **partner, "doc_type": doc_type, "document_date": HEUTE.isoformat(),
+        **partner, "doc_type": doc_type, "document_date": s["heute"].isoformat(),
         "items": [{"quantity": 10, "unit": "kg", "unit_price": 1, **p} for p in positionen]}))
     if freigeben:
         svc.release(beleg, f"rel-{uuid.uuid4().hex}", None, None)
@@ -90,7 +86,7 @@ def _beleg(s, doc_type: str, positionen: list[dict], freigeben: bool = True) -> 
 def _liste(s, **mehr):
     from app.services.saatgut_aufzeichnungen import aufzeichnungen
 
-    return aufzeichnungen(s["db"], s["t"], date(HEUTE.year, 1, 1), HEUTE, **mehr)
+    return aufzeichnungen(s["db"], s["t"], date(s["heute"].year, 1, 1), s["heute"], **mehr)
 
 
 def test_eingang_und_ausgang_mit_pflichtangaben(s):
@@ -149,11 +145,23 @@ def test_referenzmerkmal_nur_mit_vorhandener_sorte(s):
     assert artikel_vorlagen.referenz_pruefen(s["db"], s["t"], {"datentyp": "text"}, "frei") == "frei"
 
 
-def test_csv_rest_und_maske(s):
+@pytest.mark.parametrize(("stunde", "erwartet"), [
+    (22, date(2026, 12, 31)),
+    (23, date(2027, 1, 1)),
+])
+def test_csv_rest_und_maske(s, monkeypatch, stunde, erwartet):
     from fastapi import HTTPException
 
     from app.api.v1.endpoints import saatgut_aufzeichnungen as wege
     from app.services.saatgut_aufzeichnungen import als_csv
+
+    # Simulate the UTC runner just before and after midnight in Berlin.
+    monkeypatch.setenv("BUSINESS_TIMEZONE", "Europe/Berlin")
+    instant = datetime(2026, 12, 31, stunde, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(business_time, "business_now", lambda: instant.astimezone(business_time.business_timezone()))
+    s["heute"] = business_time.business_today()
+    assert s["heute"] == erwartet
+    assert wege._zeitraum(None, None) == (date(erwartet.year, 1, 1), erwartet)
 
     _beleg(s, "sales_delivery", [{"article_number": "SYN-WW"}])
     antwort = wege.liste(None, None, None, s["t"], s["db"])
@@ -168,7 +176,7 @@ def test_csv_rest_und_maske(s):
     assert ";Synthetica;" in zeile
     assert zeile.endswith("Kategorie, Anerkennungsnummer")
     with pytest.raises(HTTPException) as fehler:
-        wege.liste(HEUTE, date(HEUTE.year - 1, 1, 1), None, s["t"], s["db"])
+        wege.liste(s["heute"], date(s["heute"].year - 1, 1, 1), None, s["t"], s["db"])
     assert fehler.value.status_code == 422
     # Formelbeginn aus Stammdaten wird entschaerft, Zahlen bleiben Zahlen.
     assert "'=HYPERLINK" in als_csv([{"partner": "=HYPERLINK(1)", "menge": "-5", "fehlt": []}])
