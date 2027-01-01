@@ -4606,6 +4606,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/personal/lohnparameter",
+      "path": "personal/lohnparameter",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/personal/mitarbeiter-liste",
       "path": "personal/mitarbeiter",
       "source": "alias"
