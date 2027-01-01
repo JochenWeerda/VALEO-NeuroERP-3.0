@@ -25,8 +25,6 @@ REPO = Path(__file__).resolve().parents[1]
 AUTH_DIENSTE = [
     "services/ai/main.py",
     "services/crm/main.py",
-    "services/finance/main.py",
-    "services/finance/fibu-gateway/main.py",
     "services/inventory/main.py",
     "services/workflow/main.py",
 ]

@@ -18,6 +18,20 @@ VALEO NeuroERP wird containerisiert über Docker Compose betrieben.
 |---|---|
 | `docker compose up -d` | Vollständiger Stack (Postgres, Redis, NATS, Keycloak, Services). |
 | `docker compose -f docker-compose.dev.yml up` | Leichter Dev-Stack (Postgres + Backend). |
+| `docker compose -f docker-compose.production.yml up -d` | Produktion mit getrennten Datenbankrollen (siehe unten). |
+
+## Datenbankrollen in der Produktion
+
+Der Superuser (`POSTGRES_PASSWORD`) richtet nur ein: Der einmalige Dienst `db-einrichtung` legt die
+Rollen an (`scripts/provision_db_roles.py`), migriert als `valeo_migrator` (`scripts/init_db.py`) und
+uebertraegt danach Eigentum und Rechte der neuen Schemata. Erst wenn er erfolgreich endet, starten
+Backend und Inventar-Dienst - als `valeo_app`. Als Superuser griffe keine Zeilenschutz-Policy: Die
+Mandantentrennung waere still aus, deshalb verweigern beide mit `APP_ENV=production` dann den Start.
+`valeo_system` (BYPASSRLS) bekommt nur das Backend fuer die freigegebenen mandantenuebergreifenden Worker.
+
+Pflichtvariablen (Compose bricht ohne sie ab; nur aus Umgebung bzw. Secret-Speicher):
+`POSTGRES_PASSWORD`, `VALEO_DB_PASSWORD_MIGRATOR`, `VALEO_DB_PASSWORD_APP`, `VALEO_DB_PASSWORD_AGENT`,
+`VALEO_DB_PASSWORD_AUDIT`, `VALEO_DB_PASSWORD_SYSTEM`. Wache: `tests/test_produktion_db_rollen.py`.
 
 ## Wichtige Umgebungsvariablen
 

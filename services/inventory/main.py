@@ -7,14 +7,12 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from sqlalchemy.ext.asyncio import create_async_engine
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
 
 from app.api.v1.api import api_router
 from app.config import settings
-from app.db.models import Base
-from app.db.session import dispose_engine, get_engine
+from app.db.session import dispose_engine, get_engine, pruefe_rls_wirksam
 from app.dependencies import init_event_bus, shutdown_event_bus
 from app.workflows import register_inventory_workflow
 
@@ -40,13 +38,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     logger.info("Inventory Service startet…")
-    # Tabellen ohne Migration legt der Migrator an; die Anwendung (valeo_app) hat kein DDL-Recht.
-    migration_url = os.getenv("MIGRATION_DATABASE_URL")
-    schema_engine = create_async_engine(migration_url) if migration_url else get_engine()
-    async with schema_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    if migration_url:
-        await schema_engine.dispose()
+    # Das Schema kommt allein aus der Backend-Kette (Nutzerentscheidung 31.12.2026); der Dienst legt nichts an.
+    await pruefe_rls_wirksam(get_engine(), os.getenv("APP_ENV", "development"))
     await init_event_bus()
     await register_inventory_workflow()
     try:

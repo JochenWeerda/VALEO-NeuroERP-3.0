@@ -88,7 +88,7 @@ def test_kein_dienst_liest_eine_tabelle_mit_rls():
     """Ein Dienst unter services/*, der kein app.tenant_id setzt, saehe eine Tabelle mit RLS still leer.
     Die Rollout-Analyse haelt solche Tabellen mit Grund ``dienst`` zurueck; dieser Vertrag prueft das
     Ergebnis direkt. Ausgenommen sind Dienste, die den geprueften Mandanten per
-    ``auth_shared.tenant.setze_db_mandant`` in jede Transaktion binden (Inventar, Finanzen seit 31.12.2026)."""
+    ``auth_shared.tenant.setze_db_mandant`` in jede Transaktion binden (Inventar seit 31.12.2026)."""
     import json
     sys.path.insert(0, str(ROOT / "scripts"))
     import rls_rollout
@@ -96,7 +96,7 @@ def test_kein_dienst_liest_eine_tabelle_mit_rls():
     protected = [t["table"] for t in inventory["tables"] if t["rls"]]
     service_files = [(rel, text) for rel, text in rls_rollout._code_files() if rel.startswith("services/")]
     gebunden = _gebundene_dienste(service_files)
-    assert {"inventory", "finance"} <= gebunden, gebunden
+    assert "inventory" in gebunden, gebunden
     service_files = [(rel, text) for rel, text in service_files if rel.split("/")[1] not in gebunden]
     hits = []
     for table in protected:

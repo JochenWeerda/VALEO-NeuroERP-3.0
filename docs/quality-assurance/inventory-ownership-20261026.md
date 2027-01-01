@@ -9,6 +9,8 @@ last_reviewed: 2026-10-26
 
 # inventory-Dienst fuehrt public.inventory_* (2026-10-26)
 
+> **Abgeloest am 31.12.2026 (Nutzerentscheidung):** Der Dienst fuehrt die Tabellen nicht mehr. Seine Alembic-Kette entfiel; `public.inventory_*` legt allein die Backend-Kette an, `tests/test_inventar_dienst_schema.py` ersetzt `tests/test_inventory_service_shape.py`. Siehe `docs/project-context/open-gaps-and-known-issues.md`.
+
 Slice `INVENTORY-OWNERSHIP-20261026`, Zweig `claude/inventory-ownership-20261026`, gestapelt
 auf `SERVICES-VERSION-TABLE-20261026` (PR #52). Vorstufe:
 [services-version-table-20261026.md](services-version-table-20261026.md).
