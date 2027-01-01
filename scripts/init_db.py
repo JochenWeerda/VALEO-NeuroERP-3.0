@@ -49,11 +49,8 @@ def main() -> None:
     config_path = PROJECT_ROOT / "alembic.ini"
     alembic_cfg = Config(str(config_path))
 
-    # CI and controlled operators provide the target explicitly. Keep the local default
-    # for the documented developer setup, but never migrate a different database than
-    # the connection advertised by the invoking job.
     database_url = migration_database_url(
-        os.environ.get("DATABASE_URL", "postgresql://valeo_dev:valeo_dev_2024@127.0.0.1:5432/valeo_neuro_erp"),
+        "postgresql://valeo_dev:valeo_dev_2024@127.0.0.1:5432/valeo_neuro_erp",
     )
 
     # CI / local ephemeral Postgres can be briefly unavailable even after the

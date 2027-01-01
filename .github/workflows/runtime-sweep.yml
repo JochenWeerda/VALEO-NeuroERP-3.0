@@ -83,23 +83,19 @@ jobs:
       - name: Generate documentation drift report
         run: python scripts/doc_drift_report.py
 
-      - name: Provision isolated runtime portal directory
-        run: |
-          # Credentials and grants exist only in this ephemeral job database.
-          directory_password="$(openssl rand -hex 32)"
-          echo "::add-mask::$directory_password"
-          export VALEO_DB_PASSWORD_MIGRATOR="$directory_password"
-          export VALEO_DB_PASSWORD_APP="$directory_password"
-          export VALEO_DB_PASSWORD_AGENT="$directory_password"
-          export VALEO_DB_PASSWORD_AUDIT="$directory_password"
-          export VALEO_DB_PASSWORD_SYSTEM="$directory_password"
-          python scripts/provision_db_roles.py --url "$DATABASE_URL" --anwenden
-          python scripts/provision_portal_directory_reads.py --url "$DATABASE_URL" --apply
-          echo "SYSTEM_DATABASE_URL=postgresql://valeo_system:$directory_password@127.0.0.1:5432/valeo_sweep" >> "$GITHUB_ENV"
-          unset directory_password VALEO_DB_PASSWORD_MIGRATOR VALEO_DB_PASSWORD_APP VALEO_DB_PASSWORD_AGENT VALEO_DB_PASSWORD_AUDIT VALEO_DB_PASSWORD_SYSTEM
-
       - name: Start backend
         run: |
+          # Only the existing local sweep service may receive this ephemeral login.
+          test "$DATABASE_URL" = "postgresql://postgres:postgres@localhost:5432/valeo_sweep"
+          directory_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$directory_password"
+          SWEEP_PASSWORD="$directory_password" psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" <<'SQL'
+          \getenv pwd SWEEP_PASSWORD
+          CREATE ROLE valeo_system LOGIN NOSUPERUSER NOINHERIT BYPASSRLS PASSWORD :'pwd';
+          SQL
+          python scripts/provision_portal_directory_reads.py --apply
+          export SYSTEM_DATABASE_URL="postgresql://valeo_system:$directory_password@127.0.0.1:5432/valeo_sweep"
+          unset directory_password
           # Bewusst die Wurzel-``main``: app.main ist die auth-freie
           # Test-Schicht, der 251 Produktionsrouten fehlen. Die Bereitschafts-
           # probe muss deshalb /api/v1/openapi.json abfragen â€” die Produktions-

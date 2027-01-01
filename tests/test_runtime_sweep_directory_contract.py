@@ -1,20 +1,22 @@
+import subprocess
+import unittest
 from pathlib import Path
 
-
-WORKFLOW = Path(".github/workflows/runtime-sweep.yml")
-
-
-def test_runtime_sweep_provisions_directory_before_backend_start():
-    workflow = WORKFLOW.read_text(encoding="utf-8")
-    provision = workflow.index('python scripts/provision_db_roles.py --url "$DATABASE_URL" --anwenden')
-    grants = workflow.index('python scripts/provision_portal_directory_reads.py --url "$DATABASE_URL" --apply')
-    backend = workflow.index("      - name: Start backend")
-    assert provision < grants < backend
-    assert 'SYSTEM_DATABASE_URL=postgresql://valeo_system:$directory_password@127.0.0.1:5432/valeo_sweep' in workflow
-    assert '>> "$GITHUB_ENV"' in workflow
+import yaml
 
 
-def test_runtime_sweep_keeps_directory_credentials_ephemeral():
-    workflow = WORKFLOW.read_text(encoding="utf-8")
-    assert 'echo "::add-mask::$directory_password"' in workflow
-    assert 'unset directory_password' in workflow
+class SweepDirectory(unittest.TestCase):
+    def test_backend_setup(self):
+        root = Path(__file__).resolve().parents[1]
+        job = yaml.safe_load((root / ".github/workflows/runtime-sweep.yml").read_text(encoding="utf-8"))["jobs"]["sweep"]
+        steps = [step.get("run", "") for step in job["steps"]]
+        start = next(step for step in steps if "uvicorn main:app" in step)
+        subprocess.run(["bash", "-n"], input=start, text=True, check=True)
+        self.assertLess(steps.index("python scripts/init_db.py"), steps.index(start))
+        self.assertNotIn("provision_db_roles.py", start)
+        self.assertNotIn("GITHUB_ENV", start)
+        pos = 0
+        for marker in ('test "$DATABASE_URL"', "::add-mask::", "CREATE ROLE valeo_system LOGIN NOSUPERUSER",
+                       "python scripts/provision_portal_directory_reads.py --apply\n",
+                       "export SYSTEM_DATABASE_URL=", "uvicorn main:app"):
+            pos = start.index(marker, pos) + len(marker)
