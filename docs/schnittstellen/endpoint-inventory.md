@@ -160,6 +160,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `data_quality` | Datenqualitäts-API (Gap 040): Validierung von Dubletten, Pflichtfeldern und Referenzen. |
 | `dauerauftraege` | Daueraufträge [DAU] — Wiederkehrende Aufträge/Rechnungen. |
 | `debtors` | Debtor (Debitoren) master data management endpoints |
+| `dienst_ankuendigungen` | Dienstankuendigungen: geaenderte Lohnparameter sehen und je Mandant zur Kenntnis nehmen (01.01.2027). |
 | `direct_debits` | Direct debit endpoints used by finance UI masks. |
 | `dms_images` | Tenant-safe DMS metadata search and article-document links. |
 | `dms_inbox` | DMS Inbox Endpoints |

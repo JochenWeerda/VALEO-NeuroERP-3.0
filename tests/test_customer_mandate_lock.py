@@ -64,7 +64,8 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
         return {"solver_feed": feed}
 
     monkeypatch.setattr(FeedingRationEditorService, "_requirements", requirements)
-    monkeypatch.setattr(FeedingFeedCatalogService, "get_feed", get_feed)
+    if scenario in ("before-recheck", "during-save"):
+        monkeypatch.setattr(FeedingFeedCatalogService, "get_feed", get_feed)
     real_evaluate = FeedingRationEditorService.evaluate
 
     def evaluate(self, **kwargs):
@@ -162,6 +163,7 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
 
 def _check_persistence(engine, scope, args, params, scenario, profile):
     from sqlalchemy import event, text
+    from app.services.feeding_feed_catalog_service import FeedingFeedCatalogService
     from sqlalchemy.orm import Session
 
     def interrupt_after_audit(conn, cursor, statement, parameters, context, executemany):
@@ -173,6 +175,15 @@ def _check_persistence(engine, scope, args, params, scenario, profile):
         outer = conn.begin()
         try:
             scope(conn)
+            # Separate sessions ensure the editor resolves the persisted catalog row.
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as setup:
+                catalog = FeedingFeedCatalogService(setup, params["t"], params["advisor"])
+                catalog.create_feed({
+                    "id": params["k"], "artikel_nummer": params["nr"], "name": "Test-Silage",
+                    "art": "Silage", "feed_kind": "forage", "trockensubstanz": 35,
+                    "energie": 11, "protein": 15, "preis_pro_t": 70, "min_bestand_t": 0,
+                })
+                setup.commit()
             with Session(bind=conn, join_transaction_mode="create_savepoint") as writer:
                 if scenario == "rollback":
                     event.listen(conn, "after_cursor_execute", interrupt_after_audit)

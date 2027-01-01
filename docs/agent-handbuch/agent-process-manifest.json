@@ -20404,6 +20404,38 @@
       ]
     },
     {
+      "mask_id": "personal/dienst-ankuendigungen",
+      "title": "Dienstankündigungen",
+      "domain": "hr",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/personal__dienst-ankuendigungen/:entityId",
+      "agent_contract_url": "/api/v1/masks/personal/dienst-ankuendigungen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/personal/dienst-ankuendigungen/screen-definition",
+      "readiness_url": "/api/v1/masks/personal/dienst-ankuendigungen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "hr.bewerbung.speichern",
+        "hr.einwilligung.anlegen",
+        "hr.onboarding.speichern",
+        "hr.qualifikation.speichern",
+        "hr.schulung.speichern"
+      ]
+    },
+    {
       "mask_id": "personal/einwilligungserklaerungen",
       "title": "Einwilligungserklärungen",
       "domain": "hr",

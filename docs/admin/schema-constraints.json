@@ -21875,6 +21875,108 @@
     ]
    ]
   },
+  "domain_shared.dienst_ankuendigung_kenntnisnahmen": {
+   "regeln": [
+    [
+     "check",
+     "dienst_ankuendigung_kenntnisnahmen_zur_kenntnis_von_check",
+     "CHECK ((length(btrim(zur_kenntnis_von)) > 0))"
+    ],
+    [
+     "eindeutig",
+     "uq_dienst_ankuendigung_kenntnisnahme",
+     "UNIQUE (tenant_id, ankuendigung_id)"
+    ],
+    [
+     "fremdschluessel",
+     "dienst_ankuendigung_kenntnisnahmen_ankuendigung_id_fkey",
+     "FOREIGN KEY (ankuendigung_id) REFERENCES domain_shared.dienst_ankuendigungen(id)"
+    ],
+    [
+     "primaerschluessel",
+     "dienst_ankuendigung_kenntnisnahmen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "dienst_ankuendigung_kenntnisnahmen_pkey",
+     "CREATE UNIQUE INDEX dienst_ankuendigung_kenntnisnahmen_pkey ON domain_shared.dienst_ankuendigung_kenntnisnahmen USING btree (id)"
+    ],
+    [
+     "uq_dienst_ankuendigung_kenntnisnahme",
+     "CREATE UNIQUE INDEX uq_dienst_ankuendigung_kenntnisnahme ON domain_shared.dienst_ankuendigung_kenntnisnahmen USING btree (tenant_id, ankuendigung_id)"
+    ]
+   ]
+  },
+  "domain_shared.dienst_ankuendigungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_dienst_ankuendigung_bezug",
+     "CHECK (((art <> 'lohnparameter'::text) OR (lohn_parameter_id IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_dienst_ankuendigung_rueckwirkung",
+     "CHECK (((NOT rueckwirkend) OR (length(btrim(COALESCE(rueckrechnung_grundlage, ''::text))) > 0)))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigungen_art_check",
+     "CHECK ((art = 'lohnparameter'::text))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigungen_bereich_check",
+     "CHECK ((bereich = 'PERSONAL'::text))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigungen_text_check",
+     "CHECK ((length(btrim(text)) > 0))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigungen_titel_check",
+     "CHECK ((length(btrim(titel)) > 0))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigungen_veroeffentlicht_von_check",
+     "CHECK ((length(btrim(veroeffentlicht_von)) > 0))"
+    ],
+    [
+     "eindeutig",
+     "dienst_ankuendigungen_lohn_parameter_id_key",
+     "UNIQUE (lohn_parameter_id)"
+    ],
+    [
+     "fremdschluessel",
+     "dienst_ankuendigungen_lohn_parameter_id_fkey",
+     "FOREIGN KEY (lohn_parameter_id) REFERENCES domain_hr.lohn_parameter(id)"
+    ],
+    [
+     "primaerschluessel",
+     "dienst_ankuendigungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "dienst_ankuendigungen_lohn_parameter_id_key",
+     "CREATE UNIQUE INDEX dienst_ankuendigungen_lohn_parameter_id_key ON domain_shared.dienst_ankuendigungen USING btree (lohn_parameter_id)"
+    ],
+    [
+     "dienst_ankuendigungen_pkey",
+     "CREATE UNIQUE INDEX dienst_ankuendigungen_pkey ON domain_shared.dienst_ankuendigungen USING btree (id)"
+    ],
+    [
+     "ix_dienst_ankuendigungen_anwendbar",
+     "CREATE INDEX ix_dienst_ankuendigungen_anwendbar ON domain_shared.dienst_ankuendigungen USING btree (bereich, anwendbar_ab_periode)"
+    ]
+   ]
+  },
   "domain_shared.direct_debit_items": {
    "regeln": [
     [

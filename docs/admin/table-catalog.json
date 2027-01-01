@@ -30020,6 +30020,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/dienst_ankuendigungen.py",
             "app/services/lohn_parameter_pflege.py",
             "app/services/lohn_parameter_service.py",
             "app/services/lohn_service.py"
@@ -56921,6 +56922,155 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
+          ]
+        },
+        "dienst_ankuendigung_kenntnisnahmen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ankuendigung_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "zur_kenntnis_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zur_kenntnis_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ankuendigung_id",
+              "references": "domain_shared.dienst_ankuendigungen.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/dienst_ankuendigungen.py"
+          ],
+          "written_by": [
+            "app/services/dienst_ankuendigungen.py"
+          ]
+        },
+        "dienst_ankuendigungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "bereich",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "lohn_parameter_id",
+              "nullable": true,
+              "type": "uuid"
+            },
+            {
+              "name": "titel",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "text",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wert_alt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "wert_neu",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "einheit",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "anwendbar_ab_periode",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "rueckwirkend",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "rueckrechnung_grundlage",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle_fundstelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "veroeffentlicht_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "veroeffentlicht_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "lohn_parameter_id",
+              "references": "domain_hr.lohn_parameter.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/dienst_ankuendigungen.py"
+          ],
+          "written_by": [
+            "app/services/dienst_ankuendigungen.py"
           ]
         },
         "direct_debit_items": {

@@ -529,8 +529,40 @@ def build_personal_lohnparameter() -> dict[str, Any]:
     )
 
 
+def build_personal_dienst_ankuendigungen() -> dict[str, Any]:
+    """Geaenderte Lohnparameter, je Mandant zur Kenntnis zu nehmen, bevor der Monat an den Steuerberater geht."""
+    return build_stamm_list_screen(
+        screen_id="personal/dienst-ankuendigungen", domain="hr", bundle="hr", title="Dienstankündigungen",
+        subtitle="Geänderte Lohnparameter mit Gültigkeit, Anwendung und Kenntnisnahme des Mandanten",
+        endpoint="/api/v1/dienst-ankuendigungen", row_route=None,
+        columns=[text("titel", "Änderung", "primary"), text("text", "Beschreibung", "primary"),
+                 zahl("wert_alt", "Bisher"), zahl("wert_neu", "Neu", "primary"), text("einheit", "Einheit"),
+                 datum("gueltig_ab", "Gültig ab", "primary"), datum("anwendbar_ab_periode", "Anwendbar ab"),
+                 status("stand", "Stand"), text("rueckrechnung_grundlage", "Rückrechnung", "tertiary"),
+                 text("quelle_fundstelle", "Fundstelle", "tertiary"),
+                 datum("veroeffentlicht_am", "Angekündigt am", "tertiary"),
+                 text("zur_kenntnis_von", "Zur Kenntnis genommen von", "tertiary"),
+                 datum("zur_kenntnis_am", "Zur Kenntnis genommen am", "tertiary")],
+        actions=[_EXPORT],
+        row_actions=[{
+            "key": "zur_kenntnis_nehmen", "label": "Zur Kenntnis nehmen", "dangerLevel": "safe",
+            "permission": "hr:write", "command": "personal.dienst_ankuendigung.kenntnisnahme.v1",
+            "commandEndpoint": "/api/v1/dienst-ankuendigungen/{entity_id}/kenntnisnahme", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "stand", "values": ["offen"]},
+        }],
+        purpose="Parameteraenderungen der Plattform pruefen und fuer den Mandanten zur Kenntnis nehmen; "
+                "die Uebergabe an den Steuerberater sperrt bis dahin.",
+        prompts=["Welche Parameteraenderungen sind noch nicht zur Kenntnis genommen?",
+                 "Welche Aenderungen wirken rueckwirkend?"],
+        no_workflow="Nachweisliste; eine Kenntnisnahme wird nie geaendert.",
+        fetch_limit=500,
+    )
+
+
 CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "personal/lohnparameter": build_personal_lohnparameter,
+    "personal/dienst-ankuendigungen": build_personal_dienst_ankuendigungen,
     "etiketten/drucken": build_etiketten_druckauftraege,
     "genossenschaft/mitglieder": build_genossenschaft_mitglieder,
     "kontrakte/kontraktklassen": build_kontrakte_kontraktklassen,

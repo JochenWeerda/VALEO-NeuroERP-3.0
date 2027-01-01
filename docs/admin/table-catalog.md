@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 775 Tabellen, 10155 Spalten.**
+**31 Schemas, 777 Tabellen, 10176 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 188 | 2311 |
+| `domain_shared` | `platform` | 190 | 2332 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -391,7 +391,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_hr.hrm_operations_gate_evidence` | `app/services/personal_service.py` | `app/services/personal_service.py` | — |
 | `domain_hr.hrm_operations_gate_probes` | — | `app/services/personal_service.py` | — |
 | `domain_hr.hrm_operations_gates` | `app/services/personal_service.py` | `app/services/personal_service.py` | — |
-| `domain_hr.lohn_parameter` | `app/services/lohn_parameter_pflege.py`, `app/services/lohn_parameter_service.py`, `app/services/lohn_service.py` | `app/services/lohn_parameter_pflege.py` | — |
+| `domain_hr.lohn_parameter` | `app/services/dienst_ankuendigungen.py`, `app/services/lohn_parameter_pflege.py`, `app/services/lohn_parameter_service.py`, `app/services/lohn_service.py` | `app/services/lohn_parameter_pflege.py` | — |
 | `domain_hr.onboarding_checklists` | `app/api/v1/command_handlers/training.py`, `app/api/v1/endpoints/training.py`, `app/services/mcp_execution_service.py` | `app/api/v1/endpoints/training.py` | — |
 | `domain_hr.onboarding_runs` | `app/api/v1/endpoints/training.py`, `app/services/hr_row_delete_commands.py` | `app/api/v1/endpoints/training.py`, `app/services/hr_row_delete_commands.py` | — |
 | `domain_hr.org_units` | `app/api/v1/endpoints/personal.py`, `app/services/personal_organisation_service.py` | — | — |
@@ -681,6 +681,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.dauerauftraege` | `app/api/v1/endpoints/dauerauftraege.py` | `app/api/v1/endpoints/dauerauftraege.py` | `verkauf/dauerauftraege` |
 | `domain_shared.dauerauftrag_ausfuehrungen` | `app/api/v1/endpoints/dauerauftraege.py` | `app/api/v1/endpoints/dauerauftraege.py` | `verkauf/dauerauftraege` |
 | `domain_shared.dauerauftrag_positionen` | `app/api/v1/endpoints/dauerauftraege.py` | `app/api/v1/endpoints/dauerauftraege.py` | `verkauf/dauerauftraege` |
+| `domain_shared.dienst_ankuendigung_kenntnisnahmen` | `app/services/dienst_ankuendigungen.py` | `app/services/dienst_ankuendigungen.py` | — |
+| `domain_shared.dienst_ankuendigungen` | `app/services/dienst_ankuendigungen.py` | `app/services/dienst_ankuendigungen.py` | — |
 | `domain_shared.direct_debit_items` | `app/api/v1/endpoints/direct_debits.py`, `app/api/v1/endpoints/finance_followup.py`, `app/api/v1/endpoints/mask_frontend_bridges.py` | `app/api/v1/endpoints/direct_debits.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/mask_frontend_bridges.py` | — |
 | `domain_shared.dispatchers` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_shared.dms_inbox` | `app/documents/dms_inbox_model.py`, `app/documents/inbox_service.py`, `app/routers/dms_webhook_router.py` | — | — |
@@ -1596,6 +1598,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `dauerauftraege` | `platform` | native | `id` | id, tenant_id, da_nr, kunden_nr, bezeichnung, da_anfang, da_naechster, da_ende, perioden_typ, perioden_wert, aktiv, letzter_lauf, erstellt_von, created_at |
 | `dauerauftrag_ausfuehrungen` | `platform` | native | `id` | id, tenant_id, dauerauftrag_id, ausfuehrungs_datum, belegnummer, status, created_at |
 | `dauerauftrag_positionen` | `platform` | native | `id` | id, tenant_id, dauerauftrag_id, pos_nr, artikel_nr, menge, mengeneinheit, preis_eur, created_at |
+| `dienst_ankuendigung_kenntnisnahmen` | `platform` | native | `id` | id, tenant_id, ankuendigung_id, zur_kenntnis_von, zur_kenntnis_am |
+| `dienst_ankuendigungen` | `platform` | native | `id` | id, bereich, art, lohn_parameter_id, titel, text, wert_alt, wert_neu, einheit, gueltig_ab, anwendbar_ab_periode, rueckwirkend, rueckrechnung_grundlage, quelle_fundstelle, veroeffentlicht_von, veroeffentlicht_am |
 | `direct_debit_items` | `platform` | native | `id` | id, run_id, debitor_name, iban, bic, mandate_id, amount, verwendungszweck, status, created_at, tenant_id, debitor_id, currency |
 | `dispatchers` | `platform` | native | `id` | id, name, code, email, phone, is_active, tenant_id, created_at, updated_at |
 | `dms_inbox` | `platform` | native | `id` | id, dms_document_id, dms_url, ocr_text, parsed_fields, confidence, status, created_at, tenant_id |

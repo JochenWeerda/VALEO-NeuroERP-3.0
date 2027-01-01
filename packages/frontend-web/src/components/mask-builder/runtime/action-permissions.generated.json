@@ -3386,6 +3386,15 @@
         ]
       ]
     },
+    "personal/dienst-ankuendigungen": {
+      "hr:write": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "personal/einwilligungserklaerungen": {
       "personal.bewerbung.admin": [
         [

@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-KATALOG — in Arbeit · Codex
+## F26-KATALOG — CI offen · Codex
 
 #665 · Mandatstest, Übergabe, Registerabgleich #675 und echter Katalogzugriff.
 

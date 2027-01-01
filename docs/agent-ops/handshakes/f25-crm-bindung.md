@@ -27,3 +27,8 @@ Nach Abgleich mit a1dc090 ergänzen persist und rollback den Sperrtest. Der echt
 ## F26 – Editorbewertung
 
 [PostgreSQL d2b4e5a](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53184193579/job/164694568039) bestätigt vier Fälle einschließlich Speicherung und Rollback. Der Folgestand nutzt den echten Editor mit synthetischen Katalog- und Bedarfsdaten. Isoliert nachgerechnet ergeben 2 kg Frischmasse bei 35 % TM genau 0,7 kg TM, 7,7 MJ ME, 105 g Rohprotein und 0,14 EUR. Fehlende NDF bleibt unvollständig. Dies ist eine Rechenprobe, keine Fütterungsempfehlung. Beim Speichern auch Profil-ID und Komponenten prüfen. Als Nächstes vier CI-Fälle erneut belegen und persistierte Katalog- und Profildaten anbinden.
+
+
+## F26 – Katalogzugriff
+
+[PostgreSQL bc21c7d](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53191898971/job/164718942325) bestätigt alle vier Editorfälle. Für persist und rollback legt jetzt eine eigene Sitzung im äußeren Testvorgang ein synthetisches Futtermittel über den Katalogdienst an. Der Editor liest es in der Schreibsitzung. 70 EUR/t Frischmasse bei 35 % TM ergeben 0,20 EUR/kg TM. Konvertierung für Preis, TM, Energie und Protein isoliert geprüft. Sperrfälle verwenden weiterhin feste Futterdaten. Nächster Schritt nach CI ist der Ersatz des simulierten Bedarfsprofils durch ein gruppengebundenes Profil mit Systemversion.
