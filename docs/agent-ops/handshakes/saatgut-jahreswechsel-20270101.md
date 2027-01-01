@@ -17,3 +17,9 @@ Feldbuch, Agrar-Exporte und Anlagenabschreibung bestimmen das lokale Kalenderjah
 Die ursprünglichen Direktaufrufe mit jahr=None bilden die FastAPI-Vorgabe nicht ab.
 test_feldbuch_http_jahreswechsel.py prüft über den Feldbuchrouter die drei Berichte und beide Exporte vor und nach Berliner Mitternacht, das explizite Jahr 2024 und ungültige Eingaben (422). AGRAR_LESEN erhält beim Export 403, AGRAR_BEARBEITEN erhält 200.
 20 lokale Tests einschließlich Geschäftsuhr und OpenAPI-Vertrag bestanden. Datenbank und Benutzeridentität sind simuliert. Nächster Schritt ist die Backend-CI auf dem PR-Kopf, danach die Abnahme mit echten Prüfstandsdaten.
+
+## M0-JAHR-ABDECKUNG · 01.01.2027
+
+Sonar meldete für a5ee686 66,7 % bei mindestens 80 % neuer Codeabdeckung (Check 164405338529).
+Der HTTP-Test prüft die gebundenen Kalendergrenzen und die AfA für einen synthetischen Anlagenwert mit Mandantenparameter, Jahreswechsel, explizitem Jahr, 422 und 404.
+22 isolierte Tests bestanden. Coverage.py bestätigt beide Datumskonvertierungen, die Jahresfunktion und die AfA-Jahresausgabe. Datenquellen simuliert. Nächster Schritt ist der neue Sonar-Nachweis und die Backend-CI.
