@@ -13,17 +13,17 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 38.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 33.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
-| agrar |  | 1 | 6 | 1 | 4 |  | 3 |
+| agrar |  | 1 | 6 | 1 |  |  | 3 |
 | dev_mock |  |  |  |  |  | 1 |  |
 | erp |  |  | 1 | 1 |  |  |  |
 | infrastructure |  | 1 |  |  |  |  |  |
 | inventory |  |  | 7 |  |  |  |  |
 | mfg |  |  |  | 3 |  |  |  |
-| ops |  |  | 1 |  | 1 |  |  |
+| ops |  |  | 1 |  |  |  |  |
 | portal |  | 1 |  |  |  |  |  |
 | shared |  |  |  | 2 | 2 | 1 | 1 |
 
@@ -31,14 +31,10 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 38.
 
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `domain_agrar.agrar_duenger` | A | standardmandant | `app/infrastructure/models/agrar_models.py` | `app/api/v1/endpoints/agrar_feldbuch.py`, `app/api/v1/endpoints/agrar_stammdaten_kommandos.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/mask_screen_definition.py` (+6) | 11 | – | standardmandant 1, token 4 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_agrar.agrar_psm` | A | standardmandant | `app/infrastructure/models/agrar_models.py` | `app/api/v1/endpoints/agrar_feldbuch.py`, `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/portal_feldbuch.py`, `app/core/screen_definitions.py` (+8) | 26 | – | standardmandant 2, token 7 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_agrar.agrar_sachkunde` | A | standardmandant | `app/infrastructure/models/agrar_models.py` | `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/docflow.py`, `app/api/v1/endpoints/portal_feldbuch.py`, `app/core/beleg_maske_parent.py` (+6) | 12 | – | standardmandant 2, token 4 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_feed_products` | A | referenzdaten, mandant_nullbar | – | `app/services/feeding_feed_catalog_service.py` | 2 | – | – | 380 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_feed_reference_values` | A | referenzdaten, mandant_nullbar | – | `app/services/feeding_feed_catalog_service.py` | 2 | – | – | 1157 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_feed_revisions` | A | referenzdaten, mandant_nullbar | – | `app/services/feeding_feed_catalog_service.py` | 0 | – | – | 770 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_groups` | A | referenzdaten, mandant_nullbar | – | `app/services/feeding_business_service.py`, `app/services/feeding_herd_snapshot_service.py`, `app/services/rations_lifecycle_service.py` | 12 | – | token 2 | 1298 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_agrar.feeding_logs` | A | standardmandant | – | `app/api/v1/endpoints/rations_integrations.py`, `app/api/v1/endpoints/rations_optimization.py` | 0 | – | kopfzeile 1, standardmandant 1, token 2 | 0 Z., 0 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_nutrient_definitions` | B | referenzdaten, mandant_nullbar | – | – | 2 | – | – | 19 Z., 0 Mand., 19 null | 19 Zeilen ohne Mandant: Herkunft klaeren (blockiert die Migration) | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_reference_revisions` | B | mandant_nullbar | – | – | 0 | – | – | 22 Z., 0 Mand., 22 null | 22 Zeilen ohne Mandant: Herkunft klaeren (blockiert die Migration) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 | `domain_agrar.feeding_unit_definitions` | B | referenzdaten, mandant_nullbar | – | – | 1 | – | – | 8 Z., 0 Mand., 8 null | 8 Zeilen ohne Mandant: Herkunft klaeren (blockiert die Migration) | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
@@ -91,7 +87,6 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 38.
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `domain_ops.ops_fahrzeuge` | A | referenzdaten, mandant_nullbar | `app/domains/operations/models.py` | `app/api/v1/command_handlers/fuhrpark.py`, `app/api/v1/endpoints/fuhrpark.py`, `app/api/v1/endpoints/harvest_acceptance.py`, `app/api/v1/endpoints/hofliste.py` (+8) | 16 | – | kopfzeile 1, nutzlast 2, token 4 | 1 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant |
-| `domain_ops.reklamationen` | A | standardmandant | `app/domains/operations/models.py` | `app/api/v1/endpoints/reklamation_api.py` | 3 | – | standardmandant 1, token 2 | 15 Z., 1 Mand. | – | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 
 ## portal
 

@@ -8,7 +8,7 @@
    "C": 3,
    "D": 32
   },
-  "rls_enabled": 796,
+  "rls_enabled": 801,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -33,6 +33,7 @@
    "app/core/container_config.py": 14,
    "app/core/database.py": 2,
    "app/core/tenant_registry.py": 1,
+   "app/domains/agrar/api/psm_proplanta.py": 1,
    "app/domains/shared/events.py": 1,
    "app/reports/services.py": 1,
    "app/routers/print_router.py": 1,
@@ -180,9 +181,9 @@
    "table": "domain_agrar.agrar_duenger",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_duenger_mischungen",
@@ -220,9 +221,9 @@
    "table": "domain_agrar.agrar_psm",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_saatgut",
@@ -244,9 +245,9 @@
    "table": "domain_agrar.agrar_sachkunde",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_selbstabrechnung_status_log",
@@ -492,9 +493,9 @@
    "table": "domain_agrar.feeding_logs",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.feeding_master_data_audit_events",
@@ -4399,9 +4400,9 @@
    "table": "domain_ops.reklamationen",
    "class": "A",
    "tenant_type": "character varying(120)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_ops.service_anfrage_rueckmeldungen",
