@@ -19,11 +19,23 @@ from sqlalchemy.orm import Session
 
 BLOCKER_KENNTNISNAHME = "PARAMETERAENDERUNG_KENNTNISNAHME_OFFEN"
 
-_SPALTEN = """
-    a.id::text AS id, a.bereich, a.art, a.lohn_parameter_id::text AS lohn_parameter_id, a.titel, a.text,
-    a.wert_alt, a.wert_neu, a.einheit, a.gueltig_ab, a.anwendbar_ab_periode, a.rueckwirkend,
-    a.rueckrechnung_grundlage, a.quelle_fundstelle, a.veroeffentlicht_von, a.veroeffentlicht_am,
-    k.zur_kenntnis_von, k.zur_kenntnis_am
+#: Ankuendigung mit der Kenntnisnahme des Mandanten ``:t`` - feste Teile, Bedingungen werden angehaengt.
+_AUSWAHL = """
+    SELECT a.id::text AS id, a.bereich, a.art, a.lohn_parameter_id::text AS lohn_parameter_id, a.titel, a.text,
+           a.wert_alt, a.wert_neu, a.einheit, a.gueltig_ab, a.anwendbar_ab_periode, a.rueckwirkend,
+           a.rueckrechnung_grundlage, a.quelle_fundstelle, a.veroeffentlicht_von, a.veroeffentlicht_am,
+           k.zur_kenntnis_von, k.zur_kenntnis_am
+      FROM domain_shared.dienst_ankuendigungen a
+      LEFT JOIN domain_shared.dienst_ankuendigung_kenntnisnahmen k
+        ON k.ankuendigung_id = a.id AND k.tenant_id = :t
+"""
+_LISTE = _AUSWAHL + " ORDER BY a.veroeffentlicht_am DESC, a.titel LIMIT :limit"
+_LISTE_OFFEN = _AUSWAHL + " WHERE k.id IS NULL ORDER BY a.veroeffentlicht_am DESC, a.titel LIMIT :limit"
+_EINE = _AUSWAHL + " WHERE a.id = CAST(:i AS uuid)"
+_PERIODE = _AUSWAHL + """
+     WHERE a.art = 'lohnparameter'
+       AND (date_trunc('month', a.gueltig_ab)::date = :m OR a.anwendbar_ab_periode = :m)
+     ORDER BY a.titel
 """
 
 
@@ -90,15 +102,7 @@ def _zeile(r: Any) -> dict[str, Any]:
 
 
 def liste(db: Session, tenant_id: str, *, nur_offen: bool = False, limit: int = 200) -> list[dict[str, Any]]:
-    sql = f"""
-        SELECT {_SPALTEN}
-          FROM domain_shared.dienst_ankuendigungen a
-          LEFT JOIN domain_shared.dienst_ankuendigung_kenntnisnahmen k
-            ON k.ankuendigung_id = a.id AND k.tenant_id = :t
-         {"WHERE k.id IS NULL" if nur_offen else ""}
-         ORDER BY a.veroeffentlicht_am DESC, a.titel
-         LIMIT :limit
-    """  # noqa: S608 - nur feste Teile
+    sql = _LISTE_OFFEN if nur_offen else _LISTE
     return [_zeile(r) for r in db.execute(text(sql), {"t": tenant_id, "limit": limit}).mappings()]
 
 
@@ -112,13 +116,7 @@ def zur_kenntnis_nehmen(db: Session, tenant_id: str, ankuendigung_id: str, nutze
         VALUES (:t, CAST(:i AS uuid), :n)
         ON CONFLICT (tenant_id, ankuendigung_id) DO NOTHING
     """), {"t": tenant_id, "i": ankuendigung_id, "n": nutzer})
-    row = db.execute(text(f"""
-        SELECT {_SPALTEN}
-          FROM domain_shared.dienst_ankuendigungen a
-          LEFT JOIN domain_shared.dienst_ankuendigung_kenntnisnahmen k
-            ON k.ankuendigung_id = a.id AND k.tenant_id = :t
-         WHERE a.id = CAST(:i AS uuid)
-    """), {"t": tenant_id, "i": ankuendigung_id}).mappings().one()  # noqa: S608 - nur feste Teile
+    row = db.execute(text(_EINE), {"t": tenant_id, "i": ankuendigung_id}).mappings().one()
     return _zeile(row)
 
 
@@ -126,15 +124,7 @@ def aenderungen_der_periode(db: Session, tenant_id: str, periode: date) -> list[
     """Lohnparameter-Ankuendigungen, die den Abrechnungsmonat betreffen: gueltig ab diesem Monat oder ab ihm
     (rueckwirkend) anzuwenden - mit der Kenntnisnahme des Mandanten."""
     monat = periode.replace(day=1)
-    rows = db.execute(text(f"""
-        SELECT {_SPALTEN}
-          FROM domain_shared.dienst_ankuendigungen a
-          LEFT JOIN domain_shared.dienst_ankuendigung_kenntnisnahmen k
-            ON k.ankuendigung_id = a.id AND k.tenant_id = :t
-         WHERE a.art = 'lohnparameter'
-           AND (date_trunc('month', a.gueltig_ab)::date = :m OR a.anwendbar_ab_periode = :m)
-         ORDER BY a.titel
-    """), {"t": tenant_id, "m": monat}).mappings()  # noqa: S608 - nur feste Teile
+    rows = db.execute(text(_PERIODE), {"t": tenant_id, "m": monat}).mappings()
     return [_zeile(r) for r in rows]
 
 
