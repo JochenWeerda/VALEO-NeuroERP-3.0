@@ -20,11 +20,12 @@ pytestmark = pytest.mark.unit
     ("withdraw", "MANDATE_REVOKED"),
     ("remove", "MANDATE_REQUIRED"),
     ("read_only", "MANDATE_PERMISSION_MISSING"),
+    ("new_version", "MANDATE_CONTEXT_CHANGED"),
     ("regrant", "MANDATE_CONTEXT_CHANGED"),
 ])
 def test_customer_changes_consent_during_calculation(monkeypatch, change, code):
     grant = CustomerMandate(
-        mandate_id="first", tenant_id="t", customer_id="c", advisor_actor_id="rep",
+        mandate_id="first", mandate_version=1, tenant_id="t", customer_id="c", advisor_actor_id="rep",
         granted_by_actor_id="owner", purpose="feeding_advice",
         permissions=frozenset({"rations.read", "rations.calculate", "rations.drafts.write"}),
         valid_from=datetime(2020, 1, 1, tzinfo=timezone.utc),
@@ -60,6 +61,7 @@ def test_customer_changes_consent_during_calculation(monkeypatch, change, code):
                 changed = {
                     "withdraw": replace(grant, revoked_at=datetime.now(timezone.utc)),
                     "read_only": replace(grant, permissions=frozenset({"rations.read"})),
+                    "new_version": replace(grant, mandate_version=2),
                     "regrant": replace(grant, mandate_id="second"),
                 }[change]
                 context = replace(context, mandate=changed)

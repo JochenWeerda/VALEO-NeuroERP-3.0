@@ -6,7 +6,7 @@ NOW = datetime(2026, 12, 31, 14, 0, tzinfo=timezone.utc)
 
 def mandate(**changes):
     values = {
-        "mandate_id": "mandate-1", "tenant_id": "tenant-a", "customer_id": "customer-7",
+        "mandate_id": "mandate-1", "mandate_version": 7, "tenant_id": "tenant-a", "customer_id": "customer-7",
         "advisor_actor_id": "advisor-3", "granted_by_actor_id": "customer-7",
         "permissions": frozenset({p.value for p in (
             CustomerMandatePermission.READ_RATIONS, CustomerMandatePermission.CALCULATE_RATIONS,
@@ -22,6 +22,8 @@ def mandate(**changes):
     ({"mandate": mandate(purpose="marketing")}, "MANDATE_PURPOSE_MISMATCH"),
     ({"mandate": mandate(permissions=frozenset({"admin"})), "permission": "admin"}, "MANDATE_PERMISSION_MISSING"),
     ({"mandate": mandate(permissions="rations.calculate")}, "MANDATE_PERMISSION_MISSING"),
+    *[({"mandate": mandate(mandate_version=value)}, "MANDATE_INVALID")
+      for value in (None, True, 0, -1, 1.5, "7")],
     ({"mandate": mandate(policy_version="v0")}, "MANDATE_INVALID"),
     ({"mandate": None}, "MANDATE_REQUIRED"),
     ({"tenant_id": "tenant-b"}, "MANDATE_TENANT_MISMATCH"),
@@ -143,6 +145,7 @@ def test_advisor_draft_reloads_authority_before_write(event):
             assert write.args[1] == dict(tenant="tenant-a", group_id="g",
                                          customer="customer-7", advisor="advisor-3")
             assert save.call_args.kwargs["snapshot"]["mandate_id"] == "mandate-1"
+            assert save.call_args.kwargs["snapshot"]["mandate_version"] == 7
             db.rollback.assert_not_called()
         else:
             with pytest.raises(PermissionError):

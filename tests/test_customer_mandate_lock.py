@@ -26,7 +26,7 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
     customer, group, advisor = (str(uuid4()) for _ in range(3))
     params = {"t": tenant, "k": key, "customer": customer, "group_id": group, "advisor": advisor}
     grant = CustomerMandate(
-        mandate_id=key, tenant_id=tenant, customer_id=customer, advisor_actor_id=advisor,
+        mandate_id=key, mandate_version=1, tenant_id=tenant, customer_id=customer, advisor_actor_id=advisor,
         granted_by_actor_id="customer", purpose="feeding_advice",
         permissions=frozenset({"rations.read", "rations.calculate", "rations.drafts.write"}),
         valid_from=datetime(2020, 1, 1, tzinfo=timezone.utc),

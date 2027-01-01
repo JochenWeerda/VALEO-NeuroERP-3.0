@@ -33,3 +33,9 @@ und eine unveränderliche Auditspur.
 19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
 
 Der Server muss die berechtigte Kundenidentität und die aktuelle Außendienstzuordnung unabhängig vom Mandat ermitteln. `feeding_advice` und `personalized_offers` erfordern getrennte Mandate. Eine allgemeine Einwilligung genügt nicht.
+
+## F26 · Versionsbindung des Entwurfs
+
+Der serverseitige Resolver muss eine positive ganzzahlige `mandate_version` liefern. Die Version der Richtlinie (`policy_version`) ist davon unabhängig. Jede Änderung der Kundenfreigabe muss die Mandatsversion erhöhen, auch wenn zwischenzeitlich entfernte Rechte wieder erteilt werden. Eine fehlende Version hat keinen Standardwert.
+
+Der Entwurfsdienst vergleicht den vollständigen Kontext vor der Berechnung und unter Sperre vor dem Schreiben. Eine andere gültige Version führt zu `MANDATE_CONTEXT_CHANGED` und Rollback. Bei Erfolg erhält der Schreibdienst Mandats-ID und Version im Snapshot. Persistente Vergabe, Sperre und API-Konfliktantwort bleiben gesondert nachzuweisen.

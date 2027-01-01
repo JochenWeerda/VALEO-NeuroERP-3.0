@@ -22,6 +22,7 @@ class CustomerMandatePermission(str, Enum):
 @dataclass(frozen=True)
 class CustomerMandate:
     mandate_id: str
+    mandate_version: int
     tenant_id: str
     customer_id: str
     advisor_actor_id: str
@@ -58,6 +59,8 @@ def evaluate_customer_mandate(
     requested = permission.value if isinstance(permission, CustomerMandatePermission) else permission
     if mandate is None:
         return MandateDecision(False, "MANDATE_REQUIRED", "Kein aktives Kundenmandat vorhanden.")
+    if type(mandate.mandate_version) is not int or mandate.mandate_version < 1:
+        return MandateDecision(False, "MANDATE_INVALID", "Ungültige Mandatsversion.")
     identities = (tenant_id, customer_id, advisor_actor_id, mandate.mandate_id,
                   customer_actor_id, assigned_advisor_id, mandate.granted_by_actor_id)
     if any(not isinstance(key, str) or not key or key.strip() != key for key in identities):
@@ -212,7 +215,8 @@ def create_advisor_draft(
         return lifecycle.create_ration(
             group_id=group_id, name=name, description=None, source="editor", comment=None,
             snapshot={"components": items, "requirement_profile_id": result["requirement_profile_id"],
-                      "mandate_id": initial[0].mandate.mandate_id},
+                      "mandate_id": initial[0].mandate.mandate_id,
+                      "mandate_version": initial[0].mandate.mandate_version},
         )
     except Exception:
         db.rollback()

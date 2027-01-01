@@ -59,3 +59,8 @@ im Strict-Job steht aus. Danach Widerruf des Kundenmandats selbst prüfen.
 
 Vier synchronisierte Tests unterbrechen die Berechnung, während der Kunde die Freigabe widerruft, entfernt, auf Lesen reduziert oder neu erteilt. Trotz fortbestehender Betriebsfreigabe wird kein Entwurf gespeichert. Geprüft sind die erneute Mandatsabfrage mit Sperranforderung, der Fehlercode und Rollback.
 43 lokale Tests bestanden. Resolver und Datenbank sind simuliert. Die echte Sperre der Kundenmandatszeile bleibt bis zur persistenten Anbindung in F26 offen. Nächster Schritt ist der Zwei-Sitzungs-Nachweis am persistenten Mandat nach Schemafreigabe.
+
+## F26-VERSION · 01.01.2027
+
+Die Mandatsversion ist vom Regelwerk getrennt und wird bei der erneuten Prüfung unter Sperre verglichen. Auch identische Rechte mit neuer Version lösen einen Konflikt aus. Der Entwurf erhält ID und Version im Snapshot.
+50 isolierte Tests bestanden. Zwei PostgreSQL-Fälle nur gesammelt. Nächste Schritte sind die bestehende CI und die Prüfung der persistenten Versionsvergabe im Consent-Dienst. Keine Schemaänderung oder Freischaltung.
