@@ -11,6 +11,24 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
+Feldbuch-Zeitraum und AfA-Jahresauswahl über echte Routen prüfen.
+
+## M0-FELDBUCH-HTTP — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #660 · tests/test_feldbuch_http_jahreswechsel.py und Übergabe saatgut-jahreswechsel-20270101.md.
+Abnahme für alle fünf echten Routen bei Berliner Jahreswechsel und explizitem Jahr.
+
+## M0-OPENAPI-JAHR — zur CI-Abnahme · Codex
+
+Geschäftsjahr je Anfrage für agrar_feldbuch und mask_frontend_bridges, Geschäftsuhr, OpenAPI, Zeitbaseline, Tests und Übergabe.
+
+## M0-SAATGUT-JAHRESWECHSEL — zur CI-Abnahme · Codex
+
+Besitz tests/test_saatgut_aufzeichnungen.py und eigene Übergabe. Belegdatum und REST-Standardzeitraum vereinheitlichen.
+
 ## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
