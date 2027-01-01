@@ -11,3 +11,9 @@ Die Fixture verwendet business_today. test_csv_rest_und_maske prüft 22 und 23 U
 Der [Strict-Lauf](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53059099484/job/164299385072) bestätigt alle fünf PostgreSQL-Fälle einschließlich beider Jahreswechselvarianten. Der [Backend-Job](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53059099486/job/164301631555) stoppte vor pytest wegen sechs eingefrorener Jahreswerte.
 Feldbuch, Agrar-Exporte und Anlagenabschreibung bestimmen das lokale Kalenderjahr jetzt je Anfrage. Explizite Jahre bleiben erhalten. Im generierten Schema entfielen ausschließlich sechs Vorgaben für 2026 bei unverändert 3511 Pfaden. Die Zeitbaseline wurde um eine direkte Datumsabfrage abgesenkt.
 16 lokale Tests bestanden. Nächster Schritt ist der Abgleich der Generatoren und der vollständigen Backend-Suite im PR.
+
+## M0-FELDBUCH-HTTP · 01.01.2027
+
+Die ursprünglichen Direktaufrufe mit jahr=None bilden die FastAPI-Vorgabe nicht ab.
+test_feldbuch_http_jahreswechsel.py prüft über den Feldbuchrouter die drei Berichte und beide Exporte vor und nach Berliner Mitternacht, das explizite Jahr 2024 und ungültige Eingaben (422). AGRAR_LESEN erhält beim Export 403, AGRAR_BEARBEITEN erhält 200.
+20 lokale Tests einschließlich Geschäftsuhr und OpenAPI-Vertrag bestanden. Datenbank und Benutzeridentität sind simuliert. Nächster Schritt ist die Backend-CI auf dem PR-Kopf, danach die Abnahme mit echten Prüfstandsdaten.
