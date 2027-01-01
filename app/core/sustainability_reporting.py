@@ -479,6 +479,7 @@ def erstelle_beispiel_esg_bericht(
 ) -> ESGBericht:
     """Erstellt einen Beispiel-ESG-Bericht für Demo und Tests."""
     bilanz = erstelle_beispiel_co2_bilanz(tenant_id, jahr)
+    jahr = bilanz.zeitraum_von.year
     kennzahlen = [
         ESGKennzahl("KZ-001", NachhaltigkeitsZiel.CO2_REDUKTION,
                     "CO2e-Gesamtemissionen", bilanz.gesamt_co2e_t, 9_200.0, "t CO2e", 2.0),
