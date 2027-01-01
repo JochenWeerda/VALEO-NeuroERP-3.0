@@ -12,9 +12,13 @@ import pytest
 import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
+from app.core.business_time import business_today
+
 pytestmark = pytest.mark.integration
 
-HEUTE = date.today()
+# Geschaeftstag wie der Weg (_zeitraum), nicht die Uhr des Rechners: am 31.12. nach 23 Uhr UTC ist in Berlin schon
+# der 1.1., und ein Beleg von "heute" (UTC) lag vor dem Vorgabebeginn 1. Januar.
+HEUTE = business_today()
 
 
 @pytest.fixture

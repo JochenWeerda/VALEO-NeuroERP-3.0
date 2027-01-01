@@ -96,6 +96,7 @@ def test_unknown_status_and_stale_snapshot_isolation_fail_closed(status):
     db = MagicMock()
     db.execute.return_value.scalar_one.return_value = "read committed"
     db.execute.return_value.fetchone.return_value = (status,)
+    db.execute.return_value.one.return_value = (False, None)  # Mandantenkontext: ohne Zeilenschutz
     with pytest.raises(ValidationFailedError, match="UNKNOWN"):
         FinanceTransactionService(db, "tenant").check_period_open("2026-10")
     db.execute.return_value.scalar_one.return_value = "repeatable read"

@@ -28,6 +28,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self._config = config or AuthConfig()
         self._validator = JWTValidator(self._config)
+        if self._config.DEV_MODE:
+            logger.warning("AUTH_DEV_MODE aktiv: Anfragen werden ohne Token-Pruefung zugelassen")
         self._rate_limits: Dict[str, List[float]] = defaultdict(list)
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
@@ -72,6 +74,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                     content={"detail": "Rate limit exceeded"},
                 )
+
+        # Gepruefte Angaben fuer die Endpunkte ablegen: der Mandant kommt aus ihnen (auth_shared.tenant),
+        # nicht aus der Kopfzeile.
+        request.state.auth_claims = claims
 
         # Proceed with request
         response = await call_next(request)
