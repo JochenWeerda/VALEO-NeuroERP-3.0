@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-EDITOR — in Arbeit · Codex
+## F26-EDITOR — Rechenprobe bestanden, CI offen · Codex
 
 #665 · Mandats-Sperrtest und Übergabe f25-crm-bindung. Reale Editorbewertung mit synthetischen Eingaben prüfen.
 

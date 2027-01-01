@@ -22,3 +22,8 @@ Nach Abgleich mit b580237 CI erneut prüfen. Berechnung und Speicherung waren im
 ## F26 – Speicherung und Rollback
 
 Nach Abgleich mit a1dc090 ergänzen persist und rollback den Sperrtest. Der echte Rationsdienst schreibt innerhalb einer äußeren Testtransaktion. Nach dem Audit-INSERT wird im Fehlerfall gezielt abgebrochen. Die separate Leseprüfung erwartet dann keine Ration für die Testgruppe. Im Erfolgsfall müssen Mandat, Kunde und Berater zum gespeicherten Entwurf passen. Die äußere Transaktion wird verworfen. Syntax geprüft, vier PostgreSQL-Fälle in CI nachweisen. Die Auswertung des Editors ist weiterhin ersetzt, vollständige Berechnung separat prüfen.
+
+
+## F26 – Editorbewertung
+
+[PostgreSQL d2b4e5a](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53184193579/job/164694568039) bestätigt vier Fälle einschließlich Speicherung und Rollback. Der Folgestand nutzt den echten Editor mit synthetischen Katalog- und Bedarfsdaten. Isoliert nachgerechnet ergeben 2 kg Frischmasse bei 35 % TM genau 0,7 kg TM, 7,7 MJ ME, 105 g Rohprotein und 0,14 EUR. Fehlende NDF bleibt unvollständig. Dies ist eine Rechenprobe, keine Fütterungsempfehlung. Beim Speichern auch Profil-ID und Komponenten prüfen. Als Nächstes vier CI-Fälle erneut belegen und persistierte Katalog- und Profildaten anbinden.

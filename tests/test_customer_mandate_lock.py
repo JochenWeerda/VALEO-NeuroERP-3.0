@@ -1,4 +1,4 @@
-"""Real PostgreSQL grant races, and draft persistence with isolated evaluation."""
+"""Real PostgreSQL grant races, and draft persistence with synthetic feed and requirement inputs."""
 
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -49,10 +49,35 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
             """), params)
             assert changed.rowcount == 1
 
+    from app.services.feeding_feed_catalog_service import FeedingFeedCatalogService
+
+    feed = {"dm_frac": 0.35, "price": 0.20, "me": 11.0, "cp": 150.0}
+    targets = {"me_mj": 8.0, "cp_g": 110.0}
+    profile = str(uuid4())
+
+    def requirements(self, group_id, requirement_profile_id):
+        assert group_id == group and requirement_profile_id is None
+        return profile, targets
+
+    def get_feed(self, feed_id):
+        assert feed_id == key
+        return {"solver_feed": feed}
+
+    monkeypatch.setattr(FeedingRationEditorService, "_requirements", requirements)
+    monkeypatch.setattr(FeedingFeedCatalogService, "get_feed", get_feed)
+    real_evaluate = FeedingRationEditorService.evaluate
+
     def evaluate(self, **kwargs):
+        result = real_evaluate(self, **kwargs)
+        totals = result["totals"]
+        assert totals["dm_kg"] == pytest.approx(0.7)
+        assert totals["me_mj"] == pytest.approx(7.7)
+        assert totals["cp_g"] == pytest.approx(105.0)
+        assert totals["cost_eur"] == pytest.approx(0.14)
+        assert result["coverage"]["ndf_g"]["complete"] is False
         if revoke_early:
             revoke()
-        return {"requirement_profile_id": key}
+        return result
 
     def save(self, **kwargs):
         assert not revoke_early
@@ -116,7 +141,7 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
             scope(db)
             if scenario in ("persist", "rollback"):
                 db.rollback()
-                _check_persistence(engine, scope, args, params, scenario)
+                _check_persistence(engine, scope, args, params, scenario, profile)
                 return
             if revoke_early:
                 with pytest.raises(PermissionError, match="GROUP_WRITE_REQUIRED"):
@@ -135,7 +160,7 @@ def test_advisor_grant_race(require_db, monkeypatch, scenario):
             conn.execute(text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t AND partner_id IN (:partner,:other_partner)"), params)
 
 
-def _check_persistence(engine, scope, args, params, scenario):
+def _check_persistence(engine, scope, args, params, scenario, profile):
     from sqlalchemy import event, text
     from sqlalchemy.orm import Session
 
@@ -169,6 +194,8 @@ def _check_persistence(engine, scope, args, params, scenario):
                 assert rows == []
             else:
                 row, = rows
+                assert row["snapshot"]["requirement_profile_id"] == profile
+                assert row["snapshot"]["components"] == args["components"]
                 proof = row["delta"]["delegation"]
                 assert proof["mandate_id"] == row["snapshot"]["mandate_id"] == params["k"]
                 assert proof["customer_id"] == params["customer"]
