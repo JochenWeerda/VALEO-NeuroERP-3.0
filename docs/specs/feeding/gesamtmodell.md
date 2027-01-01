@@ -125,27 +125,29 @@ Fachliche Zustände, keine neuen Datenbankwerte. Der Plan hat einen eigenen Lebe
 
 A-Nummern bündeln bestehende FEED-Slices zur Abnahme. F24–F30 entsprechen #649. Jede Zeile beginnt mit dem Abgleich vorhandener Funktionen und Tests. Bereits belegte Teile werden wiederverwendet. Ohne verlinkten Nachweis bleibt die Zeile offen.
 
-| ID | Nach | Lieferung und Bezug | Abnahmekriterium |
-|---|---|---|---|
-| A00 | – | M0/M1 Bestand und Referenzen | Jede Anforderung aus F0–F23 und den 24 Fachpaketen hat Quelle, Maske, API, Test-ID und Lückenstatus oder einen ausdrücklich ungeklärten Bezug. |
-| F24 | A00 | M5 Betriebsgrenze, 015 | Zwei Mandanten mit je zwei Kunden, einer mit zwei Betrieben. Fremde IDs liefern weder Treffer noch Inhalte über API, Suche, Export, Cache, Dateien, Jobs und RAG. |
-| F25 | F24 | M5 Kundenmandat, [#653](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/653) | Prüfmodul um Betriebsbindung und persistente Erteilung ergänzen. Unberechtigte Vertreter, Selbstfreigabe, Ablauf und Zweckwechsel sperren. Fehlgeschlagene Speicherung meldet keinen Erfolg. |
-| F26 | F25 | M5 Stellvertretung und Audit, 048 | Mandat und Version im API-Schreibpfad prüfen. Paralleländerung erzeugt Konflikt. Widerruf vor Commit verhindert Schreiben. Historie zeigt den echten Akteur. |
-| F28 | F26 | M2/M5 Portal und Berateransicht | Kunde erteilt, prüft und entzieht Einzelrechte mobil. Offene Beratersitzung verliert Zugriff. Eigene Pläne bleiben erreichbar. |
-| A01 | F24 | M4 Betriebsakte, 015–016, 043 | Gruppenwechsel und rückdatierte Tierzahl ändern keine historischen Berechnungen. |
-| A02 | A01 | M4 Futter, Labor und Import, 017–019, 034 | Einheit, Charge, Probe und Herkunft sichtbar. Dubletten ohne Doppeleffekt, ungültige Zeilen in Quarantäne. |
-| A03 | A02 | M4 Bedarf und Aufnahme, 020, [#647](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/647) | Berater bestätigt Referenzfälle je unterstützter Tiergruppe. Vorlage und Rest mit eigener TM, Weide und Roboterfutter ohne Doppelzählung. Unvollständige Aufnahme kennzeichnen. |
-| A04 | A03 | M4 Optimierung, 024, 042 | Bekannte lösbare, begrenzte und unlösbare Fälle reproduzierbar. Tiergesundheit und harte Grenzen vor Kosten. Keine garantierte Milchleistung. |
-| A05 | A04,F26 | M2/M4 Editor, 021–025, 041 | Ist und zwei Varianten zeigen Menge, Energie, Protein, Struktur, Kosten und Engpässe. Ohne Ist-Milch kein scheinbar gemessener Erlös. |
-| A06 | A05 | M4 Plan und Freigabe, 026–027 | Je Gruppe und Zeitpunkt höchstens eine aktive Ration. Druck und Mobilansicht verwenden dieselbe freigegebene Version. |
-| A07 | A06 | M4 Versorgung, 028 | Reichweite berücksichtigt gesperrte Chargen, Kontrakte und offene Lieferungen. Übergabe an Einkauf bleibt ein Vorschlag. |
-| A08 | A06 | M4/M6 Ausführung, 029, 035–036, 045 | Mischauftrag, Rückmeldung und Offline-Wiederholung je Komponente genau einmal zugeordnet. Veraltete Anweisung gesperrt. |
-| A09 | A08 | M4 Controlling, 030–033, 044 | Abweichung erzeugt eine Aufgabe mit Verantwortlichem und Termin. Wirkung mit Folgemessung belegt. Vergleichsgruppen nur mit zulässiger Datenbasis. |
-| A10 | A09 | M7 Berichte, 039–040 | Beratung, Plan und Verlauf als versionsgebundenes PDF im DMS. Empfängerrechte vor Abruf und Versand erneut geprüft. |
-| F27 | F28,A05 | M5/M6 KI-Auftrag, 046 | Labor-, Leistungs-, Preis- und Bestandsereignis jeweils doppelt zustellen. Je Ereignis höchstens ein Entwurf. Widerruf während des Laufs verhindert Ablage. |
-| F30 | A07,A09,F28 | M4 Portalroutine und Angebote | Tagesansicht zeigt Plan, Rest, Reichweite und nächste Maßnahme. Ohne Angebotsrecht keine Personalisierung. Änderung der Marge lässt die fachliche Rangfolge unverändert. |
-| F29 | A10,F27,F30 | M0/M5/M7 Gesamtprüfung | PostgreSQL, API und Browser mit synthetischen Daten belegen sämtliche Rechte-, Fehler- und Fachfälle. Mobile und Desktop-Abnahme inklusive Tastatur. Kein übersprungener Pflichtfall. |
-| A11 | F29 | M7/M8 Pilot, 047 | Landwirt und Berater bestätigen einen vollständigen Zyklus mit Folgemessung. Handbuch, Support, Wiederanlauf und Rücknahme getestet. Rollout nur nach separater Freigabe. |
+Die Reihenfolge gibt die Priorität vor. „Nach“ nennt die fachlichen Voraussetzungen. A07 und A08 können nach Fütterungsplan-Freigabe (A06) parallel beginnen.
+
+| Paket | Entwicklungsziel | Nach | Lieferung und Bezug | Abnahmekriterium |
+|---|---|---|---|---|
+| A00 | Bestandsaufnahme und Wettbewerbsabgleich | – | M0/M1 Bestand und Referenzen | Jede Anforderung aus F0–F23 und den 24 Fachpaketen hat Quelle, Maske, API, Test-ID und Lückenstatus oder einen ausdrücklich ungeklärten Bezug. |
+| F24 | Mandanten- und Kundentrennung | A00 | M5 Betriebsgrenze, 015 | Zwei Mandanten mit je zwei Kunden, einer mit zwei Betrieben. Fremde IDs liefern weder Treffer noch Inhalte über API, Suche, Export, Cache, Dateien, Jobs und RAG. |
+| F25 | Kundenmandate und Berechtigungen | F24 | M5 Kundenmandat, [#653](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/653) | Prüfmodul um Betriebsbindung und persistente Erteilung ergänzen. Unberechtigte Vertreter, Selbstfreigabe, Ablauf und Zweckwechsel sperren. Fehlgeschlagene Speicherung meldet keinen Erfolg. |
+| F26 | Stellvertretung und revisionsfähige Historie | F25 | M5 Stellvertretung und Audit, 048 | Mandat und Version im API-Schreibpfad prüfen. Paralleländerung erzeugt Konflikt. Widerruf vor Commit verhindert Schreiben. Historie zeigt den echten Akteur. |
+| F28 | Kundenfreigabe und Beraterportal | F26 | M2/M5 Portal und Berateransicht | Kunde erteilt, prüft und entzieht Einzelrechte mobil. Offene Beratersitzung verliert Zugriff. Eigene Pläne bleiben erreichbar. |
+| A01 | Digitale Betriebsakte und Tiergruppen | F24 | M4 Betriebsakte, 015–016, 043 | Gruppenwechsel und rückdatierte Tierzahl ändern keine historischen Berechnungen. |
+| A02 | Futtermittelkatalog und Laboranalysen | A01 | M4 Futter, Labor und Import, 017–019, 034 | Einheit, Charge, Probe und Herkunft sichtbar. Dubletten ohne Doppeleffekt, ungültige Zeilen in Quarantäne. |
+| A03 | Bedarfsermittlung und realistische Futteraufnahme | A02 | M4 Bedarf und Aufnahme, 020, [#647](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/647) | Berater bestätigt Referenzfälle je unterstützter Tiergruppe. Vorlage und Rest mit eigener TM, Weide und Roboterfutter ohne Doppelzählung. Unvollständige Aufnahme kennzeichnen. |
+| A04 | Wissenschaftlich abgesicherte Optimierung | A03 | M4 Optimierung, 024, 042 | Bekannte lösbare, begrenzte und unlösbare Fälle reproduzierbar. Tiergesundheit und harte Grenzen vor Kosten. Keine garantierte Milchleistung. |
+| A05 | Interaktiver Rationseditor und Variantenvergleich | A04,F26 | M2/M4 Editor, 021–025, 041 | Ist und zwei Varianten zeigen Menge, Energie, Protein, Struktur, Kosten und Engpässe. Ohne Ist-Milch kein scheinbar gemessener Erlös. |
+| A06 | Fütterungspläne und Freigaben | A05 | M4 Plan und Freigabe, 026–027 | Je Gruppe und Zeitpunkt höchstens eine aktive Ration. Druck und Mobilansicht verwenden dieselbe freigegebene Version. |
+| A07 | Bestandsreichweite und Beschaffungsplanung | A06 | M4 Versorgung, 028 | Reichweite berücksichtigt gesperrte Chargen, Kontrakte und offene Lieferungen. Übergabe an Einkauf bleibt ein Vorschlag. |
+| A08 | Mischtechnik und mobile Fütterungserfassung | A06 | M4/M6 Ausführung, 029, 035–036, 045 | Mischauftrag, Rückmeldung und Offline-Wiederholung je Komponente genau einmal zugeordnet. Veraltete Anweisung gesperrt. |
+| A09 | Leistungscontrolling und Maßnahmen | A08 | M4 Controlling, 030–033, 044 | Abweichung erzeugt eine Aufgabe mit Verantwortlichem und Termin. Wirkung mit Folgemessung belegt. Vergleichsgruppen nur mit zulässiger Datenbasis. |
+| A10 | Beratungsberichte und Dokumentenarchiv | A09 | M7 Berichte, 039–040 | Beratung, Plan und Verlauf als versionsgebundenes PDF im DMS. Empfängerrechte vor Abruf und Versand erneut geprüft. |
+| F27 | Automatisierte KI-Fütterungsberatung | F28,A05 | M5/M6 KI-Auftrag, 046 | Labor-, Leistungs-, Preis- und Bestandsereignis jeweils doppelt zustellen. Je Ereignis höchstens ein Entwurf. Widerruf während des Laufs verhindert Ablage. |
+| F30 | Kundenroutine und personalisierte Angebote | A07,A09,F28 | M4 Portalroutine und Angebote | Tagesansicht zeigt Plan, Rest, Reichweite und nächste Maßnahme. Ohne Angebotsrecht keine Personalisierung. Änderung der Marge lässt die fachliche Rangfolge unverändert. |
+| F29 | Fachliche und technische Gesamtabnahme | A10,F27,F30 | M0/M5/M7 Gesamtprüfung | PostgreSQL, API und Browser mit synthetischen Daten belegen sämtliche Rechte-, Fehler- und Fachfälle. Mobile und Desktop-Abnahme inklusive Tastatur. Kein übersprungener Pflichtfall. |
+| A11 | Pilotbetrieb und Rollout | F29 | M7/M8 Pilot, 047 | Landwirt und Berater bestätigen einen vollständigen Zyklus mit Folgemessung. Handbuch, Support, Wiederanlauf und Rücknahme getestet. Rollout nur nach separater Freigabe. |
 
 ## 6. Steuerung und Belege
 

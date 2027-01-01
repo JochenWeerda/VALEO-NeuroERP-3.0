@@ -11,9 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## FEED-ZIELE-19 — reserviert · Codex
+## FEED-ZIELE-19 — zur CI-Abnahme · Codex
 
-#649 · Entwicklungsziele im [Gesamtmodell](../specs/feeding/gesamtmodell.md) ergänzen und Abhängigkeiten prüfen. Besitz nur Pakettabelle und eigener Eintrag.
+#649 · [Gesamtmodell](../specs/feeding/gesamtmodell.md) mit 19 Zielen und geprüfter Reihenfolge. Offen bleibt der F24-Nachweis für zwei Kunden desselben Mandanten auf dem freigegebenen Prüfstand.
 
 ## FEED-A00-F24-INVENTAR — zur Prüfung, Codex
 
