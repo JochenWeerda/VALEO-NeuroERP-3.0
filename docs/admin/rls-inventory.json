@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 862,
+  "tables": 866,
   "by_class": {
-   "A": 808,
-   "B": 17,
-   "C": 5,
+   "A": 819,
+   "B": 12,
+   "C": 3,
    "D": 32
   },
-  "rls_enabled": 782,
+  "rls_enabled": 801,
   "tenant_types": {
    "character varying": 340,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 151,
+   "character varying(64)": 157,
    "character varying(80)": 24,
    "text": 120,
    "uuid": 4
@@ -33,6 +33,7 @@
    "app/core/container_config.py": 14,
    "app/core/database.py": 2,
    "app/core/tenant_registry.py": 1,
+   "app/domains/agrar/api/psm_proplanta.py": 1,
    "app/domains/shared/events.py": 1,
    "app/reports/services.py": 1,
    "app/routers/print_router.py": 1,
@@ -52,7 +53,6 @@
    "services/compliance/infrastat/main.py": 1,
    "services/compliance/zoll/app/db/session.py": 1,
    "services/crm-core/app/db/session.py": 1,
-   "services/finance/app/core/database.py": 2,
    "services/workflow/app/db/session.py": 1
   },
   "engine_direct": {
@@ -65,7 +65,8 @@
    "app/services/studio_entity_simulation.py": 2,
    "app/services/studio_process_simulation.py": 3,
    "services/compliance/infrastat/main.py": 1,
-   "services/compliance/zoll/main.py": 1
+   "services/compliance/zoll/main.py": 1,
+   "services/inventory/app/db/session.py": 1
   },
   "new_engine": {
    "app/core/database.py": 2,
@@ -81,9 +82,7 @@
    "services/crm-sales/app/db/session.py": 1,
    "services/crm-service/app/db/session.py": 1,
    "services/crm-workflow/app/db/session.py": 1,
-   "services/finance/app/core/database.py": 1,
    "services/inventory/app/db/session.py": 1,
-   "services/inventory/main.py": 1,
    "services/workflow/app/db/session.py": 1
   },
   "driver_connect": {},
@@ -182,9 +181,9 @@
    "table": "domain_agrar.agrar_duenger",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_duenger_mischungen",
@@ -204,11 +203,11 @@
   },
   {
    "table": "domain_agrar.agrar_partie_links",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_partien",
@@ -222,9 +221,9 @@
    "table": "domain_agrar.agrar_psm",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_saatgut",
@@ -246,25 +245,25 @@
    "table": "domain_agrar.agrar_sachkunde",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_selbstabrechnung_status_log",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_selbstabrechnungen",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_sorten_gebuehren",
@@ -276,11 +275,11 @@
   },
   {
    "table": "domain_agrar.agrar_trocknung_abrechnungen",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying(36)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.animal_group_snapshots",
@@ -494,9 +493,9 @@
    "table": "domain_agrar.feeding_logs",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.feeding_master_data_audit_events",
@@ -644,11 +643,11 @@
   },
   {
    "table": "domain_agrar.harvest_acceptances",
-   "class": "B",
+   "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_agrar.herd_data_connections",
@@ -4401,9 +4400,9 @@
    "table": "domain_ops.reklamationen",
    "class": "A",
    "tenant_type": "character varying(120)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "domain_ops.service_anfrage_rueckmeldungen",
@@ -6695,9 +6694,9 @@
    "table": "public.finance_accounting_periods",
    "class": "A",
    "tenant_type": "character varying",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.finance_erechnungen",
@@ -6764,43 +6763,68 @@
    "policies": 4
   },
   {
-   "table": "public.inventory_goods_receipt_lines",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "table": "public.inventory_epcis_events",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.inventory_goods_receipts",
-    "public.inventory_warehouses"
-   ]
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_goods_receipt_lines",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
   },
   {
    "table": "public.inventory_goods_receipts",
    "class": "A",
    "tenant_type": "character varying(64)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.inventory_locations",
-   "class": "C",
-   "tenant_type": null,
-   "rls": false,
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
    "force_rls": false,
-   "policies": 0,
-   "tenant_parents": [
-    "public.inventory_warehouses"
-   ]
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_lots",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_stock_items",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "public.inventory_transactions",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
   },
   {
    "table": "public.inventory_warehouses",
    "class": "A",
    "tenant_type": "character varying(64)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.kunden",

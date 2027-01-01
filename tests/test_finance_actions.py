@@ -15,7 +15,8 @@ from testgrenze import setze_identitaet
 
 
 class _FakeResult:
-    def __init__(self, *, fetchone=None, fetchall=None, first=None, rowcount: int = 0, scalar=None):
+    def __init__(self, *, fetchone=None, fetchall=None, first=None, rowcount: int = 0, scalar=None, one=None):
+        self._one = one
         self._fetchone = fetchone
         self._fetchall = list(fetchall or [])
         self._first = first
@@ -28,6 +29,9 @@ class _FakeResult:
 
     def scalar(self):
         return self._scalar
+
+    def one(self):
+        return self._one
 
     def fetchone(self):
         return self._fetchone
@@ -119,6 +123,8 @@ class FakeDb:
             return _FakeResult(scalar="read committed")
         if "pg_advisory_xact_lock" in sql:
             return _FakeResult()
+        if "row_security_active(" in sql:
+            return _FakeResult(one=(False, None))  # Mandantenkontext: ohne Zeilenschutz
         if "to_regclass('domain_erp.konto_berichtszuordnungen')" in sql:
             return _FakeResult(scalar="domain_erp.konto_berichtszuordnungen")
         if "SELECT 1 FROM domain_erp.konto_berichtszuordnungen" in sql:

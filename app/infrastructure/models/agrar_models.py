@@ -3,7 +3,7 @@ Agrar Domain Models
 Models for Saatgut, Dünger, PSM, and other agricultural products
 """
 
-from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Text, ForeignKey, DECIMAL
+from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Text, ForeignKey, DECIMAL, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -16,10 +16,14 @@ from app.core.database import Base
 class Saatgut(Base):
     """Saatgut-Stammdaten"""
     __tablename__ = "agrar_saatgut"
-    __table_args__ = {"schema": "domain_agrar", "extend_existing": True}
+    __table_args__ = (
+        # je Mandant eindeutig (agrar_stammdaten_mandant_20270101); vorher systemweit
+        UniqueConstraint("tenant_id", "artikelnummer", name="uq_agrar_saatgut_tenant_artikelnummer"),
+        {"schema": "domain_agrar", "extend_existing": True},
+    )
 
     id = Column(String, primary_key=True, default=uuid7)
-    artikelnummer = Column(String(50), nullable=False, unique=True)
+    artikelnummer = Column(String(50), nullable=False)
     name = Column(String(200), nullable=False)
     sorte = Column(String(100), nullable=False)
     art = Column(String(50), nullable=False)  # Weizen, Gerste, etc.
@@ -47,10 +51,14 @@ class Saatgut(Base):
 class Duenger(Base):
     """Dünger-Stammdaten"""
     __tablename__ = "agrar_duenger"
-    __table_args__ = {"schema": "domain_agrar", "extend_existing": True}
+    __table_args__ = (
+        # je Mandant eindeutig (agrar_stammdaten_mandant_20270101); vorher systemweit
+        UniqueConstraint("tenant_id", "artikelnummer", name="uq_agrar_duenger_tenant_artikelnummer"),
+        {"schema": "domain_agrar", "extend_existing": True},
+    )
 
     id = Column(String, primary_key=True, default=uuid7)
-    artikelnummer = Column(String(50), nullable=False, unique=True)
+    artikelnummer = Column(String(50), nullable=False)
     name = Column(String(200), nullable=False)
     typ = Column(String(50), nullable=False)  # Mineraldünger, Organisch, etc.
     hersteller = Column(String(100), nullable=True)
@@ -129,10 +137,14 @@ class DuengerMischung(Base):
 class PSM(Base):
     """Pflanzenschutzmittel-Stammdaten"""
     __tablename__ = "agrar_psm"
-    __table_args__ = {"schema": "domain_agrar", "extend_existing": True}
+    __table_args__ = (
+        # je Mandant eindeutig (agrar_stammdaten_mandant_20270101); vorher systemweit
+        UniqueConstraint("tenant_id", "artikelnummer", name="uq_agrar_psm_tenant_artikelnummer"),
+        {"schema": "domain_agrar", "extend_existing": True},
+    )
 
     id = Column(String, primary_key=True, default=uuid7)
-    artikelnummer = Column(String(50), nullable=False, unique=True)
+    artikelnummer = Column(String(50), nullable=False)
     name = Column(String(200), nullable=False)
     wirkstoff = Column(String(100), nullable=False)
     mittel_typ = Column(String(50), nullable=False)  # Herbizid, Fungizid, etc.
@@ -201,10 +213,14 @@ class Sachkunde(Base):
 class Biostimulanz(Base):
     """Biostimulanzien und Sonstige Agrarprodukte"""
     __tablename__ = "agrar_biostimulanzien"
-    __table_args__ = {"schema": "domain_agrar", "extend_existing": True}
+    __table_args__ = (
+        # je Mandant eindeutig (agrar_stammdaten_mandant_20270101); vorher systemweit
+        UniqueConstraint("tenant_id", "artikelnummer", name="uq_agrar_biostimulanzien_tenant_artikelnummer"),
+        {"schema": "domain_agrar", "extend_existing": True},
+    )
 
     id = Column(String, primary_key=True, default=uuid7)
-    artikelnummer = Column(String(50), nullable=False, unique=True)
+    artikelnummer = Column(String(50), nullable=False)
     name = Column(String(200), nullable=False)
     typ = Column(String(50), nullable=False)  # Biostimulanz, Kalk, Substrat, etc.
     hersteller = Column(String(100), nullable=True)

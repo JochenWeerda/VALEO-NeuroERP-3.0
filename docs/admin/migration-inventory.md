@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-30
+last_reviewed: 2027-01-01
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -101,6 +101,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `agrar_settlement_row_version_20260324` | AgrarSettlement optimistic locking: row_version |
 | `agrar_settlements_initial_20260213` | add agrar settlements and deductions |
 | `agrar_silo_lots_initial_20260213` | add agrar silo lots and quality snapshots |
+| `agrar_stammdaten_mandant_20270101` | Agrar-Stammdaten je Mandant: Artikel- und Partienummern, Zeilenschutz fuer PSM, Duenger, Sachkunde, Futterprotokolle |
 | `agrar_wiegeschein_contract_link_20260213` | link weighing tickets to agrar contracts |
 | `agrar_wiegeschein_fields_20260213` | add agrar weighing ticket fields |
 | `agri_silo_cells_layout_20260619` | WM-AGRI-SILO-001: silo_cells layout_x/y + updated_at (Hofplan + Transfer) |
@@ -529,6 +530,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `repair_runtime_contract_columns_20260610` | Repair runtime columns required by current ORM and domain checks. |
 | `repair_runtime_model_alignment_20260610` | Align fresh installations with current CRM and article runtime models. |
 | `repair_runtime_schema_20260610` | Bring runtime models that predate Alembic under the migration contract. |
+| `rls_agrar_ernte_abrechnung_20261231` | Zeilenschutz fuer Ernteannahme und Erzeugerabrechnung in ``domain_agrar``. |
 | `rls_agrar_saatgut_20261229` | Zeilenschutz fuer den Saatgut-Katalog ``domain_agrar.agrar_saatgut``. |
 | `rls_artikel_kindtabellen_20261228` | Mandant und Zeilenschutz fuer die Artikel-Untertabellen Analysen und Druckeinstellungen. |
 | `rls_booking_templates_shared_20261027` | Shared booking templates: 'system' templates readable for every tenant. |
@@ -537,6 +539,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_crm_farm_profiles_20261229` | Zeilenschutz fuer die Betriebsprofile ``domain_crm.farm_profiles``. |
 | `rls_crm_leads_20261229` | Zeilenschutz fuer die Verkaufschancen am Kunden ``domain_crm.leads``. |
 | `rls_crm_opportunities_20261229` | Zeilenschutz fuer die Verkaufschancen ``domain_crm.crm_opportunities``. |
+| `rls_dienst_tabellen_20261231` | Zeilenschutz fuer die Tabellen der Dienste: Buchungsperioden und Lager/Wareneingang. |
 | `rls_docflow_child_keys_20261027` | Tenant-bound keys for the children of the document backbone (P5 tables). |
 | `rls_domain_audit_compliance_20261027` | Row-level security for audit attestations and compliance records (RLS domain slice). |
 | `rls_domain_crm_20261027` | Row-level security for the CRM master data (RLS domain slice crm). |
@@ -554,6 +557,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_domain_sales_20261027` | Row-level security for the sales documents (RLS domain slice sales). |
 | `rls_domain_shared_20261027` | Row-level security for tenant tables in domain_shared (RLS domain slice shared). |
 | `rls_erp_kontenrahmen_20261229` | Zeilenschutz fuer den Kontenplan ``domain_erp.chart_of_accounts``: eigene Konten plus gemeinsamer Kontenrahmen. |
+| `rls_inventar_bestand_20261231` | Bestand, Partien, Bewegungen und EPCIS-Ereignisse des Inventar-Dienstes: angelegt und unter RLS. |
 | `rls_knowledge_objects_shared_20261027` | Row-level security for knowledge objects: own objects plus shared product knowledge. |
 | `rls_nutrient_compositions_20261028` | Row-level security for domain_agrar.nutrient_compositions (Naehrstoffgehalte der Duengemittel). |
 | `rls_ops_chargen_20261229` | Zeilenschutz fuer die Chargen ``domain_ops.ops_chargen``. |

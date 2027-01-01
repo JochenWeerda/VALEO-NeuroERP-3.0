@@ -2,28 +2,27 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 48,
+  "tabellen": 33,
   "nach_klasse": {
-   "A": 29,
-   "B": 14,
-   "C": 5
+   "A": 21,
+   "B": 9,
+   "C": 3
   },
   "nach_ursache": {
-   "dienst": 5,
+   "dienst": 0,
    "position": 3,
    "referenzdaten": 15,
-   "mandant_nullbar": 12,
-   "standardmandant": 7,
+   "mandant_nullbar": 7,
+   "standardmandant": 2,
    "identitaet": 2,
    "abnahme_ausstehend": 4
   },
   "nach_domain": {
    "agrar": {
     "abnahme_ausstehend": 3,
-    "mandant_nullbar": 6,
+    "mandant_nullbar": 1,
     "position": 1,
-    "referenzdaten": 6,
-    "standardmandant": 4
+    "referenzdaten": 6
    },
    "dev_mock": {
     "identitaet": 1
@@ -32,22 +31,17 @@
     "mandant_nullbar": 1,
     "referenzdaten": 1
    },
-   "finance": {
-    "dienst": 1
-   },
    "infrastructure": {
     "position": 1
    },
    "inventory": {
-    "dienst": 4,
     "referenzdaten": 7
    },
    "mfg": {
     "mandant_nullbar": 3
    },
    "ops": {
-    "referenzdaten": 1,
-    "standardmandant": 1
+    "referenzdaten": 1
    },
    "portal": {
     "position": 1
@@ -61,325 +55,6 @@
   }
  },
  "tables": [
-  {
-   "table": "domain_agrar.agrar_duenger",
-   "domain": "agrar",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/agrar_models.py"
-   ],
-   "leser": [
-    "app/agrar/feldbuch/naehrstoff.py",
-    "app/api/v1/schemas/agrar.py",
-    "app/core/agrar_units.py",
-    "app/core/preisbezug.py",
-    "app/core/screen_definitions_cluster_portal.py",
-    "app/core/screen_definitions_kontrolle_batch12.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/agrar_models.py",
-    "app/seeds/inventory_seed.py",
-    "app/services/branchenprofil_warengruppen.py",
-    "app/services/katalog/datei_provider.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/agrar_feldbuch.py",
-    "app/api/v1/endpoints/agrar_stammdaten_kommandos.py",
-    "app/api/v1/endpoints/compat.py",
-    "app/api/v1/endpoints/mask_screen_definition.py",
-    "app/api/v1/endpoints/portal_feldbuch.py",
-    "app/core/screen_definitions.py",
-    "app/core/screen_definitions_listen.py",
-    "app/domains/agrar/api/duenger.py",
-    "app/finance/berichtsengine.py",
-    "app/services/katalog/dateiquellen.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "standardmandant": 1,
-    "token": 4
-   },
-   "standardmandant_stellen": [
-    "app/seeds/inventory_seed.py:20"
-   ],
-   "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1541",
-    "app/api/v1/endpoints/compat.py:1548",
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1578"
-   ],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_partie_links",
-   "domain": "agrar",
-   "class": "B",
-   "tenant_type": "character varying(36)",
-   "eltern": [],
-   "ursache": "mandant_nullbar",
-   "gruende": [
-    "mandant_nullbar"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/agrar_partie_aggregate_service.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_psm",
-   "domain": "agrar",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/agrar_models.py"
-   ],
-   "leser": [
-    "app/agents/workflows/compliance_copilot.py",
-    "app/agrar/feldbuch/pflanzenschutz.py",
-    "app/api/v1/endpoints/psm_sachkunde.py",
-    "app/api/v1/endpoints/psm_stamm.py",
-    "app/api/v1/endpoints/sustainability.py",
-    "app/api/v1/schemas/agrar.py",
-    "app/core/agrar_units.py",
-    "app/core/psm_protokoll.py",
-    "app/documents/position_extraction.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/agrar_models.py",
-    "app/integrations/bvl_psm_client.py",
-    "app/integrations/proplanta_psm_client.py",
-    "app/seeds/inventory_seed.py",
-    "app/services/artikel_vorlagen.py",
-    "app/services/bedarfsdeckung_service.py",
-    "app/services/gap_pipeline.py",
-    "app/services/kaeufergruppe.py",
-    "app/services/katalog/provider_bvl_psm.py",
-    "app/services/milchvieh_crosssell_service.py",
-    "app/services/psm_fristen.py",
-    "app/services/psm_sachkunde.py",
-    "app/services/sync_scheduler.py",
-    "app/services/whatsapp_agent_service.py",
-    "app/services/workflow_guards.py",
-    "modules/agrar/config/quality_rules.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/agrar_feldbuch.py",
-    "app/api/v1/endpoints/compliance.py",
-    "app/api/v1/endpoints/portal_feldbuch.py",
-    "app/core/screen_definitions.py",
-    "app/core/screen_definitions_listen.py",
-    "app/core/screen_definitions_stamm.py",
-    "app/crm/seed.py",
-    "app/domains/agrar/api/psm.py",
-    "app/domains/agrar/api/psm_proplanta.py",
-    "app/services/pdf_service.py",
-    "app/services/psm_stamm.py",
-    "modules/agrar/services/feldbuch_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "standardmandant": 2,
-    "token": 7
-   },
-   "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:727",
-    "app/seeds/inventory_seed.py:20"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_sachkunde",
-   "domain": "agrar",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant"
-   ],
-   "modell": [
-    "app/infrastructure/models/agrar_models.py"
-   ],
-   "leser": [
-    "app/agrar/feldbuch/sachkunde.py",
-    "app/api/v1/endpoints/pos_notbetrieb.py",
-    "app/api/v1/endpoints/psm_sachkunde.py",
-    "app/api/v1/schemas/agrar.py",
-    "app/core/belegkommandos.py",
-    "app/core/dashboard_snapshots.py",
-    "app/core/screen_definitions_kontrolle.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/agrar_models.py",
-    "app/services/compliance_vvvo_sachkunde_service.py",
-    "app/services/docflow_belegadapter.py",
-    "app/services/pos_notbetrieb.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/compliance.py",
-    "app/api/v1/endpoints/docflow.py",
-    "app/api/v1/endpoints/portal_feldbuch.py",
-    "app/core/beleg_maske_parent.py",
-    "app/core/screen_definitions.py",
-    "app/core/screen_definitions_listen.py",
-    "app/services/calendar_projection_service.py",
-    "app/services/docflow_service.py",
-    "app/services/pdf_service.py",
-    "app/services/pos_verkauf.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "standardmandant": 2,
-    "token": 4
-   },
-   "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:727",
-    "app/services/calendar_projection_service.py:914"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_selbstabrechnung_status_log",
-   "domain": "agrar",
-   "class": "B",
-   "tenant_type": "character varying(36)",
-   "eltern": [],
-   "ursache": "mandant_nullbar",
-   "gruende": [
-    "mandant_nullbar"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/agrar_selbstabrechnung_lifecycle_service.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_selbstabrechnungen",
-   "domain": "agrar",
-   "class": "B",
-   "tenant_type": "character varying(36)",
-   "eltern": [],
-   "ursache": "mandant_nullbar",
-   "gruende": [
-    "mandant_nullbar"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/agrar_selbstabrechnung_lifecycle_service.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_agrar.agrar_trocknung_abrechnungen",
-   "domain": "agrar",
-   "class": "B",
-   "tenant_type": "character varying(36)",
-   "eltern": [],
-   "ursache": "mandant_nullbar",
-   "gruende": [
-    "mandant_nullbar"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/services/agrar_trocknung_abrechnung_service.py"
-   ],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
   {
    "table": "domain_agrar.feeding_feed_products",
    "domain": "agrar",
@@ -550,43 +225,6 @@
    "policy": "getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
-   "table": "domain_agrar.feeding_logs",
-   "domain": "agrar",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant"
-   ],
-   "modell": [],
-   "leser": [],
-   "schreiber": [
-    "app/api/v1/endpoints/rations_integrations.py",
-    "app/api/v1/endpoints/rations_optimization.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "kopfzeile": 1,
-    "standardmandant": 1,
-    "token": 2
-   },
-   "standardmandant_stellen": [
-    "app/api/v1/endpoints/rations_optimization.py:6336"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
    "table": "domain_agrar.feeding_nutrient_definitions",
    "domain": "agrar",
    "class": "B",
@@ -744,43 +382,6 @@
     "1 Zeilen mit 'default': Herkunft klaeren (blockiert die Migration)"
    ],
    "policy": "keine Aktivierung vor begruendeter Domain-Migration und Verhaltenstestabnahme (rls-exceptions.json: rollout_abnahme)"
-  },
-  {
-   "table": "domain_agrar.harvest_acceptances",
-   "domain": "agrar",
-   "class": "B",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "mandant_nullbar",
-   "gruende": [
-    "mandant_nullbar"
-   ],
-   "modell": [],
-   "leser": [
-    "app/api/v1/endpoints/crm_360.py",
-    "app/api/v1/endpoints/rohware_sammelabrechnung.py",
-    "app/services/wf_trigger_service.py"
-   ],
-   "schreiber": [
-    "app/services/mobile_sync_service.py",
-    "app/services/qs_charge_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "token": 1
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 56,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
    "table": "domain_agrar.seed_orders",
@@ -1034,46 +635,6 @@
     "Datenbefund fehlt (Tabelle nicht in der gewachsenen Datenbank)"
    ],
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "public.finance_accounting_periods",
-   "domain": "finance",
-   "class": "A",
-   "tenant_type": "character varying",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst"
-   ],
-   "modell": [],
-   "leser": [
-    "app/api/v1/endpoints/closing_checklists.py",
-    "app/core/finance_periods.py",
-    "app/services/finance_closing_service.py",
-    "services/finance/app/domains/finance/service.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/accounting_periods.py",
-    "app/services/finance_period_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "nutzlast": 1,
-    "token": 2
-   },
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 0,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 0
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
   },
   {
    "table": "infrastructure.audit_log",
@@ -1471,206 +1032,6 @@
    "policy": "getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
-   "table": "public.inventory_goods_receipt_lines",
-   "domain": "inventory",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.inventory_goods_receipts",
-    "public.inventory_warehouses"
-   ],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "position",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "services/inventory/app/api/v1/endpoints/goods_receipt.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 3
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.inventory_goods_receipts",
-   "domain": "inventory",
-   "class": "A",
-   "tenant_type": "character varying(64)",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "app/services/wf_trigger_service.py",
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "services/inventory/app/api/v1/endpoints/goods_receipt.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 2,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.inventory_locations",
-   "domain": "inventory",
-   "class": "C",
-   "tenant_type": null,
-   "eltern": [
-    "public.inventory_warehouses"
-   ],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "position",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "app/api/v1/schemas/crm.py",
-    "app/api/v1/schemas/inventory.py",
-    "app/core/edi_integration.py",
-    "app/core/validation_contracts.py",
-    "app/finance/schemas.py",
-    "app/seeds/translations_seed.py",
-    "services/crm-core/app/schemas/farm_profile.py",
-    "services/inventory/app/api/v1/endpoints/locations.py",
-    "services/inventory/app/db/__init__.py",
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/betriebsstaetten.py",
-    "services/inventory/app/integration/subscribers.py",
-    "services/inventory/app/services/inventory_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "kopfzeile": 1,
-    "standardmandant": 1
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 1
-   },
-   "bereinigung": [
-    "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
-   ],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
-   "table": "public.inventory_warehouses",
-   "domain": "inventory",
-   "class": "A",
-   "tenant_type": "character varying(64)",
-   "eltern": [],
-   "ursache": "dienst",
-   "gruende": [
-    "dienst",
-    "standardmandant"
-   ],
-   "modell": [
-    "services/inventory/app/db/models.py"
-   ],
-   "leser": [
-    "app/api/v1/schemas/__init__.py",
-    "app/api/v1/schemas/inventory.py",
-    "app/core/address.py",
-    "app/core/flow_spine_registry.py",
-    "app/domains/inventory/domain/entities/__init__.py",
-    "app/domains/inventory/domain/entities/warehouse.py",
-    "app/infrastructure/models/__init__.py",
-    "app/infrastructure/models/l3c_models.py",
-    "app/infrastructure/models/wms_models.py",
-    "services/inventory/app/api/v1/endpoints/inventory.py",
-    "services/inventory/app/db/__init__.py",
-    "services/inventory/app/db/models.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/articles.py",
-    "app/api/v1/endpoints/warehouse_transfers.py",
-    "app/api/v1/endpoints/warehouses.py",
-    "app/domains/inventory/api/warehouses.py",
-    "app/domains/inventory/application/services/inventory_service.py",
-    "app/infrastructure/repositories/implementations.py",
-    "app/infrastructure/repositories/interfaces.py",
-    "app/services/harvest_acceptance_service.py",
-    "app/services/studio_process_simulation.py",
-    "services/inventory/app/api/v1/endpoints/warehouses.py",
-    "services/inventory/app/integration/subscribers.py",
-    "services/inventory/app/services/inventory_service.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "dienst": 1,
-    "nutzlast": 2,
-    "standardmandant": 1,
-    "token": 2
-   },
-   "standardmandant_stellen": [
-    "services/inventory/app/db/models.py:32"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 1,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "keine, bis der Dienst tokengebundene Identitaet hat (rls-dienste-identitaet-vorschlag.md)"
-  },
-  {
    "table": "domain_mfg.bill_of_material",
    "domain": "mfg",
    "class": "B",
@@ -1810,47 +1171,6 @@
    },
    "bereinigung": [],
    "policy": "getrennt: SELECT eigener Mandant + 'system' lesen (Begruendung je Tabellenfamilie); INSERT/UPDATE/DELETE nur eigener Mandant"
-  },
-  {
-   "table": "domain_ops.reklamationen",
-   "domain": "ops",
-   "class": "A",
-   "tenant_type": "character varying(120)",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [
-    "standardmandant"
-   ],
-   "modell": [
-    "app/domains/operations/models.py"
-   ],
-   "leser": [
-    "app/api/v1/endpoints/stammdaten_bearbeiten.py",
-    "app/domains/operations/models.py",
-    "app/services/complaint_list_read.py"
-   ],
-   "schreiber": [
-    "app/api/v1/endpoints/reklamation_api.py"
-   ],
-   "worker": [],
-   "identitaet": {
-    "standardmandant": 1,
-    "token": 2
-   },
-   "standardmandant_stellen": [
-    "app/api/v1/endpoints/reklamation_api.py:121"
-   ],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": {
-    "zeilen": 15,
-    "null": 0,
-    "default": 0,
-    "system": 0,
-    "mandanten": 1
-   },
-   "bereinigung": [],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
    "table": "domain_portal.customer_order_items",

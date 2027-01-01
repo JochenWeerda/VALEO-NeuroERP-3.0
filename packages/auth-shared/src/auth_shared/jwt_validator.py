@@ -72,15 +72,11 @@ class JWTValidator:
                 )
                 return claims
 
-            # Fallback: decode without signature verification (for dev/testing)
-            # This should NOT be used in production
-            logger.warning("No JWKS URI configured – decoding token without signature verification")
-            claims = jwt.decode(
-                token,
-                options={"verify_signature": False, "verify_exp": True},
-                algorithms=self._config.JWT_ALGORITHMS + ["HS256"],
-            )
-            return claims
+            # Without a key there is nothing to verify the signature against. An
+            # unsigned decode would accept any self-made token, tenant claim
+            # included - reject instead (development uses AUTH_DEV_MODE).
+            logger.error("OIDC_JWKS_URI fehlt - Token ohne pruefbare Signatur abgewiesen")
+            return None
 
         except jwt.ExpiredSignatureError:
             logger.warning("Token expired")
