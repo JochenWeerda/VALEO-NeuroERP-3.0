@@ -36,6 +36,14 @@ def _plan(
     valid_from: str = PLAN_VALID_FROM,
     valid_until: str | None = PLAN_VALID_UNTIL,
 ) -> tuple[dict[str, Any], str]:
+    plan, feed_id, _ = _plan_with_business(valid_from, valid_until)
+    return plan, feed_id
+
+
+def _plan_with_business(
+    valid_from: str = PLAN_VALID_FROM,
+    valid_until: str | None = PLAN_VALID_UNTIL,
+) -> tuple[dict[str, Any], str, str]:
     suffix = uuid4().hex[:8]
     feed = client.post(
         f"{BASE}/feed-catalog/feeds",
@@ -146,7 +154,48 @@ def _plan(
         },
     )
     assert plan.status_code == 201, plan.text
-    return plan.json(), feed_id
+    return plan.json(), feed_id, business.json()["id"]
+
+
+def test_actual_replay_after_business_revocation() -> None:
+    plan, feed_id, business_id = _plan_with_business()
+    subject = str(uuid4())
+    grant = {"subject": subject, "scope": "write"}
+    grants = f"{BASE}/feeding/businesses/{business_id}/grants"
+    payload = {
+        "plan_version_id": plan["id"],
+        "feeding_at": datetime.now(timezone.utc).isoformat(),
+        "source_ref": f"mobile-{uuid4()}",
+        "idempotency_key": str(uuid4()),
+        "components": [{"feed_id": feed_id, "actual_kg": "108"}],
+    }
+    local = FastAPI()
+    local.include_router(router)
+    local.dependency_overrides[get_current_user] = lambda: {
+        "sub": subject, "roles": ["FUTTERMITTEL_BEARBEITEN"]
+    }
+    local.dependency_overrides[get_tenant_id] = lambda: TENANT
+    path = "/feeding/actuals"
+    with TestClient(local) as writer:
+        assert writer.post(path, json=payload).status_code == 404
+        assert client.post(grants, headers=HEADERS, json=grant).status_code == 201
+        try:
+            created = writer.post(path, json=payload)
+            assert created.status_code == 201
+            assert writer.post(path, json=payload).json()["id"] == created.json()["id"]
+        finally:
+            revoked = client.delete(grants, headers=HEADERS, params=grant)
+            assert revoked.status_code == 200 and revoked.json()["removed"] == 1
+        assert writer.post(path, json=payload).status_code == 404
+        fresh = dict(payload, idempotency_key=str(uuid4()), source_ref=f"mobile-{uuid4()}")
+        assert writer.post(path, json=fresh).status_code == 404
+        assert writer.get(path).json() == []
+        with SessionLocal() as db:
+            count = db.scalar(text(
+                "SELECT count(*) FROM domain_agrar.feeding_actual_records "
+                "WHERE tenant_id=:tenant AND plan_version_id=:plan"
+            ), {"tenant": TENANT, "plan": plan["id"]})
+            assert count == 1
 
 
 def test_actual_feeding_is_plan_bound_idempotent_audited_and_csv_exportable() -> None:
