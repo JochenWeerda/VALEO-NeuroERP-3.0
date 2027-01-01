@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F24-M01-WIDERRUF — reserviert · Codex
+
+01.01.2027 · tests/test_feeding_actual_api.py und eigene Übergabe. Wiederholung nach Entzug des betrieblichen Schreibrechts prüfen.
+
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
