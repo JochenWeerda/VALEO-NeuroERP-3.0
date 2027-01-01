@@ -208,6 +208,26 @@ def test_import_laeuft_im_mandantenkontext(monkeypatch):
     assert current_tenant_or_none() is None
 
 
+def test_import_ohne_sitzung_oeffnet_und_schliesst_eine_eigene(monkeypatch):
+    """Die Sitzung der Anfrage ist geschlossen, wenn die Hintergrundaufgabe laeuft."""
+    from app.core.tenant_context import current_tenant_or_none
+
+    class Sitzung:
+        geschlossen = False
+
+        def close(self):
+            self.geschlossen = True
+
+    sitzung = Sitzung()
+    gesehen = []
+    monkeypatch.setattr(psm_module, "SessionLocal", lambda: sitzung)
+    monkeypatch.setattr(psm_module, "_import_psm",
+                        lambda tenant_id, update_existing, db: gesehen.append((db, current_tenant_or_none())))
+    psm_module._perform_psm_import("t1", True)
+    assert gesehen == [(sitzung, "t1")]
+    assert sitzung.geschlossen
+
+
 def test_import_to_local_not_configured_returns_503():
     resp = client.post(f"{BASE}/import-to-local", headers=HEADERS)
     assert resp.status_code == 503
