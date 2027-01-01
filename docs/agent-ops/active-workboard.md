@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F24-M01-REPLAY — reserviert · Codex
+## F24-M01-REPLAY — zur CI-Abnahme · Codex
 
 01.01.2027 · mobile-feeding-surface.tsx, feeding-offline-queue.ts, Queue-Test und Übergabe. Identitätswechsel und laufende Synchronisation absichern.
 

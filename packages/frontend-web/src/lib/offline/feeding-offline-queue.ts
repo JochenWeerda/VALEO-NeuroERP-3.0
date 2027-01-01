@@ -125,16 +125,17 @@ export class FeedingOfflineQueue {
       item.id === id ? { ...item, status: 'pending' as const } : item))
   }
 
-  async replay(senders: Record<QueueKind, (payload: QueuedItem['payload']) => Promise<unknown>>): Promise<ReplaySummary> {
+  async replay(senders: Record<QueueKind, (payload: QueuedItem['payload']) => Promise<unknown>>, signal?: AbortSignal): Promise<ReplaySummary> {
     const summary: ReplaySummary = { sent: 0, conflicts: 0, failed: 0, remaining: 0 }
-    let items = this.items()
-    for (const item of [...items]) {
+    for (const item of this.items()) {
+      if (signal?.aborted) break
+      if (!this.pending().some(candidate => candidate.id === item.id)) continue
       if (item.status !== 'pending') continue
       const sender = senders[item.kind]
       if (!sender) continue
       try {
         await sender(item.payload)
-        items = items.filter((candidate) => candidate.id !== item.id)
+        this.remove(item.id)
         summary.sent += 1
       } catch (error) {
         if (isNetworkError(error)) {
@@ -145,14 +146,12 @@ export class FeedingOfflineQueue {
           (error as HttpishError).response?.status === 409 ? 'conflict' : 'failed'
         if (status === 'conflict') summary.conflicts += 1
         else summary.failed += 1
-        items = items.map((candidate) => candidate.id === item.id
+        this.storage.save(this.items().map((candidate) => candidate.id === item.id
           ? { ...candidate, status, attempts: candidate.attempts + 1, last_error: errorDetail(error) }
-          : candidate)
+          : candidate))
       }
-      this.storage.save(items)
     }
-    this.storage.save(items)
-    summary.remaining = items.filter((item) => item.status === 'pending').length
+    summary.remaining = this.pending().length
     return summary
   }
 }
