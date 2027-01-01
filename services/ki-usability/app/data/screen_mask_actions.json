@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1185,
-    "screens_with_actions": 522,
+    "actions": 1187,
+    "screens_with_actions": 523,
     "domains": 52
   },
   "actions": [
@@ -22787,6 +22787,53 @@
         "command": "personal.saveBewerbung",
         "method": "POST",
         "permission": "personal.bewerbung.write",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/dienst-ankuendigungen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (personal/dienst-ankuendigungen)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/dienst-ankuendigungen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "personal/dienst-ankuendigungen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/dienst-ankuendigungen:zur_kenntnis_nehmen",
+      "label": "Zur Kenntnis nehmen",
+      "description": "Zur Kenntnis nehmen (personal/dienst-ankuendigungen)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/dienst-ankuendigungen",
+      "intent_phrases": [
+        "Zur Kenntnis nehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/dienst-ankuendigungen",
+        "actionKey": "zur_kenntnis_nehmen",
+        "commandEndpoint": "/api/v1/dienst-ankuendigungen/{entity_id}/kenntnisnahme",
+        "navigationRoute": null,
+        "command": "personal.dienst_ankuendigung.kenntnisnahme.v1",
+        "method": "POST",
+        "permission": "hr:write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },

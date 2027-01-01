@@ -88,6 +88,8 @@ class PayrollCloseoutPreviewOut(BaseModel):
     lines: list[dict[str, Any]]
     blockers: list[dict[str, str]]
     externalGates: list[str]
+    #: Lohnparameter-Aenderungen, die diesen Monat betreffen, mit der Kenntnisnahme des Mandanten (Dienstankuendigung).
+    parameterAenderungen: list[dict[str, Any]] = []
 
 
 @router.post(
@@ -170,5 +172,16 @@ async def preview_payroll_closeout(
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    from app.services.dienst_ankuendigungen import aenderungen_der_periode, sperren_ohne_kenntnisnahme
+
     # Der Mandant kommt aus dem Kopf; die Rechnung selbst kennt ihn nicht.
-    return {"mandant": tenant_id, **closeout.as_dict()}
+    ergebnis = {"mandant": tenant_id, **closeout.as_dict()}
+    # Die Uebergabe an den Steuerberater nennt die Parameteraenderungen ihres Monats und sperrt, solange der Mandant
+    # eine davon nicht zur Kenntnis genommen hat.
+    aenderungen = aenderungen_der_periode(db, tenant_id, abrechnungsmonat(payload.period))
+    sperren = sperren_ohne_kenntnisnahme(aenderungen)
+    ergebnis["parameterAenderungen"] = aenderungen
+    if sperren:
+        ergebnis["blockers"] = [*ergebnis["blockers"], *sperren]
+        ergebnis["status"] = "blocked"
+    return ergebnis

@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 867,
+  "tables": 869,
   "by_class": {
-   "A": 819,
+   "A": 820,
    "B": 12,
    "C": 3,
-   "D": 33
+   "D": 34
   },
-  "rls_enabled": 804,
+  "rls_enabled": 805,
   "tenant_types": {
-   "character varying": 340,
+   "character varying": 341,
    "character varying(100)": 9,
    "character varying(120)": 65,
    "character varying(128)": 1,
@@ -5238,6 +5238,22 @@
    "rls": true,
    "force_rls": false,
    "policies": 4
+  },
+  {
+   "table": "domain_shared.dienst_ankuendigung_kenntnisnahmen",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.dienst_ankuendigungen",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
   },
   {
    "table": "domain_shared.direct_debit_items",
