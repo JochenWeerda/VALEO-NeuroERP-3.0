@@ -101,6 +101,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `agrar_settlement_row_version_20260324` | AgrarSettlement optimistic locking: row_version |
 | `agrar_settlements_initial_20260213` | add agrar settlements and deductions |
 | `agrar_silo_lots_initial_20260213` | add agrar silo lots and quality snapshots |
+| `agrar_stammdaten_mandant_20270101` | Agrar-Stammdaten je Mandant: Artikel- und Partienummern, Zeilenschutz fuer PSM, Duenger, Sachkunde, Futterprotokolle |
 | `agrar_wiegeschein_contract_link_20260213` | link weighing tickets to agrar contracts |
 | `agrar_wiegeschein_fields_20260213` | add agrar weighing ticket fields |
 | `agri_silo_cells_layout_20260619` | WM-AGRI-SILO-001: silo_cells layout_x/y + updated_at (Hofplan + Transfer) |
