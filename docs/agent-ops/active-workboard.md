@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-PG-NACHWEIS — in Arbeit · Codex
+## F25-PG-NACHWEIS — e0531ea bestanden, neue CI offen · Codex
 
 #665 · Sperrtestbeleg in Übergabe f25-crm-bindung und Abgleich mit #673.
 
@@ -19,7 +19,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 #665 · Register mit main 6bf98de abgeglichen, Sperrtest und CI nachweisen.
 
-## F25-FREMDKUNDE — PostgreSQL offen · Codex
+## F25-FREMDKUNDE — PostgreSQL auf e0531ea bestanden · Codex
 
 #665 · Sperrtest und Übergabe f25-crm-bindung. Fremden aktiven Kunden vor Berechnung abweisen.
 
