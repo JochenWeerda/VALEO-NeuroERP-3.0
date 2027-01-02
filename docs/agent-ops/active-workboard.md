@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F25-CRM-BASIS — reserviert · Codex
+
+#653 · Kundenbindung aus a85388ff0, Mandatspolicy, Sperr- und Policytests, Tabellenkatalog und F25-Übergabe.
+
 ## F26-VERSION — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #653 · customer_mandate_policy.py und zugehörige Tests, Mandatsspezifikation und F25-Übergabe.
