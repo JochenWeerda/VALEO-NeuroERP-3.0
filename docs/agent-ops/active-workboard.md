@@ -25,6 +25,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ## M0-EVIDENCE-CARRY — lokal geprüft · Codex
 
 Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene Backend-Jobs nur bei identischer Ausführung anerkennen.
+## M0-CONSENT-DIAGNOSE — isoliert geprüft, CI offen · Codex
+
+02.01.2027 · #663 · consent_engine.py, test_consent_commit.py und Handshake m0-consent-commit.md. Schreibfehler ohne Nutzdaten diagnostizieren.
+
+## M0-CONSENT-COMMIT — zur CI-Abnahme · Codex
+
+01.01.2027 · app/services/consent_engine.py, tests/test_consent_commit.py und Übergabe m0-consent-commit.md.
+Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transaktion.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
