@@ -274,6 +274,8 @@ services:
       # OpenTelemetry (optional): z. B. OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318/v1/traces
       # OTEL_SERVICE_NAME: valeo-neuroerp-api
       # ENABLE_TRACING: "true"
+      # Geplante Aufgaben; von vier Prozessen fuehrt einer (Fuehrungssperre in scheduler_service).
+      SCHEDULER_ENABLED: "true"
     ports:
       - "8000:8000"
     depends_on:

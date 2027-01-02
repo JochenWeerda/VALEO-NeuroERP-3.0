@@ -128,3 +128,15 @@ it('clears stale layers, explains incompatible CRS and accepts a corrected file 
   await screen.findByText('1 gültig · 0 verworfen · 1 sichtbar')
   expect(screen.queryByText(/WGS 84/)).toBeNull()
 })
+
+it('requires fresh map consent when replacing a file with the same name', async () => {
+  render(<PoiPreview />)
+  const read = async () => `<kml>${folder}</kml>`
+  select(read)
+  fireEvent.click(await screen.findByText('OpenStreetMap laden'))
+  const previous = screen.getByLabelText('Karte der sichtbaren Punkte')
+  await act(async () => { select(read) })
+  expect(previous.isConnected).toBe(false)
+  expect(screen.queryByLabelText('Karte der sichtbaren Punkte')).toBeNull()
+  expect(screen.getByText('OpenStreetMap laden')).toBeTruthy()
+})

@@ -650,6 +650,7 @@ domains:
 # Explizite Stem-Overrides (exakter Match, hoechste Prioritaet)
 exact_service_stems:
   dienst_ankuendigungen: hr
+  dienst_ankuendigung_versand: hr
   artikel_vorlagen: inventory
   artikel_rollen: inventory
   katalog_dateiquellen: inventory

@@ -11,6 +11,8 @@ description: Single Source of Truth für das Fütterungsberatungs-Programm — D
 
 # Spezifikation Fütterungsberatung — Index
 
+[Gesamtmodell und Arbeitspakete bis zur Pilotabnahme](gesamtmodell.md)
+
 Zielstruktur folgt dem Fachkonzept-Auftrag (00–17). Mit Auftraggeberentscheidung
 vom 15.07.2026 wird sie zu einem vollstaendigen Architektur-Referenzwerk mit
 300–500 Seiten Zielumfang und 200–300 vertikalen Arbeitspaketen ausgebaut. Der

@@ -3386,6 +3386,15 @@
         ]
       ]
     },
+    "personal/dienst-ankuendigung-empfaenger": {
+      "hr:write": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "personal/dienst-ankuendigungen": {
       "hr:write": [
         [
