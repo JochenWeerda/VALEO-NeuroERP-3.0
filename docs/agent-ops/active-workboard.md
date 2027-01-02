@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## F28-ABLAUF — reserviert · Codex
+
+#665 · customer_mandate_policy.py, test_customer_mandate_receipt.py und Spezifikation. Nur im Portal verlustfrei quittierbare Ablaufzeiten zulassen.
+
 ## F28-QUITTUNG — isoliert geprüft, CI offen · Codex
 
 #665 · customer_mandate_policy.py, Tests und Spezifikation. Bestätigung für #676 mit UTC-Millisekunden.
