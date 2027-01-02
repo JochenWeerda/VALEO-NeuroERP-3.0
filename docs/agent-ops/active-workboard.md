@@ -66,6 +66,9 @@ Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene B
 
 01.01.2027 · app/services/consent_engine.py, tests/test_consent_commit.py und Übergabe m0-consent-commit.md.
 Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transaktion.
+## F24-M01-REPLAY — zur CI-Abnahme · Codex
+
+01.01.2027 · mobile-feeding-surface.tsx, feeding-offline-queue.ts, Queue-Test und Übergabe. Identitätswechsel und laufende Synchronisation absichern.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 

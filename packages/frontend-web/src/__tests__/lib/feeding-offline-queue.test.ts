@@ -42,6 +42,20 @@ describe('FeedingOfflineQueue', () => {
     queue = new FeedingOfflineQueue(createMemoryQueueStorage())
   })
 
+  it('stoppt nach Identitätswechsel und behält während des Sendens erfasste Einträge', async () => {
+    const controller = new AbortController()
+    queue.enqueue('actual_feeding', PAYLOAD)
+    queue.enqueue('actual_feeding', { ...PAYLOAD, idempotency_key: 'B' })
+    const send = vi.fn(async () => {
+      queue.enqueue('actual_feeding', { ...PAYLOAD, idempotency_key: 'C' })
+      controller.abort()
+    })
+    const result = await queue.replay({ actual_feeding: send }, controller.signal)
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(result.remaining).toBe(2)
+    expect(queue.pending().map(item => item.payload.idempotency_key)).toEqual(['B', 'C'])
+  })
+
   it('reiht Payloads mit fixiertem idempotency_key ein und persistiert sie', () => {
     const item = queue.enqueue('actual_feeding', { ...PAYLOAD })
     expect(item.status).toBe('pending')

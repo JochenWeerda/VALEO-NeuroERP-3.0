@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, ChevronLeft, ClipboardCheck, Save, Scale, Thermometer, Wheat } from 'lucide-react'
 import { Callout } from '@/components/ui/callout'
@@ -51,6 +51,16 @@ function NumberField({ label, value, onChange, suffix, min = 0, step = 0.1 }: { 
 export default function MobileFuetterungsdokumentation() {
   const { tenantId, actor } = useDomainIdentity()
   const scope = `${tenantId}/${actor}`
+  return <ScopedFeeding key={scope} scope={scope} />
+}
+
+function ScopedFeeding({ scope }: { scope: string }) {
+  const session = useRef<AbortController | null>(null)
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    session.current = controller
+    return () => controller.abort()
+  }, [])
   const rationKey = `${ACTIVE_RATION_KEY}:${encodeURIComponent(scope)}`
   const [ration, setRation] = useState<ActiveRation | null>(() => readActiveRation(rationKey))
   const currentPlans = useQuery({ queryKey: ['current-feeding-plans-mobile', scope], queryFn: fetchCurrentFeedingPlans })
@@ -75,8 +85,11 @@ export default function MobileFuetterungsdokumentation() {
   const [queuedOffline, setQueuedOffline] = useState(false)
 
   const replayQueue = async (): Promise<void> => {
+    const signal = session.current?.signal
+    if (!signal || signal.aborted) return
     if (queue.pending().length === 0) { setQueueItems(queue.items()); return }
-    await queue.replay({ actual_feeding: (payload) => recordActualFeeding(payload as Parameters<typeof recordActualFeeding>[0]) })
+    await queue.replay({ actual_feeding: (payload) => recordActualFeeding(payload as Parameters<typeof recordActualFeeding>[0]) }, signal)
+    if (signal.aborted) return
     setQueueItems(queue.items())
     void history.refetch()
   }
