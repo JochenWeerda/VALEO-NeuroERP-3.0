@@ -26,7 +26,7 @@ from datetime import date
 
 import pytest
 from fastapi import FastAPI
-from testgrenze import ALLE_FACHROLLEN, ersetze_nutzer
+from testgrenze import ALLE_FACHROLLEN, ersetze_mandant, ersetze_nutzer
 from fastapi.testclient import TestClient
 
 from app.api.v1.endpoints import process_kernel_api
@@ -67,6 +67,7 @@ from app.core.benchmark_cockpit import (
 def client() -> TestClient:
     app = FastAPI()
     ersetze_nutzer(app, *ALLE_FACHROLLEN)
+    ersetze_mandant(app, "T-99")
     app.include_router(process_kernel_api.router)
     return TestClient(app)
 
@@ -480,6 +481,17 @@ class TestSustainabilityEndpoints:
         assert resp.status_code == 200
         data = resp.json()
         assert data["tenant_id"] == "T-99"
+
+    def test_get_esg_bericht_fremder_mandant_wird_abgewiesen(self, client: TestClient):
+        resp = client.get("/process/sustainability/esg-bericht?tenant_id=TENANT-001")
+        assert resp.status_code == 403
+
+    def test_get_esg_bericht_jahr_zur_anfragezeit(self, client: TestClient, monkeypatch):
+        from datetime import date as _date
+        monkeypatch.setattr("app.core.business_time.business_today", lambda: _date(2031, 1, 1))
+        resp = client.get("/process/sustainability/esg-bericht")
+        assert resp.status_code == 200
+        assert "2031" in resp.json()["bericht_id"]
 
     def test_get_esg_bericht_bad_jahr_returns_422(self, client: TestClient):
         resp = client.get("/process/sustainability/esg-bericht?jahr=1800")
