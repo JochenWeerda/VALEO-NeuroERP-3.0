@@ -105,6 +105,7 @@ export function SectionPageRenderer({
 }): JSX.Element {
   const idPrefix = useId().replace(/:/g, '')
   const rootRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLUListElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const sectionRefs = useRef(new Map<string, HTMLElement>())
   const scrollTargetRef = useRef<ScrollTarget | null>(null)
@@ -121,6 +122,17 @@ export function SectionPageRenderer({
   const sectionKeys = sections.map((section) => section.key).join('|')
   const collapsedKeys = new Set(sections.filter((section) => section.collapsed).map((section) => section.key))
   const isOpen = (key: string): boolean => !collapsedKeys.has(key) || opened.has(key)
+
+  useLayoutEffect(() => {
+    const list = anchorRef.current
+    const active = list?.querySelector<HTMLElement>('a[aria-current="location"]')
+    if (!list || !active) return
+    const bounds = list.getBoundingClientRect()
+    const link = active.getBoundingClientRect()
+    // Move only the anchor strip, never the document or its scroll container.
+    if (link.left < bounds.left) list.scrollLeft += link.left - bounds.left
+    else if (link.right > bounds.right) list.scrollLeft += link.right - bounds.right
+  }, [activeKey, sectionKeys])
 
   const openSection = useCallback((key: string) => {
     setOpened((current) => (current.has(key) ? current : new Set(current).add(key)))
@@ -264,11 +276,11 @@ export function SectionPageRenderer({
         {header(condensed)}
         {sections.length > 1 ? (
           <nav aria-label="Abschnitte" data-testid="section-anchor-nav" className="border-b border-border">
-            <ul className="flex flex-wrap gap-1">
+            <ul ref={anchorRef} className="flex flex-nowrap gap-1 overflow-x-auto py-1">
               {sections.map((section, index) => {
                 const active = section.key === activeKey
                 return (
-                  <li key={section.key}>
+                  <li key={section.key} className="shrink-0 whitespace-nowrap">
                     <a
                       href={`#${idPrefix}-${section.key}`}
                       aria-current={active ? 'location' : undefined}

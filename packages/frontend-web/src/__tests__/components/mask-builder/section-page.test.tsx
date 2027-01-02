@@ -281,6 +281,9 @@ describe('Meridian one-page document (sectionNavigation=anchors)', () => {
     )
 
     const sticky = screen.getByTestId('section-page-sticky')
+    const strip = screen.getByTestId('section-anchor-nav').querySelector('ul')
+    expect(strip).toHaveClass('flex-nowrap', 'overflow-x-auto')
+    expect(strip?.querySelector('li')).toHaveClass('shrink-0', 'whitespace-nowrap')
     expect(sticky.style.top).toBe('-32px')
     expect(sticky.style.marginTop).toBe('-32px')
     expect(sticky.style.paddingTop).toBe('32px')

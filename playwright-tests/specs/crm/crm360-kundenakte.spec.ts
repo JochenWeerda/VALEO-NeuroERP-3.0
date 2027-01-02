@@ -93,6 +93,11 @@ test.describe('Kundenakte @full', () => {
       ['Chef-Anweisung', 'table-chefanweisungen'],
     ]
     const navigation = page.getByRole('navigation', { name: 'Abschnitte' })
+    const links = navigation.getByRole('link')
+    await expect(links.first()).toBeVisible()
+    await expect.poll(() => links.evaluateAll(items =>
+      new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size,
+    )).toBe(1)
     for (const [name, tabelle] of abschnitte) {
       await navigation.getByRole('link', { name, exact: true }).click()
       const abschnitt = page.getByRole('region', { name, exact: true })
