@@ -4591,6 +4591,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/personal/dienst-ankuendigungen",
+      "path": "personal/dienst-ankuendigungen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/personal/einwilligungserklaerungen",
       "path": "personal/einwilligungserklaerungen",
       "source": "auto"
@@ -4604,6 +4609,11 @@
       "module": "@/pages/personal/hrm-operations-gates",
       "path": "personal/hrm-operations-gates",
       "source": "auto"
+    },
+    {
+      "module": "@/pages/personal/lohnparameter",
+      "path": "personal/lohnparameter",
+      "source": "alias"
     },
     {
       "module": "@/pages/personal/mitarbeiter-liste",
