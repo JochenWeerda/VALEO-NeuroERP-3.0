@@ -9,6 +9,7 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
+import { assessRation, tmrIntake, withinModel, type TmrDay } from '@/features/feed-advice/rationPractice'
 import {
   ArrowRight,
   ArrowLeft,
@@ -86,7 +87,7 @@ import {
   type FeedingSystemConfig,
 } from '@/lib/api/rations-optimization'
 import { isRecord, numberValue, stringValue } from '@/lib/record-utils'
-import { createRationDraft, ensureFeedingGroup, evaluateFeedReadiness, transitionRationVersion } from '@/lib/api/rations-lifecycle'
+import { createRationDraft, ensureFeedingGroup, evaluateFeedReadiness, fetchFeedingGroups, transitionRationVersion, type FeedingGroup } from '@/lib/api/rations-lifecycle'
 import { WizardFeedSections, type SectionFeed } from '@/features/feed-advice/WizardFeedSections'
 
 import { tastenKlick } from '@/lib/tastenklick'
@@ -145,6 +146,7 @@ export function epBalanceWithinGuidance(excessKg: number): boolean {
 
 type CowGroup = {
   id: string
+  revision?: number
   name: string
   count: number
   bodyMass: number
@@ -159,6 +161,15 @@ type CowGroup = {
  * eine mehrstellige Zahl nicht mehrere Solverlaeufe ausloest.
  */
 const LIVE_PREVIEW_COMMIT_MS = 400
+
+function isLactatingGroup(g: FeedingGroup) {
+  const today = businessToday()
+  return g.active && g.animal_type === 'dairy_cow' && Number.isSafeInteger(g.revision) && (g.revision ?? 0) > 0 &&
+    ['custom', 'fresh_cow', 'high_yield_cow', 'mid_lactation_cow', 'late_lactation_cow'].includes(g.profile_code ?? '') &&
+    ['TMR', 'PMR', 'PMR+Weide'].includes(g.feeding_system) &&
+    !!g.valid_from && g.valid_from <= today && (!g.valid_until || today <= g.valid_until) &&
+    g.animal_count > 0 && g.days_in_milk !== 0
+}
 
 const GROUPS: CowGroup[] = [
   { id: 'g1', name: 'Hochleistung Nordstall', count: 58, bodyMass: 670, lactationDays: 110, lactationNumber: 2.4, location: 'Nordstall' },
@@ -212,7 +223,7 @@ type WizardSoftGoals = {
 
 const DEFAULT_WIZARD_HARD_BOUNDS: WizardHardBounds = {
   dmiMinKg: 23.5,
-  dmiMaxKg: 25.5,
+  dmiMaxKg: 24.5,
   meMinMjPerKgDm: 11.3,
   starchMaxPctTm: 26,
   andfomMinPctTm: 30,
@@ -249,6 +260,7 @@ type WizardData = {
   fatPercent: number
   proteinPercent: number
   dmiTarget: number
+  tmrDay?: TmrDay
   feedingType: FeedingMode
   mode: OptMode
   selectedFeedIds: Set<string>
@@ -1715,10 +1727,17 @@ function Wizard({
   const feedSelectionKey = `${LS_FEED_SELECTION}:${encodeURIComponent(`${identity.tenantId}/${identity.actor}`)}`
   const [step, setStep] = useState(() => initialStep)
   const [group, setGroup] = useState<CowGroup>(() => resumeFrom?.group ?? GROUPS[0])
+  const groupsQuery = useQuery({
+    queryKey: ['ration-wizard-groups', identity.tenantId, identity.actor],
+    queryFn: () => fetchFeedingGroups(),
+    retry: false,
+  })
+  const herdGroups = (groupsQuery.data ?? []).filter(isLactatingGroup)
   const [milkYield, setMilkYield] = useState(() => resumeFrom?.milkYield ?? 38.0)
   const [fatPercent, setFatPercent] = useState(() => resumeFrom?.fatPercent ?? 4.1)
   const [proteinPercent, setProteinPercent] = useState(() => resumeFrom?.proteinPercent ?? 3.5)
-  const [dmiTarget, setDmiTarget] = useState(() => resumeFrom?.dmiTarget ?? 24.0)
+  const [manualDmi, setManualDmi] = useState(() => resumeFrom?.dmiTarget ?? 24.0)
+  const [tmrDay, setTmrDay] = useState<TmrDay | undefined>(resumeFrom?.tmrDay)
   const [feedingType, setFeedingType] = useState<FeedingMode>(() => resumeFrom?.feedingType ?? 'TMR')
   const [mode, setMode] = useState<OptMode>(() => resumeFrom?.mode ?? 'Kosten minimieren')
   const [fanMode, setFanMode] = useState<FanMode>(() => resumeFrom?.fanMode ?? FAN_DEFAULTS.mode)
@@ -1733,7 +1752,7 @@ function Wizard({
     ...DEFAULT_PRIORITY_WEIGHTS,
     ...resumeFrom?.priorityWeights,
   }))
-  const [wizardHardBounds, setWizardHardBounds] = useState<WizardHardBounds>(() => ({
+  const [manualBounds, setWizardHardBounds] = useState<WizardHardBounds>(() => ({
     ...DEFAULT_WIZARD_HARD_BOUNDS,
     ...resumeFrom?.wizardHardBounds,
   }))
@@ -1839,9 +1858,31 @@ function Wizard({
 
   const stepLabel = step === 1 ? 'Gruppe & Ziel' : step === 2 ? 'Futtermittel & Analysen' : 'Restriktionen & Prioritäten'
 
+  const intake = feedingType === 'TMR' && tmrDay ? tmrIntake(tmrDay, group.count) : null
+  const dmiTarget = intake ? ('kg' in intake ? intake.kg : 0) : manualDmi
+  const wizardHardBounds = intake ? { ...manualBounds, dmiMinKg: dmiTarget, dmiMaxKg: dmiTarget } : manualBounds
+  function setDmiTarget(kg: number) {
+    setManualDmi(kg)
+    const margin = Math.max(0, Math.min(0.5, 28.5 - kg, kg - 8))
+    setWizardHardBounds(prev => ({ ...prev, dmiMinKg: kg - margin, dmiMaxKg: kg + margin }))
+  }
+  const { dmiMinKg, dmiMaxKg } = wizardHardBounds
+  const inputError = group.id === 'g3' && !group.revision ? 'Trockensteher benötigen eine separate Bedarfsberechnung ohne Milchziel.'
+    : group.revision && !herdGroups.some(g => g.id === group.id && g.revision === group.revision) ? 'Gruppe nicht aktuell. Bitte erneut auswählen.'
+    : !Number.isSafeInteger(group.count) || group.count < 1 || group.count > 100000 ? 'Tierzahl zwischen 1 und 100.000 erforderlich.'
+    : !(group.bodyMass > 0 && group.bodyMass <= 3000 && Number.isInteger(group.lactationDays) && group.lactationDays > 0 && group.lactationDays <= 1500 && group.lactationNumber >= 1 && group.lactationNumber <= 30)
+      ? 'Körpermasse, Laktationstage und Laktationsnummer prüfen.'
+    : intake && 'error' in intake ? intake.error
+    : !withinModel(dmiTarget) ? 'TM-Aufnahme je Kuh zwischen 8 und 28,5 kg eingeben.'
+    : ![milkYield, fatPercent, proteinPercent, milkPriceEur].every(v => Number.isFinite(v) && v > 0) || milkYield > 150 || fatPercent > 15 || proteinPercent > 10
+      ? 'Milchziel, Inhaltsstoffe und Preis prüfen. Positive Werte erforderlich.'
+    : step === 3 && !(dmiMinKg >= 5 && dmiMinKg <= dmiTarget && dmiTarget <= dmiMaxKg && dmiMaxKg <= 28.5)
+      ? 'TM-Band muss das Ziel einschließen und zwischen 5 und 28,5 kg liegen.' : null
+
   function handleComplete() {
+    if (inputError) return
     onComplete({
-      group, milkYield, fatPercent, proteinPercent, dmiTarget, feedingType, mode,
+      group, milkYield, fatPercent, proteinPercent, dmiTarget, feedingType, mode, tmrDay,
       selectedFeedIds, customFeeds, compoundFeeds, feedMaxFm, feedMinFm,
       fanMode, fanReference, relaxationPolicy, seasonProfile, policyProfile,
       priorityWeights,
@@ -1894,44 +1935,82 @@ function Wizard({
         {/* Step 1: Group & Goal */}
         {step === 1 && (
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-2">
-            <div className="p-8 border-r border-border space-y-8">
+            <div className="p-4 sm:p-8 border-r border-border space-y-8">
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Tiergruppe</h3>
                 <div className="space-y-1.5">
-                  <label className={labelCls}>Gruppe</label>
+                  <label className={labelCls} htmlFor="ration-group">Gruppe</label>
                   <select
-                    value={group.id}
-                    onChange={(e) => setGroup(GROUPS.find((g) => g.id === e.target.value) ?? GROUPS[0])}
+                    id="ration-group"
+                    value={group.revision ? 'saved:' + group.id : group.id}
+                    onChange={(e) => {
+                      const saved = herdGroups.find(g => 'saved:' + g.id === e.target.value)
+                      const template = GROUPS.find(g => g.id === e.target.value)
+                      if (saved) {
+                        setGroup({ id: saved.id, revision: saved.revision, name: saved.name, count: saved.animal_count,
+                          bodyMass: saved.body_mass_kg ?? 0, lactationDays: saved.days_in_milk ?? 0,
+                          lactationNumber: saved.lactation_number ?? 0, location: saved.location ?? '' })
+                      } else if (template) setGroup(template)
+                      else return
+                      const system = (saved?.feeding_system ?? 'TMR') as FeedingMode
+                      setFeedingType(system)
+                      setFeedingSystemConfig(defaultFeedingSystemConfig(system))
+                      setMilkYield(saved?.target_milk_kg ?? 0)
+                      setFatPercent(saved?.milk_fat_pct ?? 0)
+                      setProteinPercent(saved?.milk_protein_pct ?? 0)
+                      setTmrDay(undefined)
+                      setDmiTarget(0)
+                    }}
                     className={inputCls}
                     style={{ borderColor: C.border, background: C.card }}
                   >
-                    {GROUPS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                    {herdGroups.length > 0 && <optgroup label="Aktive Milchviehgruppen">
+                      {herdGroups.map(g => <option key={g.id} value={'saved:' + g.id}>{g.name} · {g.location || g.id} · {g.animal_count} Kühe</option>)}
+                    </optgroup>}
+                    <optgroup label="Vorlagen">
+                      {GROUPS.map(g => <option key={g.id} value={g.id}>Vorlage · {g.name}</option>)}
+                    </optgroup>
                   </select>
+                  {groupsQuery.isError && <p role="alert">Bestandsgruppen nicht geladen. <button type="button" onClick={() => void groupsQuery.refetch()}>Erneut laden</button></p>}
+                  {!group.revision && <p className="text-xs text-muted-foreground">Vorlagenwerte vor der Berechnung an den Betrieb anpassen.</p>}
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  {[
-                    { label: 'Anzahl Kühe', val: group.count },
-                    { label: 'Körpermasse (kg)', val: group.bodyMass },
-                    { label: 'Laktationstage', val: group.lactationDays },
-                    { label: 'Laktation Nr.', val: group.lactationNumber },
-                  ].map((row) => (
-                    <div key={row.label} className="space-y-1.5">
-                      <label className={labelCls}>{row.label}</label>
-                      <input type="number" value={row.val} readOnly className={cn(inputCls, 'bg-muted')} style={{ borderColor: C.border }} />
-                    </div>
+                  <label className={labelCls}>Anzahl Kühe
+                    <input type="number" min={1} step={1} readOnly={!!group.revision} value={group.count || ''} className={inputCls}
+                      onChange={e => setGroup({ ...group, count: Number(e.target.value) })} />
+                  </label>
+                  {([['bodyMass', 'Körpermasse (kg)'], ['lactationDays', 'Laktationstage'], ['lactationNumber', 'Laktation Nr.']] as const).map(([field, label]) => (
+                    <label className={labelCls} key={field}>{label}
+                      <input type="number" min={1} step={field === 'lactationDays' ? 1 : 0.1} value={group[field] || ''} className={inputCls}
+                        onChange={e => setGroup({ ...group, [field]: Number(e.target.value) })} />
+                    </label>
                   ))}
                 </div>
               </div>
-              {/* AI hint */}
-              <div className="p-4 rounded-lg border space-y-2" style={{ background: C.activeBg, borderColor: C.accent }}>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: C.dark }}>
-                  <Sparkles size={14} /> AI-Hinweise
-                </div>
-                <p className="text-xs leading-relaxed" style={{ color: C.dark }}>
-                  Laktationstag {group.lactationDays}: TM-Aufnahme {dmiTarget} kg ist plausibel.
-                  Ziel-Milch {milkYield} kg liegt im optimalen Bereich für diese Gruppe.
-                </p>
-              </div>
+              <section className="p-4 rounded-lg border space-y-3 text-xs" style={{ background: C.activeBg, borderColor: C.accent, color: C.dark }}>
+                {feedingType === 'TMR' ? <>
+                  <label className="flex items-center gap-2 font-semibold cursor-pointer">
+                    <input type="checkbox" checked={!!tmrDay} onChange={e => {
+                      setTmrDay(e.target.checked ? { offered: '', offeredDm: '', refused: '', refusedDm: '' } : undefined)
+                      if (!e.target.checked) setDmiTarget(0)
+                    }} />
+                    Aufnahme aus Vorlage und Restfutter berechnen
+                  </label>
+                  <p>Alle Wägungen derselben Gruppe über 24 Stunden. Nur bei vollständiger TMR ohne weitere Futterquellen. Mit mehreren typischen Tagen abgleichen.</p>
+                  {tmrDay && <div className="grid grid-cols-2 gap-3">
+                    {([['offered', 'Vorlage (kg frisch)'], ['offeredDm', 'TM Vorlage (%)'], ['refused', 'Rest (kg frisch)'], ['refusedDm', 'TM Rest (%)']] as const).map(([field, label]) => (
+                      <label key={field} className="flex flex-col justify-between gap-1">{label}
+                        <input className={inputCls} inputMode="decimal" value={tmrDay[field]}
+                          onChange={e => setTmrDay({ ...tmrDay, [field]: e.target.value })} />
+                      </label>
+                    ))}
+                  </div>}
+                  {intake && 'kg' in intake && <output className="block rounded bg-card p-3">
+                    <strong className="text-base">{fmt(intake.kg, 2)} kg TM je Kuh und Tag</strong>
+                    <span className="block">{fmt(intake.refusalsPct, 1)} % Rest der Frischmasse · feste Aufnahme für die Rechnung</span>
+                  </output>}
+                </> : <p>Gesamte TM je Kuh und Tag einschließlich separatem Kraftfutter und ggf. Weidefutter angeben. Die Futtertischbilanz allein reicht nicht aus.</p>}
+              </section>
             </div>
 
             <div className="p-8 bg-muted/50 space-y-6">
@@ -1962,7 +2041,7 @@ function Wizard({
               <div className="grid grid-cols-2 gap-4">
                 {[
                   { label: 'Ziel-Milch (kg/Tag)', val: milkYield, setter: setMilkYield, step: 1 },
-                  { label: 'TM-Aufnahme (kg)', val: dmiTarget, setter: setDmiTarget, step: 0.5 },
+                  { label: 'TM-Aufnahme (kg)', val: dmiTarget, setter: setDmiTarget, step: 0.01, measured: !!intake },
                   { label: 'Fett (%)', val: fatPercent, setter: setFatPercent, step: 0.1 },
                   { label: 'Eiweiß (%)', val: proteinPercent, setter: setProteinPercent, step: 0.1 },
                   { label: 'Milchpreis (€/kg)', val: milkPriceEur, setter: setMilkPriceEur, step: 0.01 },
@@ -1972,7 +2051,9 @@ function Wizard({
                     <input
                       type="number"
                       step={field.step}
-                      value={field.val}
+                      aria-label={field.label}
+                      readOnly={field.measured}
+                      value={field.val || ''}
                       onChange={(e) => field.setter(parseFloat(e.target.value) || 0)}
                       className={inputCls}
                       style={{ borderColor: C.border }}
@@ -1992,6 +2073,10 @@ function Wizard({
                       key={opt.key}
                       type="button"
                       onClick={() => {
+                        if (feedingType !== opt.key) {
+                          setTmrDay(undefined)
+                          setDmiTarget(0)
+                        }
                         setFeedingType(opt.key)
                         setFeedingSystemConfig(defaultFeedingSystemConfig(opt.key))
                         if (opt.key === 'PMR+Weide') {
@@ -2686,6 +2771,7 @@ function Wizard({
                       <input
                         type="number"
                         step={0.1}
+                        readOnly={!!intake}
                         value={wizardHardBounds.dmiMinKg}
                         onChange={(e) => {
                           const v = Number(e.target.value)
@@ -2700,6 +2786,7 @@ function Wizard({
                       <input
                         type="number"
                         step={0.1}
+                        readOnly={!!intake}
                         value={wizardHardBounds.dmiMaxKg}
                         onChange={(e) => {
                           const v = Number(e.target.value)
@@ -2712,6 +2799,7 @@ function Wizard({
                       />
                     </div>
                   </div>
+                  <p className="text-xs">{intake ? 'Feste Aufnahme aus der 24-Stunden-Bilanz. Änderungen in Schritt 1.' : 'Das Modell verwendet die Bandmitte als Planwert.'}</p>
                   {([
                     { label: 'ME min (MJ/kg TM)', field: 'meMinMjPerKgDm' as const },
                     { label: 'Stärke max (% d. TM)', field: 'starchMaxPctTm' as const },
@@ -2822,7 +2910,7 @@ function Wizard({
         )}
 
         {/* Footer Nav */}
-        <div className="h-20 border-t bg-card px-8 flex items-center justify-between sticky bottom-0" style={{ borderColor: C.border }}>
+        <div className="min-h-20 border-t bg-card p-2 sm:px-8 flex flex-wrap gap-2 items-center justify-between sticky bottom-0" style={{ borderColor: C.border }}>
           <button
             onClick={step === 1 ? onCancel : () => setStep((s) => s - 1)}
             className="px-6 py-2.5 border font-bold rounded-xl hover:bg-muted transition-all flex items-center gap-2"
@@ -2830,9 +2918,11 @@ function Wizard({
           >
             <ArrowLeft size={18} /> {step === 1 ? 'Abbrechen' : 'Zurück'}
           </button>
+          {inputError && <p role="alert" className="order-first w-full sm:order-none sm:w-auto sm:flex-1 text-xs px-3 text-destructive">{inputError}</p>}
           <button
+            disabled={!!inputError}
             onClick={step === 3 ? handleComplete : () => setStep((s) => s + 1)}
-            className="px-8 py-2.5 font-bold rounded-xl text-white shadow-lg transition-all hover:opacity-90 flex items-center gap-2"
+            className="px-3 sm:px-8 py-2.5 font-bold rounded-xl text-white shadow-lg transition-all hover:opacity-90 flex items-center gap-2 disabled:opacity-50"
             style={{ background: C.accent }}
           >
             {step === 3 ? 'Optimierung starten' : 'Weiter'} <ArrowRight size={18} />
@@ -4132,7 +4222,7 @@ function Workbench({
       {/* ── Mitte: Rationstabelle ── */}
       <main className="flex flex-col gap-[15px]">
         {/* Sticky Kennzahlen-Trio (Fodjan-Muster): immer sichtbar beim Scrollen */}
-        <RationSummaryBar result={result} milkPriceEur={wizardData?.milkPriceEur ?? 0.44} />
+        <RationSummaryBar result={result} stale={hasDraft} milkPriceEur={wizardData?.milkPriceEur ?? 0.44} />
 
         {/* Toolbar (WB-09: Bewerten · Optimieren · Best Attainable · Variante speichern) */}
         <div className="flex gap-[10px] flex-wrap items-center">
@@ -4437,13 +4527,13 @@ function Workbench({
                       <tr className="text-2xs" style={{ color: C.muted }}>
                         <td className="px-2 py-1" colSpan={4}>reicht für Milch nach ME</td>
                         <td className="px-2 py-1 text-right font-mono font-semibold" colSpan={8} style={{ color: C.dark }}>
-                          {fmt(result.forage_performance.supplemented.milk_from_energy_kg, 1)} l
+                          {fmt(result.forage_performance.supplemented.milk_from_energy_kg, 1)} kg
                         </td>
                       </tr>
                       <tr className="text-2xs" style={{ color: C.muted }}>
                         <td className="px-2 py-1" colSpan={4}>reicht für Milch nach sidP</td>
                         <td className="px-2 py-1 text-right font-mono font-semibold" colSpan={8} style={{ color: C.dark }}>
-                          {fmt(result.forage_performance.supplemented.milk_from_protein_kg, 1)} l
+                          {fmt(result.forage_performance.supplemented.milk_from_protein_kg, 1)} kg
                         </td>
                       </tr>
                     </>
@@ -4974,6 +5064,7 @@ function Review({
       ]
     : []
 
+  const assessment = result && assessRation(result)
   const fpReview = result?.forage_performance
   let epReview: { ist: number; neu: number } | null = null
   const forageComparison = fpReview
@@ -5018,12 +5109,10 @@ function Review({
           <h2 className="text-2xl font-bold tracking-tight" style={{ color: C.dark }}>Review & Freigabe</h2>
           <p className="text-sm" style={{ color: C.muted }}>Prüfen Sie die optimierte Ration vor dem Export.</p>
         </div>
-        {result?.status === 'optimal' && (
-          <div
-            className="px-3 py-1 rounded text-2xs font-bold uppercase tracking-widest border flex items-center gap-2"
-            style={{ background: C.activeBg, color: C.dark, borderColor: C.accent }}
-          >
-            <Sparkles size={14} /> Solver: Optimal
+        {assessment && (
+          <div role="status" className="max-w-sm p-3 rounded border text-xs">
+            <strong className="flex items-center gap-2">{ampelDot(assessment.state)}{assessment.label}</strong>
+            {assessment.reason}
           </div>
         )}
       </div>
@@ -5201,7 +5290,7 @@ function Review({
 
 
       {submissionError && <p role="alert" className="text-destructive">{submissionError}</p>}
-      {!canSubmit && <p role="status">Demoergebnisse und nicht optimale Rationen können nicht eingereicht werden. Beginnen Sie eine eigene Beratung und berechnen Sie eine gültige Ration.</p>}
+      {!canSubmit && <p role="status">Demoergebnisse, veraltete oder gesperrte Rationen können nicht eingereicht werden. Bitte eine eigene gültige Ration berechnen.</p>}
       {/* Footer */}
       <div className="flex items-center justify-between pt-8 border-t" style={{ borderColor: C.border }}>
         <button
@@ -5273,28 +5362,28 @@ function Diagnose({
   const warnings = result?.warnings ?? []
 
   const milkPrice = wizardData?.milkPriceEur ?? 0.44
-  const milkKg = wizardData?.milkYield ?? 0
-  const feedCostDay = result?.total_cost_eur_day ?? 0
-  const kostenJeLiter = milkKg > 0 ? feedCostDay / milkKg : null
-  const milkRevenueDay = milkKg * milkPrice
-  const iofcDay = milkRevenueDay - feedCostDay
-  const iofcJeLiter = milkKg > 0 ? iofcDay / milkKg : null
+  const kpis = result && intentKpis(result, milkPrice)
+  const milkKg = kpis?.milk
+  const feedCostDay = kpis?.cost
+  const iofcDay = kpis?.iofc
+  const costPerKg = milkKg && feedCostDay != null ? feedCostDay / milkKg : null
+  const iofcPerKg = milkKg && iofcDay != null ? iofcDay / milkKg : null
 
   const econRows = result
     ? [
         {
-          label: 'Kosten je Liter Milch',
-          value: kostenJeLiter != null ? `${fmt(kostenJeLiter * 100, 2)} ct/L` : '–',
+          label: 'Kosten je kg Milch (Modell)',
+          value: costPerKg != null ? `${fmt(costPerKg * 100, 2)} ct/kg` : '–',
           primary: true,
         },
         {
-          label: 'IOFC je Liter Milch',
-          value: iofcJeLiter != null ? `${fmt(iofcJeLiter * 100, 2)} ct/L` : '–',
+          label: 'IOFC je kg Milch (Modell)',
+          value: iofcPerKg != null ? `${fmt(iofcPerKg * 100, 2)} ct/kg` : '–',
           primary: true,
-          positive: iofcJeLiter != null && iofcJeLiter > 0,
+          positive: iofcPerKg != null && iofcPerKg > 0,
         },
         { label: 'Futterkosten/Kuh/Tag', value: `${fmt(feedCostDay, 2)} €`, primary: false },
-        { label: 'IOFC/Kuh/Tag', value: `${fmt(iofcDay, 2)} €`, primary: false, positive: iofcDay > 0 },
+        { label: 'IOFC/Kuh/Tag', value: iofcDay == null ? '–' : `${fmt(iofcDay, 2)} €`, primary: false, positive: iofcDay != null && iofcDay > 0 },
         { label: 'Milchpreis (Basis)', value: `${fmt(milkPrice * 100, 1)} ct/kg`, primary: false },
         { label: 'Teuerste Komponente', value: (() => {
             const items = [...(result.ration_items ?? [])].sort((a, b) => b.total_cost - a.total_cost)
@@ -5483,19 +5572,7 @@ function runOptimizeForWizard(
   opts?: { computeTechnicalMax?: boolean },
 ): Promise<OptimizationResult> {
   if (!nextWizardData) return optimizeDemo()
-  const profile: CowProfile = {
-    breed: 'Holstein',
-    body_weight_kg: nextWizardData.group.bodyMass,
-    milk_kg_day: nextWizardData.milkYield,
-    milk_fat_pct: nextWizardData.fatPercent,
-    milk_protein_pct: nextWizardData.proteinPercent,
-    lactation_stage_days: nextWizardData.group.lactationDays,
-    parity: Math.round(nextWizardData.group.lactationNumber),
-    target_dmi_kg: nextWizardData.dmiTarget,
-    wizard_dmi_min_kg: nextWizardData.wizardHardBounds?.dmiMinKg,
-    wizard_dmi_max_kg: nextWizardData.wizardHardBounds?.dmiMaxKg,
-    feeding_type: nextWizardData.feedingType,
-  }
+  const profile = wizardToCowProfile(nextWizardData)
   const totalAvail =
     feeds.length +
     (nextWizardData.customFeeds?.length ?? 0) +
@@ -5575,7 +5652,15 @@ function runOptimizeForWizard(
     maxTmOverrides,
     minTmOverrides,
     extras,
-  )
+  ).then(response => {
+    if (nextWizardData.tmrDay && response.status === 'optimal') {
+      const actual = response.nutrient_supply?.dmi_kg
+      if (!Number.isFinite(actual) || Math.abs(actual - nextWizardData.dmiTarget) > 0.01) {
+        throw new Error('Berechnete Aufnahme weicht von der TMR-Bilanz ab. Saisonprofil und Grenzen prüfen.')
+      }
+    }
+    return response
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -5649,17 +5734,14 @@ const RATION_INTENTS: RationIntent[] = [
 /** Vergleichs-Kennzahlen für das Intent-Delta (robust gegen fehlende Felder). */
 function intentKpis(r: OptimizationResult, milkPriceEur: number): {
   cost: number
-  milk: number
-  iofc: number
+  milk: number | null
+  iofc: number | null
   warnings: number
 } {
-  const cost = r.total_cost_eur_day ?? (r.ration_items ?? []).reduce((s, i) => s + (i.total_cost ?? 0), 0)
-  const milk =
-    r.forage_performance?.supplemented.limiting_milk_kg ??
-    r.ecm_supply_kg_day ??
-    r.forage_performance?.target_milk_kg ??
-    0
-  const iofc = milk * milkPriceEur - cost
+  const cost = r.total_cost_eur_day ?? (r.ration_items ?? []).reduce((s, i) => s + (i.total_cost ?? NaN), 0)
+  const estimate = r.attainability ? r.attainability.safe_attainable : r.forage_performance?.supplemented?.limiting_milk_kg
+  const milk = estimate != null && Number.isFinite(estimate) && estimate >= 0 && assessRation(r).state !== 'error' ? estimate : null
+  const iofc = milk == null || !Number.isFinite(cost) || !r.ration_items?.length ? null : milk * milkPriceEur - cost
   const warnings = r.warnings?.length ?? 0
   return { cost, milk, iofc, warnings }
 }
@@ -5693,7 +5775,8 @@ function IntentSuggestionsPanel({
   const preview = previewResult ? intentKpis(previewResult, milkPriceEur) : null
   const activeIntentLabel = RATION_INTENTS.find((i) => i.key === previewIntent)?.label ?? ''
 
-  const deltaRow = (label: string, unit: string, baseVal: number, newVal: number, lowerIsBetter: boolean, digits = 2) => {
+  const deltaRow = (label: string, unit: string, baseVal: number | null, newVal: number | null, lowerIsBetter: boolean, digits = 2) => {
+    if (baseVal == null || newVal == null) return <p className="text-xs" key={label}>{label} – Vergleich nicht belegt</p>
     const diff = newVal - baseVal
     const better = lowerIsBetter ? diff < -1e-6 : diff > 1e-6
     const worse = lowerIsBetter ? diff > 1e-6 : diff < -1e-6
@@ -5790,21 +5873,6 @@ function IntentSuggestionsPanel({
 // ---------------------------------------------------------------------------
 
 /**
- * Futtergesundheit als transparenter Ampel-Proxy (KEIN exakter Score):
- * rot bei nicht-optimalem Solver-Status oder hart verletzter Grenze,
- * gelb bei weicher Verletzung oder Warnungen, sonst grün.
- */
-function rationHealthAmpel(r: OptimizationResult): { state: AmpelState; label: string } {
-  const cs = r.constraint_status ?? []
-  const hardViolated = r.status !== 'optimal' || cs.some((c) => c.status === 'hard_violated')
-  const softViolated = cs.some((c) => c.status === 'violated')
-  const warnings = r.warnings?.length ?? 0
-  if (hardViolated) return { state: 'error', label: 'Prüfen' }
-  if (softViolated || warnings > 0) return { state: 'warn', label: 'Grenzwertig' }
-  return { state: 'ok', label: 'Gut' }
-}
-
-/**
  * Effizienz-Cockpit (DLG 01|2025, Kap. 10): Futter-, Energie-, Protein- und
  * Körpermasseeffizienz. Nur Energie-/Nährstoff-basierte Effizienzen sind aussagekräftig.
  */
@@ -5859,10 +5927,11 @@ function EfficiencyPanel({ result }: { result: OptimizationResult | null }) {
 }
 
 /** Immer sichtbares Kennzahlen-Trio oben in der Workbench (sticky). */
-function RationSummaryBar({ result, milkPriceEur }: { result: OptimizationResult | null; milkPriceEur: number }) {
+function RationSummaryBar({ result, milkPriceEur, stale }: { result: OptimizationResult | null; milkPriceEur: number; stale: boolean }) {
   if (!result) return null
+  if (stale) return <p role="status" className="p-3 text-sm">Mengen geändert. Für aktuelle Kennzahlen neu berechnen.</p>
   const k = intentKpis(result, milkPriceEur)
-  const health = rationHealthAmpel(result)
+  const health = assessRation(result)
 
   const tile = (label: string, value: string, sub: string, ampel?: AmpelState) => (
     <div className="flex-1 min-w-[120px] px-3 py-2">
@@ -5881,8 +5950,8 @@ function RationSummaryBar({ result, milkPriceEur }: { result: OptimizationResult
       style={{ background: C.card, borderColor: C.border }}
     >
       {tile('Kosten', `${fmt(k.cost, 2)} €`, 'je Kuh · Tag')}
-      {tile('IOFC', `${fmt(k.iofc, 2)} €`, `Milcherlös − Futter (${fmt(milkPriceEur, 2)} €/kg)`)}
-      {tile('Futtergesundheit', health.label, `${result.warnings?.length ?? 0} Warnung(en)`, health.state)}
+      {tile('IOFC', k.iofc == null ? '–' : `${fmt(k.iofc, 2)} €`, k.iofc == null ? 'Milchleistung oder Kosten nicht belegt' : `${fmt(k.milk, 1)} kg Modellmilch × ${fmt(milkPriceEur, 2)} €/kg − Futter`)}
+      {tile('Rationsprüfung', health.label, health.reason, health.state)}
     </div>
   )
 }
@@ -5912,9 +5981,10 @@ export default function Rationsoptimierung() {
     onMutate: () => setError(null),
     mutationFn: async () => {
       if (demoMode) throw new Error('Demoergebnisse dürfen nicht eingereicht werden.')
-      if (!validCalculation.current || !result || !wizardData || result.status !== 'optimal') throw new Error('Keine gültige berechnete Ration vorhanden.')
+      if (!validCalculation.current || !result || !wizardData || assessRation(result).state === 'error') throw new Error('Keine gültige berechnete Ration vorhanden.')
       const submittedRevision = calculationRevision.current
-      const group = await ensureFeedingGroup({
+      const selected = wizardData.group
+      const group = selected.revision ? (await fetchFeedingGroups()).find(g => g.id === selected.id && g.revision === selected.revision && isLactatingGroup(g)) : await ensureFeedingGroup({
         external_ref: wizardData.group.id,
         name: wizardData.group.name,
         animal_count: wizardData.group.count,
@@ -5925,8 +5995,12 @@ export default function Rationsoptimierung() {
         feeding_system: wizardData.feedingType,
         location: wizardData.group.location,
       })
+      if (!group) throw new Error('Bestandsgruppe geändert oder nicht mehr verfügbar. Gruppe erneut auswählen und neu berechnen.')
       if (!Number.isSafeInteger(group.animal_count) || group.animal_count <= 0) {
         throw new Error('Die bestätigte Tiergruppe besitzt keine gültige Tieranzahl.')
+      }
+      if (wizardData.tmrDay && group.animal_count !== wizardData.group.count) {
+        throw new Error('Tierzahl weicht von der 24-Stunden-Bilanz ab. Gruppe prüfen und neu berechnen.')
       }
       const protocolItems = result.mixing_protocol?.steps?.filter((item) => item.feed_id) ?? []
       const components = (protocolItems.length ? protocolItems : result.ration_items).map((item) => ({
@@ -6233,7 +6307,7 @@ export default function Rationsoptimierung() {
 
   return (
     <div
-      className="min-h-screen flex flex-col"
+      className="min-h-screen min-w-0 w-full flex flex-col"
       style={{ background: C.bg }}
       role="region"
       aria-label="Rationsoptimierung Arbeitsbereich"
@@ -6264,14 +6338,14 @@ export default function Rationsoptimierung() {
           role="button"
           tabIndex={0}
           onKeyDown={tastenKlick}
-          className="flex items-center gap-1 cursor-pointer font-bold text-lg leading-none tracking-widest uppercase"
+          className="flex items-center gap-1 cursor-pointer font-bold text-sm sm:text-lg leading-none sm:tracking-widest uppercase"
           onClick={() => setView('dashboard')}
         >
           Rations<span style={{ color: C.accentOnDark }}>optimierung</span>
-          <span className="ml-3 text-2xs font-normal opacity-60 normal-case tracking-normal">· VALEO NeuroERP</span>
+          <span className="hidden sm:inline ml-3 text-2xs font-normal opacity-60 normal-case tracking-normal">· VALEO NeuroERP</span>
         </div>
         <div className="flex items-center gap-5 text-[13px] opacity-90 font-medium">
-          <span>GfE-2023 · HiGHS-Solver</span>
+          <span className="hidden md:inline">GfE-2023 · HiGHS-Solver</span>
           <button className="hover:underline flex items-center gap-1" onClick={handleReset}>
             <RotateCcw size={14} /> Zurücksetzen
           </button>
@@ -6280,7 +6354,7 @@ export default function Rationsoptimierung() {
 
       {/* Nav */}
       <nav
-        className="h-[40px] bg-card border-b flex px-5 gap-[30px] items-center sticky z-40"
+        className="h-[40px] bg-card border-b flex px-5 gap-5 sm:gap-[30px] items-center sticky z-40 overflow-x-auto whitespace-nowrap shrink-0"
         style={{ top: 50, borderColor: C.border }}
       >
         {TABS.map((tab) => (
@@ -6296,7 +6370,7 @@ export default function Rationsoptimierung() {
               }
               setView(tab.id)
             }}
-            className="font-semibold text-[13px] h-full flex items-center relative transition-colors cursor-pointer disabled:opacity-40"
+            className="shrink-0 font-semibold text-[13px] h-full flex items-center relative transition-colors cursor-pointer disabled:opacity-40"
             style={{ color: view === tab.id ? C.dark : C.muted }}
             disabled={(tab.id === 'workbench' || tab.id === 'diagnose' || tab.id === 'review') && !result}
           >
@@ -6382,7 +6456,7 @@ export default function Rationsoptimierung() {
               lifecycleMutation.mutate()
             }}
             isFinalizing={lifecycleMutation.isPending}
-            canSubmit={!demoMode && resultCurrent && result?.status === 'optimal'}
+            canSubmit={!demoMode && resultCurrent && !!result && assessRation(result).state !== 'error'}
             submissionError={error}
             isOptimizing={isOptimizing}
             onGoWizard={() => (wizardData ? openWizardReoptimize(wizardData) : openWizardFresh())}
