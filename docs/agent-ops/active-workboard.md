@@ -15,6 +15,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.
 Neue Datei braucht neue Zustimmung zur Kartenanzeige, auch bei gleichem Dateinamen.
+
 ## FEED-ZIELE-19 — zur CI-Abnahme · Codex
 
 #649 · [Gesamtmodell](../specs/feeding/gesamtmodell.md) mit 19 Zielen und geprüfter Reihenfolge. Offen bleibt der F24-Nachweis für zwei Kunden desselben Mandanten auf dem freigegebenen Prüfstand.
@@ -30,6 +31,7 @@ Neue Datei braucht neue Zustimmung zur Kartenanzeige, auch bei gleichem Dateinam
 Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation und Fahrplan sowie Übergabe. Abnahme durch Modell-, Link- und Abhängigkeitsprüfung.
 
 [Übergabe und Abnahmefolge](../specs/feeding/gesamtmodell.md) – A00 mit F0–F23 abgleichen, dann F24 je Betriebszugriff nachweisen. Keine Produktfreigabe.
+
 ## F24-CASE-MATRIX — zur CI-Abnahme · Codex
 
 #649 · tests/test_feeding_case_group.py prüft vier synthetische Kundenkontexte mit gleichen Partnerschlüsseln über zwei Mandanten, falsche Gruppenbindung und fremde Fallzugriffe. Äußere Transaktion mit Rollback. PostgreSQL-Nachweis per CI offen. Danach Beraterrechte je Aktion und Widerruf innerhalb desselben Mandanten prüfen.
@@ -43,6 +45,7 @@ Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation un
 [Übergabe](handshakes/f24-case-group.md) · PostgreSQL-Gruppenbindung auf 1e79643 bestanden. Beraterrechte offen.
 
 #649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
+
 ## F24-M01-WECHSEL — zur CI-Abnahme · Codex
 
 Erweiterung von #671 in derselben Testdatei und Übergabe. Zwei Betriebe, eine Sitzung, strikte PostgreSQL-Auswahl.
@@ -50,6 +53,7 @@ Erweiterung von #671 in derselben Testdatei und Übergabe. Zwei Betriebe, eine S
 ## F24-M01-WIDERRUF — zur CI-Abnahme · Codex
 
 01.01.2027 · tests/test_feeding_actual_api.py und eigene Übergabe. Wiederholung nach Entzug des betrieblichen Schreibrechts prüfen.
+
 ## REVIEW-677-678 — Nachbesserung nach Codex-Review · Claude
 
 02.01.2027 · #677 scheduler_service.py, test_zeitplaner.py; #678 dienst_ankuendigung_versand.py, Tests; Übergabe review-zeitplaner-dienstankuendigungen-20270102.md.
@@ -66,9 +70,11 @@ Sofortiges Stoppen, kein Doppel-Einplanen, Sperre je Aufgabe; Empfänger unter Z
 ## F28-PORTAL — abbbc23 grün, Vitest offen · Codex
 
 #649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
+
 ## M0-EVIDENCE-CARRY — lokal geprüft · Codex
 
 Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene Backend-Jobs nur bei identischer Ausführung anerkennen.
+
 ## M0-CONSENT-DIAGNOSE — isoliert geprüft, CI offen · Codex
 
 02.01.2027 · #663 · consent_engine.py, test_consent_commit.py und Handshake m0-consent-commit.md. Schreibfehler ohne Nutzdaten diagnostizieren.
@@ -77,9 +83,11 @@ Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene B
 
 01.01.2027 · app/services/consent_engine.py, tests/test_consent_commit.py und Übergabe m0-consent-commit.md.
 Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transaktion.
+
 ## F24-M01-REPLAY — zur CI-Abnahme · Codex
 
 01.01.2027 · mobile-feeding-surface.tsx, feeding-offline-queue.ts, Queue-Test und Übergabe. Identitätswechsel und laufende Synchronisation absichern.
+
 ## M4-FUTTERAUFNAHME-PRAXIS — lokale Teilprüfung bestanden · Codex · 31.12.2026
 
 [Prüfprotokoll und Übergabe](../quality-assurance/portal-futteraufnahme-praxis.md). Auf Basis c52061b sind 94 Frontendtests einschließlich CRM und 28 Solver-Tests grün. Drei direkte Modellläufe bestätigen die Zielunterscheidung. Nächster Schritt ist der integrierte Abgleich mit freigegebenen Vergleichsrationen. Fachliche Freigabe und Übernahme in main stehen aus.
@@ -87,9 +95,11 @@ Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transakti
 Portal Milchvieh. Ziel und Abnahme: Gemessene TMR-Aufnahme mit separater TM der Reste in die Optimierung übernehmen. Kein pauschales Plausibilitätsversprechen, keine positive Ampel bei fehlenden Belegen oder verfehltem Ziel.
 Besitz: ration-optimization-surface.tsx, eigene Helfer und Tests im Frontend, Praxisnachweis unter docs/quality-assurance. Bestehende Solver-API bleibt bestehen. Risiko: zusätzliche Futterquellen bei PMR. Abnahme per Rechentest, Bedienweg und CI.
 Erweiterung für Bestandsgruppen: Antworttyp FeedingGroup in rations-lifecycle.ts und Rationstests. Auswahl über bestehende Gruppen-API, Abgleich von Gruppen-ID und Revision vor Einreichung.
+
 ## F25-CRM-BASIS — isoliert geprüft, CI offen · Codex
 
 #653 · Kundenbindung aus a85388ff0, Mandatspolicy, Sperr- und Policytests, Tabellenkatalog und F25-Übergabe.
+
 ## F28-ERTEILUNG-DB — 26 isolierte Tests bestanden, CI offen · Codex
 
 #665 · customer_mandate_audit.py, test_customer_mandate_issue.py, Mandatsspezifikation. Erteilung mit gesperrter Zuordnung, Audit und Rücklesen vor Bestätigung. Weiter mit PostgreSQL-Adapter und Konkurrenztest. pytest lokal fehlt.
@@ -196,6 +206,7 @@ Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratu
 **Status:** zur CI-Abnahme · Issue #649 · PR #653 offen, Merge gesperrt bis CI und unabhängiges Review.
 
 19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
+
 ## M0-RECHECK-677 — Nachbesserung offen · Codex
 
 02.01.2027 · Nachprüfung auf #679, nur Review-Einträge und Handshake m0-review-677-678.md.
