@@ -16,7 +16,7 @@ class SweepDirectory(unittest.TestCase):
         job = yaml.safe_load((root / ".github/workflows/runtime-sweep.yml").read_text(encoding="utf-8"))["jobs"]["sweep"]
         steps = [step.get("run", "") for step in job["steps"]]
         start = next(step for step in steps if "uvicorn main:app" in step)
-        subprocess.run(["bash", "-n"], input=start, text=True, check=True)
+        subprocess.run(["bash", "-n"], input=start.encode("utf-8"), check=True)  # Bytes: unter Windows machte text=True CRLF daraus
         self.assertLess(steps.index("python scripts/init_db.py"), steps.index(start))
         self.assertNotIn("provision_db_roles.py", start)
         self.assertNotIn("GITHUB_ENV", start)
