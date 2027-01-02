@@ -99,10 +99,12 @@ test.describe('Kundenakte @full', () => {
       new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size,
     )).toBe(1)
     for (const [name, tabelle] of abschnitte) {
-      await navigation.getByRole('link', { name, exact: true }).click()
+      const link = navigation.getByRole('link', { name, exact: true })
+      await link.click()
       const abschnitt = page.getByRole('region', { name, exact: true })
       await expect(abschnitt).toBeInViewport()
       await expect(abschnitt.getByTestId(tabelle)).toBeVisible()
+      await expect(link).toBeInViewport({ ratio: 0.95 })
     }
     await guard.expectNoNewErrors(checkpoint)
   })
