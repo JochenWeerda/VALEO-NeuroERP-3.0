@@ -30,6 +30,19 @@ Neue Datei braucht neue Zustimmung zur Kartenanzeige, auch bei gleichem Dateinam
 Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation und Fahrplan sowie Übergabe. Abnahme durch Modell-, Link- und Abhängigkeitsprüfung.
 
 [Übergabe und Abnahmefolge](../specs/feeding/gesamtmodell.md) – A00 mit F0–F23 abgleichen, dann F24 je Betriebszugriff nachweisen. Keine Produktfreigabe.
+## F24-CASE-MATRIX — zur CI-Abnahme · Codex
+
+#649 · tests/test_feeding_case_group.py prüft vier synthetische Kundenkontexte mit gleichen Partnerschlüsseln über zwei Mandanten, falsche Gruppenbindung und fremde Fallzugriffe. Äußere Transaktion mit Rollback. PostgreSQL-Nachweis per CI offen. Danach Beraterrechte je Aktion und Widerruf innerhalb desselben Mandanten prüfen.
+
+## F24-ACTOR — zur CI-Abnahme, Codex
+
+#649 · Besitz feeding_consulting.py, eigene Identitätsprüfung und Tests, F24-Übergabe. Abnahme durch Ablehnung fehlender Identität vor Fall- und Berichtszugriff.
+
+## F24-CASE-GROUP — zur CI-Abnahme, Codex
+
+[Übergabe](handshakes/f24-case-group.md) · PostgreSQL-Gruppenbindung auf 1e79643 bestanden. Beraterrechte offen.
+
+#649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
 
 ## F28-BESTÄTIGUNG — CI offen · Codex
 
