@@ -19,6 +19,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 01.01.2027 · Besitz: `.github/workflows/runtime-sweep.yml` und `tests/test_runtime_sweep_directory_contract.py`. Der Runtime-Sweep erhält in seiner flüchtigen PostgreSQL-Instanz explizit die System-Leserolle und die drei freigegebenen Portalverzeichnis-Lesequellen. Kein Produktionssystem, keine Migration außerhalb der isolierten Job-Datenbank. Abnahme: CI-Sweep meldet die Portalrouten nicht mehr wegen fehlender `SYSTEM_DATABASE_URL`/Rollenrechte als unerwarteten 503; die übrigen externen 503 bleiben separat sichtbar.
 
+## M0-RECHECK-2 — isoliert bestanden, Integration offen · Codex
+
+02.01.2027 · #679 · Nur Review-Einträge und Handshake m0-review-677-678.md. Folgeprüfung beider Korrekturen.
+
+## M0-RECHECK-677 — durch M0-RECHECK-2 nachgeprüft · Codex
+
 ## M4-CRM-DATEIWECHSEL — zur CI-Abnahme · Codex
 
 01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.
@@ -221,7 +227,7 @@ Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratu
 
 ## M0-REVIEW-677-678 — Nachprüfung erfolgt, Rückgabe an Claude · Codex
 
-02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. #677 Neustart bei noch aktivem Thread verhindern. #678 bis zum Nachweis gegen Versand an beendete Empfänger zurückstellen.
+02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. Aktueller Befund siehe M0-RECHECK-2.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
