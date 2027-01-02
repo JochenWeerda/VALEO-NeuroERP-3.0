@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M3-BANK-STATISTIK — reserviert · Codex
+## M3-BANK-STATISTIK — isoliert geprüft, CI offen · Codex
 
 02.01.2027 · auto_matching.py, test_bank_statistics_scope.py, payment-matching.spec.ts und Handshake m3-bank-statistik.md. Auszugsfilter und Importaktion prüfen.
 
