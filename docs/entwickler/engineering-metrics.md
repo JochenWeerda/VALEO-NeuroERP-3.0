@@ -4,14 +4,14 @@ type: reference
 audience: [entwickler, ki-agent, product]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-30
+last_reviewed: 2027-01-02
 version: 3.0.0
-generated: 2026-12-30
+generated: 2027-01-02
 ---
 
 # AI Engineering Metrics
 
-> **Automatisch generiert** · Daten seit: `2026-10-01` · Stand: `2026-12-30`
+> **Automatisch generiert** · Daten seit: `2026-10-04` · Stand: `2027-01-02`
 
 ## Überblick
 
@@ -36,7 +36,7 @@ generated: 2026-12-30
 
 ## Rework-Rate
 
-**60.9 %** aller `feat`-/`fix`-Commits sind Korrekturen (`fix`/`revert`).
+**61.1 %** aller `feat`-/`fix`-Commits sind Korrekturen (`fix`/`revert`).
 
 ### Top Rework-Slices
 
