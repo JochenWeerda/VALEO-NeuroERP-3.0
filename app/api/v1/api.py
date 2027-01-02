@@ -170,6 +170,8 @@ from app.api.v1.endpoints import (
     personal,
     personal_bewerbungen,
     personal_lohnabrechnung,
+    personal_lohnparameter,
+    dienst_ankuendigungen,
     compliance_dsgvo,
     compliance_whistleblower,
     compliance_whistleblower_lksg,
@@ -1862,6 +1864,16 @@ api_router.include_router(
 
 api_router.include_router(
     personal_lohnabrechnung.router,
+    tags=["personal", "hr", "lohn"]
+)
+
+api_router.include_router(
+    personal_lohnparameter.router,
+    tags=["personal", "hr", "lohn"]
+)
+
+api_router.include_router(
+    dienst_ankuendigungen.router,
     tags=["personal", "hr", "lohn"]
 )
 

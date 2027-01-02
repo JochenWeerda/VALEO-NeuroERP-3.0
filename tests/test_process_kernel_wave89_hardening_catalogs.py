@@ -8,12 +8,16 @@ from app.core.action_execution import ActionExecutionResult, ActionExecutionStat
 from app.core.action_idempotency import get_action_idempotency_store
 
 
+from testgrenze import ersetze_mandant
+
+
 def _client() -> TestClient:
     app = FastAPI()
     app.include_router(idempotency_monitoring.router)
     app.include_router(data_quality.router)
     app.include_router(sustainability.router)
     app.include_router(benchmark_cockpit.router)
+    ersetze_mandant(app, "TEN-1")
     return TestClient(app)
 
 

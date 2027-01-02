@@ -954,6 +954,7 @@ class CalendarProjectionService:
         return str(_as_mapping(row).get("tenant_id"))
 
     def ics_content(self, tenant_id: str, from_ts: datetime, to_ts: datetime) -> str:
+        """Nur im ``tenant_scope`` von ``tenant_id`` aufrufen: ``calendar_items`` steht unter RLS."""
         items = self.list_items(tenant_id, from_ts, to_ts)
         visible = [
             item for item in items if item.get("status") in {"projected", "confirmed"}
@@ -1001,3 +1002,25 @@ def _ics_escape(value: str) -> str:
         .replace(";", "\\;")
         .replace("\n", "\\n")
     )
+
+
+def mandant_fuer_ics_token(token: str) -> str | None:
+    """Mandant eines ICS-Abos, bevor ein Mandant gebunden ist.
+
+    Der Feed wird ohne Anmeldung nur ueber den Token abgerufen; ``calendar_ics_tokens`` steht unter RLS. Das
+    Nachschlagen laeuft darum bewusst mandantenuebergreifend und nur lesend ueber ``valeo_system``. Ohne
+    Systemzugang sieht die Anwendungsanmeldung keine Token-Zeilen: der Feed antwortet 404, er liest nie fremd.
+    """
+    from app.core.database import system_session
+    from app.core.tenant_context import cross_tenant_scope
+
+    with cross_tenant_scope("ICS-Feed: Mandant aus dem Abo-Token"):
+        db = system_session()
+        try:
+            db.execute(text("SET TRANSACTION READ ONLY"))
+            return CalendarProjectionService(db).tenant_for_ics_token(token)
+        finally:
+            try:
+                db.rollback()
+            finally:
+                db.close()

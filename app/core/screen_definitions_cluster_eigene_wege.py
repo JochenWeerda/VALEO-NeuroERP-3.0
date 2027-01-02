@@ -472,7 +472,97 @@ def build_workflows_supervisor() -> dict[str, Any]:
     )
 
 
+_LOHN_STATUS = [{"value": "enacted", "label": "verkündet"}, {"value": "transitional", "label": "Übergang"},
+                {"value": "unverified", "label": "ungeprüft"}, {"value": "draft", "label": "Entwurf"}]
+
+
+def build_personal_lohnparameter() -> dict[str, Any]:
+    """Lohn- und SV-Parameter (Nutzerentscheidung 01.01.2027): neuer Wert = neue Zeile, gilt nach Freigabe."""
+    return build_stamm_list_screen(
+        screen_id="personal/lohnparameter", domain="hr", bundle="hr", title="Lohnparameter",
+        subtitle="Rechengrößen, Tarif und Beitragssätze mit Gültigkeit, Herkunft und Freigabe",
+        endpoint="/api/v1/personal/lohn/parameter", row_route=None,
+        columns=[text("schluessel", "Parameter", "primary"), text("block", "Bereich"), zahl("wert", "Wert", "primary"),
+                 text("einheit", "Einheit"), datum("gueltig_ab", "Gültig ab", "primary"),
+                 datum("gueltig_bis", "Gültig bis"), datum("anwendbar_ab_periode", "Anwendbar ab"),
+                 status("status", "Herkunft"), text("szenario", "Szenario"), status("stand", "Stand"),
+                 text("quelle_fundstelle", "Fundstelle", "tertiary"), text("erfasst_von", "Erfasst von", "tertiary"),
+                 text("freigegeben_von", "Freigegeben von", "tertiary")],
+        actions=[_EXPORT, {
+            "key": "erfassen", "label": "Wert erfassen", "kind": "primary", "zone": "header",
+            "dangerLevel": "moderate", "permission": "admin:all", "command": "personal.lohnparameter.erfassen.v1",
+            "commandEndpoint": "/api/v1/personal/lohn/parameter", "method": "POST", "requiresConfirmation": True,
+            "forbiddenForAgents": True,
+            "inputFields": [
+                {"key": "schluessel", "label": "Parameter", "type": "text", "required": True,
+                 "helpText": "Schlüssel wie in der Liste, z. B. grundfreibetrag_year"},
+                {"key": "wert", "label": "Wert", "type": "number", "required": True},
+                {"key": "gueltig_ab", "label": "Gültig ab", "type": "date", "required": True},
+                {"key": "gueltig_bis", "label": "Gültig bis", "type": "date"},
+                {"key": "anwendbar_ab_periode", "label": "Anwendbar ab (Monatserster)", "type": "date",
+                 "helpText": "Leer: Monat des Gültigkeitsbeginns. Später = rückwirkend, braucht eine Grundlage."},
+                {"key": "status", "label": "Herkunft", "type": "select", "required": True, "options": _LOHN_STATUS},
+                {"key": "szenario", "label": "Szenario", "type": "select", "required": True,
+                 "options": [{"value": "verbindlich", "label": "verbindlich"},
+                             {"value": "entwurf", "label": "Entwurf (nie abrechenbar)"}]},
+                {"key": "quelle_fundstelle", "label": "Fundstelle", "type": "text", "required": True,
+                 "helpText": "z. B. BGBl., BMF-Schreiben, Verordnung mit Datum"},
+                {"key": "quelle_url", "label": "Quelle (URL)", "type": "text"},
+                {"key": "veroeffentlicht_am", "label": "Veröffentlicht am", "type": "date"},
+                {"key": "rueckrechnung_grundlage", "label": "Grundlage der Rückrechnung", "type": "text",
+                 "helpText": "Nur rückwirkend: z. B. § 41c Abs. 1 EStG, korrigierte Beitragsnachweise"},
+                {"key": "ersetzt_id", "label": "Löst Zeile ab", "type": "text",
+                 "helpText": "Kennung der bisherigen Zeile desselben Parameters"},
+            ],
+        }],
+        row_actions=[{
+            "key": "freigeben", "label": "Freigeben", "dangerLevel": "moderate", "permission": "admin:all",
+            "command": "personal.lohnparameter.freigeben.v1",
+            "commandEndpoint": "/api/v1/personal/lohn/parameter/{entity_id}/freigeben", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "stand", "values": ["offen"]},
+        }],
+        purpose="Lohnparameter je Gueltigkeit pruefen, neue Werte mit Fundstelle erfassen und im Vier-Augen-Prinzip freigeben.",
+        prompts=["Welche Lohnparameter warten auf Freigabe?", "Welche Werte 2027 sind noch ungeprueft?"],
+        no_workflow="Stammliste; ein Wert gilt erst nach Freigabe durch eine zweite Person und wird nie geaendert.",
+        fetch_limit=500,
+    )
+
+
+def build_personal_dienst_ankuendigungen() -> dict[str, Any]:
+    """Geaenderte Lohnparameter, je Mandant zur Kenntnis zu nehmen, bevor der Monat an den Steuerberater geht."""
+    return build_stamm_list_screen(
+        screen_id="personal/dienst-ankuendigungen", domain="hr", bundle="hr", title="Dienstankündigungen",
+        subtitle="Geänderte Lohnparameter mit Gültigkeit, Anwendung und Kenntnisnahme des Mandanten",
+        endpoint="/api/v1/dienst-ankuendigungen", row_route=None,
+        columns=[text("titel", "Änderung", "primary"), text("text", "Beschreibung", "primary"),
+                 zahl("wert_alt", "Bisher"), zahl("wert_neu", "Neu", "primary"), text("einheit", "Einheit"),
+                 datum("gueltig_ab", "Gültig ab", "primary"), datum("anwendbar_ab_periode", "Anwendbar ab"),
+                 status("stand", "Stand"), text("rueckrechnung_grundlage", "Rückrechnung", "tertiary"),
+                 text("quelle_fundstelle", "Fundstelle", "tertiary"),
+                 datum("veroeffentlicht_am", "Angekündigt am", "tertiary"),
+                 text("zur_kenntnis_von", "Zur Kenntnis genommen von", "tertiary"),
+                 datum("zur_kenntnis_am", "Zur Kenntnis genommen am", "tertiary")],
+        actions=[_EXPORT],
+        row_actions=[{
+            "key": "zur_kenntnis_nehmen", "label": "Zur Kenntnis nehmen", "dangerLevel": "safe",
+            "permission": "hr:write", "command": "personal.dienst_ankuendigung.kenntnisnahme.v1",
+            "commandEndpoint": "/api/v1/dienst-ankuendigungen/{entity_id}/kenntnisnahme", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "stand", "values": ["offen"]},
+        }],
+        purpose="Parameteraenderungen der Plattform pruefen und fuer den Mandanten zur Kenntnis nehmen; "
+                "die Uebergabe an den Steuerberater sperrt bis dahin.",
+        prompts=["Welche Parameteraenderungen sind noch nicht zur Kenntnis genommen?",
+                 "Welche Aenderungen wirken rueckwirkend?"],
+        no_workflow="Nachweisliste; eine Kenntnisnahme wird nie geaendert.",
+        fetch_limit=500,
+    )
+
+
 CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
+    "personal/lohnparameter": build_personal_lohnparameter,
+    "personal/dienst-ankuendigungen": build_personal_dienst_ankuendigungen,
     "etiketten/drucken": build_etiketten_druckauftraege,
     "genossenschaft/mitglieder": build_genossenschaft_mitglieder,
     "kontrakte/kontraktklassen": build_kontrakte_kontraktklassen,
