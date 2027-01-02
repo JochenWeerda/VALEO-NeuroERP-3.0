@@ -35,6 +35,9 @@ _EMPFAENGER = """
 _EMPFAENGER_LISTE = _EMPFAENGER + " ORDER BY aktiv DESC, funktion, lower(email)"
 _EMPFAENGER_AKTIV = _EMPFAENGER + " AND aktiv ORDER BY funktion, lower(email)"
 _EMPFAENGER_EINER = _EMPFAENGER + " AND id = CAST(:i AS uuid)"
+# Unmittelbar vor dem Versand: noch aktiv? Die Zeilensperre haelt ein gleichzeitiges Beenden an, bis der Versuch
+# protokolliert und committet ist - beendet ist beendet, bevor oder nachdem gesendet wurde, nie dazwischen.
+_EMPFAENGER_NOCH_AKTIV = _EMPFAENGER + " AND id = CAST(:i AS uuid) AND aktiv FOR UPDATE"
 
 _FAELLIG = """
     SELECT a.id::text AS id, a.titel, a.text, a.rueckwirkend
@@ -111,6 +114,30 @@ def protokoll(db: Session, tenant_id: str, *, limit: int = 200) -> list[dict[str
     return [dict(r) for r in db.execute(text(_PROTOKOLL), {"t": tenant_id, "limit": limit}).mappings()]
 
 
+def _grund(exc: Exception) -> str:
+    """Fehlergrund fuer Nachweis und Protokoll ohne Inhalte der Ausnahme.
+
+    Meldungen von Mailserver und Postfachpruefung koennen Adressen, Serverantworten oder Zugangsdetails enthalten;
+    Nachweis und Maske sehen nur die Art des Fehlers (und einen SMTP-Statuscode).
+    """
+    import smtplib
+
+    from app.services.mail_versand import MailVersandNichtEingerichtet, MailVersandVerweigert
+
+    if isinstance(exc, MailVersandNichtEingerichtet):
+        return "Kein Mailkonto eingerichtet (Postfach des Mandanten oder Plattformkonto)"
+    if isinstance(exc, MailVersandVerweigert):
+        return "Kein Postfach ohne Freigabebeschraenkung fuer den Systemversand"
+    ursache = exc.__cause__ or exc
+    if isinstance(ursache, smtplib.SMTPResponseException):
+        return f"Mailserver hat abgelehnt (SMTP {ursache.smtp_code})"
+    if isinstance(ursache, smtplib.SMTPRecipientsRefused):
+        return "Mailserver hat den Empfaenger abgelehnt"
+    if isinstance(ursache, (OSError, smtplib.SMTPServerDisconnected)):
+        return "Mailserver nicht erreichbar"
+    return f"Versand gescheitert ({type(exc).__name__})"
+
+
 def _mail(empfaenger: dict[str, Any], mandant: str, faellig: list[dict[str, Any]]) -> tuple[str, str]:
     anzahl = len(faellig)
     betreff = (f"VALEO {mandant}: {anzahl} geänderte{'r' if anzahl == 1 else ''} Lohnparameter")
@@ -139,7 +166,7 @@ def _protokollieren(db: Session, tenant_id: str, empfaenger_id: str, faellig: li
             VALUES (:t, CAST(:e AS uuid), CAST(:a AS uuid), :status, :mid, :fehler)
         """), {"t": tenant_id, "e": empfaenger_id, "a": a["id"],
                "status": "versendet" if message_id else "fehlgeschlagen", "mid": message_id,
-               "fehler": None if message_id else (fehler or "unbekannter Fehler")[:2000]})
+               "fehler": None if message_id else (fehler or "Versand gescheitert")[:500]})
 
 
 def versende_mandant(db: Session, tenant_id: str) -> dict[str, int]:
@@ -149,11 +176,19 @@ def versende_mandant(db: Session, tenant_id: str) -> dict[str, int]:
     mandant = db.execute(text("SELECT coalesce(name, id) FROM domain_shared.tenants WHERE id = :t"),
                          {"t": tenant_id}).scalar() or tenant_id
     ergebnis = {"versendet": 0, "fehlgeschlagen": 0}
-    for empfaenger in [dict(r) for r in db.execute(text(_EMPFAENGER_AKTIV), {"t": tenant_id}).mappings()]:
+    # Nur die Kennungen vorab; ob ein Empfaenger noch aktiv ist, entscheidet die gesperrte Zeile direkt vor dem Versand.
+    kennungen = [r["id"] for r in db.execute(text(_EMPFAENGER_AKTIV), {"t": tenant_id}).mappings()]
+    for kennung in kennungen:
+        zeile = db.execute(text(_EMPFAENGER_NOCH_AKTIV), {"t": tenant_id, "i": kennung}).mappings().first()
+        if zeile is None:
+            db.rollback()  # inzwischen beendet: nichts senden, Sperre loesen
+            continue
+        empfaenger = dict(zeile)
         faellig = [dict(r) for r in db.execute(text(_FAELLIG), {
             "t": tenant_id, "e": empfaenger["id"], "seit": empfaenger["angelegt_am"], "max": MAX_VERSUCHE,
         }).mappings()]
         if not faellig:
+            db.rollback()
             continue
         betreff, inhalt = _mail(empfaenger, str(mandant), faellig)
         try:
@@ -161,9 +196,12 @@ def versende_mandant(db: Session, tenant_id: str) -> dict[str, int]:
                                     verwendung="allgemein", nutzer=SYSTEM_ABSENDER)
             fehler = None
         except Exception as exc:  # jeder Versandfehler wird Nachweis; der naechste Empfaenger kommt trotzdem dran
-            message_id, fehler = None, f"{type(exc).__name__}: {exc}"
-            logger.warning("Dienstankuendigung an %s (Mandant %s) nicht zugestellt: %s",
+            message_id, fehler = None, _grund(exc)
+            logger.warning("Dienstankuendigung an Empfaenger %s (Mandant %s) nicht zugestellt: %s",
                            empfaenger["id"], tenant_id, fehler)
+        # Mindestens einmal: scheitert das Protokollieren nach angenommener Mail, gilt die Ankuendigung als nicht
+        # zugestellt und geht im naechsten Lauf erneut hinaus. Eine doppelte Mitteilung wiegt leichter als eine
+        # fehlende Pflichtinformation an Lohnbuchhaltung oder Steuerberater.
         _protokollieren(db, tenant_id, empfaenger["id"], faellig, message_id=message_id, fehler=fehler)
         db.commit()
         ergebnis["versendet" if message_id else "fehlgeschlagen"] += 1

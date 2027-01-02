@@ -209,8 +209,8 @@ class SchedulerService:
         self._plane(schedule.every(5).minutes, 'ration-lifecycle', self._execute_due_ration_activation_job)
 
         # Dienstankuendigungen als Sammelmail an Lohnzustaendige und Steuerberater je Mandant
-        schedule.every(30).minutes.do(self._execute_dienst_ankuendigungen_versand_job).tag(
-            'dienst-ankuendigungen-versand')
+        self._plane(schedule.every(30).minutes, 'dienst-ankuendigungen-versand',
+                    self._execute_dienst_ankuendigungen_versand_job)
 
         logger.info("Registered scheduled jobs")
 

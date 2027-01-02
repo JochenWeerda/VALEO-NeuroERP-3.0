@@ -76,6 +76,7 @@ class _Postausgang:
     def __init__(self):
         self.gesendet: list[dict] = []
         self.fehler: Exception | None = None
+        self.bei_versand = None  # wird nach jeder angenommenen Nachricht aufgerufen
 
 
 @pytest.fixture
@@ -113,6 +114,8 @@ def smtp(monkeypatch):
                 raise ausgang.fehler
             ausgang.gesendet.append({"to": nachricht["To"], "betreff": nachricht["Subject"],
                                      "text": nachricht.get_content()})
+            if ausgang.bei_versand is not None:
+                ausgang.bei_versand(nachricht["To"])
             return {}
 
     monkeypatch.setattr(smtplib, "SMTP", Server)
@@ -198,20 +201,56 @@ def test_sammelmail_je_empfaenger_genau_einmal(client, db, smtp):
 
 
 @pytest.mark.integration
-def test_fehlschlag_ist_nachweis_und_ruht_nach_max_versuchen(client, db, smtp):
+def test_fehlschlag_ist_nachweis_ohne_serverinhalte_und_ruht_nach_max_versuchen(client, db, smtp, caplog):
     import smtplib
 
     _eintragen(client, "lohn@mandant.test")
-    smtp.fehler = smtplib.SMTPException("Postfach voll")
+    smtp.fehler = smtplib.SMTPResponseException(552, b"geheim@kunde.test: Postfach voll, Kennung xyz-123")
     for _ in range(versand.MAX_VERSUCHE):
         assert versand.versende_mandant(db, MANDANT) == {"versendet": 0, "fehlgeschlagen": 1}
-    protokoll = client(LOHN).get("/api/v1/dienst-ankuendigungen/versand").json()
+    antwort = client(LOHN).get("/api/v1/dienst-ankuendigungen/versand")
+    protokoll = antwort.json()
     assert {p["status"] for p in protokoll} == {"fehlgeschlagen"}
-    assert all("Postfach voll" in p["fehler"] and p["message_id"] is None for p in protokoll)
+    assert {p["fehler"] for p in protokoll} == {"Mailserver hat abgelehnt (SMTP 552)"}
+    assert all(p["message_id"] is None for p in protokoll)
+    for geheim in ("geheim@kunde.test", "xyz-123"):
+        assert geheim not in antwort.text and geheim not in caplog.text
     # Nach MAX_VERSUCHE ruht es - auch wenn der Server wieder annimmt, bis jemand eingreift.
     smtp.fehler = None
     assert versand.versende_mandant(db, MANDANT) == {"versendet": 0, "fehlgeschlagen": 0}
     assert smtp.gesendet == []
+
+
+@pytest.mark.integration
+def test_waehrend_des_laufs_beendeter_empfaenger_erhaelt_nichts(client, db, smtp):
+    """Review Codex: die Empfaengerliste wurde vorab geladen; ein zwischenzeitlich Beendeter bekam trotzdem Post."""
+    erster = _eintragen(client, "a-lohn@mandant.test")
+    zweiter = _eintragen(client, "b-kanzlei@steuer.test", "steuerberater")
+
+    def beende_den_zweiten(an: str):
+        if an == erster["email"]:
+            client(LOHN).post(f"{EMPFAENGER}/{zweiter['id']}/beenden")
+
+    smtp.bei_versand = beende_den_zweiten
+    assert versand.versende_mandant(db, MANDANT) == {"versendet": 1, "fehlgeschlagen": 0}
+    assert [m["to"] for m in smtp.gesendet] == [erster["email"]]
+    protokoll = client(LOHN).get("/api/v1/dienst-ankuendigungen/versand").json()
+    assert {p["email"] for p in protokoll} == {erster["email"]}
+
+
+@pytest.mark.integration
+def test_scheitert_das_protokoll_nach_angenommener_mail_geht_sie_erneut_hinaus(client, db, smtp, monkeypatch):
+    """Bewusst mindestens einmal: lieber eine doppelte Mitteilung als eine fehlende Pflichtinformation."""
+    _eintragen(client, "lohn@mandant.test")
+    echt = versand._protokollieren
+    monkeypatch.setattr(versand, "_protokollieren", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("db weg")))
+    with pytest.raises(RuntimeError):
+        versand.versende_mandant(db, MANDANT)
+    db.rollback()
+    assert len(smtp.gesendet) == 1
+    monkeypatch.setattr(versand, "_protokollieren", echt)
+    assert versand.versende_mandant(db, MANDANT) == {"versendet": 1, "fehlgeschlagen": 0}
+    assert [m["to"] for m in smtp.gesendet] == ["lohn@mandant.test"] * 2
 
 
 @pytest.mark.integration
