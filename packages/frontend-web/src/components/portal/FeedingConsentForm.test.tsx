@@ -5,7 +5,8 @@ import { FeedingConsentForm } from './FeedingConsentForm'
 
 afterEach(cleanup)
 const props = () => ({ contextKey: 'a', advisorId: 'rep', advisorName: 'Beratung',
-  onGrant: vi.fn().mockResolvedValue(undefined), onRevoke: vi.fn().mockResolvedValue(undefined) })
+  onGrant: vi.fn().mockResolvedValue({ mandate_id: 'm', mandate_version: 1, advisor_id: 'rep',
+    purpose: 'feeding_advice', status: 'active', permissions: ['rations.read'], valid_until: null }), onRevoke: vi.fn().mockResolvedValue(undefined) })
 
 it('clears consent on identity change and requires renewed confirmation', () => {
   const p = props()
@@ -71,4 +72,27 @@ it('does not transfer a confirmed selection to another advisor', () => {
   expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('')
   fireEvent.click(screen.getByRole('button'))
   expect(p.onGrant).not.toHaveBeenCalled()
+})
+
+it('does not confirm an empty response', async () => {
+  const p = props()
+  p.onGrant.mockResolvedValueOnce(undefined)
+  render(<FeedingConsentForm {...p} />)
+  fireEvent.click(screen.getByLabelText('Rationen einsehen'))
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'unlimited' } })
+  fireEvent.click(screen.getByLabelText(/Ich bestätige/))
+  fireEvent.click(screen.getByRole('button'))
+  await screen.findByRole('alert')
+  expect(screen.queryByText('Änderung bestätigt.')).toBeNull()
+})
+
+it.each([3, 4])('checks the returned withdrawal revision %i', async version => {
+  const p = props()
+  p.onRevoke.mockResolvedValueOnce({ mandate_id: 'm', mandate_version: version,
+    advisor_id: 'rep', purpose: 'feeding_advice', status: 'revoked' })
+  render(<FeedingConsentForm {...p} active={{ id: 'm', version: 3, labels: ['Lesen'], validity: '30 Tage' }} />)
+  fireEvent.click(screen.getByLabelText(/Ich möchte/))
+  fireEvent.click(screen.getByRole('button'))
+  if (version === 4) await screen.findByText('Änderung bestätigt.')
+  else await screen.findByRole('alert')
 })

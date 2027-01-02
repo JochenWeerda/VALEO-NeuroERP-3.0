@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { rights, selection, toggleRight, type Right } from './feedingConsent'
+import { matchesReceipt, rights, selection, toggleRight, type Right } from './feedingConsent'
 
 type Props = {
   contextKey: string
   advisorId: string
   advisorName: string
-  onGrant: (value: NonNullable<ReturnType<typeof selection>>) => Promise<void>
+  onGrant: (value: NonNullable<ReturnType<typeof selection>>) => Promise<unknown>
   active?: { id: string, version: number, labels: string[], validity: string }
-  onRevoke: (id: string, version: number) => Promise<void>
+  onRevoke: (id: string, version: number) => Promise<unknown>
 }
 
 export function FeedingConsentForm(props: Props) {
@@ -28,9 +28,12 @@ function ConsentFields({ advisorId, advisorName, active, onGrant, onRevoke }: Pr
     const payload = selection(advisorId, selected, duration, confirmed, Date.now())
     setStatus('pending')
     try {
-      if (active) await onRevoke(active.id, active.version)
-      else if (payload) await onGrant(payload)
-      else throw new Error('Invalid selection')
+      const expected = active ?? payload
+      if (!expected) throw new Error('Invalid selection')
+      const receipt = 'id' in expected
+        ? await onRevoke(expected.id, expected.version)
+        : await onGrant({ ...expected, permissions: [...expected.permissions] })
+      if (!matchesReceipt(receipt, advisorId, expected)) throw new Error('Invalid receipt')
       setStatus('done')
     } catch {
       setStatus('error')

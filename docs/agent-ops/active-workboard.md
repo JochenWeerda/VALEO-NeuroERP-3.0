@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F28-BESTÄTIGUNG — in Arbeit · Codex
+## F28-BESTÄTIGUNG — CI offen · Codex
 
 #676 · Portalformular, feedingConsent, Tests und Übergabe. Rückmeldung zu Freigabe und Widerruf prüfen.
 
