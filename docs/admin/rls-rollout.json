@@ -2,14 +2,14 @@
  "_note": "Generiert von scripts/rls_rollout.py aus docs/admin/rls-inventory.json und rls-exceptions.json; nicht von Hand aendern.",
  "summary": {
   "ready": 0,
-  "pending": 21,
+  "pending": 18,
   "reasons": {
    "dienst": 0,
-   "mandant_ermitteln": 1,
-   "standardmandant": 2,
+   "mandant_ermitteln": 0,
+   "standardmandant": 0,
    "mandant_null": 13,
    "uebergreifend": 0,
-   "identitaet": 4,
+   "identitaet": 1,
    "abnahme_ausstehend": 4
   }
  },
@@ -66,20 +66,8 @@
   "domain_ops.ops_fahrzeuge": [
    "mandant_null"
   ],
-  "domain_shared.admin_api_keys": [
-   "identitaet"
-  ],
-  "domain_shared.api_keys": [
-   "identitaet",
-   "standardmandant"
-  ],
   "domain_shared.audit_logs": [
    "abnahme_ausstehend"
-  ],
-  "domain_shared.calendar_ics_tokens": [
-   "identitaet",
-   "mandant_ermitteln",
-   "standardmandant"
   ]
  }
 }
