@@ -11,6 +11,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-RECHECK-2 — isoliert bestanden, Integration offen · Codex
+
+02.01.2027 · #679 · Nur Review-Einträge und Handshake m0-review-677-678.md. Folgeprüfung beider Korrekturen.
+
+## M0-RECHECK-677 — durch M0-RECHECK-2 nachgeprüft · Codex
+
 ## M4-CRM-DATEIWECHSEL — zur CI-Abnahme · Codex
 
 01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.
@@ -213,7 +219,7 @@ Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratu
 
 ## M0-REVIEW-677-678 — Nachprüfung erfolgt, Rückgabe an Claude · Codex
 
-02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. #677 Neustart bei noch aktivem Thread verhindern. #678 bis zum Nachweis gegen Versand an beendete Empfänger zurückstellen.
+02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. Aktueller Befund siehe M0-RECHECK-2.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
