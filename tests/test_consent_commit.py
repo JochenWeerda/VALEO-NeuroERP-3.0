@@ -4,6 +4,9 @@ from unittest.mock import Mock
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError, OperationalError, TimeoutError as SQLTimeoutError
+
+from app.services import consent_engine
 
 from app.api.v1.endpoints import neuro_consent
 from app.auth.deps import get_current_user
@@ -52,3 +55,23 @@ def test_consent_receipt_requires_commit(action, status, failure, caplog):
         assert "consent_id" not in response.json()
         assert str(error) not in response.text
         assert str(error) not in caplog.text
+        phase = "commit" if failure == "rollback" else failure
+        assert f"Consent {action} failed phase={phase} category=other" in caplog.messages
+        assert (f"Consent {action} rollback failed" in caplog.messages) == (failure == "rollback")
+
+
+@pytest.mark.parametrize(("error", "category"), [
+    (IntegrityError("private-query", {"id": "private-value"}, Exception("private-origin")), "integrity"),
+    (OperationalError("private-query", {}, Exception("private-origin")), "operational"),
+    (SQLTimeoutError("private-timeout"), "timeout"),
+    (TimeoutError("private-timeout"), "timeout"),
+])
+def test_consent_error_logs_only_fixed_categories(error, category, caplog):
+    db = Mock()
+    db.execute.side_effect = error
+    with pytest.raises(consent_engine.HTTPException) as raised:
+        consent_engine.grant_consent("private-id", "private-type", "private-purpose", "private-tenant", db)
+    assert raised.value.status_code == 503
+    assert f"Consent grant failed phase=write category={category}" in caplog.messages
+    assert "private" not in caplog.text
+    db.rollback.assert_called_once_with()

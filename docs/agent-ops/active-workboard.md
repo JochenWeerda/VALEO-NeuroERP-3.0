@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-CONSENT-DIAGNOSE — reserviert · Codex
+## M0-CONSENT-DIAGNOSE — isoliert geprüft, CI offen · Codex
 
 02.01.2027 · #663 · consent_engine.py, test_consent_commit.py und Handshake m0-consent-commit.md. Schreibfehler ohne Nutzdaten diagnostizieren.
 
