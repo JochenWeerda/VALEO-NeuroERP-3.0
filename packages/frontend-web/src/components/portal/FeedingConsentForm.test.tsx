@@ -41,3 +41,34 @@ it('binds withdrawal to the displayed revision', async () => {
   expect(p.onRevoke).toHaveBeenCalledWith('m', 3)
   expect(p.onGrant).not.toHaveBeenCalled()
 })
+
+it('removes dependent permissions when calculation is withdrawn', () => {
+  render(<FeedingConsentForm {...props()} />)
+  const box = (name: string) => screen.getByLabelText(name) as HTMLInputElement
+  fireEvent.click(box('Rationen einsehen'))
+  fireEvent.click(box('Rationen berechnen'))
+  for (const label of ['Entwürfe speichern', 'KI-Beratung nutzen']) {
+    fireEvent.click(box(label))
+    expect(box(label).checked).toBe(true)
+  }
+  fireEvent.click(box('Rationen berechnen'))
+  for (const label of ['Entwürfe speichern', 'KI-Beratung nutzen']) {
+    expect(box(label).checked).toBe(false)
+    expect(box(label).disabled).toBe(true)
+  }
+  expect(box('Rationen einsehen').checked).toBe(true)
+})
+
+it('does not transfer a confirmed selection to another advisor', () => {
+  const p = props()
+  const view = render(<FeedingConsentForm {...p} />)
+  fireEvent.click(screen.getByLabelText('Rationen einsehen'))
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '90' } })
+  fireEvent.click(screen.getByLabelText(/Ich bestätige/))
+  expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(false)
+  view.rerender(<FeedingConsentForm {...p} advisorId="second" advisorName="Andere Beratung" />)
+  expect((screen.getByLabelText(/Ich bestätige/) as HTMLInputElement).checked).toBe(false)
+  expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('')
+  fireEvent.click(screen.getByRole('button'))
+  expect(p.onGrant).not.toHaveBeenCalled()
+})
