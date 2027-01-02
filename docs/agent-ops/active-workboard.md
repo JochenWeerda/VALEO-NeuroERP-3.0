@@ -11,9 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M3-BANK-STATISTIK — isoliert geprüft, CI offen · Codex
+## M0-PORTAL-STATUS — isoliert geprüft, Sweep offen · Codex
 
-02.01.2027 · auto_matching.py, test_bank_statistics_scope.py, payment-matching.spec.ts und Handshake m3-bank-statistik.md. Auszugsfilter und Importaktion prüfen.
+02.01.2027 · #668 · scripts/api_runtime_sweep.py, Sweep-Workflow, Vertragstest und Übergabe. HTTP 200 für das Portalverzeichnis nachweisen.
+
+## M0-RUNTIME-DIRECTORY-20270101 — zur CI-Abnahme · Codex
+
+01.01.2027 · Besitz: `.github/workflows/runtime-sweep.yml` und `tests/test_runtime_sweep_directory_contract.py`. Der Runtime-Sweep erhält in seiner flüchtigen PostgreSQL-Instanz explizit die System-Leserolle und die drei freigegebenen Portalverzeichnis-Lesequellen. Kein Produktionssystem, keine Migration außerhalb der isolierten Job-Datenbank. Abnahme: CI-Sweep meldet die Portalrouten nicht mehr wegen fehlender `SYSTEM_DATABASE_URL`/Rollenrechte als unerwarteten 503; die übrigen externen 503 bleiben separat sichtbar.
 
 ## M0-RECHECK-2 — isoliert bestanden, Integration offen · Codex
 
@@ -725,6 +729,10 @@ Teilfall der Abnahmesimulation. Besitz buche_zahlungsausgang in app/finance/zahl
 Verantwortlich Codex. Erweiterung zur CI-Abnahme für eindeutige ZE-Journalnummern in app/finance/zahlungsbuchung.py und Test test_ze_nummer.py.
 
 Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
+
+## M3-BANK-STATISTIK — isoliert geprüft, CI offen · Codex
+
+02.01.2027 · auto_matching.py, test_bank_statistics_scope.py, payment-matching.spec.ts und Handshake m3-bank-statistik.md. Auszugsfilter und Importaktion prüfen.
 
 ## M3-BANK-REPLAY — integriert (#615), Codex (M3)
 
