@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-ANKER-RESIZE — reserviert · Codex
+
+02.01.2027 · Folgearbeit zu #683. SectionPageRenderer.tsx, section-anchor-resize.test.tsx, crm360-kundenakte.spec.ts und handshakes/m4-anker-resize.md.
+
 ## M4-CRM-ANKERLEISTE — isoliert geprüft, Browserabnahme offen · Codex
 
 02.01.2027 · SectionPageRenderer.tsx, section-page.test.tsx, crm360-kundenakte.spec.ts und Übergabe m4-crm-ankerleiste.md. Abschnittsleiste gegen überdeckte Aktionen absichern.
