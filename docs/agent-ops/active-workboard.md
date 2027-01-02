@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F28-PORTAL — in Arbeit · Codex
+## F28-PORTAL — CI offen · Codex
 
 #649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
 
