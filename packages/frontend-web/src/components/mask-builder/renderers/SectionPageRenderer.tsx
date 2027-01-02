@@ -127,11 +127,22 @@ export function SectionPageRenderer({
     const list = anchorRef.current
     const active = list?.querySelector<HTMLElement>('a[aria-current="location"]')
     if (!list || !active) return
-    const bounds = list.getBoundingClientRect()
-    const link = active.getBoundingClientRect()
-    // Move only the anchor strip, never the document or its scroll container.
-    if (link.left < bounds.left) list.scrollLeft += link.left - bounds.left
-    else if (link.right > bounds.right) list.scrollLeft += link.right - bounds.right
+    const revealActive = (): void => {
+      const bounds = list.getBoundingClientRect()
+      const link = active.getBoundingClientRect()
+      // Keep the start of an oversized label readable. Never scroll the page.
+      if (link.left < bounds.left || link.width > bounds.width) list.scrollLeft += link.left - bounds.left
+      else if (link.right > bounds.right) list.scrollLeft += link.right - bounds.right
+    }
+    revealActive()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', revealActive)
+      return () => window.removeEventListener('resize', revealActive)
+    }
+    const observer = new ResizeObserver(revealActive)
+    observer.observe(list)
+    observer.observe(active)
+    return () => observer.disconnect()
   }, [activeKey, sectionKeys])
 
   const openSection = useCallback((key: string) => {
@@ -174,11 +185,12 @@ export function SectionPageRenderer({
         setActiveKey(keys[keys.length - 1])
         return
       }
+      // scrollIntoView can round the scroll offset while DOMRect retains fractional pixels.
       const line = (stickyRef.current?.getBoundingClientRect().bottom ?? 0) + ANCHOR_GAP_PX
       let next = keys[0]
       for (const key of keys) {
         const element = sectionRefs.current.get(key)
-        if (element && element.getBoundingClientRect().top <= line) next = key
+        if (element && element.getBoundingClientRect().top <= line + 0.5) next = key
       }
       setActiveKey(next)
     }
