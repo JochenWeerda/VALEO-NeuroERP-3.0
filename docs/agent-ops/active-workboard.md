@@ -43,6 +43,13 @@ Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation un
 [Übergabe](handshakes/f24-case-group.md) · PostgreSQL-Gruppenbindung auf 1e79643 bestanden. Beraterrechte offen.
 
 #649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
+## F24-M01-WECHSEL — zur CI-Abnahme · Codex
+
+Erweiterung von #671 in derselben Testdatei und Übergabe. Zwei Betriebe, eine Sitzung, strikte PostgreSQL-Auswahl.
+
+## F24-M01-WIDERRUF — zur CI-Abnahme · Codex
+
+01.01.2027 · tests/test_feeding_actual_api.py und eigene Übergabe. Wiederholung nach Entzug des betrieblichen Schreibrechts prüfen.
 
 ## F28-BESTÄTIGUNG — CI offen · Codex
 
