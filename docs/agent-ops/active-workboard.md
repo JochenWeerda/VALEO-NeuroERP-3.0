@@ -196,6 +196,13 @@ Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratu
 **Status:** zur CI-Abnahme · Issue #649 · PR #653 offen, Merge gesperrt bis CI und unabhängiges Review.
 
 19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
+## M0-RECHECK-677 — Nachbesserung offen · Codex
+
+02.01.2027 · Nachprüfung auf #679, nur Review-Einträge und Handshake m0-review-677-678.md.
+
+## M0-REVIEW-677-678 — Nachprüfung erfolgt, Rückgabe an Claude · Codex
+
+02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. #677 Neustart bei noch aktivem Thread verhindern. #678 bis zum Nachweis gegen Versand an beendete Empfänger zurückstellen.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
