@@ -66774,6 +66774,124 @@
         "title": "EmissionsEstimateRequest",
         "type": "object"
       },
+      "EmpfaengerIn": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "funktion": {
+            "enum": [
+              "lohn",
+              "steuerberater"
+            ],
+            "title": "Funktion",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "email",
+          "funktion"
+        ],
+        "title": "EmpfaengerIn",
+        "type": "object"
+      },
+      "EmpfaengerOut": {
+        "properties": {
+          "aktiv": {
+            "title": "Aktiv",
+            "type": "boolean"
+          },
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "beendet_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beendet Am"
+          },
+          "beendet_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beendet Von"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "funktion": {
+            "title": "Funktion",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "stand": {
+            "enum": [
+              "aktiv",
+              "beendet"
+            ],
+            "title": "Stand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "funktion",
+          "aktiv",
+          "stand",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "EmpfaengerOut",
+        "type": "object"
+      },
       "EmployeeFileDocumentClassOut": {
         "properties": {
           "defaultVisibility": {
@@ -185539,6 +185657,71 @@
         "title": "VermehrungsvertragOut",
         "type": "object"
       },
+      "VersandOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "fehler": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fehler"
+          },
+          "funktion": {
+            "title": "Funktion",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "status": {
+            "enum": [
+              "versendet",
+              "fehlgeschlagen"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "titel": {
+            "title": "Titel",
+            "type": "string"
+          },
+          "versucht_am": {
+            "format": "date-time",
+            "title": "Versucht Am",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "versucht_am",
+          "status",
+          "email",
+          "funktion",
+          "titel"
+        ],
+        "title": "VersandOut",
+        "type": "object"
+      },
       "VersandprofilCreate": {
         "properties": {
           "absender_email": {
@@ -295239,6 +295422,206 @@
           }
         ],
         "summary": "Dienstankuendigungen mit der Kenntnisnahme des Mandanten",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn",
+          "plattform"
+        ]
+      }
+    },
+    "/api/v1/dienst-ankuendigungen/empfaenger": {
+      "get": {
+        "operationId": "empfaenger_liste_api_v1_dienst_ankuendigungen_empfaenger_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmpfaengerOut"
+                  },
+                  "title": "Response Empfaenger Liste Api V1 Dienst Ankuendigungen Empfaenger Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empfaenger der Dienstankuendigungen (Lohnzustaendige, Steuerberater) des Mandanten",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn",
+          "plattform"
+        ]
+      },
+      "post": {
+        "operationId": "empfaenger_anlegen_api_v1_dienst_ankuendigungen_empfaenger_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmpfaengerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpfaengerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empfaenger der Dienstankuendigungen eintragen",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn",
+          "plattform"
+        ]
+      }
+    },
+    "/api/v1/dienst-ankuendigungen/empfaenger/{empfaenger_id}/beenden": {
+      "post": {
+        "operationId": "empfaenger_beenden_api_v1_dienst_ankuendigungen_empfaenger__empfaenger_id__beenden_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "empfaenger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Empfaenger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpfaengerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empfaenger beenden (bleibt mit seinen Versandnachweisen erhalten)",
+        "tags": [
+          "personal",
+          "hr",
+          "lohn",
+          "personal",
+          "hr",
+          "lohn",
+          "plattform"
+        ]
+      }
+    },
+    "/api/v1/dienst-ankuendigungen/versand": {
+      "get": {
+        "operationId": "versand_protokoll_api_v1_dienst_ankuendigungen_versand_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VersandOut"
+                  },
+                  "title": "Response Versand Protokoll Api V1 Dienst Ankuendigungen Versand Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Versandprotokoll der Dienstankuendigungen des Mandanten",
         "tags": [
           "personal",
           "hr",

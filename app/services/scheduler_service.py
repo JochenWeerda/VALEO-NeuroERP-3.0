@@ -161,6 +161,10 @@ class SchedulerService:
         # FEED-ADVICE-LIFECYCLE-007: faellige Fuetterungsstarts zeitnah aktivieren
         schedule.every(5).minutes.do(self._execute_due_ration_activation_job).tag('ration-lifecycle')
 
+        # Dienstankuendigungen als Sammelmail an Lohnzustaendige und Steuerberater je Mandant
+        schedule.every(30).minutes.do(self._execute_dienst_ankuendigungen_versand_job).tag(
+            'dienst-ankuendigungen-versand')
+
         logger.info("Registered scheduled jobs")
 
     def _run_scheduler(self):
@@ -271,6 +275,13 @@ class SchedulerService:
         from ..workers.ration_lifecycle_worker import execute_due_ration_activations
 
         return self._execute_job("ration-lifecycle", execute_due_ration_activations, "ration lifecycle")
+
+    def _execute_dienst_ankuendigungen_versand_job(self):
+        """Send pending service announcements to each tenant's payroll staff and tax adviser."""
+        from .dienst_ankuendigung_versand import execute_dienst_ankuendigungen_versand
+
+        return self._execute_job("dienst-ankuendigungen-versand", execute_dienst_ankuendigungen_versand,
+                                 "service announcement mail")
 
     def get_job_status(self) -> Dict[str, Any]:
         """Get status of all scheduled jobs"""

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1187,
-    "screens_with_actions": 523,
+    "actions": 1191,
+    "screens_with_actions": 525,
     "domains": 52
   },
   "actions": [
@@ -22787,6 +22787,98 @@
         "command": "personal.saveBewerbung",
         "method": "POST",
         "permission": "personal.bewerbung.write",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/dienst-ankuendigung-empfaenger:beenden",
+      "label": "Beenden",
+      "description": "Beenden (personal/dienst-ankuendigung-empfaenger)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/dienst-ankuendigung-empfaenger",
+      "intent_phrases": [
+        "Beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/dienst-ankuendigung-empfaenger",
+        "actionKey": "beenden",
+        "commandEndpoint": "/api/v1/dienst-ankuendigungen/empfaenger/{entity_id}/beenden",
+        "navigationRoute": null,
+        "command": "personal.dienst_ankuendigung.empfaenger_beenden.v1",
+        "method": "POST",
+        "permission": "hr:write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:personal/dienst-ankuendigung-empfaenger:eintragen",
+      "label": "Empfänger eintragen",
+      "description": "Empfänger eintragen (personal/dienst-ankuendigung-empfaenger)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/dienst-ankuendigung-empfaenger",
+      "intent_phrases": [
+        "Empfänger eintragen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "personal/dienst-ankuendigung-empfaenger",
+        "actionKey": "eintragen",
+        "commandEndpoint": "/api/v1/dienst-ankuendigungen/empfaenger",
+        "navigationRoute": null,
+        "command": "personal.dienst_ankuendigung.empfaenger.v1",
+        "method": "POST",
+        "permission": "hr:write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/dienst-ankuendigung-empfaenger:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (personal/dienst-ankuendigung-empfaenger)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/dienst-ankuendigung-empfaenger",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "personal/dienst-ankuendigung-empfaenger",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/dienst-ankuendigung-versand:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (personal/dienst-ankuendigung-versand)",
+      "category": "mask-action",
+      "domain": "hr",
+      "mask": "personal/dienst-ankuendigung-versand",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "personal/dienst-ankuendigung-versand",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
         "dangerLevel": "safe"
       }
     },

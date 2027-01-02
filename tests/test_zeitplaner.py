@@ -18,7 +18,8 @@ from app.services.scheduler_service import NICHT_EINGEPLANT, Fuehrung, Scheduler
 
 ROOT = Path(__file__).resolve().parents[1]
 
-WIRKSAM = {"gap-annual-sync", "wf-trigger-pending", "herd-data-sync", "ration-lifecycle"}
+WIRKSAM = {"gap-annual-sync", "wf-trigger-pending", "herd-data-sync", "ration-lifecycle",
+           "dienst-ankuendigungen-versand"}
 
 
 @pytest.fixture
