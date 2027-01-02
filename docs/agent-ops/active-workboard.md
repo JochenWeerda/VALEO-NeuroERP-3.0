@@ -11,7 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F28-PORTAL — CI offen · Codex
+## F28-PORTAL-CI — in Arbeit · Codex
+
+#676 · ci.yml frontend-test und FeedingConsentForm.test.tsx. Vitest als verpflichtenden Prüfschritt ausführen.
+
+## F28-PORTAL — abbbc23 grün, Vitest offen · Codex
 
 #649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
 
