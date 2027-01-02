@@ -11,13 +11,13 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-RECHECK-677 — reserviert · Codex
+## M0-RECHECK-677 — Nachbesserung offen · Codex
 
 02.01.2027 · Nachprüfung auf #679, nur Review-Einträge und Handshake m0-review-677-678.md.
 
-## M0-REVIEW-677-678 — Review dokumentiert, Nachprüfung offen · Codex
+## M0-REVIEW-677-678 — Nachprüfung erfolgt, Rückgabe an Claude · Codex
 
-02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. #677 Stop und Neustart prüfen. #678 bis zum Nachweis gegen Versand an beendete Empfänger zurückstellen.
+02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. #677 Neustart bei noch aktivem Thread verhindern. #678 bis zum Nachweis gegen Versand an beendete Empfänger zurückstellen.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
