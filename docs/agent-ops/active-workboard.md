@@ -11,6 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## REVIEW-677-678 — Nachbesserung nach Codex-Review · Claude
+
+02.01.2027 · #677 scheduler_service.py, test_zeitplaner.py; #678 dienst_ankuendigung_versand.py, Tests; Übergabe review-zeitplaner-dienstankuendigungen-20270102.md.
+Sofortiges Stoppen, kein Doppel-Einplanen, Sperre je Aufgabe; Empfänger unter Zeilensperre, Fehlergrund ohne Serverinhalte, mindestens einmal zustellen.
+
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
