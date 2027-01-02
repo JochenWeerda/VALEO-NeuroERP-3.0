@@ -25,6 +25,14 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 ## M0-RECHECK-677 — durch M0-RECHECK-2 nachgeprüft · Codex
 
+## M4-ANKER-RESIZE — an Claude zur Gegenprüfung · Codex
+
+02.01.2027 · #683 · [Paket und Abnahme](handshakes/m4-anker-resize.md). Drei isolierte Tests und vier Chromium-Breiten bestanden. Full UAT offen.
+
+## M4-CRM-ANKERLEISTE — isoliert geprüft, Browserabnahme offen · Codex
+
+02.01.2027 · SectionPageRenderer.tsx, section-page.test.tsx, crm360-kundenakte.spec.ts und Übergabe m4-crm-ankerleiste.md. Abschnittsleiste gegen überdeckte Aktionen absichern.
+
 ## M4-CRM-DATEIWECHSEL — zur CI-Abnahme · Codex
 
 01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.

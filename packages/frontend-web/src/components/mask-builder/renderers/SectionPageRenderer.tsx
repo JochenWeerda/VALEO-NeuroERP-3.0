@@ -105,6 +105,7 @@ export function SectionPageRenderer({
 }): JSX.Element {
   const idPrefix = useId().replace(/:/g, '')
   const rootRef = useRef<HTMLDivElement>(null)
+  const anchorRef = useRef<HTMLUListElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const sectionRefs = useRef(new Map<string, HTMLElement>())
   const scrollTargetRef = useRef<ScrollTarget | null>(null)
@@ -121,6 +122,28 @@ export function SectionPageRenderer({
   const sectionKeys = sections.map((section) => section.key).join('|')
   const collapsedKeys = new Set(sections.filter((section) => section.collapsed).map((section) => section.key))
   const isOpen = (key: string): boolean => !collapsedKeys.has(key) || opened.has(key)
+
+  useLayoutEffect(() => {
+    const list = anchorRef.current
+    const active = list?.querySelector<HTMLElement>('a[aria-current="location"]')
+    if (!list || !active) return
+    const revealActive = (): void => {
+      const bounds = list.getBoundingClientRect()
+      const link = active.getBoundingClientRect()
+      // Keep the start of an oversized label readable. Never scroll the page.
+      if (link.left < bounds.left || link.width > bounds.width) list.scrollLeft += link.left - bounds.left
+      else if (link.right > bounds.right) list.scrollLeft += link.right - bounds.right
+    }
+    revealActive()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', revealActive)
+      return () => window.removeEventListener('resize', revealActive)
+    }
+    const observer = new ResizeObserver(revealActive)
+    observer.observe(list)
+    observer.observe(active)
+    return () => observer.disconnect()
+  }, [activeKey, sectionKeys])
 
   const openSection = useCallback((key: string) => {
     setOpened((current) => (current.has(key) ? current : new Set(current).add(key)))
@@ -162,11 +185,12 @@ export function SectionPageRenderer({
         setActiveKey(keys[keys.length - 1])
         return
       }
+      // scrollIntoView can round the scroll offset while DOMRect retains fractional pixels.
       const line = (stickyRef.current?.getBoundingClientRect().bottom ?? 0) + ANCHOR_GAP_PX
       let next = keys[0]
       for (const key of keys) {
         const element = sectionRefs.current.get(key)
-        if (element && element.getBoundingClientRect().top <= line) next = key
+        if (element && element.getBoundingClientRect().top <= line + 0.5) next = key
       }
       setActiveKey(next)
     }
@@ -264,11 +288,11 @@ export function SectionPageRenderer({
         {header(condensed)}
         {sections.length > 1 ? (
           <nav aria-label="Abschnitte" data-testid="section-anchor-nav" className="border-b border-border">
-            <ul className="flex flex-wrap gap-1">
+            <ul ref={anchorRef} className="flex flex-nowrap gap-1 overflow-x-auto py-1">
               {sections.map((section, index) => {
                 const active = section.key === activeKey
                 return (
-                  <li key={section.key}>
+                  <li key={section.key} className="shrink-0 whitespace-nowrap">
                     <a
                       href={`#${idPrefix}-${section.key}`}
                       aria-current={active ? 'location' : undefined}
