@@ -185,6 +185,7 @@
    "leser": [
     "app/api/v1/endpoints/feeding_measures.py",
     "app/api/v1/endpoints/feeding_ration_templates.py",
+    "app/services/customer_mandate_policy.py",
     "app/services/feeding_actual_service.py",
     "app/services/feeding_consulting_report_service.py",
     "app/services/feeding_consulting_service.py",

@@ -83,6 +83,51 @@ Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transakti
 Portal Milchvieh. Ziel und Abnahme: Gemessene TMR-Aufnahme mit separater TM der Reste in die Optimierung übernehmen. Kein pauschales Plausibilitätsversprechen, keine positive Ampel bei fehlenden Belegen oder verfehltem Ziel.
 Besitz: ration-optimization-surface.tsx, eigene Helfer und Tests im Frontend, Praxisnachweis unter docs/quality-assurance. Bestehende Solver-API bleibt bestehen. Risiko: zusätzliche Futterquellen bei PMR. Abnahme per Rechentest, Bedienweg und CI.
 Erweiterung für Bestandsgruppen: Antworttyp FeedingGroup in rations-lifecycle.ts und Rationstests. Auswahl über bestehende Gruppen-API, Abgleich von Gruppen-ID und Revision vor Einreichung.
+## F25-CRM-BASIS — isoliert geprüft, CI offen · Codex
+
+#653 · Kundenbindung aus a85388ff0, Mandatspolicy, Sperr- und Policytests, Tabellenkatalog und F25-Übergabe.
+
+## F26-VERSION — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #653 · customer_mandate_policy.py und zugehörige Tests, Mandatsspezifikation und F25-Übergabe.
+Versionswechsel trotz identischer Rechte sperrt den Entwurf. Mandatsversion im Snapshot nachweisen.
+
+## F25-REVOKE — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #653 · tests/test_customer_mandate_revocation.py und F25-Übergabe.
+Parallel widerrufenes Kundenmandat vor dem Entwurf erneut prüfen, auch bei weiter bestehendem Betriebsrecht.
+
+## F25-LOCK — zur CI-Abnahme · Codex
+
+Zwei-Sitzungs-Test für delegierte Rationsentwürfe und F25-Übergabe. Nur synthetische eigene Zeilen auf autorisiertem Prüfstand.
+
+## F25-BIND — zur CI-Abnahme · Codex
+
+Mandatsmodul, Tests, Register und Übergabe. Kundenbindung des Betriebs und aktive Schreibfreigabe beim Speichern sperren.
+
+## F25-DRAFT — zur CI-Abnahme · Codex
+
+Mandatsmodul, eigene Tests und Übergabe. Delegierte Entwürfe vor Bewertung und Speicherung neu autorisieren.
+
+## F25-PURPOSE — zur CI-Abnahme · Codex
+
+Mandatsprüfung, Tests und Übergabe. Gemischte Rechte für Angebote und Beratung vollständig ablehnen.
+
+## F25-ACTOR — zur CI-Abnahme · Codex
+
+Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratung und Kundenfreigabe ablehnen.
+
+## F25-CUSTOMER-MANDATE-20261231 — zur CI-Abnahme · Codex
+
+**Ziel:** Kunden- und Mandantentrennung für Fütterungsberatung mit expliziter Freischaltung des zuständigen Außendienstes. Der erste Lieferumfang definiert ein fail-closed Prüfmodul für Gültigkeit, Zweckbindung, Widerruf und Berechtigungen. Keine automatische Aktivierung, Bestellung oder externe Kommunikation.
+
+**Dateibesitz:** `app/services/customer_mandate_policy.py`, `tests/test_customer_mandate_policy.py`, `docs/specs/feeding/customer-mandate.md`, `docs/agent-ops/handshakes/f25-customer-mandate-20261231.md`.
+
+**Abnahme:** DB-freie Vertragstests grün, Mandant/Kunde/Außendienst strikt gebunden, Selbstfreigabe und abgelaufene oder widerrufene Mandate abgelehnt. API- und Persistenzverdrahtung folgt in F26 mit bestehendem Consent-/Freigabe-Engine-Vertrag.
+
+**Status:** zur CI-Abnahme · Issue #649 · PR #653 offen, Merge gesperrt bis CI und unabhängiges Review.
+
+19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 

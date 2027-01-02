@@ -2523,6 +2523,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/feeding_measures.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
             "app/services/feeding_plan_service.py",
@@ -2630,6 +2631,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/feeding_measures.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
             "app/services/feeding_plan_service.py",
@@ -3528,6 +3530,7 @@
           "read_by": [
             "app/api/v1/endpoints/feeding_measures.py",
             "app/api/v1/endpoints/feeding_ration_templates.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/feeding_actual_service.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
@@ -14396,6 +14399,7 @@
             "app/services/crm_activity_service.py",
             "app/services/crm_lead_gen_service.py",
             "app/services/crm_lead_service.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/customer_reference.py",
             "app/services/customer_sales_eligibility.py",
             "app/services/customer_service.py",
