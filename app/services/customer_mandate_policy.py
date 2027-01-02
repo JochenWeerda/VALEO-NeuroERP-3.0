@@ -259,3 +259,54 @@ def revoke_customer_mandate(
     if mandate.revoked_at is not None:
         return mandate
     return replace(mandate, mandate_version=expected_version + 1, revoked_at=_utc(now))
+
+
+def issue_customer_mandate(
+    *, tenant_id: str, customer_id: str, customer_actor_id: str,
+    assigned_advisor_id: str, selection: dict[str, Any], now: datetime,
+) -> CustomerMandate:
+    """Build a first revision from explicit portal choices and trusted server context.
+
+    Resolve the current assignment under lock before calling. Only selection is
+    client input. The caller must persist the revision and audit atomically.
+    """
+    from uuid import uuid4
+
+    fields = {"advisor_id", "purpose", "permissions", "confirmed", "valid_until"}
+    if type(selection) is not dict or set(selection) != fields or selection["confirmed"] is not True:
+        raise ValueError("MANDATE_SELECTION_INVALID")
+    if type(selection["advisor_id"]) is not str or selection["advisor_id"] != assigned_advisor_id:
+        raise PermissionError("MANDATE_ADVISOR_MISMATCH")
+    chosen = selection["permissions"]
+    if (type(chosen) is not list or not chosen or len(chosen) > len(CustomerMandatePermission)
+            or any(type(item) is not str for item in chosen) or len(set(chosen)) != len(chosen)):
+        raise ValueError("MANDATE_SELECTION_INVALID")
+    start = _utc(now)
+    expiry = selection["valid_until"]
+    if expiry is not None:
+        if type(expiry) is not str:
+            raise ValueError("MANDATE_EXPIRY_INVALID")
+        expiry = _utc(datetime.fromisoformat(expiry))
+        if expiry <= start:
+            raise ValueError("MANDATE_EXPIRY_INVALID")
+    mandate = CustomerMandate(
+        mandate_id=str(uuid4()), mandate_version=1, tenant_id=tenant_id,
+        customer_id=customer_id, advisor_actor_id=assigned_advisor_id,
+        granted_by_actor_id=customer_actor_id, permissions=frozenset(chosen),
+        valid_from=start, valid_until=expiry, purpose=selection["purpose"],
+    )
+    for right in chosen:
+        decision = evaluate_customer_mandate(
+            mandate, tenant_id=tenant_id, customer_id=customer_id,
+            advisor_actor_id=assigned_advisor_id, customer_actor_id=customer_actor_id,
+            assigned_advisor_id=assigned_advisor_id, permission=right, now=start,
+        )
+        if not decision.allowed:
+            raise PermissionError(decision.code)
+    if mandate.purpose == "feeding_advice":
+        required = {"rations.read"}
+        if mandate.permissions & {"rations.drafts.write", "rations.ai.advice"}:
+            required.add("rations.calculate")
+        if not required <= mandate.permissions:
+            raise ValueError("MANDATE_SELECTION_INCOMPLETE")
+    return mandate

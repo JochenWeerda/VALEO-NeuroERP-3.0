@@ -55,3 +55,12 @@ Nächster Schritt ist die transaktionale Anbindung. Unter Zeilensperre den aktue
 withdraw_mandate benötigt eine frische Session und einen WithdrawalStore. Der Adapter muss im Mandantenkontext die aktuelle Revision sperren, beim Anhängen die Vorgängerversion prüfen und für beide Schreibvorgänge die tatsächliche Zeilenzahl liefern. Nur genau eine Revision und ein Ereignis erlauben den Abschluss. Ein bereits widerrufener Stand mit aktueller Version erzeugt keine weiteren Einträge. Das erlaubte Ereignis mandate.revoke bestätigt ausschließlich die Berechtigung zum Widerruf.
 
 Acht isolierte Tests mit simuliertem Speicher bestanden. Die Tabellen feeding_business_grants und crm_consents enthalten keine vollständige versionierte Zuordnung. Vor Anbindung müssen persistente Mandatsrevisionen und Auditablage abgestimmt werden. Danach Adapter mit konkurrierenden Sitzungen und echtem Rollback bei Auditfehler prüfen. Bis dahin keine HTTP-Freischaltung.
+
+
+## F28 · Erteilung im Kundenportal
+
+Die erste Revision entsteht mit issue_customer_mandate. Nur die Auswahl kommt aus der Maske. Sie enthält genau advisor_id, purpose, permissions, confirmed und valid_until. Alle Optionen starten unmarkiert. Bei geändertem Berater muss die Maske neu laden und erneut bestätigen lassen. Die Identität des Kunden und die aktuelle Zuordnung ermittelt der Server. Ein Ablauf ist entweder ausdrücklich unbefristet (null) oder ein zukünftiger Zeitpunkt mit Zeitzone.
+
+Berechnen setzt Lesen voraus. Entwürfe und KI verlangen zusätzlich Berechnen. Fehlende Rechte werden nie ergänzt. Angebote erfordern ein getrenntes Mandat. Die Funktion erzeugt keine Bestellung und speichert noch keine Freigabe.
+
+Sechs Erteilungs- und acht Widerrufstests isoliert bestanden. Vor API-Freigabe müssen Zuordnung und bestehende Mandate unter Sperre gelesen, doppelte Erstanlagen verhindert und Revision samt Ereignis atomar gespeichert werden. Der Speichervertrag ist noch abzustimmen.
