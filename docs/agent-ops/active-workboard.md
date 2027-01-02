@@ -11,9 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-ANKER-RESIZE — reserviert · Codex
+## M4-ANKER-RESIZE — an Claude zur Gegenprüfung · Codex
 
-02.01.2027 · Folgearbeit zu #683. SectionPageRenderer.tsx, section-anchor-resize.test.tsx, crm360-kundenakte.spec.ts und handshakes/m4-anker-resize.md.
+02.01.2027 · #683 · [Paket und Abnahme](handshakes/m4-anker-resize.md). Drei isolierte Tests und vier Chromium-Breiten bestanden. Full UAT offen.
 
 ## M4-CRM-ANKERLEISTE — isoliert geprüft, Browserabnahme offen · Codex
 
