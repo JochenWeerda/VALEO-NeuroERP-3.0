@@ -21875,6 +21875,45 @@
     ]
    ]
   },
+  "domain_shared.dienst_ankuendigung_empfaenger": {
+   "regeln": [
+    [
+     "check",
+     "ck_dienst_ankuendigung_empfaenger_beendet",
+     "CHECK (((aktiv = (beendet_am IS NULL)) AND ((beendet_am IS NULL) = (beendet_von IS NULL))))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigung_empfaenger_angelegt_von_check",
+     "CHECK ((length(btrim(angelegt_von)) > 0))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigung_empfaenger_email_check",
+     "CHECK (((email)::text ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'::text))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigung_empfaenger_funktion_check",
+     "CHECK ((funktion = ANY (ARRAY['lohn'::text, 'steuerberater'::text])))"
+    ],
+    [
+     "primaerschluessel",
+     "dienst_ankuendigung_empfaenger_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "dienst_ankuendigung_empfaenger_pkey",
+     "CREATE UNIQUE INDEX dienst_ankuendigung_empfaenger_pkey ON domain_shared.dienst_ankuendigung_empfaenger USING btree (id)"
+    ],
+    [
+     "uq_dienst_ankuendigung_empfaenger_aktiv",
+     "CREATE UNIQUE INDEX uq_dienst_ankuendigung_empfaenger_aktiv ON domain_shared.dienst_ankuendigung_empfaenger USING btree (tenant_id, lower((email)::text)) WHERE aktiv"
+    ]
+   ]
+  },
   "domain_shared.dienst_ankuendigung_kenntnisnahmen": {
    "regeln": [
     [
@@ -21906,6 +21945,49 @@
     [
      "uq_dienst_ankuendigung_kenntnisnahme",
      "CREATE UNIQUE INDEX uq_dienst_ankuendigung_kenntnisnahme ON domain_shared.dienst_ankuendigung_kenntnisnahmen USING btree (tenant_id, ankuendigung_id)"
+    ]
+   ]
+  },
+  "domain_shared.dienst_ankuendigung_versand": {
+   "regeln": [
+    [
+     "check",
+     "ck_dienst_ankuendigung_versand_ergebnis",
+     "CHECK ((((status = 'versendet'::text) AND (message_id IS NOT NULL) AND (fehler IS NULL)) OR ((status = 'fehlgeschlagen'::text) AND (length(btrim(COALESCE(fehler, ''::text))) > 0))))"
+    ],
+    [
+     "check",
+     "dienst_ankuendigung_versand_status_check",
+     "CHECK ((status = ANY (ARRAY['versendet'::text, 'fehlgeschlagen'::text])))"
+    ],
+    [
+     "fremdschluessel",
+     "dienst_ankuendigung_versand_ankuendigung_id_fkey",
+     "FOREIGN KEY (ankuendigung_id) REFERENCES domain_shared.dienst_ankuendigungen(id)"
+    ],
+    [
+     "fremdschluessel",
+     "dienst_ankuendigung_versand_empfaenger_id_fkey",
+     "FOREIGN KEY (empfaenger_id) REFERENCES domain_shared.dienst_ankuendigung_empfaenger(id)"
+    ],
+    [
+     "primaerschluessel",
+     "dienst_ankuendigung_versand_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "dienst_ankuendigung_versand_pkey",
+     "CREATE UNIQUE INDEX dienst_ankuendigung_versand_pkey ON domain_shared.dienst_ankuendigung_versand USING btree (id)"
+    ],
+    [
+     "ix_dienst_ankuendigung_versand_empfaenger",
+     "CREATE INDEX ix_dienst_ankuendigung_versand_empfaenger ON domain_shared.dienst_ankuendigung_versand USING btree (tenant_id, empfaenger_id, ankuendigung_id)"
+    ],
+    [
+     "uq_dienst_ankuendigung_versand_einmal",
+     "CREATE UNIQUE INDEX uq_dienst_ankuendigung_versand_einmal ON domain_shared.dienst_ankuendigung_versand USING btree (empfaenger_id, ankuendigung_id) WHERE (status = 'versendet'::text)"
     ]
    ]
   },

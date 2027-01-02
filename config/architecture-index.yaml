@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2027-01-02
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2027-01-02T04:50:35Z'
+generated_at: '2027-01-02T05:17:24Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -836,8 +836,6 @@ domains:
     - crm_opportunity_reference
     - crm_ownership_service
     - crm_segment_service
-    - customer_mandate_audit
-    - customer_mandate_policy
     - customer_master_profile_service
     - customer_reference
     - customer_sales_eligibility
@@ -1637,6 +1635,8 @@ domains:
     - /personal/bewerbung-einwilligung
     - /personal/bewerbung/:id/einwilligung
     - /personal/bewerbungen
+    - /personal/dienst-ankuendigung-empfaenger
+    - /personal/dienst-ankuendigung-versand
     - /personal/dienst-ankuendigungen
     - /personal/einwilligungserklaerungen
     - /personal/hrm-freigaben
@@ -1662,6 +1662,7 @@ domains:
     - bewerbung_einwilligung_service
     - bewerbung_loeschlauf_service
     - bewerbung_service
+    - dienst_ankuendigung_versand
     - dienst_ankuendigungen
     - hr_row_delete_commands
     - hrm_abwesenheit_service
@@ -2585,10 +2586,10 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1187
-  frontend_routes_mapped: 1187
-  backend_services_total: 429
-  backend_services_mapped: 429
+  frontend_routes_total: 1189
+  frontend_routes_mapped: 1189
+  backend_services_total: 428
+  backend_services_mapped: 428
   backend_endpoints_total: 522
   backend_endpoints_mapped: 522
 unmapped:

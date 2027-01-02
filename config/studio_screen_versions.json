@@ -7147,6 +7147,28 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "personal/dienst-ankuendigung-empfaenger": {
+      "definition_hash": "395c80c7615f9c4ba4fc58f0f542c43ac3986b9374bde88dcece4d2d713470fa",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "personal/dienst-ankuendigung-versand": {
+      "definition_hash": "cab9a2ed50d4ddb608279fd83fbbc308450b9425c76194ef25a1caeaea48242c",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "personal/dienst-ankuendigungen": {
       "definition_hash": "c4d2f3c3eb0ec9a22166936c9e3350a8c12578b732ffc7bd70ef2955268dc998",
       "gates_passed": [
