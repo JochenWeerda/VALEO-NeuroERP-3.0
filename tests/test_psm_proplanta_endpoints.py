@@ -1,8 +1,8 @@
-"""Proplanta-PSM-Endpoints im nicht-konfigurierten Zustand (503-by-design).
+"""Proplanta-PSM-Endpoints.
 
-Deckt die is_configured()-Guards und die HTTPException-Passthrough-Bloecke ab,
-damit externe Abhaengigkeiten sauber 503 liefern statt 500 (Runtime-Sweep-Fix)
-und haelt die Coverage der psm_proplanta-Integration ueber dem Ratchet.
+Ohne Zugangsdaten ist die Anbindung nicht eingerichtet: 409 mit klarer Meldung (Nutzerentscheidung 02.01.2027 -
+ein Zustand des Mandanten, kein Serverausfall; bis dahin 503). Ein Vertragsfehler der Quelle bleibt 503, nie 500.
+Haelt die Coverage der psm_proplanta-Integration ueber dem Ratchet.
 """
 from __future__ import annotations
 
@@ -33,15 +33,16 @@ def test_status_returns_200_with_configured_flag():
         f"{BASE}/list",
         f"{BASE}/stats/overview",
         f"{BASE}/search?q=test",
+        f"{BASE}/P1",
     ],
 )
-def test_endpoints_return_503_when_not_configured(path):
-    # Ohne Proplanta-Konfiguration ist 503-by-design der Vertrag —
-    # niemals 500 (HTTPException-Passthrough vor generischem except).
+def test_ohne_zugang_antworten_die_wege_409_nicht_eingerichtet(path, monkeypatch):
+    import app.domains.agrar.api.psm_proplanta as modul
+
+    monkeypatch.setattr(modul, "is_configured", lambda: False)
     resp = client.get(path, headers=HEADERS)
-    assert resp.status_code in (200, 503), resp.text
-    if resp.status_code == 503:
-        assert "detail" in resp.json()
+    assert resp.status_code == 409, resp.text
+    assert resp.json()["detail"] == modul.NICHT_EINGERICHTET
 
 
 # ── Konfigurierter Zustand (A6-Restmodul: Erfolgspfade ohne echten Proplanta-Zugang) ──
@@ -180,9 +181,11 @@ def test_sync_starts_background_task(configured, monkeypatch):
     assert resp.json()["status"] == "running"
 
 
-def test_sync_not_configured_returns_503():
+def test_sync_ohne_zugang_409(monkeypatch):
+    monkeypatch.setattr(psm_module, "is_configured", lambda: False)
     resp = client.post(f"{BASE}/sync", headers=HEADERS)
-    assert resp.status_code == 503
+    assert resp.status_code == 409
+    assert resp.json()["detail"] == psm_module.NICHT_EINGERICHTET
 
 
 def test_import_to_local_starts_background_task(configured, monkeypatch):
@@ -228,9 +231,11 @@ def test_import_ohne_sitzung_oeffnet_und_schliesst_eine_eigene(monkeypatch):
     assert sitzung.geschlossen
 
 
-def test_import_to_local_not_configured_returns_503():
+def test_import_to_local_ohne_zugang_409(monkeypatch):
+    monkeypatch.setattr(psm_module, "is_configured", lambda: False)
     resp = client.post(f"{BASE}/import-to-local", headers=HEADERS)
-    assert resp.status_code == 503
+    assert resp.status_code == 409
+    assert resp.json()["detail"] == psm_module.NICHT_EINGERICHTET
 
 
 # ── Background-Worker direkt (ohne echte DB) ─────────────────────────────────

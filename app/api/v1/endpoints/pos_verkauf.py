@@ -323,7 +323,7 @@ def _ruecknahme(kasse: KassenVerkauf = Depends(_kasse)) -> KassenRuecknahme:
 
 @contextmanager
 def _fehlerweg(kasse: Any) -> Iterator[None]:
-    """Fachliche Ablehnung 422, Stand 409, TSE 503 - in jedem Fall ohne halb gespeicherten Bon."""
+    """Fachliche Ablehnung 422, Stand oder fehlende Einrichtung 409, TSE-Ausfall 503 - nie ein halb gespeicherter Bon."""
     try:
         yield
     except Exception as exc:
@@ -336,7 +336,10 @@ def _fehlerweg(kasse: Any) -> Iterator[None]:
             raise HTTPException(status_code=422, detail=exc.detail) from exc
         if isinstance(exc, FiscalTaxRateError):
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        if isinstance(exc, (FiscalNotConfiguredError, FiscalKonfigurationsfehler, FiscalProviderError)):
+        if isinstance(exc, (FiscalNotConfiguredError, FiscalKonfigurationsfehler)):
+            # Einrichtung fehlt (kein Ausfall): ein Zustand des Mandanten, kein voruebergehender Serverfehler.
+            raise HTTPException(status_code=409, detail=f"Kasse nicht eingerichtet: {exc}") from exc
+        if isinstance(exc, FiscalProviderError):
             raise HTTPException(status_code=503, detail=f"TSE: {exc}") from exc
         raise
 

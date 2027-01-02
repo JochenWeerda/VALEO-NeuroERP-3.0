@@ -20,6 +20,9 @@ from ....integrations.proplanta_psm_client import (
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.core.tenant import get_tenant_id  # Mandant aus dem Token (bis 27.10.2026 ?tenant_id=system)
 
+#: Ohne Zugang ist die Anbindung nicht eingerichtet - ein Zustand des Mandanten, kein Serverausfall (409, nicht 503).
+NICHT_EINGERICHTET = "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
+
 router = APIRouter()
 
 logger = logging.getLogger(__name__)
@@ -45,10 +48,7 @@ async def sync_proplanta_psm_data(
     """Synchronize PSM data from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         # Start sync in background
         background_tasks.add_task(_perform_psm_sync, force)
@@ -97,10 +97,7 @@ async def list_proplanta_psm(
     """List PSM data from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         # Get all cached PSM data
         all_psm = psm_client.get_all_psm()
@@ -149,10 +146,7 @@ async def search_proplanta_psm(
     """Search PSM data from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         psm_results = psm_client.search_psm(q, limit)
         return [psm.to_dict() for psm in psm_results]
@@ -174,10 +168,7 @@ async def get_proplanta_psm_details(psm_id: str):
     """Get detailed PSM information from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         psm_data = psm_client.get_psm_details(psm_id)
 
@@ -201,10 +192,7 @@ async def get_proplanta_psm_stats():
     """Get PSM statistics from Proplanta data."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         all_psm = psm_client.get_all_psm()
         active_psm = psm_client.get_active_psm()
@@ -258,10 +246,7 @@ async def import_proplanta_psm_to_local(
     """Import Proplanta PSM data into local ERP database."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         # Start import in background
         background_tasks.add_task(_perform_psm_import, tenant_id, update_existing)

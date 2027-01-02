@@ -143,7 +143,7 @@ async def get_psm_runtime(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"BVL PSM API not reachable: {exc}",
+            detail=f"BVL-Pflanzenschutzmittelquelle nicht erreichbar ({type(exc).__name__})",
         ) from exc
 
     if not item:
@@ -197,7 +197,7 @@ async def estimate_emissions(payload: EmissionsEstimateRequest) -> dict[str, Any
             if resp.status_code >= 400:
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail=f"Climatiq error {resp.status_code}: {resp.text}",
+                    detail=f"Climatiq hat abgelehnt (HTTP {resp.status_code})",
                 )
             data = resp.json()
     except HTTPException:
@@ -205,7 +205,7 @@ async def estimate_emissions(payload: EmissionsEstimateRequest) -> dict[str, Any
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Climatiq API not reachable: {exc}",
+            detail=f"Climatiq nicht erreichbar ({type(exc).__name__})",
         ) from exc
 
     return {
@@ -252,11 +252,11 @@ async def get_crop_nutrients(
         async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
             resp = await client.get(url, params=params)  # NOSONAR - dataset path is regex validated.
             if resp.status_code >= 400:
-                # Externe Abhaengigkeit nicht verfuegbar => 503-by-design
-                # (Allowlist config/runtime_sweep_allowlist.yaml), kein Serverfehler.
+                # Externe Quelle nicht verfuegbar: 503 ist richtig. Der Runtime-Sweep ruft diese Route nicht
+                # auf (skip_paths, config/runtime_sweep_allowlist.yaml) - er prueft nur das eigene System.
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail=f"FAOSTAT error {resp.status_code}: {resp.text}",
+                    detail=f"FAOSTAT nicht verfuegbar (HTTP {resp.status_code})",
                 )
             data = resp.json()
     except HTTPException:
@@ -264,7 +264,7 @@ async def get_crop_nutrients(
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"FAOSTAT API not reachable: {exc}",
+            detail=f"FAOSTAT nicht erreichbar ({type(exc).__name__})",
         ) from exc
 
     return {
