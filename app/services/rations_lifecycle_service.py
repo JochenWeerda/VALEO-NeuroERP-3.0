@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
-from typing import Any
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.services.customer_mandate_audit import MandateAuditEvent
 
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -360,6 +363,7 @@ class RationLifecycleService:
         snapshot: dict[str, Any],
         source: str,
         comment: str | None,
+        mandate_event: MandateAuditEvent | None = None,
     ) -> dict[str, Any]:
         group = self.db.execute(
             text("""
@@ -392,6 +396,7 @@ class RationLifecycleService:
             comment=comment,
             based_on_version_id=None,
             expected_latest_version_no=0,
+            mandate_event=mandate_event,
         )
         self.db.commit()
         return self.get_ration(ration_id, include_audit=True, known_version=version)
@@ -432,7 +437,22 @@ class RationLifecycleService:
         comment: str | None,
         based_on_version_id: str | None,
         expected_latest_version_no: int,
+        mandate_event: MandateAuditEvent | None = None,
     ) -> dict[str, Any]:
+        # Only the trusted advisor service can supply delegation evidence.
+        delegation = {}
+        if mandate_event is not None:
+            if (
+                mandate_event.tenant_id != self.tenant_id
+                or mandate_event.actor_id != self.actor
+                or mandate_event.allowed is not True
+                or mandate_event.decision_code != "MANDATE_ALLOWED"
+                or mandate_event.action != "rations.drafts.write"
+                or mandate_event.mandate_id != snapshot.get("mandate_id")
+                or mandate_event.mandate_version != snapshot.get("mandate_version")
+            ):
+                raise PermissionError("MANDATE_AUDIT_MISMATCH")
+            delegation["delegation"] = mandate_event.to_audit_record()
         ration = (
             self.db.execute(
                 text("""
@@ -532,6 +552,7 @@ class RationLifecycleService:
                 "version_no": version_no,
                 "source": source,
                 "snapshot_checksum": checksum,
+                **delegation,
             },
         )
         self.db.execute(

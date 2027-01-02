@@ -86,6 +86,70 @@ Erweiterung für Bestandsgruppen: Antworttyp FeedingGroup in rations-lifecycle.t
 ## F25-CRM-BASIS — isoliert geprüft, CI offen · Codex
 
 #653 · Kundenbindung aus a85388ff0, Mandatspolicy, Sperr- und Policytests, Tabellenkatalog und F25-Übergabe.
+## F28-ERTEILUNG-DB — 26 isolierte Tests bestanden, CI offen · Codex
+
+#665 · customer_mandate_audit.py, test_customer_mandate_issue.py, Mandatsspezifikation. Erteilung mit gesperrter Zuordnung, Audit und Rücklesen vor Bestätigung. Weiter mit PostgreSQL-Adapter und Konkurrenztest. pytest lokal fehlt.
+
+## F28-ABLAUF — 12 isolierte Tests bestanden, CI offen · Codex
+
+#665 · customer_mandate_policy.py, test_customer_mandate_receipt.py und Spezifikation. Nur im Portal verlustfrei quittierbare Ablaufzeiten zulassen. Danach Portalbestätigung mit persistierter Revision prüfen.
+
+## F28-QUITTUNG — isoliert geprüft, CI offen · Codex
+
+#665 · customer_mandate_policy.py, Tests und Spezifikation. Bestätigung für #676 mit UTC-Millisekunden.
+
+## F28-ERTEILUNG — CI bestanden auf 313b002 · Codex
+
+#665 · customer_mandate_policy.py, Erteilungstests und Spezifikation. Explizite Auswahl und Beraterabgleich.
+
+## F28-TRANSAKTION — acht Modultests bestanden, CI offen · Codex
+
+#665 · customer_mandate_audit.py, Widerrufstests und Spezifikation. Revision und Ereignis gemeinsam schreiben.
+
+## F28-WIDERRUF — CI bestanden auf b74de0b · Codex
+
+#665 · customer_mandate_policy.py, Widerrufstests und Spezifikation. Versionsgebundener Kundenwiderruf.
+
+## F26-GRUPPENGRENZE — vier Fälle bestanden auf d27df29 · Codex
+
+#665 · Mandatstest und Übergabe f25-crm-bindung. Fremdprofil bei impliziter und expliziter Auswahl ausschließen.
+
+## F26-PROFIL — vier Fälle bestanden auf 4657ef2 · Codex
+
+#665 · Mandatstest und Übergabe f25-crm-bindung. Persistierten Gruppenbedarf mit Systemversion prüfen.
+
+## F26-KATALOG — vier Fälle bestanden auf ed6f378 · Codex
+
+#665 · Mandatstest, Übergabe, Registerabgleich #675 und echter Katalogzugriff.
+
+## F26-EDITOR — vier Fälle bestanden auf bc21c7d · Codex
+
+#665 · Mandats-Sperrtest und Übergabe f25-crm-bindung. Reale Editorbewertung mit synthetischen Eingaben prüfen.
+
+## F26-PG-AUDIT — vier Fälle bestanden auf d2b4e5a · Codex
+
+#665 · Registerabgleich #672, Mandats-Sperrtest und Übergabe für echte Speicherung und Rollback.
+
+## F25-PG-NACHWEIS — e0531ea bestanden, neue CI offen · Codex
+
+#665 · Sperrtestbeleg in Übergabe f25-crm-bindung und Abgleich mit #673.
+
+## F25-SYNC — CI und PostgreSQL offen · Codex
+
+#665 · Register mit main 6bf98de abgeglichen, Sperrtest und CI nachweisen.
+
+## F25-FREMDKUNDE — PostgreSQL auf e0531ea bestanden · Codex
+
+#665 · Sperrtest und Übergabe f25-crm-bindung. Fremden aktiven Kunden vor Berechnung abweisen.
+
+## F25-CRM-BINDUNG — zur CI-Abnahme · Codex
+
+#665 · Mandatsdienst, Sperrtest, Tabellenkatalog, RLS-Inventar und Übergabe. CRM-Kunde über die Partnerzuordnung prüfen.
+
+## F26-DRAFT-AUDIT — zur CI-Abnahme · Codex
+
+#665 · Mandatsbezug im Versionsereignis, Rationsdienst, Mandatsdienst, Tests, Inventar und Übergabe.
+[Übergabe](handshakes/f26-mandate-history.md) · 61 isolierte Tests grün. PostgreSQL-Nachweis für das Versionsereignis offen.
 
 ## F26-VERSION — zur CI-Abnahme · Codex
 
