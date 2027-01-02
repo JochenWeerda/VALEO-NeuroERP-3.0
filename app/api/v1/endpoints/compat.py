@@ -2118,34 +2118,33 @@ async def management_dashboard(
 async def list_benachrichtigungen(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
-    """Benachrichtigungen fuer den aktuellen Mandanten."""
-    try:
-        rows = db.execute(text("""
-            SELECT id, title AS titel, message AS nachricht,
-                   COALESCE(severity, 'info') AS typ,
-                   created_at AS zeitstempel,
-                   COALESCE(read, false) AS gelesen
-            FROM domain_shared.notifications
-            WHERE tenant_id = :tid
-            ORDER BY created_at DESC
-            LIMIT 50
-        """), {"tid": tenant_id}).fetchall()
-        return {
-            "items": [
-                {
-                    "id": str(r.id),
-                    "titel": r.titel or "",
-                    "nachricht": r.nachricht or "",
-                    "typ": r.typ,
-                    "zeitstempel": str(r.zeitstempel),
-                    "gelesen": bool(r.gelesen),
-                }
-                for r in rows
-            ]
-        }
-    except Exception:
+    """Dienstankuendigungen (geaenderte Lohnparameter) fuer die Rollen, die sie betreffen.
+
+    Bis 01.01.2027 las der Weg ``domain_shared.notifications`` - eine Tabelle, die keine Migration anlegt - und
+    verschluckte den Fehler: die Liste war immer leer. ``gelesen`` ist die Kenntnisnahme des Mandanten.
+    """
+    from app.auth.bereich_roles import FINANZ, PERSONAL
+    from app.auth.deps import effective_roles
+    from app.services.dienst_ankuendigungen import liste
+
+    betroffen = {*PERSONAL, "PERSONAL_LESEN", *FINANZ, "FINANCE_LESEN"}
+    if not effective_roles(user.get("roles")) & betroffen:
         return {"items": []}
+    return {
+        "items": [
+            {
+                "id": a["id"],
+                "titel": a["titel"],
+                "nachricht": a["text"],
+                "typ": "warning" if a["rueckwirkend"] else "info",
+                "zeitstempel": a["veroeffentlicht_am"].isoformat(),
+                "gelesen": a["stand"] == "zur_kenntnis_genommen",
+            }
+            for a in liste(db, tenant_id, limit=50)
+        ]
+    }
 
 
 # ── Agribusiness / Field Service Tasks (CRM-Fälle → UI-Shape) ─────

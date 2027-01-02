@@ -15,11 +15,12 @@ from app.api.v1.schemas.advisory_input import PolicyEvaluationIn, ApprovalEvalua
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.tenant import get_tenant_id
+from app.core.tenant import bestaetigter_mandant, get_tenant_id
+from app.core.business_time import business_calendar_year
 
 from ....core.action_execution import (
     ActionExecutionRequest,
@@ -2621,15 +2622,14 @@ def match_agent_capabilities(body: dict = None) -> dict[str, Any]:
 
 @router.get("/sustainability/esg-bericht", response_model=ProcessKernelOut, summary="Esg bericht abrufen")
 def get_esg_bericht(
-    tenant_id: str = "TENANT-001",
-    jahr: int = 2026,
+    tenant_id: str = Depends(bestaetigter_mandant),
+    jahr: int = Query(default_factory=business_calendar_year),
 ) -> dict[str, Any]:
     """
     Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurück.
 
-    Query-Parameter:
-    - tenant_id: Tenant-ID (default: TENANT-001)
-    - jahr:      Berichtsjahr (default: 2026)
+    Mandant aus der Anmeldung (bis 01.01.2027 ?tenant_id=, Vorgabe TENANT-001);
+    Berichtsjahr zur Anfragezeit (bis dahin fest 2026).
     """
     if jahr < 2000 or jahr > 2100:
         raise HTTPException(

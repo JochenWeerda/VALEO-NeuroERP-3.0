@@ -16,6 +16,8 @@ from fastapi.testclient import TestClient
 from app.main import app
 from conftest import skip_if_db_unavailable
 from app.core.database import get_db
+from app.auth.deps import get_current_user
+from testgrenze import ersetze_mandant
 
 AUTH = {"Authorization": "Bearer dev-token", "X-Tenant-ID": "test-tenant"}
 BASE = "/api/v1/audit"
@@ -90,6 +92,9 @@ def _unit_app(db):
     unit = FastAPI()
     unit.include_router(audit_router, prefix="/audit")
     unit.dependency_overrides[get_db] = lambda: db
+    ersetze_mandant(unit, "test-tenant")
+    unit.dependency_overrides[get_current_user] = lambda: {
+        "sub": "5f0c2a9e", "roles": [], "raw": {"sub": "5f0c2a9e", "email": "angemeldet@example.com"}}
     return unit
 
 
@@ -211,3 +216,54 @@ class TestAuditStatsUnit:
         r = self.client.get("/audit/stats", headers=AUTH)
         data = r.json()
         assert data["total_entries"] == 0
+
+
+class _SchreibDb:
+    def __init__(self):
+        self.added = []
+
+    def add(self, obj):
+        self.added.append(obj)
+
+    def commit(self):
+        pass
+
+    def refresh(self, obj):
+        pass
+
+
+class TestAuditSchreibenUnit:
+    """Mandant und Nutzer eines Protokolleintrags stammen aus der Anmeldung (bis 01.01.2027 aus dem Koerper)."""
+
+    def _post(self, **felder):
+        from app.auth.bereich_roles import SCHREIBEN
+        db = _SchreibDb()
+        unit = _unit_app(db)
+        for abh in SCHREIBEN["QUALITAET"]:
+            unit.dependency_overrides[abh.dependency] = lambda: None
+        koerper = {"action": "CREATE", "entity_type": "invoice", "entity_id": "INV-1", "changes": {}, **felder}
+        return TestClient(unit, raise_server_exceptions=False).post("/audit/log", json=koerper, headers=AUTH), db
+
+    def test_nutzerangaben_im_koerper_werden_nicht_uebernommen(self):
+        r, db = self._post(user_id="chef", user_email="chef@example.com", tenant_id="test-tenant")
+        assert r.status_code == 200, r.text
+        eintrag = db.added[0]
+        assert (eintrag.user_id, eintrag.user_email, eintrag.tenant_id) == (
+            "5f0c2a9e", "angemeldet@example.com", "test-tenant")
+
+    def test_ohne_nutzerangaben_zaehlt_die_anmeldung(self):
+        r, db = self._post()
+        assert r.status_code == 200, r.text
+        assert db.added[0].user_id == "5f0c2a9e"
+
+    def test_fremder_mandant_wird_abgewiesen(self):
+        r, db = self._post(tenant_id="fremd")
+        assert r.status_code == 403
+        assert not db.added
+
+
+class TestAuditMandantUnit:
+    def test_fremder_mandant_im_filter_wird_abgewiesen(self):
+        client = TestClient(_unit_app(_FakeDb([])), raise_server_exceptions=False)
+        assert client.get("/audit/logs?tenant_id=fremd", headers=AUTH).status_code == 403
+        assert client.get("/audit/stats?tenant_id=fremd", headers=AUTH).status_code == 403
