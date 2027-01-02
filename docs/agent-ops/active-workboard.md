@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-REVIEW-677-678 — reserviert · Codex
+
+02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude.
+
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
