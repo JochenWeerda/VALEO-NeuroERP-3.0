@@ -60,11 +60,18 @@ class Sitzungssperre:
 
         return engine
 
+    _SQL = {
+        ("pg_try_advisory_lock", 1): "SELECT pg_try_advisory_lock(:k0)",
+        ("pg_try_advisory_lock", 2): "SELECT pg_try_advisory_lock(:k0, :k1)",
+        ("pg_advisory_unlock", 1): "SELECT pg_advisory_unlock(:k0)",
+        ("pg_advisory_unlock", 2): "SELECT pg_advisory_unlock(:k0, :k1)",
+    }
+
     def _sql(self, funktion: str):
         from sqlalchemy import text
 
-        platzhalter = ", ".join(f":k{i}" for i in range(len(self._schluessel)))
-        return text(f"SELECT {funktion}({platzhalter})"), {f"k{i}": k for i, k in enumerate(self._schluessel)}
+        return (text(self._SQL[(funktion, len(self._schluessel))]),
+                {f"k{i}": k for i, k in enumerate(self._schluessel)})
 
     def halten(self) -> bool:
         from sqlalchemy import text
