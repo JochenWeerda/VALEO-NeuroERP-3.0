@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2027-01-01
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2027-01-01T10:55:08Z'
+generated_at: '2027-01-01T16:39:05Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1635,9 +1635,11 @@ domains:
     - /personal/bewerbung-einwilligung
     - /personal/bewerbung/:id/einwilligung
     - /personal/bewerbungen
+    - /personal/dienst-ankuendigungen
     - /personal/einwilligungserklaerungen
     - /personal/hrm-freigaben
     - /personal/hrm-operations-gates
+    - /personal/lohnparameter
     - /personal/mitarbeiter
     - /personal/mitarbeiter-liste
     - /personal/mitarbeiter-stamm
@@ -1658,20 +1660,24 @@ domains:
     - bewerbung_einwilligung_service
     - bewerbung_loeschlauf_service
     - bewerbung_service
+    - dienst_ankuendigungen
     - hr_row_delete_commands
     - hrm_abwesenheit_service
     - hrm_zeiterfassung_service
+    - lohn_parameter_pflege
     - lohn_parameter_service
     - lohn_service
     - personal_organisation_service
     - personal_service
     backend_endpoints:
+    - dienst_ankuendigungen
     - hrm_abwesenheit
     - hrm_lifecycle_actions
     - lohn_connector
     - personal
     - personal_bewerbungen
     - personal_lohnabrechnung
+    - personal_lohnparameter
     decisions:
     - docs/adr/adr-068-personal-authorized-recent-documents.md
     - docs/adr/adr-artikelmodell-20261210.md
@@ -2577,12 +2583,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1185
-  frontend_routes_mapped: 1185
-  backend_services_total: 425
-  backend_services_mapped: 425
-  backend_endpoints_total: 520
-  backend_endpoints_mapped: 520
+  frontend_routes_total: 1187
+  frontend_routes_mapped: 1187
+  backend_services_total: 427
+  backend_services_mapped: 427
+  backend_endpoints_total: 522
+  backend_endpoints_mapped: 522
 unmapped:
   frontend_routes: []
   backend_services: []
