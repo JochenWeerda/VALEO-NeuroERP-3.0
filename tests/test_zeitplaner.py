@@ -111,6 +111,62 @@ def test_stoppen_weckt_den_faden_sofort_und_raeumt_den_plan(leerer_plan):
     assert schedule.jobs == []
 
 
+def test_neustart_waehrend_der_vorgaenger_noch_arbeitet_wird_abgelehnt(leerer_plan, monkeypatch):
+    """Review Codex (Nachpruefung 0d648ce): Stop-Zeitgrenze abgelaufen, sofort neu gestartet - zwei Faeden."""
+    import threading
+
+    aufgabe_laeuft, aufgabe_darf_enden = threading.Event(), threading.Event()
+    ablauf: list[str] = []
+
+    class Fuehrend:
+        def halten(self):
+            return True
+
+        def abgeben(self):
+            ablauf.append("abgegeben")
+
+    def lange_aufgabe():
+        aufgabe_laeuft.set()
+        aufgabe_darf_enden.wait(10)
+
+    def plane_nur_die_lange_aufgabe(self):
+        schedule.clear(ZEITPLANER_TAG)
+        job = schedule.every(1).seconds.do(lange_aufgabe).tag("lang", ZEITPLANER_TAG)
+        job.next_run = job.next_run.replace(year=2000)
+
+    monkeypatch.setattr(SchedulerService, "_register_jobs", plane_nur_die_lange_aufgabe)
+    dienst = SchedulerService()
+    dienst.fuehrung = Fuehrend()
+    dienst.stop_wartezeit = 0.01
+    def lebende_zeitplaner():
+        return [t for t in threading.enumerate() if t.is_alive() and getattr(t, "_target", None) == dienst._run_scheduler]
+
+    try:
+        dienst.start()
+        assert aufgabe_laeuft.wait(5)
+        erster = dienst.thread
+        dienst.stop()
+        assert erster.is_alive(), "Vorgaenger arbeitet noch"
+
+        dienst.start()
+        assert lebende_zeitplaner() == [erster], "kein zweiter Faden neben dem Vorgaenger"
+        assert dienst.thread is erster and not dienst.running
+
+        aufgabe_darf_enden.set()
+        erster.join(5)
+        assert not erster.is_alive()
+        assert ablauf == ["abgegeben"], "der Vorgaenger gibt die Fuehrung erst nach der Aufgabe ab"
+
+        assert dienst.start() is True
+        assert dienst.thread is not erster and lebende_zeitplaner() == [dienst.thread]
+        assert dienst.start() is False
+        assert lebende_zeitplaner() == [dienst.thread], "genau ein Neustart"
+    finally:
+        aufgabe_darf_enden.set()
+        dienst.stop_wartezeit = 5
+        dienst.stop()
+
+
 def test_laufende_aufgabe_wird_bei_fuehrungswechsel_nicht_doppelt_gestartet():
     """Prozess A fuehrt die Aufgabe noch aus (haelt ihre Sperre), Prozess B hat die Fuehrung uebernommen."""
     gelaufen: list[str] = []
