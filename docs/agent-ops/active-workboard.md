@@ -11,7 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F28-ERTEILUNG — 14 isolierte Tests bestanden, CI offen · Codex
+## F28-QUITTUNG — in Arbeit · Codex
+
+#665 · customer_mandate_policy.py, Tests und Spezifikation. Bestätigung für #676 mit UTC-Millisekunden.
+
+## F28-ERTEILUNG — CI bestanden auf 313b002 · Codex
 
 #665 · customer_mandate_policy.py, Erteilungstests und Spezifikation. Explizite Auswahl und Beraterabgleich.
 
