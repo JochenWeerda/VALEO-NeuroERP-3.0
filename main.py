@@ -313,6 +313,9 @@ class BearerAuthMiddleware:
         f"{settings.API_V1_STR}/health/ready",
         f"{settings.API_V1_STR}/health/database",
         f"{settings.API_V1_STR}/openapi.json",
+        # ICS-Abo (UIX-063): Kalender-Apps senden keinen Bearer-Token. Der Weg prueft den Abo-Token selbst, schlaegt
+        # den Mandanten nur lesend ueber valeo_system nach und liest im tenant_scope dieses Mandanten (#669).
+        f"{settings.API_V1_STR}/planung/kalender/ics",
     }
 
     def __init__(self, app):

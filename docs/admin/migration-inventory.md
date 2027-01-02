@@ -192,6 +192,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `crm_phase4_opportunity_links_20260305` | CRM Phase 4: Opportunity links to offer/order, loss_reason |
 | `datev_journalexport_20261206` | Mandantengebundene, wiederabrufbare DATEV-Journalexporte. |
 | `desktop_runtime_repair_20260909` | Repair missing historical tables in a database already stamped at head. |
+| `dienst_ankuendigungen_20270101` | Dienstankuendigungen: geaenderte Lohnparameter an die Mandanten melden, Kenntnisnahme je Mandant. |
 | `dms_inbox_tenant_20261022` | dms_inbox: additive tenant_id fuer Queue-Isolation. |
 | `doc_allocations_20260915` | FSX-MENGENMODELL: positionsbezogene n:m-Zuordnung zwischen Belegen |
 | `doc_artifact_version_20260611` | DOM-DOC-004.2 — Artefakt-Versionierung + Freigabe-Status. |
@@ -416,6 +417,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `log_freight_tariff_storno_20260613` | Fracht-Tarif: Storno-Spalten (soft, auditierbar). |
 | `log_logistics_core_20260612` | Logistik Kern-Tabellen (domain_logistics) — Alembic statt Runtime-DDL. |
 | `log_touren_initial` | Verladung Domain Models Migration |
+| `lohn_parameter_einheit_20270101` | Einheit des durchschnittlichen KV-Zusatzbeitrags: Satz statt EUR/Jahr. |
 | `lohn_parameter_tabelle_20270101` | Lohn- und SV-Parameter als versionierte Tabelle (Nutzerentscheidung 01.01.2027). |
 | `mahlbuchung_20261225` | Mahlbuchung: eine Rohwarencharge vermahlen, mehrere Erzeugnisse mit Ausbeute zubuchen (M4 PM-08, 25.12.2026). |
 | `mahnstufen_verlauf_entfernen_20261123` | Der eigene Mahnstufen-Verlauf entfaellt - der Verlauf sind die Mahnungen (M3, ein Mahnweg). |
@@ -564,6 +566,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `rls_ops_chargen_20261229` | Zeilenschutz fuer die Chargen ``domain_ops.ops_chargen``. |
 | `rls_pilot_finance_20261026` | Row-level security pilot: domain_finance and the posting journal (RLS plan P3). |
 | `rls_rollout_20261026` | Roll row-level security out to the class-A tables cleared by the analysis (RLS plan P5). |
+| `rls_schluessel_ics_token_20270101` | Zeilenschutz fuer API-Schluessel und ICS-Abo-Token. |
 | `rls_shared_users_20261230` | Zeilenschutz fuer die Nutzerprofile ``domain_shared.users``: eigene Nutzer plus die technischen System-Konten. |
 | `rls_silos_touren_20261229` | Zeilenschutz fuer die Silos ``domain_inventory.silos`` und die Touren ``domain_log.log_touren``. |
 | `rls_system_read_justified_20261027` | Shared 'system' rows readable only where justified (RLS, system-wide). |
