@@ -231,7 +231,7 @@ def test_producer_context_supports_dispatch_without_consumer_fallback(tmp_path, 
     URLError(TimeoutError()), URLError(ConnectionResetError()),
     URLError(socket.gaierror(socket.EAI_AGAIN, 'temporary')),
     HTTPError('https://example.invalid/', 502, 'gateway', {}, None),
-])
+], ids=['timeout', 'reset', 'dns-again', 'http-502'])
 def test_transient_api_read_retries_without_disclosing_urls(error, monkeypatch, capsys):
     delays = []
     monkeypatch.setattr(consumer.time, 'sleep', delays.append)
@@ -254,7 +254,7 @@ def test_transient_api_read_retries_without_disclosing_urls(error, monkeypatch, 
     (URLError('unclassified'), []),
     (HTTPError('https://example.invalid/', 403, 'denied', {}, None), []),
     (HTTPError('https://example.invalid/', 503, 'unavailable', {}, None), [1, 2]),
-])
+], ids=['ssl', 'unclassified', 'http-403', 'http-503'])
 def test_download_never_substitutes_missing_evidence(error, delays, monkeypatch):
     sleeps = []
     monkeypatch.setattr(consumer.time, 'sleep', sleeps.append)
