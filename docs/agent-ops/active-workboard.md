@@ -15,6 +15,21 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.
 Neue Datei braucht neue Zustimmung zur Kartenanzeige, auch bei gleichem Dateinamen.
+## FEED-ZIELE-19 — zur CI-Abnahme · Codex
+
+#649 · [Gesamtmodell](../specs/feeding/gesamtmodell.md) mit 19 Zielen und geprüfter Reihenfolge. Offen bleibt der F24-Nachweis für zwei Kunden desselben Mandanten auf dem freigegebenen Prüfstand.
+
+## FEED-A00-F24-INVENTAR — zur Prüfung, Codex
+
+[Übergabe](../specs/feeding/abgleich-a00.md) – API- und Testeinstiege erfasst. Nächster Schritt ist der PostgreSQL-Nachweis für Beratungsfälle innerhalb eines Mandanten.
+
+#649 · Abgleich der 24 Fachpakete mit Code und Tests, Prüfpfade der Betriebsrechte. Besitz nur Bestandsmatrix und Verweis im Gesamtmodell. Keine Änderung der Rechte.
+
+## FEED-UML-649 — zur Prüfung, Codex
+
+Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation und Fahrplan sowie Übergabe. Abnahme durch Modell-, Link- und Abhängigkeitsprüfung.
+
+[Übergabe und Abnahmefolge](../specs/feeding/gesamtmodell.md) – A00 mit F0–F23 abgleichen, dann F24 je Betriebszugriff nachweisen. Keine Produktfreigabe.
 
 ## F28-BESTÄTIGUNG — CI offen · Codex
 
