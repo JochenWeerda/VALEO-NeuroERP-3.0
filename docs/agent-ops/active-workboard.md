@@ -11,7 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F26-GRUPPENGRENZE — CI offen · Codex
+## F28-WIDERRUF — in Arbeit · Codex
+
+#665 · customer_mandate_policy.py, Widerrufstests und Spezifikation. Versionsgebundener Kundenwiderruf.
+
+## F26-GRUPPENGRENZE — vier Fälle bestanden auf d27df29 · Codex
 
 #665 · Mandatstest und Übergabe f25-crm-bindung. Fremdprofil bei impliziter und expliziter Auswahl ausschließen.
 
