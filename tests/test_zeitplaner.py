@@ -14,7 +14,9 @@ import schedule
 from fastapi.testclient import TestClient
 
 from app.services import scheduler_service
-from app.services.scheduler_service import NICHT_EINGEPLANT, Fuehrung, SchedulerService
+from app.services.scheduler_service import (
+    NICHT_EINGEPLANT, ZEITPLANER_TAG, Fuehrung, SchedulerService, aufgaben_sperre,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,9 +34,12 @@ def leerer_plan():
 
 
 def test_eingeplant_sind_nur_aufgaben_mit_wirkung(leerer_plan):
-    SchedulerService()._register_jobs()
+    dienst = SchedulerService()
+    dienst._register_jobs()
+    dienst._register_jobs()  # erneuter Start plant nichts doppelt
 
-    tags = {tag for job in schedule.jobs for tag in job.tags}
+    assert len(schedule.jobs) == len(WIRKSAM)
+    tags = {tag for job in schedule.jobs for tag in job.tags} - {ZEITPLANER_TAG}
 
     assert tags == WIRKSAM
     assert not tags & set(NICHT_EINGEPLANT)
@@ -62,7 +67,7 @@ def test_nur_ein_prozess_fuehrt_und_gibt_die_fuehrung_beim_beenden_ab():
         zweiter.abgeben()
 
 
-def test_ohne_fuehrung_laeuft_keine_aufgabe(leerer_plan, monkeypatch):
+def test_ohne_fuehrung_laeuft_keine_aufgabe(leerer_plan):
     dienst = SchedulerService()
     gelaufen: list[str] = []
     schedule.every(1).seconds.do(lambda: gelaufen.append("x")).tag("probe")
@@ -71,18 +76,57 @@ def test_ohne_fuehrung_laeuft_keine_aufgabe(leerer_plan, monkeypatch):
 
     class Fremdgefuehrt:
         def halten(self):
-            dienst.running = False  # eine Runde, dann Ende
+            dienst._halt.set()  # eine Runde, dann Ende
             return False
 
         def abgeben(self):
             pass
 
     dienst.fuehrung = Fremdgefuehrt()
-    monkeypatch.setattr(scheduler_service.time_module, "sleep", lambda _s: None)
     dienst.running = True
     dienst._run_scheduler()
 
     assert gelaufen == []
+
+
+def test_stoppen_weckt_den_faden_sofort_und_raeumt_den_plan(leerer_plan):
+    import time
+
+    class NieFuehrend:
+        def halten(self):
+            return False
+
+        def abgeben(self):
+            pass
+
+    dienst = SchedulerService()
+    dienst.fuehrung = NieFuehrend()
+    dienst.start()
+    assert len(schedule.jobs) == len(WIRKSAM)
+    time.sleep(0.2)  # der Faden schlaeft jetzt in seiner 60-s-Pause
+    beginn = time.monotonic()
+    dienst.stop()
+    assert time.monotonic() - beginn < 5
+    assert not dienst.thread.is_alive()
+    assert schedule.jobs == []
+
+
+def test_laufende_aufgabe_wird_bei_fuehrungswechsel_nicht_doppelt_gestartet():
+    """Prozess A fuehrt die Aufgabe noch aus (haelt ihre Sperre), Prozess B hat die Fuehrung uebernommen."""
+    gelaufen: list[str] = []
+    bei_a = aufgaben_sperre("probe-aufgabe")
+    neuer_fuehrer = SchedulerService()
+    try:
+        assert bei_a.halten() is True
+        assert neuer_fuehrer._exklusiv("probe-aufgabe", lambda: gelaufen.append("b")) is None
+        assert gelaufen == []
+        assert neuer_fuehrer._exklusiv("andere-aufgabe", lambda: gelaufen.append("andere")) is None
+        assert gelaufen == ["andere"], "andere Aufgaben sind nicht betroffen"
+        bei_a.abgeben()
+        neuer_fuehrer._exklusiv("probe-aufgabe", lambda: gelaufen.append("b"))
+        assert gelaufen == ["andere", "b"]
+    finally:
+        bei_a.abgeben()
 
 
 @pytest.mark.parametrize("eingeschaltet", [True, False])

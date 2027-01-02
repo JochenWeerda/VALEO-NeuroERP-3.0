@@ -5,7 +5,8 @@ Manages scheduled tasks for VALEO NeuroERP
 
 import contextlib
 import logging
-from datetime import datetime, time
+import zlib
+from datetime import datetime
 from typing import Dict, Any, Callable, Optional
 import schedule
 import threading
@@ -38,10 +39,17 @@ NICHT_EINGEPLANT: dict[str, str] = {
 FUEHRUNG_SPERRE = 0x56414C45_5A504C  # "VALE" "ZPL"
 
 
-class Fuehrung:
-    """Haelt die Sitzungssperre auf einer eigenen Verbindung; faellt sie weg, fuehrt ein anderer."""
+# Sperrklasse je Aufgabe (zwei int4-Schluessel): eine Aufgabe laeuft nie zweimal gleichzeitig, auch nicht,
+# wenn die Fuehrung waehrend ihres Laufs auf einen anderen Prozess uebergeht.
+AUFGABEN_SPERRE_KLASSE = 0x5A504C41  # "ZPLA"
+ZEITPLANER_TAG = "valeo-zeitplaner"
 
-    def __init__(self, engine_factory: Optional[Callable[[], Any]] = None):
+
+class Sitzungssperre:
+    """Haelt eine PostgreSQL-Sitzungssperre auf einer eigenen Verbindung."""
+
+    def __init__(self, schluessel: tuple[int, ...], engine_factory: Optional[Callable[[], Any]] = None):
+        self._schluessel = schluessel
         self._engine_factory = engine_factory
         self._verbindung = None
 
@@ -52,6 +60,12 @@ class Fuehrung:
 
         return engine
 
+    def _sql(self, funktion: str):
+        from sqlalchemy import text
+
+        platzhalter = ", ".join(f":k{i}" for i in range(len(self._schluessel)))
+        return text(f"SELECT {funktion}({platzhalter})"), {f"k{i}": k for i, k in enumerate(self._schluessel)}
+
     def halten(self) -> bool:
         from sqlalchemy import text
 
@@ -61,13 +75,12 @@ class Fuehrung:
                 self._verbindung.commit()  # nie "idle in transaction" halten
                 return True
             except Exception as fehler:  # Verbindung weg: Sperre ist mit ihr gefallen
-                logger.warning("Zeitplaner verliert die Fuehrung: %s", fehler)
+                logger.warning("Zeitplaner verliert die Sperre %s: %s", self._schluessel, fehler)
                 self.abgeben()
         verbindung = self._engine().connect()
         try:
-            erhalten = bool(verbindung.execute(
-                text("SELECT pg_try_advisory_lock(:k)"), {"k": FUEHRUNG_SPERRE}
-            ).scalar())
+            sql, werte = self._sql("pg_try_advisory_lock")
+            erhalten = bool(verbindung.execute(sql, werte).scalar())
             verbindung.commit()
         except Exception:
             verbindung.close()
@@ -76,19 +89,17 @@ class Fuehrung:
             verbindung.close()
             return False
         self._verbindung = verbindung
-        logger.info("Zeitplaner fuehrt in diesem Prozess")
         return True
 
     def abgeben(self) -> None:
         verbindung, self._verbindung = self._verbindung, None
         if verbindung is None:
             return
-        from sqlalchemy import text
-
         # close() gaebe die Verbindung nur an den Pool zurueck, die Sitzungssperre bliebe stehen.
         # Darum freigeben und die Verbindung verwerfen; scheitert die Freigabe, ist sie ohnehin tot.
         with contextlib.suppress(Exception):
-            verbindung.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": FUEHRUNG_SPERRE})
+            sql, werte = self._sql("pg_advisory_unlock")
+            verbindung.execute(sql, werte)
             verbindung.commit()
         with contextlib.suppress(Exception):
             verbindung.invalidate()
@@ -96,11 +107,23 @@ class Fuehrung:
             verbindung.close()
 
 
+class Fuehrung(Sitzungssperre):
+    """Wer sie haelt, fuehrt die faelligen Aufgaben aus; faellt sie weg, fuehrt ein anderer."""
+
+    def __init__(self, engine_factory: Optional[Callable[[], Any]] = None):
+        super().__init__((FUEHRUNG_SPERRE,), engine_factory)
+
+
+def aufgaben_sperre(tag: str) -> Sitzungssperre:
+    return Sitzungssperre((AUFGABEN_SPERRE_KLASSE, zlib.crc32(tag.encode()) & 0x7FFFFFFF))
+
+
 class SchedulerService:
     """Service for managing scheduled tasks"""
 
     def __init__(self):
         self.fuehrung = Fuehrung()
+        self._halt = threading.Event()
         self.jobs: Dict[str, schedule.Job] = {}
         self.running = False
         self.thread: Optional[threading.Thread] = None
@@ -124,6 +147,7 @@ class SchedulerService:
         self._register_jobs()
 
         # Start scheduler in background thread
+        self._halt.clear()
         self.running = True
         self._record_heartbeat()
         self.thread = threading.Thread(target=self._run_scheduler, daemon=True)
@@ -138,28 +162,51 @@ class SchedulerService:
 
         logger.info("Stopping scheduler service...")
         self.running = False
+        self._halt.set()  # weckt den Faden sofort, statt bis zu 60 s zu schlafen
 
         if self.thread:
-            self.thread.join(timeout=5)
+            self.thread.join(timeout=30)
+            if self.thread.is_alive():
+                # Eine laufende Aufgabe endet erst mit sich selbst; ihre Sperren fallen spaetestens mit dem Prozess.
+                logger.warning("Zeitplaner: laufende Aufgabe beim Beenden nicht abgeschlossen")
+        schedule.clear(ZEITPLANER_TAG)
 
         logger.info("Scheduler service stopped")
 
+    def _plane(self, job: schedule.Job, tag: str, aufgabe: Callable[[], Any]) -> None:
+        job.do(self._exklusiv, tag, aufgabe).tag(tag, ZEITPLANER_TAG)
+
+    def _exklusiv(self, tag: str, aufgabe: Callable[[], Any]):
+        """Fuehrt die Aufgabe nur aus, wenn sie nirgends sonst gerade laeuft (Sperre je Aufgabe)."""
+        sperre = aufgaben_sperre(tag)
+        if not sperre.halten():
+            logger.warning("Zeitplaner: %s laeuft noch in einem anderen Prozess, diesmal uebersprungen", tag)
+            return None
+        try:
+            return aufgabe()
+        finally:
+            sperre.abgeben()
+
     def _register_jobs(self):
-        """Plant nur Aufgaben mit nachweisbarer Wirkung ein (siehe ``NICHT_EINGEPLANT``)."""
+        """Plant nur Aufgaben mit nachweisbarer Wirkung ein (siehe ``NICHT_EINGEPLANT``).
+
+        Ein erneuter Start entfernt zuerst die eigenen Eintraege; keine Aufgabe steht doppelt im Plan.
+        """
+        schedule.clear(ZEITPLANER_TAG)
 
         # GAP annual beneficiary sync - daily check at 04:00; the worker is idempotent
         # and only acts once per year, picking up the new EU list as soon as it is
         # published (by 31 May) for the previous financial year.
-        schedule.every().day.at("04:00").do(self._execute_gap_annual_sync_job).tag('gap-annual-sync')
+        self._plane(schedule.every().day.at("04:00"), 'gap-annual-sync', self._execute_gap_annual_sync_job)
 
         # WF-Trigger-Pending-Queue: alle 15 Minuten offene Trigger nachfeuern
-        schedule.every(15).minutes.do(self._execute_wf_trigger_pending_job).tag('wf-trigger-pending')
+        self._plane(schedule.every(15).minutes, 'wf-trigger-pending', self._execute_wf_trigger_pending_job)
 
         # FEED-ADVICE-CONNECTORS-010: taeglicher Delta-Sync nach dem ueblichen Nacht-Upload
-        schedule.every().day.at("03:30").do(self._execute_herd_data_sync_job).tag('herd-data-sync')
+        self._plane(schedule.every().day.at("03:30"), 'herd-data-sync', self._execute_herd_data_sync_job)
 
         # FEED-ADVICE-LIFECYCLE-007: faellige Fuetterungsstarts zeitnah aktivieren
-        schedule.every(5).minutes.do(self._execute_due_ration_activation_job).tag('ration-lifecycle')
+        self._plane(schedule.every(5).minutes, 'ration-lifecycle', self._execute_due_ration_activation_job)
 
         # Dienstankuendigungen als Sammelmail an Lohnzustaendige und Steuerberater je Mandant
         schedule.every(30).minutes.do(self._execute_dienst_ankuendigungen_versand_job).tag(
@@ -169,7 +216,7 @@ class SchedulerService:
 
     def _run_scheduler(self):
         """Run the scheduler loop; only the process holding the leader lock runs due jobs."""
-        while self.running:
+        while self.running and not self._halt.is_set():
             try:
                 self._record_heartbeat()
                 if self.fuehrung.halten():
@@ -177,7 +224,7 @@ class SchedulerService:
             except Exception as e:
                 logger.error(f"Error in scheduler loop: {e}")
                 self._record_heartbeat()
-            time_module.sleep(60)  # Check every minute
+            self._halt.wait(60)  # Check every minute; stop() weckt sofort
         self.fuehrung.abgeben()
 
     def _record_heartbeat(self):
