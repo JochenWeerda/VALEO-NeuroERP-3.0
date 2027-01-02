@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-RECHECK-2 — reserviert · Codex
+
+02.01.2027 · #679 · Nur Review-Einträge und Handshake m0-review-677-678.md. Folgeprüfung beider Korrekturen.
+
 ## M0-RECHECK-677 — Nachbesserung offen · Codex
 
 02.01.2027 · Nachprüfung auf #679, nur Review-Einträge und Handshake m0-review-677-678.md.
