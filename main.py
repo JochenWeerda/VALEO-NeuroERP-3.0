@@ -189,8 +189,19 @@ async def lifespan(app: FastAPI):
         outbox_task = asyncio.create_task(start_outbox_worker())
         logger.info("Outbox worker started")
 
+    if settings.SCHEDULER_ENABLED:
+        # Bis 02.01.2027 startete niemand den Zeitplaner: Fuetterungsstarts, Herdensync, GAP-Abgleich und
+        # das Nachfeuern von Workflow-Ausloesern liefen nie (scheduler_service.NICHT_EINGEPLANT).
+        from app.services.scheduler_service import start_scheduler
+        start_scheduler()
+        logger.info("Scheduler started")
+
     app.state.startup_done = True
     yield
+
+    if settings.SCHEDULER_ENABLED:
+        from app.services.scheduler_service import stop_scheduler
+        stop_scheduler()
 
     # Shutdown
     if settings.OUTBOX_WORKER_ENABLED:

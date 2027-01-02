@@ -162,6 +162,9 @@ class Settings(BaseSettings):
     EVENT_BUS_NATS_URL: str = "nats://localhost:4222"
     OUTBOX_WORKER_ENABLED: bool = True
     OUTBOX_WORKER_INTERVAL_SECONDS: int = 5
+    # Zeitplaner (app/services/scheduler_service.py): startet in jedem Prozess, ausgefuehrt wird nur im
+    # Inhaber der Fuehrungssperre. Aus, solange nicht gesetzt: Tests und Werkzeuge starten keinen Faden.
+    SCHEDULER_ENABLED: bool = False
 
     # Downstream CRM services
     # 127.0.0.1 statt localhost: auf Windows löst httpx localhost zuerst nach ::1
