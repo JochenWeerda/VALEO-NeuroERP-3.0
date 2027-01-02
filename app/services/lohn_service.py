@@ -7,7 +7,7 @@ versioned ERP-side preview, audit and handoff contract.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_FLOOR, ROUND_HALF_UP
 from typing import Iterable
 
 
@@ -20,6 +20,12 @@ def _d(value: Decimal | float | int | str) -> Decimal:
 
 def _money(value: Decimal | float | int | str) -> Decimal:
     return _d(value).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+STATUS_VERKUENDET = "enacted"
+STATUS_UEBERGANG = "transitional"
+STATUS_ENTWURF = "draft"
+STATUS_UNGEPRUEFT = "unverified"
 
 
 @dataclass(frozen=True)
@@ -36,11 +42,40 @@ class PayrollParameterSet:
     pv_childless_surcharge_employee: Decimal
     grundfreibetrag_year: Decimal
     arbeitnehmer_pauschbetrag_year: Decimal
+    # Tarif § 32a Abs. 1 EStG des Jahres: Zone 2 (a*y+1400)*y bis ``zone2_bis``, Zone 3 (a*z+2397)*z+Sockel bis
+    # ``zone3_bis``, Zone 4 42 % minus Abzug bis ``zone4_bis``, darueber 45 % minus Abzug.
+    tarif_zone2_bis: Decimal
+    tarif_zone2_faktor: Decimal
+    tarif_zone3_bis: Decimal
+    tarif_zone3_faktor: Decimal
+    tarif_zone3_sockel: Decimal
+    tarif_zone4_bis: Decimal
+    tarif_zone4_abzug: Decimal
+    tarif_zone5_abzug: Decimal
+    soli_freigrenze_year: Decimal
     status: str = "preview"
+    # Herkunft je Block: enacted (verkuendet), transitional (Uebergang), draft (Entwurf), unverified (nicht geprueft).
+    sv_status: str = STATUS_VERKUENDET
+    steuer_status: str = STATUS_VERKUENDET
+    beitragssaetze_status: str = STATUS_VERKUENDET
+    bbg_knappschaft_month: Decimal | None = None
+    bezugsgroesse_month: Decimal | None = None
+    jaeg_year: Decimal | None = None
+    jaeg_6_7_year: Decimal | None = None
+    jaeg_6_8_year: Decimal | None = None
+    # Werte, die erst nach dem Abrechnungsmonat anwendbar wurden, mit Grundlage (§ 41c EStG, Beitragsnachweis).
+    rueckrechnung: tuple[str, ...] = ()
     source_refs: tuple[str, ...] = (
-        "BMF PAP 2026 must be implemented/certified before productive payroll.",
+        "BMF PAP must be implemented/certified before productive payroll.",
         "DATEV LODAS/Lohn und Gehalt target format requires tax-advisor approval.",
     )
+
+    def status_je_block(self) -> dict[str, str]:
+        status = {"sozialversicherung": self.sv_status, "lohnsteuer": self.steuer_status,
+                  "beitragssaetze": self.beitragssaetze_status}
+        if self.rueckrechnung:
+            status["rueckrechnung"] = "; ".join(self.rueckrechnung)
+        return status
 
     @property
     def grundfreibetrag_month(self) -> Decimal:
@@ -51,37 +86,22 @@ class PayrollParameterSet:
         return self.arbeitnehmer_pauschbetrag_year / Decimal("12")
 
 
-PARAMS_2026 = PayrollParameterSet(
-    version="DE-PAYROLL-2026-PREVIEW-1",
-    year=2026,
-    bbg_kv_pv_month=Decimal("5812.50"),
-    bbg_rv_alv_month=Decimal("8450.00"),
-    kv_general_rate=Decimal("0.146"),
-    kv_additional_rate_avg=Decimal("0.029"),
-    rv_rate=Decimal("0.186"),
-    alv_rate=Decimal("0.026"),
-    pv_rate=Decimal("0.036"),
-    pv_childless_surcharge_employee=Decimal("0.006"),
-    grundfreibetrag_year=Decimal("12096.00"),
-    arbeitnehmer_pauschbetrag_year=Decimal("1230.00"),
-)
+# Die Werte je Abrechnungsmonat stehen seit 01.01.2027 in ``domain_hr.lohn_parameter`` (Gueltigkeit, Herkunft,
+# Fundstelle, Vier-Augen-Freigabe) und kommen ueber ``lohn_parameter_service.lade_parametersatz``. Bis dahin
+# standen sie hier als Konstanten je Jahr.
+SZENARIO_VERBINDLICH = "verbindlich"
+SZENARIO_ENTWURF = "entwurf"
 
 
-_PARAMS_BY_YEAR = {
-    2026: PARAMS_2026,
-    # 2025 kept as compatibility alias for existing API callers; productive
-    # closeout must pass an explicit period year and inspect parameter_version.
-    2025: PARAMS_2026,
-}
-
-
+# Naeherung je Steuerklasse (kein PAP): Entlastungsbetrag Alleinerziehende (Jahr), Splitting, Grundfreibetrag.
+# Bis 01.01.2027 zog die Berechnung den Grundfreibetrag vor dem Tarif ein zweites Mal ab.
 _SK_CONFIG = {
-    1: {"freibetrag_extra": Decimal("0"), "faktor": Decimal("1.0")},
-    2: {"freibetrag_extra": Decimal("162"), "faktor": Decimal("1.0")},
-    3: {"freibetrag_extra": Decimal("1008"), "faktor": Decimal("2.0")},
-    4: {"freibetrag_extra": Decimal("0"), "faktor": Decimal("1.0")},
-    5: {"freibetrag_extra": Decimal("-1008"), "faktor": Decimal("0.0")},
-    6: {"freibetrag_extra": Decimal("-1008"), "faktor": Decimal("0.0")},
+    1: {"entlastung_year": Decimal("0"), "splitting": False, "grundfreibetrag": True},
+    2: {"entlastung_year": Decimal("4260"), "splitting": False, "grundfreibetrag": True},
+    3: {"entlastung_year": Decimal("0"), "splitting": True, "grundfreibetrag": True},
+    4: {"entlastung_year": Decimal("0"), "splitting": False, "grundfreibetrag": True},
+    5: {"entlastung_year": Decimal("0"), "splitting": False, "grundfreibetrag": False},
+    6: {"entlastung_year": Decimal("0"), "splitting": False, "grundfreibetrag": False},
 }
 
 
@@ -143,6 +163,7 @@ class LohnAbrechnungErgebnis:
         "DATEV_TARGET_FORMAT_APPROVED",
         "TAX_ADVISOR_CUTOVER_APPROVED",
     )
+    parameter_status: dict[str, str] = field(default_factory=dict)
 
     @property
     def kv_beitrag(self) -> Decimal:
@@ -200,6 +221,7 @@ class LohnAbrechnungErgebnis:
             "taxes": self.taxes.as_dict(),
             "employer_total_cost": float(self.employer_total_cost),
             "parameter_version": self.parameter_version,
+            "parameter_status": dict(self.parameter_status),
             "external_gates": list(self.external_gates),
         }
 
@@ -290,38 +312,50 @@ class PayrollCloseout:
         }
 
 
-def get_parameter_set(year: int) -> PayrollParameterSet:
-    try:
-        return _PARAMS_BY_YEAR[year]
-    except KeyError as exc:
-        raise ValueError(f"Keine Payroll-Parameter fuer Jahr {year}") from exc
+def _einkommensteuer_jahr(zve_year: Decimal, params: PayrollParameterSet, *, mit_grundfreibetrag: bool = True) -> Decimal:
+    """Tarif § 32a Abs. 1 EStG des Parameterjahres auf volle Euro (ohne Grundfreibetrag: Naeherung SK V/VI)."""
+    x = zve_year.to_integral_value(rounding=ROUND_FLOOR)
+    if not mit_grundfreibetrag:
+        x += params.grundfreibetrag_year
+    gf = params.grundfreibetrag_year
+    if x <= gf:
+        return Decimal("0")
+    if x <= params.tarif_zone2_bis:
+        y = (x - gf) / Decimal("10000")
+        steuer = (params.tarif_zone2_faktor * y + Decimal("1400")) * y
+    elif x <= params.tarif_zone3_bis:
+        z = (x - params.tarif_zone2_bis) / Decimal("10000")
+        steuer = (params.tarif_zone3_faktor * z + Decimal("2397")) * z + params.tarif_zone3_sockel
+    elif x <= params.tarif_zone4_bis:
+        steuer = Decimal("0.42") * x - params.tarif_zone4_abzug
+    else:
+        steuer = Decimal("0.45") * x - params.tarif_zone5_abzug
+    return steuer.to_integral_value(rounding=ROUND_FLOOR)
 
 
-def _lohnsteuer_monat(zve_month: Decimal, params: PayrollParameterSet) -> Decimal:
-    """Preview only: simplified annual tariff, not a certified BMF PAP port."""
+def _lohnsteuer_monat(zve_month: Decimal, params: PayrollParameterSet, steuerklasse: int = 1) -> Decimal:
+    """Preview only: Jahrestarif des Parameterjahres, nicht der zertifizierte BMF-PAP."""
     if zve_month <= 0:
         return Decimal("0.00")
+    cfg = _SK_CONFIG[steuerklasse]
     zve_year = zve_month * Decimal("12")
-    gf = params.grundfreibetrag_year
-    if zve_year <= gf:
-        tax_year = Decimal("0")
-    elif zve_year <= Decimal("18000"):
-        y = (zve_year - gf) / Decimal("10000")
-        tax_year = (Decimal("979.18") * y + Decimal("1400")) * y
-    elif zve_year <= Decimal("70000"):
-        z = (zve_year - Decimal("18000")) / Decimal("10000")
-        tax_year = (Decimal("192.59") * z + Decimal("2397")) * z + Decimal("966.53")
-    elif zve_year <= Decimal("277825"):
-        tax_year = Decimal("0.42") * zve_year - Decimal("9972.98")
+    if cfg["splitting"]:
+        tax_year = Decimal("2") * _einkommensteuer_jahr(zve_year / Decimal("2"), params)
     else:
-        tax_year = Decimal("0.45") * zve_year - Decimal("18307.73")
+        tax_year = _einkommensteuer_jahr(zve_year, params, mit_grundfreibetrag=cfg["grundfreibetrag"])
     return _money(tax_year / Decimal("12"))
 
 
-def _solidarity_surcharge(wage_tax: Decimal) -> Decimal:
-    if wage_tax <= Decimal("18.33"):
+def _solidarity_surcharge(wage_tax: Decimal, params: PayrollParameterSet, steuerklasse: int = 1) -> Decimal:
+    """5,5 % mit Freigrenze und Milderungszone (11,9 % des Betrags ueber der Freigrenze).
+
+    Bis 01.01.2027 fiel der Zuschlag ab 18,33 EUR Lohnsteuer im Monat an, die Milderung rechnete immer 5,5 %.
+    """
+    freigrenze = params.soli_freigrenze_year * (Decimal("2") if _SK_CONFIG[steuerklasse]["splitting"] else Decimal("1"))
+    freigrenze_monat = freigrenze / Decimal("12")
+    if wage_tax <= freigrenze_monat:
         return Decimal("0.00")
-    return _money(min(wage_tax * Decimal("0.055"), wage_tax * Decimal("0.119")))
+    return _money(min(wage_tax * Decimal("0.055"), (wage_tax - freigrenze_monat) * Decimal("0.119")))
 
 
 def _social_contributions(
@@ -349,6 +383,29 @@ def _social_contributions(
     return employee, employer
 
 
+_BASIS_GATES = (
+    "BMF_PAP_CERTIFIED_CALCULATION",
+    "DATEV_TARGET_FORMAT_APPROVED",
+    "TAX_ADVISOR_CUTOVER_APPROVED",
+)
+
+
+def _status_gates(params: PayrollParameterSet) -> tuple[str, ...]:
+    """Was vor einem Produktivlauf mit diesem Parametersatz noch offen ist."""
+    gates = []
+    if params.steuer_status == STATUS_UEBERGANG:
+        gates.append("LOHNSTEUER_UEBERGANG_KORREKTUR_41C")
+    if params.steuer_status == STATUS_ENTWURF:
+        gates.append("ENTWURF_NICHT_ABRECHENBAR")
+    if params.beitragssaetze_status == STATUS_UNGEPRUEFT:
+        gates.append("BEITRAGSSAETZE_PRUEFEN")
+    if params.sv_status != STATUS_VERKUENDET:
+        gates.append("SV_RECHENGROESSEN_PRUEFEN")
+    if params.rueckrechnung:
+        gates.append("RUECKRECHNUNG_ERFORDERLICH")
+    return tuple(gates)
+
+
 def berechne_netto(
     brutto: float,
     steuerklasse: int,
@@ -357,11 +414,10 @@ def berechne_netto(
     kinder_freibetraege: float = 0.0,
     kirchensteuersatz: float = 0.09,
     zusatzbeitrag_kv: float | None = None,
-    year: int = 2026,
+    params: PayrollParameterSet,
 ) -> LohnAbrechnungErgebnis:
     if steuerklasse not in _SK_CONFIG:
         raise ValueError(f"Ungueltige Steuerklasse: {steuerklasse}")
-    params = get_parameter_set(year)
     gross = _money(brutto)
     cfg = _SK_CONFIG[steuerklasse]
     child_allowances = _d(kinder_freibetraege)
@@ -373,12 +429,12 @@ def berechne_netto(
     )
     taxable = gross
     taxable -= employee_social.total
-    taxable -= params.grundfreibetrag_month * cfg["faktor"] + cfg["freibetrag_extra"]
+    taxable -= cfg["entlastung_year"] / Decimal("12")
     taxable -= params.arbeitnehmer_pauschbetrag_month
     taxable -= child_allowances * Decimal("306.17")
     taxable = max(Decimal("0.00"), _money(taxable))
-    wage_tax = _lohnsteuer_monat(taxable, params)
-    soli = _solidarity_surcharge(wage_tax)
+    wage_tax = _lohnsteuer_monat(taxable, params, steuerklasse)
+    soli = _solidarity_surcharge(wage_tax, params, steuerklasse)
     church_tax = _money(wage_tax * _d(kirchensteuersatz)) if kirchensteuersatz > 0 else Decimal("0.00")
     taxes = TaxResult(taxable_month=taxable, wage_tax=wage_tax, solidarity_surcharge=soli, church_tax=church_tax)
     net = _money(gross - employee_social.total - taxes.total)
@@ -392,6 +448,8 @@ def berechne_netto(
         netto=net,
         employer_total_cost=_money(gross + employer_social.total),
         parameter_version=params.version,
+        parameter_status=params.status_je_block(),
+        external_gates=_BASIS_GATES + _status_gates(params),
     )
 
 
@@ -442,14 +500,13 @@ def _journal_entries(employee: PayrollEmployeeInput, calc: LohnAbrechnungErgebni
     ]
 
 
-def build_payroll_closeout(period: str, employees: Iterable[PayrollEmployeeInput]) -> PayrollCloseout:
-    try:
-        year = int(period[:4])
-    except (TypeError, ValueError) as exc:
-        raise ValueError("Periode muss YYYY-MM sein") from exc
-    if len(period) != 7 or period[4] != "-":
-        raise ValueError("Periode muss YYYY-MM sein")
-    params = get_parameter_set(year)
+def build_payroll_closeout(
+    period: str, employees: Iterable[PayrollEmployeeInput], params: PayrollParameterSet,
+) -> PayrollCloseout:
+    if not isinstance(period, str) or len(period) != 7 or period[4] != "-" or period[:4] != str(params.year):
+        raise ValueError("Periode muss YYYY-MM im Jahr des Parametersatzes sein")
+    if params.steuer_status == STATUS_ENTWURF:
+        raise ValueError("Entwurfsparameter sind nicht abrechenbar")
     lines: list[PayrollCloseoutLine] = []
     blockers: list[dict[str, str]] = []
     for employee in employees:
@@ -467,7 +524,7 @@ def build_payroll_closeout(period: str, employees: Iterable[PayrollEmployeeInput
             kinder_freibetraege=float(employee.child_allowances),
             kirchensteuersatz=float(employee.church_tax_rate),
             zusatzbeitrag_kv=None if employee.health_additional_rate is None else float(employee.health_additional_rate),
-            year=year,
+            params=params,
         )
         lines.append(PayrollCloseoutLine(
             employee_ref=employee.employee_ref,
@@ -478,4 +535,5 @@ def build_payroll_closeout(period: str, employees: Iterable[PayrollEmployeeInput
             journal_entries=_journal_entries(employee, calc),
         ))
     status = "blocked" if blockers else "ready_for_external_approval"
-    return PayrollCloseout(period=period, parameter_version=params.version, status=status, lines=lines, blockers=blockers)
+    return PayrollCloseout(period=period, parameter_version=params.version, status=status, lines=lines, blockers=blockers,
+                           external_gates=_BASIS_GATES + _status_gates(params))

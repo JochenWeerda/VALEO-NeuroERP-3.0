@@ -3386,10 +3386,26 @@
         ]
       ]
     },
+    "personal/dienst-ankuendigungen": {
+      "hr:write": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "personal/einwilligungserklaerungen": {
       "personal.bewerbung.admin": [
         [
           "PERSONAL_ADMIN",
+          "admin"
+        ]
+      ]
+    },
+    "personal/lohnparameter": {
+      "admin:all": [
+        [
           "admin"
         ]
       ]

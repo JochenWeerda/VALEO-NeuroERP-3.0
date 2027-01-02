@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-28
+last_reviewed: 2027-01-01
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (856 Masken).
+> Generiert aus `app/core/screen_definitions.py` (858 Masken).
 
 ## Übersicht
 
@@ -692,8 +692,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `nawaro/raps-profil` | Raps-Profile | agrar | niedrig | — | `GET /api/v1/masks/nawaro/raps-profil/agent-contract` |
 | `personal/bewerbung-einwilligung` | Einwilligung zur Aufbewahrung | hr | mittel | — | `GET /api/v1/masks/personal/bewerbung-einwilligung/agent-contract` |
 | `personal/bewerbungen` | Bewerbungen | hr | niedrig | — | `GET /api/v1/masks/personal/bewerbungen/agent-contract` |
+| `personal/dienst-ankuendigungen` | Dienstankündigungen | hr | niedrig | — | `GET /api/v1/masks/personal/dienst-ankuendigungen/agent-contract` |
 | `personal/einwilligungserklaerungen` | Einwilligungserklärungen | hr | niedrig | — | `GET /api/v1/masks/personal/einwilligungserklaerungen/agent-contract` |
 | `personal/hrm-operations-gates` | Hrm operations gates | personal | niedrig | — | `GET /api/v1/masks/personal/hrm-operations-gates/agent-contract` |
+| `personal/lohnparameter` | Lohnparameter | hr | mittel | — | `GET /api/v1/masks/personal/lohnparameter/agent-contract` |
 | `personal/mitarbeiter` | Mitarbeiter | personal | niedrig | — | `GET /api/v1/masks/personal/mitarbeiter/agent-contract` |
 | `personal/mitarbeiter-liste` | Mitarbeitende | personal | niedrig | — | `GET /api/v1/masks/personal/mitarbeiter-liste/agent-contract` |
 | `personal/mitarbeiter/neu` | Mitarbeiter stamm | personal | niedrig | — | `GET /api/v1/masks/personal/mitarbeiter/neu/agent-contract` |
@@ -19875,6 +19877,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `personal/dienst-ankuendigungen` — Dienstankündigungen
+
+**Zweck:** Parameteraenderungen der Plattform pruefen und fuer den Mandanten zur Kenntnis nehmen; die Uebergabe an den Steuerberater sperrt bis dahin.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/personal/dienst-ankuendigungen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/personal/dienst-ankuendigungen/agent-contract` |
+| Readiness | `GET /api/v1/masks/personal/dienst-ankuendigungen/readiness` |
+| Rollout-Route | `/mask-rollout/personal__dienst-ankuendigungen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/dienst-ankuendigungen`
+
+**MCP-Tools (Domäne):**
+
+- `hr.bewerbung.speichern` — scope `hr:write`, Risiko mittel
+- `hr.einwilligung.anlegen` — scope `hr:write`, Risiko mittel
+- `hr.onboarding.speichern` — scope `hr:write`, Risiko mittel
+- `hr.qualifikation.speichern` — scope `hr:write`, Risiko mittel
+- `hr.schulung.speichern` — scope `hr:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Parameteraenderungen sind noch nicht zur Kenntnis genommen?
+- Welche Aenderungen wirken rueckwirkend?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `personal/einwilligungserklaerungen` — Einwilligungserklärungen
 
 **Zweck:** Fassungen der Einwilligungserklaerung fuer Bewerbungen fuehren; erteilt wird immer gegen eine Fassung.
@@ -19909,6 +19948,44 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `anlegen` | Fassung anlegen | safe | nein | `/api/v1/personal/applications/einwilligungserklaerungen/actions/anlegen` |
 | `neu` | Neu | safe | nein | `Leert die Eingabe fuer eine neue Fassung.` |
+
+---
+
+### `personal/lohnparameter` — Lohnparameter
+
+**Zweck:** Lohnparameter je Gueltigkeit pruefen, neue Werte mit Fundstelle erfassen und im Vier-Augen-Prinzip freigeben.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/personal/lohnparameter/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/personal/lohnparameter/agent-contract` |
+| Readiness | `GET /api/v1/masks/personal/lohnparameter/readiness` |
+| Rollout-Route | `/mask-rollout/personal__lohnparameter/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/personal/lohn/parameter`
+
+**MCP-Tools (Domäne):**
+
+- `hr.bewerbung.speichern` — scope `hr:write`, Risiko mittel
+- `hr.einwilligung.anlegen` — scope `hr:write`, Risiko mittel
+- `hr.onboarding.speichern` — scope `hr:write`, Risiko mittel
+- `hr.qualifikation.speichern` — scope `hr:write`, Risiko mittel
+- `hr.schulung.speichern` — scope `hr:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Lohnparameter warten auf Freigabe?
+- Welche Werte 2027 sind noch ungeprueft?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `erfassen` | Wert erfassen | moderate | nein | `/api/v1/personal/lohn/parameter` |
 
 ---
 

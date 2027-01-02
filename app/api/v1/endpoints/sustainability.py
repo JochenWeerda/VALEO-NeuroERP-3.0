@@ -36,7 +36,8 @@ from app.integrations.bvl_psm_client import BVLPSMClient
 from app.api.v1.schemas.base import BaseSchema
 from pydantic import ConfigDict as _ConfigDict
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
-from app.core.tenant import get_tenant_id  # Mandant aus dem Token (bis 27.10.2026 ?tenant_id=system)
+from app.core.tenant import bestaetigter_mandant, get_tenant_id  # Mandant aus dem Token (bis 27.10.2026 ?tenant_id=system)
+from app.core.business_time import business_calendar_year
 
 
 class SustainabilityOut(BaseSchema):
@@ -107,8 +108,8 @@ def _build_esg_from_db_or_fallback(tenant_id: str, jahr: int, db: Session):
     response_model=SustainabilityOut
 )
 async def get_sustainability_catalog(
-    tenant_id: str = Query("TENANT-001", description="Tenant context for the catalog"),
-    jahr: int = Query(2026, ge=2020, le=2100, description="Reporting year"),
+    tenant_id: str = Depends(bestaetigter_mandant),
+    jahr: int = Query(default_factory=business_calendar_year, ge=2020, le=2100, description="Reporting year"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Return a compact sustainability catalog with scope/category rollups."""
@@ -120,8 +121,8 @@ async def get_sustainability_catalog(
     response_model=SustainabilityOut
 )
 async def get_sustainability_read_model(
-    tenant_id: str = Query("TENANT-001", description="Tenant context for the read model"),
-    jahr: int = Query(2026, ge=2020, le=2100, description="Reporting year"),
+    tenant_id: str = Depends(bestaetigter_mandant),
+    jahr: int = Query(default_factory=business_calendar_year, ge=2020, le=2100, description="Reporting year"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Return a structured read model for sustainability reporting."""
@@ -434,8 +435,8 @@ async def export_esg_report_pdf(
     response_model=SustainabilityOut
 )
 async def get_sustainability_reports(
-    tenant_id: str = Query("TENANT-001", description="Tenant context"),
-    jahr: int = Query(2026, ge=2020, le=2100, description="Reporting year"),
+    tenant_id: str = Depends(bestaetigter_mandant),
+    jahr: int = Query(default_factory=business_calendar_year, ge=2020, le=2100, description="Reporting year"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """
