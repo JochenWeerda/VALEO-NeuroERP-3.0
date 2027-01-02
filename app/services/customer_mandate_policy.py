@@ -310,3 +310,42 @@ def issue_customer_mandate(
         if not required <= mandate.permissions:
             raise ValueError("MANDATE_SELECTION_INCOMPLETE")
     return mandate
+
+
+def feeding_mandate_receipt(
+    mandate: CustomerMandate, *, tenant_id: str, customer_id: str,
+    customer_actor_id: str, assigned_advisor_id: str, now: datetime,
+) -> dict[str, Any]:
+    """Serialize a committed portal revision for its granting customer only."""
+    identities = (tenant_id, customer_id, customer_actor_id, mandate.advisor_actor_id, mandate.mandate_id)
+    if (any(type(key) is not str or not key or key.strip() != key or not key.isprintable()
+            or key.casefold() == "unknown" for key in identities)
+            or mandate.tenant_id != tenant_id or mandate.customer_id != customer_id
+            or mandate.granted_by_actor_id != customer_actor_id
+            or mandate.advisor_actor_id == customer_actor_id or mandate.purpose != "feeding_advice"):
+        raise PermissionError("MANDATE_ACCESS_DENIED")
+    version = mandate.mandate_version
+    if type(version) is not int or not 1 <= version <= 2**53 - 1:
+        raise ValueError("MANDATE_VERSION_INVALID")
+    receipt = dict(mandate_id=mandate.mandate_id, mandate_version=version,
+                   advisor_id=mandate.advisor_actor_id, purpose=mandate.purpose)
+    if mandate.revoked_at is not None:
+        if version < 2 or _utc(mandate.revoked_at) > _utc(now):
+            raise ValueError("MANDATE_REVOCATION_INVALID")
+        return dict(receipt, status="revoked")
+    if version != 1:
+        raise ValueError("MANDATE_VERSION_INVALID")
+    decision = evaluate_customer_mandate(
+        mandate, tenant_id=tenant_id, customer_id=customer_id, customer_actor_id=customer_actor_id,
+        advisor_actor_id=mandate.advisor_actor_id, assigned_advisor_id=assigned_advisor_id,
+        permission=CustomerMandatePermission.READ_RATIONS, now=now,
+    )
+    if not decision.allowed:
+        raise PermissionError(decision.code)
+    expiry = None
+    if mandate.valid_until is not None:
+        timestamp = _utc(mandate.valid_until)
+        if timestamp.microsecond % 1000:
+            raise ValueError("MANDATE_EXPIRY_PRECISION")
+        expiry = timestamp.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return dict(receipt, status="active", permissions=sorted(mandate.permissions), valid_until=expiry)

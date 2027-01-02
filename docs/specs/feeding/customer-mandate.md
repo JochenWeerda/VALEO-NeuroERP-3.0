@@ -64,3 +64,10 @@ Die erste Revision entsteht mit issue_customer_mandate. Nur die Auswahl kommt au
 Berechnen setzt Lesen voraus. Entwürfe und KI verlangen zusätzlich Berechnen. Fehlende Rechte werden nie ergänzt. Angebote erfordern ein getrenntes Mandat. Die Funktion erzeugt keine Bestellung und speichert noch keine Freigabe.
 
 Sechs Erteilungs- und acht Widerrufstests isoliert bestanden. Vor API-Freigabe müssen Zuordnung und bestehende Mandate unter Sperre gelesen, doppelte Erstanlagen verhindert und Revision samt Ereignis atomar gespeichert werden. Der Speichervertrag ist noch abzustimmen.
+
+
+## F28 · Rückgabe an #676
+
+feeding_mandate_receipt formatiert eine vom Aufrufer nach Commit geladene Revision. Nur der freigebende Kunde darf die Bestätigung erhalten. Für aktive Erstanlagen wird die aktuelle Beraterzuordnung geprüft. Bei Widerruf bleibt der bisherige Berater in der Antwort, auch nach einem Wechsel. Ablaufzeiten entsprechen UTC mit drei Nachkommastellen. Höhere Genauigkeit vor dem Schreiben ablehnen. Keine Kunden- oder Mandantenkennung in der Rückgabe.
+
+Vier Python-Tests sowie vier isolierte Vergleiche der Python-Antworten mit matchesReceipt aus 0b27c72 bestanden. [Acht Vitest-Fälle](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53251513753/job/164909632674) auf dem Portalzweig bestanden. HTTP, persistenter Adapter und Prüfung der vollständigen Transaktion bleiben offen.
