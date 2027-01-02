@@ -50,6 +50,10 @@ Erweiterung von #671 in derselben Testdatei und Übergabe. Zwei Betriebe, eine S
 ## F24-M01-WIDERRUF — zur CI-Abnahme · Codex
 
 01.01.2027 · tests/test_feeding_actual_api.py und eigene Übergabe. Wiederholung nach Entzug des betrieblichen Schreibrechts prüfen.
+## REVIEW-677-678 — Nachbesserung nach Codex-Review · Claude
+
+02.01.2027 · #677 scheduler_service.py, test_zeitplaner.py; #678 dienst_ankuendigung_versand.py, Tests; Übergabe review-zeitplaner-dienstankuendigungen-20270102.md.
+Sofortiges Stoppen, kein Doppel-Einplanen, Sperre je Aufgabe; Empfänger unter Zeilensperre, Fehlergrund ohne Serverinhalte, mindestens einmal zustellen.
 
 ## F28-BESTÄTIGUNG — CI offen · Codex
 

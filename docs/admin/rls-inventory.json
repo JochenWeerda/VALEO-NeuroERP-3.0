@@ -41,7 +41,7 @@
    "app/services/geo_pipeline.py": 3,
    "app/services/kunden_backfill.py": 1,
    "app/services/lkv_pipeline.py": 2,
-   "app/services/scheduler_service.py": 2,
+   "app/services/scheduler_service.py": 1,
    "app/services/studio_draft_store.py": 2,
    "app/workers/herd_data_sync_worker.py": 1,
    "app/workers/low_stock_agent.py": 1,

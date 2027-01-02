@@ -555,7 +555,6 @@
     "app/services/finance_period_service.py",
     "app/services/mcp_execution_service.py",
     "app/services/open_item_read_source.py",
-    "app/services/scheduler_service.py",
     "app/services/spiegel_op_abgleich.py"
    ],
    "schreiber": [
@@ -573,14 +572,12 @@
     "app/services/finance_eingangsrechnung_buchung.py",
     "app/services/sales_posting_service.py"
    ],
-   "worker": [
-    "app/services/scheduler_service.py"
-   ],
+   "worker": [],
    "identitaet": {
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 1,
-    "token": 15
+    "token": 14
    },
    "standardmandant_stellen": [
     "app/finance/router.py:396",
@@ -1250,12 +1247,9 @@
     "app/services/audit_hardening.py",
     "app/services/consent_engine.py",
     "app/services/einkauf_compat_service.py",
-    "app/services/neuro_verification_engine.py",
-    "app/workers/cleanup_worker.py"
+    "app/services/neuro_verification_engine.py"
    ],
-   "worker": [
-    "app/workers/cleanup_worker.py"
-   ],
+   "worker": [],
    "identitaet": {
     "token": 11
    },

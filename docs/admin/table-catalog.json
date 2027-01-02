@@ -22869,8 +22869,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/dunning.py",
-            "app/services/finance_dunning_service.py",
-            "app/services/scheduler_service.py"
+            "app/services/finance_dunning_service.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/dunning.py"
@@ -24452,7 +24451,6 @@
             "app/services/mcp_execution_service.py",
             "app/services/open_item_read_source.py",
             "app/services/sales_posting_service.py",
-            "app/services/scheduler_service.py",
             "app/services/spiegel_op_abgleich.py"
           ],
           "screens": [
