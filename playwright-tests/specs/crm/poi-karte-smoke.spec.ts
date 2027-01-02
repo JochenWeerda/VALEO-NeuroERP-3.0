@@ -127,7 +127,19 @@ for (const { width, format } of [390, 1366].flatMap(width =>
       method === 'GET' && /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(url),
     )).toBe(true)
 
-    await dialog.getByRole('button', { name: 'Karte schließen', exact: true }).click()
+    if (format === 'kml') {
+      // The new file must not inherit consent, even with an identical filename.
+      const replacement = kml.replace('Punkt Nord', 'Ersatzpunkt').replace('7,53', '9,51')
+      await input.setInputFiles({
+        name: 'crm-test.kml', mimeType: 'application/vnd.google-earth.kml+xml',
+        buffer: Buffer.from(replacement),
+      })
+      await expect(dialog.getByRole('status')).toHaveText('2 gültig · 0 verworfen · 2 sichtbar')
+      await expect(dialog.getByRole('button', { name: 'OpenStreetMap laden', exact: true })).toBeVisible()
+      await expect(dialog.getByText('Synthetischer Punkt Nord', { exact: false })).toHaveCount(0)
+    } else {
+      await dialog.getByRole('button', { name: 'Karte schließen', exact: true }).click()
+    }
     await expect(dialog.getByLabel('Karte der sichtbaren Punkte')).toHaveCount(0)
     await adminPage.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
