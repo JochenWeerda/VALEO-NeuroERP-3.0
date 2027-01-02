@@ -99,7 +99,10 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--output", default=None, help="Report-Pfad (Default: artifacts/runtime-sweep-<datum>.json)")
     parser.add_argument("--max-failures-shown", type=int, default=50)
+    parser.add_argument("--require-portal-directory", action="store_true",
+                        help="Require GET /api/v1/portal/handelspartner to return HTTP 200")
     args = parser.parse_args()
+    directory_status = None
     if not args.token or args.token == 'dev-token':
         print('FEHLER: Ein echtes Provider-Zugriffstoken ist erforderlich.', file=sys.stderr)
         return 1
@@ -134,6 +137,8 @@ def main() -> int:
             try:
                 r = client.get(path)
                 code = r.status_code
+                if path == "/api/v1/portal/handelspartner":
+                    directory_status = code
             except httpx.HTTPError as exc:
                 results["transport_error"].append({"path": path, "error": str(exc)[:200]})
                 continue
@@ -169,6 +174,7 @@ def main() -> int:
         "base_url": args.base_url,
         "targets": len(targets),
         "verified_session": True,
+        "portal_directory_status": directory_status,
         "summary": summary,
         "expired_allowlist_entries": [
             {"path": p, "expires": str(e.get("expires")), "reason": e.get("reason")} for p, e in expired
@@ -186,6 +192,9 @@ def main() -> int:
     print(f"Report: {out_path}")
 
     failed = False
+    if args.require_portal_directory and directory_status != 200:
+        failed = True
+        print(f"Portalverzeichnis: HTTP 200 erforderlich, erhalten: {directory_status}", file=sys.stderr)
     if results['authentication_error']:
         failed = True
         print(f"FEHLER: {len(results['authentication_error'])} Route(n) ohne gueltige Authentifizierung.", file=sys.stderr)
