@@ -11,13 +11,25 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-PORTAL-STATUS — reserviert · Codex
+## M0-PORTAL-STATUS — isoliert geprüft, Sweep offen · Codex
 
 02.01.2027 · #668 · scripts/api_runtime_sweep.py, Sweep-Workflow, Vertragstest und Übergabe. HTTP 200 für das Portalverzeichnis nachweisen.
 
 ## M0-RUNTIME-DIRECTORY-20270101 — zur CI-Abnahme · Codex
 
 01.01.2027 · Besitz: `.github/workflows/runtime-sweep.yml` und `tests/test_runtime_sweep_directory_contract.py`. Der Runtime-Sweep erhält in seiner flüchtigen PostgreSQL-Instanz explizit die System-Leserolle und die drei freigegebenen Portalverzeichnis-Lesequellen. Kein Produktionssystem, keine Migration außerhalb der isolierten Job-Datenbank. Abnahme: CI-Sweep meldet die Portalrouten nicht mehr wegen fehlender `SYSTEM_DATABASE_URL`/Rollenrechte als unerwarteten 503; die übrigen externen 503 bleiben separat sichtbar.
+
+## F28-BESTÄTIGUNG — CI offen · Codex
+
+#676 · Portalformular, feedingConsent, Tests und Übergabe. Rückmeldung zu Freigabe und Widerruf prüfen.
+
+## F28-PORTAL-CI — fünf Vitest-Fälle bestanden auf 2dadbf9 · Codex
+
+#676 · ci.yml frontend-test und FeedingConsentForm.test.tsx. Vitest als verpflichtenden Prüfschritt ausführen.
+
+## F28-PORTAL — abbbc23 grün, Vitest offen · Codex
+
+#649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 

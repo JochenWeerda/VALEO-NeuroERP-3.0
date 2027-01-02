@@ -110,7 +110,7 @@ jobs:
           echo "Backend nicht erreichbar"; tail -50 uvicorn.log; exit 1
 
       - name: Run runtime sweep (0x5xx-Gate)
-        run: python scripts/ci/runtime_sweep_authenticated.py --base-url http://127.0.0.1:8000 --output artifacts/runtime-sweep-current.json
+        run: python scripts/ci/runtime_sweep_authenticated.py --base-url http://127.0.0.1:8000 --require-portal-directory --output artifacts/runtime-sweep-current.json
 
       - name: Upload sweep report
         if: always()
