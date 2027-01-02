@@ -25,6 +25,18 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 #649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
 
+## F28-BESTÄTIGUNG — CI offen · Codex
+
+#676 · Portalformular, feedingConsent, Tests und Übergabe. Rückmeldung zu Freigabe und Widerruf prüfen.
+
+## F28-PORTAL-CI — fünf Vitest-Fälle bestanden auf 2dadbf9 · Codex
+
+#676 · ci.yml frontend-test und FeedingConsentForm.test.tsx. Vitest als verpflichtenden Prüfschritt ausführen.
+
+## F28-PORTAL — abbbc23 grün, Vitest offen · Codex
+
+#649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
+
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
 01.01.2027 · PR #660 · tests/test_jahr_export_afa.py und Übergabe saatgut-jahreswechsel-20270101.md.
@@ -77,6 +89,7 @@ Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben
   Einzahlung vor dem Anfangsbestand. Jetzt Identitaetsspalte `lfd` (Erfassungsfolge) in
   `domain_pos.pos_kassenbewegungen`, Kassenbuch und Geldtransit sortieren danach. Test mit simuliertem Uhrsprung
   (`test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt`), ohne Korrektur rot.
+
 ## M4-VK05-LAUFVORPRUEFUNG-20261226 — zur CI-Abnahme, Codex (M4)
 
 Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.
@@ -114,6 +127,7 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+
 ## M7-NACHWEIS-PFADE — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
 
 Teilfall der Abnahmesimulation. Besitz: Dateiauflösung in simulate_external_assessors.py, test_assessor_evidence_files.py und Handshake m7-nachweis-pfade.
@@ -1501,6 +1515,7 @@ Ziel: direkten Rueckimport des Lese-Dialogs in das Mask-Builder-Paket aufloesen.
 Lese-Dialog importiert Renderer und Laufzeit direkt. 13 Vitest-Faelle bestanden. Weitere Rueckimporte und Auswirkungen auf die Rollup-Warnungen sind offen.
 
 Folgeschritt M2-READVIEW-IMPORT: direkter Import in UniversalNativeDetailPage und UniversalNativeCockpitPage; betroffene Vitest-Mocks auf dieselben Module umstellen.
+
 ## M0-I18NEXT-DEPENDENCY — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Auditbefund GHSA-6jcc-5g8w-32mx durch korrigierte i18next-Version schliessen. Dateibesitz: Frontend-Paket, pnpm-Lock und Migrationsnachweis. Abnahme: Installations- und i18n-Vertrag.
@@ -1526,6 +1541,7 @@ Verdeckten statischen Zahlarten-Handler und leeren Berichtsexport entfernt. Open
 Ziel: sechs ueberschattete CRM-Registrierungen entfernen. Dateibesitz: betroffene Dekoratoren in app/crm/router.py, API-Artefakte. Abnahme: alle HTTP-Pfade und IDs bleiben erhalten, OpenAPI beschreibt die zuerst registrierten Handler.
 
 Sechs ueberschattete CRM-Registrierungen entfernt. OpenAPI ohne Duplikatwarnungen erzeugt. 3.221 Pfade, Methoden und IDs erhalten. Das Endpoint-Inventar zur Entfernung des Reporting-Stubs nachgezogen.
+
 ## M2-ADMIN-USERS-LIST — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: /admin/users mit der bestehenden Studio-Benutzerliste verdrahten; keine zweite fachliche Liste. Dateibesitz: beide Definitionen, Routeneinstieg und abgeleitete Artefakte. Abnahme: gleiche Spalten, Datenquelle und Listenlaufzeit.
@@ -1646,6 +1662,7 @@ Die Festschreibung erfolgt über `POST /finance/datev-journal` mit einem Abrufsc
 ## M2 Einkauf – vollständiger Nachweis gespeicherter Abgleiche
 
 Jeder neue Drei-Wege-Abgleich speichert alle vom Server ermittelten Wareneingangs- und Rechnungs-IDs mit dem Ergebnis. Der Abruf gespeicherter Ergebnisse gibt diesen Stand zurück, auch wenn später weitere Teilbelege hinzukommen. Alte Zeilen haben einen unbekannten vollständigen Belegbestand. Eindeutige Alt-Einzelbezüge bleiben abrufbar.
+
 ## D3c – Belegnachweis für die Zusammenfassende Meldung (M3)
 
 Die Freigabe einer als innergemeinschaftliche Lieferung beurteilten Verkaufsrechnung hält die normalisierte USt-IdNr., den Prüfstatus, das für die Steuerentscheidung verwendete Datum und die Meldeart je Position fest. Eine spätere Änderung des Geschäftspartners ändert den Belegnachweis nicht. Die Steuerhinweise und das Abweichungsprotokoll enthalten die USt-IdNr. aus diesem Nachweis nicht. Die Auswertung gebuchter Belege, weitere Meldearten und Berichtigungen folgen separat.
