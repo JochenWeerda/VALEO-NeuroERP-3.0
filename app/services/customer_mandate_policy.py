@@ -4,7 +4,7 @@ Persistence and HTTP layers must call evaluate_customer_mandate immediately
 before reads, calculations, draft writes, AI jobs and offer projections.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Callable, TYPE_CHECKING
@@ -232,3 +232,30 @@ def create_advisor_draft(
     except Exception:
         db.rollback()
         raise
+
+
+def revoke_customer_mandate(
+    mandate: CustomerMandate, *, tenant_id: str, customer_id: str,
+    customer_actor_id: str, expected_id: str, expected_version: int, now: datetime,
+) -> CustomerMandate:
+    """Apply a customer revocation to a server-loaded mandate under caller's lock.
+
+    The granting customer can withdraw even after reassignment or expiry.
+    Persist the returned revision and its audit event in one transaction.
+    """
+    identities = (tenant_id, customer_id, customer_actor_id, expected_id)
+    if any(not isinstance(key, str) or not key or key.strip() != key
+           or not key.isprintable() or key.casefold() == "unknown" for key in identities):
+        raise PermissionError("MANDATE_CONTEXT_INCOMPLETE")
+    if (mandate.tenant_id != tenant_id or mandate.customer_id != customer_id
+            or mandate.granted_by_actor_id != customer_actor_id
+            or mandate.advisor_actor_id == customer_actor_id
+            or mandate.mandate_id != expected_id):
+        raise PermissionError("MANDATE_ACCESS_DENIED")
+    if (type(expected_version) is not int or expected_version < 1
+            or type(mandate.mandate_version) is not int
+            or expected_version != mandate.mandate_version):
+        raise ValueError("MANDATE_VERSION_CONFLICT")
+    if mandate.revoked_at is not None:
+        return mandate
+    return replace(mandate, mandate_version=expected_version + 1, revoked_at=_utc(now))

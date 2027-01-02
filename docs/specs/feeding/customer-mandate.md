@@ -39,3 +39,12 @@ Der Server muss die berechtigte Kundenidentität und die aktuelle Außendienstzu
 Der serverseitige Resolver muss eine positive ganzzahlige `mandate_version` liefern. Die Version der Richtlinie (`policy_version`) ist davon unabhängig. Jede Änderung der Kundenfreigabe muss die Mandatsversion erhöhen, auch wenn zwischenzeitlich entfernte Rechte wieder erteilt werden. Eine fehlende Version hat keinen Standardwert.
 
 Der Entwurfsdienst vergleicht den vollständigen Kontext vor der Berechnung und unter Sperre vor dem Schreiben. Eine andere gültige Version führt zu `MANDATE_CONTEXT_CHANGED` und Rollback. Bei Erfolg erhält der Schreibdienst Mandats-ID und Version im Snapshot. Persistente Vergabe, Sperre und API-Konfliktantwort bleiben gesondert nachzuweisen.
+
+
+## F28 · Kundenwiderruf
+
+Am 02.01.2027 ist der Zustandswechsel in revoke_customer_mandate implementiert. Mandant, Kunde, freigebender Akteur und Uhrzeit kommen vom Server. Die angezeigte Mandats-ID und Version dienen als Vorbedingung. Bei einem Konflikt muss das Portal neu laden. Auch nach Ablauf oder Beraterwechsel darf der ursprüngliche Kunde widerrufen. Der erste Widerruf erhöht die Version. Bei erneutem Aufruf mit der aktuellen widerrufenen Version bleibt das Objekt unverändert.
+
+Nächster Schritt ist die transaktionale Anbindung. Unter Zeilensperre den aktuellen Stand laden und eine neue Revision mit genau einem Auditereignis atomar speichern. Bei unverändertem Objekt kein weiteres Ereignis schreiben. HTTP und Portal bleiben offen. Allgemeine Betriebsrechte ersetzen kein Mandat.
+
+[PostgreSQL d27df29](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53213433856/job/164787332297) bestätigt die vier F26-Fälle einschließlich Tiergruppentrennung. Für F28 sind fünf isolierte Modultests bestanden.
