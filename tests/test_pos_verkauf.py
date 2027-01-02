@@ -366,7 +366,8 @@ def test_schnittstelle_uebersetzt_fehler_und_nimmt_keinen_preis_an(k):
     k["sql"]("DELETE FROM domain_docflow.pos_fiscal_provider_configs WHERE tenant_id = :t")
     ohne = client.post("/pos/verkauf", json={"positionen": [{**position, "artikelnummer": "SYN-ZANGE"}]})
     # Fehlende Einrichtung ist kein TSE-Ausfall: 409 (Zustand des Mandanten), der Verkauf beginnt nicht.
-    assert ohne.status_code == 409 and ohne.json()["detail"].startswith("Kasse nicht eingerichtet")
+    assert ohne.status_code == 409
+    assert ohne.json()["detail"].startswith("Kasse nicht eingerichtet")
 
 
 # ── K2: Kacheln, Rabattgrenze, Bondruck ───────────────────────────────────────

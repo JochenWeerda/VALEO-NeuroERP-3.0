@@ -89,7 +89,8 @@ def test_fiskalisierung_nicht_eingerichtet_409_ausfall_503():
     from app.services.fiscalization.service import FiscalNotConfiguredError
 
     nicht = _provider_error(FiscalNotConfiguredError("Fiskalisierungsprovider ist nicht konfiguriert"))
-    assert nicht.status_code == 409 and nicht.detail.startswith("Fiskalisierung nicht eingerichtet")
+    assert nicht.status_code == 409
+    assert nicht.detail.startswith("Fiskalisierung nicht eingerichtet")
     assert _provider_error(FiscalKonfigurationsfehler("Zugang fehlt")).status_code == 409
     assert _provider_error(FiscalProviderError("TSE antwortet nicht")).status_code == 503
 
