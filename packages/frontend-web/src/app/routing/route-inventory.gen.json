@@ -4591,6 +4591,16 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/personal/dienst-ankuendigung-empfaenger",
+      "path": "personal/dienst-ankuendigung-empfaenger",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/personal/dienst-ankuendigung-versand",
+      "path": "personal/dienst-ankuendigung-versand",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/personal/dienst-ankuendigungen",
       "path": "personal/dienst-ankuendigungen",
       "source": "alias"

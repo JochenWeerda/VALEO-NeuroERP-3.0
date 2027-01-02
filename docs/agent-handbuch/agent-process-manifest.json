@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01",
+  "generatedAt": "2027-01-02",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -20395,6 +20395,81 @@
       "sensitive_fields": [
         "applicant_email"
       ],
+      "mcp_tool_ids": [
+        "hr.bewerbung.speichern",
+        "hr.einwilligung.anlegen",
+        "hr.onboarding.speichern",
+        "hr.qualifikation.speichern",
+        "hr.schulung.speichern"
+      ]
+    },
+    {
+      "mask_id": "personal/dienst-ankuendigung-empfaenger",
+      "title": "Empfänger Dienstankündigungen",
+      "domain": "hr",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/personal__dienst-ankuendigung-empfaenger/:entityId",
+      "agent_contract_url": "/api/v1/masks/personal/dienst-ankuendigung-empfaenger/agent-contract",
+      "screen_definition_url": "/api/v1/masks/personal/dienst-ankuendigung-empfaenger/screen-definition",
+      "readiness_url": "/api/v1/masks/personal/dienst-ankuendigung-empfaenger/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        },
+        {
+          "key": "eintragen",
+          "label": "Empfänger eintragen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "hr:write",
+          "commandEndpoint": "/api/v1/dienst-ankuendigungen/empfaenger",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "hr.bewerbung.speichern",
+        "hr.einwilligung.anlegen",
+        "hr.onboarding.speichern",
+        "hr.qualifikation.speichern",
+        "hr.schulung.speichern"
+      ]
+    },
+    {
+      "mask_id": "personal/dienst-ankuendigung-versand",
+      "title": "Versand Dienstankündigungen",
+      "domain": "hr",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/personal__dienst-ankuendigung-versand/:entityId",
+      "agent_contract_url": "/api/v1/masks/personal/dienst-ankuendigung-versand/agent-contract",
+      "screen_definition_url": "/api/v1/masks/personal/dienst-ankuendigung-versand/screen-definition",
+      "readiness_url": "/api/v1/masks/personal/dienst-ankuendigung-versand/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
       "mcp_tool_ids": [
         "hr.bewerbung.speichern",
         "hr.einwilligung.anlegen",

@@ -1,8 +1,10 @@
 import hashlib
 import io
 import json
+import socket
+import ssl
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 import zipfile
 
 import pytest
@@ -39,7 +41,7 @@ def archive(identity=IDENTITY, checkout=SHA, run_id=40, attempt=1, *, contents=b
     return stream.getvalue()
 
 
-def invoke(tmp_path, monkeypatch, *, runs=None, job=None, data=None, current=None, timeout=20):
+def invoke(tmp_path, monkeypatch, *, runs=None, job=None, data=None, current=None, timeout=20, history=None):
     run = run_record()
     runs = runs if runs is not None else [run]
     job = job if job is not None else {'id': 70, 'run_id': 40, 'run_attempt': 1, 'name': 'Backend (pytest + Postgres)',
@@ -50,6 +52,8 @@ def invoke(tmp_path, monkeypatch, *, runs=None, job=None, data=None, current=Non
             return {'id': 17, 'state': 'active', 'path': '.github/workflows/quality-gate.yml'}
         if '/actions/workflows/17/runs?' in path:
             return {'workflow_runs': runs, 'total_count': len(runs)}
+        if "/attempts/1/jobs?" in path:
+            return history
         if '/jobs?' in path:
             return {'jobs': [job], 'total_count': 1}
         if path.endswith('/artifacts?per_page=100'):
@@ -223,6 +227,49 @@ def test_producer_context_supports_dispatch_without_consumer_fallback(tmp_path, 
         consumer.event_identity('workflow_dispatch', event, SHA, REPO, 'refs/tags/v1')
 
 
+@pytest.mark.parametrize('error', [
+    URLError(TimeoutError()), URLError(ConnectionResetError()),
+    URLError(socket.gaierror(socket.EAI_AGAIN, 'temporary')),
+    HTTPError('https://example.invalid/', 502, 'gateway', {}, None),
+], ids=['timeout', 'reset', 'dns-again', 'http-502'])
+def test_transient_api_read_retries_without_disclosing_urls(error, monkeypatch, capsys):
+    delays = []
+    monkeypatch.setattr(consumer.time, 'sleep', delays.append)
+
+    class Opener:
+        def open(self, request, timeout):
+            if len(delays) < 2:
+                raise error
+            return io.BytesIO(b'{"id": 42}')
+
+    monkeypatch.setattr(consumer, 'build_opener', lambda handler: Opener())
+    assert consumer.get_api('/repos/owner/repo?marker=private-url', 'private-token') == {'id': 42}
+    assert delays == [1, 2]
+    log = capsys.readouterr().err
+    assert 'private-' not in log and 'example.invalid' not in log
+
+
+@pytest.mark.parametrize('error, delays', [
+    (URLError(ssl.SSLCertVerificationError()), []),
+    (URLError('unclassified'), []),
+    (HTTPError('https://example.invalid/', 403, 'denied', {}, None), []),
+    (HTTPError('https://example.invalid/', 503, 'unavailable', {}, None), [1, 2]),
+], ids=['ssl', 'unclassified', 'http-403', 'http-503'])
+def test_download_never_substitutes_missing_evidence(error, delays, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(consumer.time, 'sleep', sleeps.append)
+
+    class Opener:
+        def open(self, request, timeout):
+            raise error
+
+    monkeypatch.setattr(consumer, 'build_opener', lambda handler: Opener())
+    with pytest.raises(URLError) as raised:
+        consumer.download('/repos/owner/repo/actions/artifacts/1/zip', 'test')
+    assert raised.value is error
+    assert sleeps == delays
+
+
 def test_api_errors_and_missing_artifact_fail_closed(tmp_path, monkeypatch):
     def fail_api(_path):
         raise HTTPError('https://api.github.com/', 401, 'unauthorized', {}, None)
@@ -310,3 +357,22 @@ def test_workflow_contracts_fail_before_heavy_backend_without_duplicate_executio
     product = next(step['run'] for step in backend['steps'] if step.get('name') == 'Run tests')
     assert '--ignore=tests/test_consume_backend_evidence.py' in product
     assert '--ignore=tests/test_fsx003_quality_gate_wiring.py' in product
+
+
+@pytest.mark.parametrize('change', [None, {'runner_id': 9}, {'head_sha': BASE}, {'steps': []},
+                                    {'conclusion': 'failure'}, {'run_id': 41}, {'run_attempt': 2},
+                                    {'completed_at': NOW}, {'created_at': '2026-12-31T15:59:00Z'}])
+def test_copied_job_requires_original_execution(tmp_path, monkeypatch, change):
+    original = dict(id=70, run_id=40, run_attempt=1, name='Backend (pytest + Postgres)',
+                    status='completed', conclusion='success', runner_id=8, head_sha=SHA,
+                    created_at='2026-12-31T14:18:59Z', started_at='2026-12-31T14:19:06Z',
+                    completed_at='2026-12-31T15:02:32Z', steps=[{'name': 'pytest', 'conclusion': 'success'}])
+    copied = dict(original, id=71, run_attempt=2, created_at='2026-12-31T15:58:44Z')
+    history = {'jobs': [dict(original, **(change or {}))], 'total_count': 1}
+    kwargs = dict(runs=[run_record(run_attempt=2)], job=copied, history=history)
+    if change:
+        with pytest.raises(ValueError, match='Missing or ambiguous'):
+            invoke(tmp_path, monkeypatch, **kwargs)
+    else:
+        invoke(tmp_path, monkeypatch, **kwargs)
+        assert (tmp_path / 'coverage.xml').read_bytes() == b'<coverage/>'

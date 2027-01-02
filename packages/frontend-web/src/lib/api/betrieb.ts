@@ -13,7 +13,8 @@ import { apiClient } from '../api-client'
 // ── Types ──────────────────────────────────────────────────────────────
 
 export type BankKonto = { id: string; iban: string; bank: string; kontoart: string; saldo: number; status: 'aktiv' | 'inaktiv' }
-export type Benachrichtigung = { id: string; titel: string; nachricht: string; typ: 'info' | 'warnung' | 'fehler'; zeitstempel: string; gelesen: boolean }
+/** Dienstankuendigung aus `/api/v1/benachrichtigungen`: `warning` = rueckwirkend, `gelesen` = vom Mandanten zur Kenntnis genommen. */
+export type Benachrichtigung = { id: string; titel: string; nachricht: string; typ: 'info' | 'warning'; zeitstempel: string; gelesen: boolean }
 export type Charge = { id: string; chargenId: string; artikel: string; menge: number; lagerort: string; eingang: string; status: 'freigegeben' | 'gesperrt' | 'in-pruefung' }
 export type ComplianceItem = { id: string; bereich: string; anforderung: string; erfuellt: boolean; nachweis: string; frist: string }
 export type ENNIMeldung = { id: string; typ: string; betrieb: string; vvvo: string; datum: string; status: 'entwurf' | 'gesendet' | 'bestaetigt'; naehrstoffe: { n: number; p: number; k: number } }

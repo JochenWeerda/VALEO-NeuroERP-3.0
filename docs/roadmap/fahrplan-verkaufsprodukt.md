@@ -11,6 +11,8 @@ description: Verbindlicher Gesamtfahrplan der VALEO NeuroERP Suite - Meilenstein
 
 # Fahrplan VALEO NeuroERP 3.0 bis zum Verkaufsprodukt
 
+[Fütterungsberatung und Rationsoptimierung – UML, Abhängigkeiten und Abnahme](../specs/feeding/gesamtmodell.md)
+
 Dieser Fahrplan ist die eine Stelle, an der Reihenfolge, Abnahmekriterien und Arbeitsteilung stehen.
 Das [Workboard](../agent-ops/active-workboard.md) führt die einzelnen Arbeitsschritte; jeder Eintrag dort
 nennt die Meilenstein-ID aus diesem Dokument.

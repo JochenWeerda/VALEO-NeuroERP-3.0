@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2027-01-01
+last_reviewed: 2027-01-02
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -117,10 +117,13 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `crm_opportunity_reference` | Shared tenant-checked opportunity reference resolution for every activity adapter. |
 | `crm_ownership_service` | Kunden-Ownership (DOM-CRM-004.3) — Zuordnung & Übergabe. |
 | `crm_segment_service` | Canonical, tenant-scoped CRM segment data and bounded membership evaluation. |
+| `customer_mandate_audit` | Tenant-scoped audit events for mandate decisions. |
+| `customer_mandate_policy` | Fail-closed contract for customer mandates in feeding advice. |
 | `customer_master_profile_service` | Tenant-scoped customer master profile; mutations stay within the caller's transaction. |
 | `customer_reference` | Referenzen in Maskenkoepfen lesbar machen. |
 | `customer_sales_eligibility` | CRM-Kunde ↔ Business-Partner: Sperr- und Lieferfähigkeit für Verkaufsbelege. |
 | `customer_service` | Service layer for CRM Customer management (crm-core + monolith bridge). |
+| `dienst_ankuendigung_versand` | Dienstankuendigungen per Mail an die Lohnzustaendigen und den Steuerberater eines Mandanten (02.01.2027). |
 | `dienst_ankuendigungen` | Dienstankuendigungen: geaenderte Lohnparameter den Mandanten melden, Kenntnisnahme je Mandant (01.01.2027). |
 | `doc_nachweisraum_lifecycle_service` | DOM-DOC-004.2 — Dokumenten-Nachweisraum Lifecycle (Upload/Freigabe/GoBD). |
 | `docflow_artifact_service` | Artefakt-Upload, Versionierung & Freigabe (DOM-DOC-004.2). |

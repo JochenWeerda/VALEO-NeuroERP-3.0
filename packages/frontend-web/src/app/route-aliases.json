@@ -549,6 +549,14 @@
       "path": "personal/dienst-ankuendigungen"
     },
     {
+      "module": "@/pages/personal/dienst-ankuendigung-empfaenger",
+      "path": "personal/dienst-ankuendigung-empfaenger"
+    },
+    {
+      "module": "@/pages/personal/dienst-ankuendigung-versand",
+      "path": "personal/dienst-ankuendigung-versand"
+    },
+    {
       "module": "@/pages/personal/organigramm",
       "path": "personal/organigramm"
     },
