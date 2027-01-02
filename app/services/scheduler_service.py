@@ -130,7 +130,9 @@ class SchedulerService:
 
     def __init__(self):
         self.fuehrung = Fuehrung()
-        self._halt = threading.Event()
+        self._halt = threading.Event()  # je Faden neu: ein alter Faden behaelt sein gesetztes Haltesignal
+        self._lebenszyklus = threading.Lock()  # Start und Stop nie gleichzeitig
+        self.stop_wartezeit = 30.0
         self.jobs: Dict[str, schedule.Job] = {}
         self.running = False
         self.thread: Optional[threading.Thread] = None
@@ -142,41 +144,43 @@ class SchedulerService:
         self._last_heartbeat = None
         self._active_job_tags: set[str] = set()
 
-    def start(self):
-        """Start the scheduler service"""
-        if self.running:
-            logger.warning("Scheduler is already running")
-            return
+    def start(self) -> bool:
+        """Startet den Zeitplaner; lehnt ab, solange der Faden eines vorigen Laufs noch lebt."""
+        with self._lebenszyklus:
+            if self.running:
+                logger.warning("Scheduler is already running")
+                return False
+            if self.thread is not None and self.thread.is_alive():
+                # Der Vorgaenger fuehrt noch eine Aufgabe aus und gibt danach die Fuehrung ab - ein neuer Faden
+                # liefe parallel und verloere die Fuehrung an dessen Abgabe.
+                logger.warning("Zeitplaner: voriger Lauf endet noch, Neustart abgelehnt")
+                return False
 
-        logger.info("Starting scheduler service...")
+            logger.info("Starting scheduler service...")
+            self._register_jobs()
+            halt = threading.Event()
+            self._halt = halt
+            self.running = True
+            self._record_heartbeat()
+            self.thread = threading.Thread(target=self._run_scheduler, args=(halt,), daemon=True)
+            self.thread.start()
+            logger.info("Scheduler service started successfully")
+            return True
 
-        # Register scheduled jobs
-        self._register_jobs()
-
-        # Start scheduler in background thread
-        self._halt.clear()
-        self.running = True
-        self._record_heartbeat()
-        self.thread = threading.Thread(target=self._run_scheduler, daemon=True)
-        self.thread.start()
-
-        logger.info("Scheduler service started successfully")
-
-    def stop(self):
-        """Stop the scheduler service"""
-        if not self.running:
-            return
-
-        logger.info("Stopping scheduler service...")
-        self.running = False
-        self._halt.set()  # weckt den Faden sofort, statt bis zu 60 s zu schlafen
-
-        if self.thread:
-            self.thread.join(timeout=30)
-            if self.thread.is_alive():
-                # Eine laufende Aufgabe endet erst mit sich selbst; ihre Sperren fallen spaetestens mit dem Prozess.
-                logger.warning("Zeitplaner: laufende Aufgabe beim Beenden nicht abgeschlossen")
-        schedule.clear(ZEITPLANER_TAG)
+    def stop(self) -> None:
+        """Stoppt den Zeitplaner: weckt den Faden sofort und wartet begrenzt auf eine laufende Aufgabe."""
+        with self._lebenszyklus:
+            if not self.running:
+                return
+            logger.info("Stopping scheduler service...")
+            self.running = False
+            self._halt.set()  # weckt den Faden sofort, statt bis zu 60 s zu schlafen
+            if self.thread:
+                self.thread.join(timeout=self.stop_wartezeit)
+                if self.thread.is_alive():
+                    # Eine laufende Aufgabe endet erst mit sich selbst; danach gibt der Faden die Fuehrung ab.
+                    logger.warning("Zeitplaner: laufende Aufgabe beim Beenden nicht abgeschlossen")
+            schedule.clear(ZEITPLANER_TAG)
 
         logger.info("Scheduler service stopped")
 
@@ -217,9 +221,10 @@ class SchedulerService:
 
         logger.info("Registered scheduled jobs")
 
-    def _run_scheduler(self):
+    def _run_scheduler(self, halt: Optional[threading.Event] = None):
         """Run the scheduler loop; only the process holding the leader lock runs due jobs."""
-        while self.running and not self._halt.is_set():
+        halt = halt or self._halt
+        while not halt.is_set():
             try:
                 self._record_heartbeat()
                 if self.fuehrung.halten():
@@ -227,7 +232,7 @@ class SchedulerService:
             except Exception as e:
                 logger.error(f"Error in scheduler loop: {e}")
                 self._record_heartbeat()
-            self._halt.wait(60)  # Check every minute; stop() weckt sofort
+            halt.wait(60)  # Check every minute; stop() weckt sofort
         self.fuehrung.abgeben()
 
     def _record_heartbeat(self):
