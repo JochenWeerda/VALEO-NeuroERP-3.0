@@ -22,6 +22,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ## F28-PORTAL — abbbc23 grün, Vitest offen · Codex
 
 #649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
+## M0-EVIDENCE-CARRY — lokal geprüft · Codex
+
+Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene Backend-Jobs nur bei identischer Ausführung anerkennen.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
@@ -44,6 +47,12 @@ Besitz tests/test_saatgut_aufzeichnungen.py und eigene Übergabe. Belegdatum und
 ## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
+
+## M0-EVIDENCE-TRANSIENT — lokal geprüft · Codex · 31.12.2026
+
+[Übergabe](handshakes/m0-evidence-transient.md). 46 Vertragstests bestanden. Nächster Schritt ist der Abgleich der CI/CD-Pipeline mit dem kanonischen Quality Gate am PR-Head.
+
+Lauf 52928228271 scheiterte beim Nachweisabruf mit URLError. Besitz: scripts/consume_backend_evidence.py, tests/test_consume_backend_evidence.py und eigener Handshake. Abnahme: Transportfehler begrenzt wiederholen, fehlende oder ungültige Evidenz weiterhin ablehnen.
 
 ## M2-FAHRZEUGAKTE-PDF — integriert (#598), Codex (M2)
 
