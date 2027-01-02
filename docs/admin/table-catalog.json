@@ -2523,6 +2523,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/feeding_measures.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
             "app/services/feeding_plan_service.py",
@@ -2630,6 +2631,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/feeding_measures.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
             "app/services/feeding_plan_service.py",
@@ -3528,9 +3530,11 @@
           "read_by": [
             "app/api/v1/endpoints/feeding_measures.py",
             "app/api/v1/endpoints/feeding_ration_templates.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/feeding_actual_service.py",
             "app/services/feeding_business_service.py",
             "app/services/feeding_consulting_report_service.py",
+            "app/services/feeding_consulting_service.py",
             "app/services/feeding_herd_snapshot_service.py",
             "app/services/feeding_plan_service.py",
             "app/services/feeding_ration_editor_service.py",
@@ -14395,6 +14399,7 @@
             "app/services/crm_activity_service.py",
             "app/services/crm_lead_gen_service.py",
             "app/services/crm_lead_service.py",
+            "app/services/customer_mandate_policy.py",
             "app/services/customer_reference.py",
             "app/services/customer_sales_eligibility.py",
             "app/services/customer_service.py",
@@ -22864,8 +22869,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/dunning.py",
-            "app/services/finance_dunning_service.py",
-            "app/services/scheduler_service.py"
+            "app/services/finance_dunning_service.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/dunning.py"
@@ -24447,7 +24451,6 @@
             "app/services/mcp_execution_service.py",
             "app/services/open_item_read_source.py",
             "app/services/sales_posting_service.py",
-            "app/services/scheduler_service.py",
             "app/services/spiegel_op_abgleich.py"
           ],
           "screens": [
@@ -56920,6 +56923,73 @@
             "app/api/v1/endpoints/dauerauftraege.py"
           ]
         },
+        "dienst_ankuendigung_empfaenger": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "email",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "name",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "funktion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "beendet_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "beendet_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/dienst_ankuendigung_versand.py"
+          ],
+          "written_by": [
+            "app/services/dienst_ankuendigung_versand.py"
+          ]
+        },
         "dienst_ankuendigung_kenntnisnahmen": {
           "columns": [
             {
@@ -56961,10 +57031,77 @@
             "id"
           ],
           "read_by": [
+            "app/services/dienst_ankuendigung_versand.py",
             "app/services/dienst_ankuendigungen.py"
           ],
           "written_by": [
             "app/services/dienst_ankuendigungen.py"
+          ]
+        },
+        "dienst_ankuendigung_versand": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "empfaenger_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "ankuendigung_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "message_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "fehler",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "versucht_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ankuendigung_id",
+              "references": "domain_shared.dienst_ankuendigungen.id"
+            },
+            {
+              "column": "empfaenger_id",
+              "references": "domain_shared.dienst_ankuendigung_empfaenger.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/dienst_ankuendigung_versand.py"
+          ],
+          "written_by": [
+            "app/services/dienst_ankuendigung_versand.py"
           ]
         },
         "dienst_ankuendigungen": {
@@ -57063,6 +57200,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/dienst_ankuendigung_versand.py",
             "app/services/dienst_ankuendigungen.py"
           ],
           "written_by": [
@@ -67242,6 +67380,7 @@
             "app/services/beleg_erechnung.py",
             "app/services/beleg_kopfauswahl.py",
             "app/services/connector_config.py",
+            "app/services/dienst_ankuendigung_versand.py",
             "app/services/finance_read_model_service.py",
             "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/fiscalization/meldung.py",

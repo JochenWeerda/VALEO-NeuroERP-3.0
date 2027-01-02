@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import io
 from datetime import datetime
+from functools import wraps
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
+import socket
+import ssl
 import subprocess
 import sys
 import tempfile
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
@@ -27,6 +31,31 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def retry_read(read):
+    """Retry only transient transport failures on idempotent evidence reads."""
+    @wraps(read)
+    def bounded(*args, **kwargs):
+        for attempt in range(3):
+            try:
+                return read(*args, **kwargs)
+            except (URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
+                if isinstance(exc, HTTPError):
+                    transient = exc.code in (408, 500, 502, 503, 504)
+                else:
+                    reason = exc.reason if isinstance(exc, URLError) else exc
+                    transient = (
+                        isinstance(reason, (TimeoutError, ConnectionError, IncompleteRead))
+                        or isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_AGAIN
+                    ) and not isinstance(reason, ssl.SSLError)
+                if not transient or attempt == 2:
+                    raise
+                # Never print a signed redirect, a token, or the exception message.
+                print(f'Evidence read interrupted ({type(exc).__name__}), retry {attempt + 1}/2.', file=sys.stderr)
+                time.sleep(2 ** attempt)
+    return bounded
+
+
+@retry_read
 def get_api(path, token):
     if not path.startswith('/repos/') or '\\' in path or '..' in path:
         raise ValueError('Untrusted API path')
@@ -36,6 +65,7 @@ def get_api(path, token):
         return json.load(response)
 
 
+@retry_read
 def download(path, token):
     request = Request(API + path, headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'})
     try:
@@ -138,6 +168,32 @@ def write_context():
     Path('backend-context.json').write_text(json.dumps(context, sort_keys=True) + '\n', encoding='utf-8')
 
 
+def carried_backend(api, prefix, job, source):
+    """GitHub can copy a completed job under a new ID during a partial rerun."""
+    if type(source) is not int or not 1 <= source < job['run_attempt']:
+        return False
+    keys = ('run_id', 'head_sha', 'runner_id', 'started_at', 'completed_at', 'steps')
+    if not all(job.get(key) for key in keys) or not job.get('created_at'):
+        return False
+    if not (job['started_at'] < job['completed_at'] < job['created_at']):
+        return False
+    path = f"{prefix}/actions/runs/{job['run_id']}/attempts/{source}/jobs?per_page=100"
+    payload = api(path)
+    jobs = payload['jobs']
+    candidates = [item for item in jobs if item['name'] == job['name']]
+    if payload.get('total_count') != len(jobs) or len(candidates) != 1:
+        return False
+    original = candidates[0]
+    return (
+        original.get('run_attempt') == source
+        and original.get('status') == 'completed'
+        and original.get('conclusion') == 'success'
+        and original.get('id') and original['id'] != job['id']
+        and original.get('created_at', 'Z') <= job['started_at']
+        and all(original.get(key) == job[key] for key in keys)
+    )
+
+
 def consume(api, fetch, identity, repository, checkout_sha, output, *, consumer_created_at, timeout=4500, interval=30, clock=time.monotonic, sleep=time.sleep):
     prefix = f'/repos/{repository}'
     workflow = api(f'{prefix}/actions/workflows/quality-gate.yml')
@@ -190,7 +246,13 @@ def consume(api, fetch, identity, repository, checkout_sha, output, *, consumer_
         matching = []
         for artifact in evidence:
             files = read_evidence(fetch(f"{prefix}/actions/artifacts/{artifact['id']}/zip"))
-            if json.loads(files['backend-context.json']) == expected:
+            context = json.loads(files['backend-context.json'])
+            if not isinstance(context, dict) or type(context.get('run_attempt')) is not int:
+                continue
+            source = context['run_attempt']
+            if context != {**expected, 'run_attempt': source}:
+                continue
+            if source == backend_attempt or carried_backend(api, prefix, backend[0], source):
                 matching.append(files)
         if len(matching) != 1:
             raise ValueError('Missing or ambiguous run-attempt artifact')

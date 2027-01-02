@@ -25,6 +25,12 @@ const TopBar = lazy(() =>
   import('./TopBar').then((module) => ({ default: module.TopBar })),
 )
 
+const DienstAnkuendigungHinweis = lazy(() =>
+  import('@/components/personal/DienstAnkuendigungHinweis').then((module) => ({
+    default: module.DienstAnkuendigungHinweis,
+  })),
+)
+
 function subscribeOnline(cb: () => void): () => void {
   window.addEventListener('online', cb)
   window.addEventListener('offline', cb)
@@ -212,6 +218,10 @@ export function AppShell({ children, enableCommandPalette = true }: AppShellProp
             onSidebarToggle={handleToggleSidebar}
             onShortcutsToggle={handleToggleShortcuts}
           />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <DienstAnkuendigungHinweis />
         </Suspense>
 
         {!isOnline && (

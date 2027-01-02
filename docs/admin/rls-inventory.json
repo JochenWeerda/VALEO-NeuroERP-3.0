@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 869,
+  "tables": 871,
   "by_class": {
-   "A": 820,
+   "A": 822,
    "B": 12,
    "C": 3,
    "D": 34
   },
-  "rls_enabled": 805,
+  "rls_enabled": 807,
   "tenant_types": {
-   "character varying": 341,
+   "character varying": 343,
    "character varying(100)": 9,
    "character varying(120)": 65,
    "character varying(128)": 1,
@@ -37,11 +37,12 @@
    "app/domains/shared/events.py": 1,
    "app/reports/services.py": 1,
    "app/routers/print_router.py": 1,
+   "app/services/dienst_ankuendigung_versand.py": 1,
    "app/services/gap_pipeline.py": 1,
    "app/services/geo_pipeline.py": 3,
    "app/services/kunden_backfill.py": 1,
    "app/services/lkv_pipeline.py": 2,
-   "app/services/scheduler_service.py": 2,
+   "app/services/scheduler_service.py": 1,
    "app/services/studio_draft_store.py": 2,
    "app/workers/herd_data_sync_worker.py": 1,
    "app/workers/low_stock_agent.py": 1,
@@ -5240,7 +5241,23 @@
    "policies": 4
   },
   {
+   "table": "domain_shared.dienst_ankuendigung_empfaenger",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_shared.dienst_ankuendigung_kenntnisnahmen",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.dienst_ankuendigung_versand",
    "class": "A",
    "tenant_type": "character varying",
    "rls": true,

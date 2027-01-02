@@ -11,6 +11,54 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CRM-DATEIWECHSEL — zur CI-Abnahme · Codex
+
+01.01.2027 · poi-preview.tsx, poi-preview.test.tsx, poi-karte-smoke.spec.ts und Übergabe m4-crm-dateiwechsel.md.
+Neue Datei braucht neue Zustimmung zur Kartenanzeige, auch bei gleichem Dateinamen.
+
+## FEED-ZIELE-19 — zur CI-Abnahme · Codex
+
+#649 · [Gesamtmodell](../specs/feeding/gesamtmodell.md) mit 19 Zielen und geprüfter Reihenfolge. Offen bleibt der F24-Nachweis für zwei Kunden desselben Mandanten auf dem freigegebenen Prüfstand.
+
+## FEED-A00-F24-INVENTAR — zur Prüfung, Codex
+
+[Übergabe](../specs/feeding/abgleich-a00.md) – API- und Testeinstiege erfasst. Nächster Schritt ist der PostgreSQL-Nachweis für Beratungsfälle innerhalb eines Mandanten.
+
+#649 · Abgleich der 24 Fachpakete mit Code und Tests, Prüfpfade der Betriebsrechte. Besitz nur Bestandsmatrix und Verweis im Gesamtmodell. Keine Änderung der Rechte.
+
+## FEED-UML-649 — zur Prüfung, Codex
+
+Offener Auftrag #649. Nur Gesamtmodell, Paketfolge, Verweise in Spezifikation und Fahrplan sowie Übergabe. Abnahme durch Modell-, Link- und Abhängigkeitsprüfung.
+
+[Übergabe und Abnahmefolge](../specs/feeding/gesamtmodell.md) – A00 mit F0–F23 abgleichen, dann F24 je Betriebszugriff nachweisen. Keine Produktfreigabe.
+
+## F24-CASE-MATRIX — zur CI-Abnahme · Codex
+
+#649 · tests/test_feeding_case_group.py prüft vier synthetische Kundenkontexte mit gleichen Partnerschlüsseln über zwei Mandanten, falsche Gruppenbindung und fremde Fallzugriffe. Äußere Transaktion mit Rollback. PostgreSQL-Nachweis per CI offen. Danach Beraterrechte je Aktion und Widerruf innerhalb desselben Mandanten prüfen.
+
+## F24-ACTOR — zur CI-Abnahme, Codex
+
+#649 · Besitz feeding_consulting.py, eigene Identitätsprüfung und Tests, F24-Übergabe. Abnahme durch Ablehnung fehlender Identität vor Fall- und Berichtszugriff.
+
+## F24-CASE-GROUP — zur CI-Abnahme, Codex
+
+[Übergabe](handshakes/f24-case-group.md) · PostgreSQL-Gruppenbindung auf 1e79643 bestanden. Beraterrechte offen.
+
+#649 · Betriebszuordnung beim Anlegen von Beratungsfällen. Besitz FeedingConsultingService.create_case, eigene Tests und Übergabe. Keine Migration.
+
+## F24-M01-WECHSEL — zur CI-Abnahme · Codex
+
+Erweiterung von #671 in derselben Testdatei und Übergabe. Zwei Betriebe, eine Sitzung, strikte PostgreSQL-Auswahl.
+
+## F24-M01-WIDERRUF — zur CI-Abnahme · Codex
+
+01.01.2027 · tests/test_feeding_actual_api.py und eigene Übergabe. Wiederholung nach Entzug des betrieblichen Schreibrechts prüfen.
+
+## REVIEW-677-678 — Nachbesserung nach Codex-Review · Claude
+
+02.01.2027 · #677 scheduler_service.py, test_zeitplaner.py; #678 dienst_ankuendigung_versand.py, Tests; Übergabe review-zeitplaner-dienstankuendigungen-20270102.md.
+Sofortiges Stoppen, kein Doppel-Einplanen, Sperre je Aufgabe; Empfänger unter Zeilensperre, Fehlergrund ohne Serverinhalte, mindestens einmal zustellen.
+
 ## F28-BESTÄTIGUNG — CI offen · Codex
 
 #676 · Portalformular, feedingConsent, Tests und Übergabe. Rückmeldung zu Freigabe und Widerruf prüfen.
@@ -22,6 +70,150 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ## F28-PORTAL — abbbc23 grün, Vitest offen · Codex
 
 #649 · Freigabeformular unter components/portal, Tests und Übergabe. Keine Aktivierung ohne API.
+
+## M0-EVIDENCE-CARRY — lokal geprüft · Codex
+
+Besitz consume_backend_evidence.py, Skripttests und M0-Übergabe. Übernommene Backend-Jobs nur bei identischer Ausführung anerkennen.
+
+## M0-CONSENT-DIAGNOSE — isoliert geprüft, CI offen · Codex
+
+02.01.2027 · #663 · consent_engine.py, test_consent_commit.py und Handshake m0-consent-commit.md. Schreibfehler ohne Nutzdaten diagnostizieren.
+
+## M0-CONSENT-COMMIT — zur CI-Abnahme · Codex
+
+01.01.2027 · app/services/consent_engine.py, tests/test_consent_commit.py und Übergabe m0-consent-commit.md.
+Keine positive Quittung bei Fehlern der Einwilligung, Auditablage oder Transaktion.
+
+## F24-M01-REPLAY — zur CI-Abnahme · Codex
+
+01.01.2027 · mobile-feeding-surface.tsx, feeding-offline-queue.ts, Queue-Test und Übergabe. Identitätswechsel und laufende Synchronisation absichern.
+
+## M4-FUTTERAUFNAHME-PRAXIS — lokale Teilprüfung bestanden · Codex · 31.12.2026
+
+[Prüfprotokoll und Übergabe](../quality-assurance/portal-futteraufnahme-praxis.md). Auf Basis c52061b sind 94 Frontendtests einschließlich CRM und 28 Solver-Tests grün. Drei direkte Modellläufe bestätigen die Zielunterscheidung. Nächster Schritt ist der integrierte Abgleich mit freigegebenen Vergleichsrationen. Fachliche Freigabe und Übernahme in main stehen aus.
+
+Portal Milchvieh. Ziel und Abnahme: Gemessene TMR-Aufnahme mit separater TM der Reste in die Optimierung übernehmen. Kein pauschales Plausibilitätsversprechen, keine positive Ampel bei fehlenden Belegen oder verfehltem Ziel.
+Besitz: ration-optimization-surface.tsx, eigene Helfer und Tests im Frontend, Praxisnachweis unter docs/quality-assurance. Bestehende Solver-API bleibt bestehen. Risiko: zusätzliche Futterquellen bei PMR. Abnahme per Rechentest, Bedienweg und CI.
+Erweiterung für Bestandsgruppen: Antworttyp FeedingGroup in rations-lifecycle.ts und Rationstests. Auswahl über bestehende Gruppen-API, Abgleich von Gruppen-ID und Revision vor Einreichung.
+
+## F25-CRM-BASIS — isoliert geprüft, CI offen · Codex
+
+#653 · Kundenbindung aus a85388ff0, Mandatspolicy, Sperr- und Policytests, Tabellenkatalog und F25-Übergabe.
+
+## F28-ERTEILUNG-DB — 26 isolierte Tests bestanden, CI offen · Codex
+
+#665 · customer_mandate_audit.py, test_customer_mandate_issue.py, Mandatsspezifikation. Erteilung mit gesperrter Zuordnung, Audit und Rücklesen vor Bestätigung. Weiter mit PostgreSQL-Adapter und Konkurrenztest. pytest lokal fehlt.
+
+## F28-ABLAUF — 12 isolierte Tests bestanden, CI offen · Codex
+
+#665 · customer_mandate_policy.py, test_customer_mandate_receipt.py und Spezifikation. Nur im Portal verlustfrei quittierbare Ablaufzeiten zulassen. Danach Portalbestätigung mit persistierter Revision prüfen.
+
+## F28-QUITTUNG — isoliert geprüft, CI offen · Codex
+
+#665 · customer_mandate_policy.py, Tests und Spezifikation. Bestätigung für #676 mit UTC-Millisekunden.
+
+## F28-ERTEILUNG — CI bestanden auf 313b002 · Codex
+
+#665 · customer_mandate_policy.py, Erteilungstests und Spezifikation. Explizite Auswahl und Beraterabgleich.
+
+## F28-TRANSAKTION — acht Modultests bestanden, CI offen · Codex
+
+#665 · customer_mandate_audit.py, Widerrufstests und Spezifikation. Revision und Ereignis gemeinsam schreiben.
+
+## F28-WIDERRUF — CI bestanden auf b74de0b · Codex
+
+#665 · customer_mandate_policy.py, Widerrufstests und Spezifikation. Versionsgebundener Kundenwiderruf.
+
+## F26-GRUPPENGRENZE — vier Fälle bestanden auf d27df29 · Codex
+
+#665 · Mandatstest und Übergabe f25-crm-bindung. Fremdprofil bei impliziter und expliziter Auswahl ausschließen.
+
+## F26-PROFIL — vier Fälle bestanden auf 4657ef2 · Codex
+
+#665 · Mandatstest und Übergabe f25-crm-bindung. Persistierten Gruppenbedarf mit Systemversion prüfen.
+
+## F26-KATALOG — vier Fälle bestanden auf ed6f378 · Codex
+
+#665 · Mandatstest, Übergabe, Registerabgleich #675 und echter Katalogzugriff.
+
+## F26-EDITOR — vier Fälle bestanden auf bc21c7d · Codex
+
+#665 · Mandats-Sperrtest und Übergabe f25-crm-bindung. Reale Editorbewertung mit synthetischen Eingaben prüfen.
+
+## F26-PG-AUDIT — vier Fälle bestanden auf d2b4e5a · Codex
+
+#665 · Registerabgleich #672, Mandats-Sperrtest und Übergabe für echte Speicherung und Rollback.
+
+## F25-PG-NACHWEIS — e0531ea bestanden, neue CI offen · Codex
+
+#665 · Sperrtestbeleg in Übergabe f25-crm-bindung und Abgleich mit #673.
+
+## F25-SYNC — CI und PostgreSQL offen · Codex
+
+#665 · Register mit main 6bf98de abgeglichen, Sperrtest und CI nachweisen.
+
+## F25-FREMDKUNDE — PostgreSQL auf e0531ea bestanden · Codex
+
+#665 · Sperrtest und Übergabe f25-crm-bindung. Fremden aktiven Kunden vor Berechnung abweisen.
+
+## F25-CRM-BINDUNG — zur CI-Abnahme · Codex
+
+#665 · Mandatsdienst, Sperrtest, Tabellenkatalog, RLS-Inventar und Übergabe. CRM-Kunde über die Partnerzuordnung prüfen.
+
+## F26-DRAFT-AUDIT — zur CI-Abnahme · Codex
+
+#665 · Mandatsbezug im Versionsereignis, Rationsdienst, Mandatsdienst, Tests, Inventar und Übergabe.
+[Übergabe](handshakes/f26-mandate-history.md) · 61 isolierte Tests grün. PostgreSQL-Nachweis für das Versionsereignis offen.
+
+## F26-VERSION — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #653 · customer_mandate_policy.py und zugehörige Tests, Mandatsspezifikation und F25-Übergabe.
+Versionswechsel trotz identischer Rechte sperrt den Entwurf. Mandatsversion im Snapshot nachweisen.
+
+## F25-REVOKE — zur CI-Abnahme · Codex
+
+01.01.2027 · PR #653 · tests/test_customer_mandate_revocation.py und F25-Übergabe.
+Parallel widerrufenes Kundenmandat vor dem Entwurf erneut prüfen, auch bei weiter bestehendem Betriebsrecht.
+
+## F25-LOCK — zur CI-Abnahme · Codex
+
+Zwei-Sitzungs-Test für delegierte Rationsentwürfe und F25-Übergabe. Nur synthetische eigene Zeilen auf autorisiertem Prüfstand.
+
+## F25-BIND — zur CI-Abnahme · Codex
+
+Mandatsmodul, Tests, Register und Übergabe. Kundenbindung des Betriebs und aktive Schreibfreigabe beim Speichern sperren.
+
+## F25-DRAFT — zur CI-Abnahme · Codex
+
+Mandatsmodul, eigene Tests und Übergabe. Delegierte Entwürfe vor Bewertung und Speicherung neu autorisieren.
+
+## F25-PURPOSE — zur CI-Abnahme · Codex
+
+Mandatsprüfung, Tests und Übergabe. Gemischte Rechte für Angebote und Beratung vollständig ablehnen.
+
+## F25-ACTOR — zur CI-Abnahme · Codex
+
+Mandatsprüfung und zugehörige Tests, F25-Übergabe. Ersatzkennungen bei Beratung und Kundenfreigabe ablehnen.
+
+## F25-CUSTOMER-MANDATE-20261231 — zur CI-Abnahme · Codex
+
+**Ziel:** Kunden- und Mandantentrennung für Fütterungsberatung mit expliziter Freischaltung des zuständigen Außendienstes. Der erste Lieferumfang definiert ein fail-closed Prüfmodul für Gültigkeit, Zweckbindung, Widerruf und Berechtigungen. Keine automatische Aktivierung, Bestellung oder externe Kommunikation.
+
+**Dateibesitz:** `app/services/customer_mandate_policy.py`, `tests/test_customer_mandate_policy.py`, `docs/specs/feeding/customer-mandate.md`, `docs/agent-ops/handshakes/f25-customer-mandate-20261231.md`.
+
+**Abnahme:** DB-freie Vertragstests grün, Mandant/Kunde/Außendienst strikt gebunden, Selbstfreigabe und abgelaufene oder widerrufene Mandate abgelehnt. API- und Persistenzverdrahtung folgt in F26 mit bestehendem Consent-/Freigabe-Engine-Vertrag.
+
+**Status:** zur CI-Abnahme · Issue #649 · PR #653 offen, Merge gesperrt bis CI und unabhängiges Review.
+
+19 isolierte Tests bestanden. Vor jeder Berechnung Lesen und Berechnen prüfen, für KI und Entwurf jeweils Zusatzrecht verlangen. Vor Speicherung aktuelle Zuordnung und Mandat unter Sperre neu laden. API, Persistenz und ERP-Autonomieprüfung bleiben offen.
+
+## M0-RECHECK-677 — Nachbesserung offen · Codex
+
+02.01.2027 · Nachprüfung auf #679, nur Review-Einträge und Handshake m0-review-677-678.md.
+
+## M0-REVIEW-677-678 — Nachprüfung erfolgt, Rückgabe an Claude · Codex
+
+02.01.2027 · Nur dieser Eintrag und [Übergabe](handshakes/m0-review-677-678.md). Review von Zeitplaner und Dienstankündigungen. Code bleibt bei Claude. #677 Neustart bei noch aktivem Thread verhindern. #678 bis zum Nachweis gegen Versand an beendete Empfänger zurückstellen.
 
 ## M0-JAHR-ABDECKUNG — zur CI-Abnahme · Codex
 
@@ -44,6 +236,12 @@ Besitz tests/test_saatgut_aufzeichnungen.py und eigene Übergabe. Belegdatum und
 ## M7-HANDBUCH-RECHNUNGSSTAPEL-BILD-20261228 — zur CI-Abnahme, Codex (M7)
 
 Besitz: Rechnungsstapel-Abbildung und zugehöriger Abschnitt im Finanzhandbuch. Der Abschnitt wird mit den tatsächlich verfügbaren Maskenaktionen, dem Vier-Augen-Prinzip und der Wiederholung einzelner Zeilen abgeglichen. Quelle: Pilotlauf 52310800174, Artefakt 18055674862. Sichtprüfung und vollständige WebP-Dekodierung bestanden, 1616 × 701 Pixel, QC approved. Vorschlagslauf 52343685871 hat WebP, Bildverweis und Manifest auf dem Bot-Zweig veröffentlicht. Der PR-Schritt ist fehlgeschlagen. Der Bot-Diff enthält zusätzlich drei Login-JPGs und drei andere Fachkapitel. Nächster Schritt: den Diff auf Finanzhandbuch, WebP und zugehörigen Manifesteintrag begrenzen und Docs Build im PR prüfen. Direkter Git-Push aus dem Arbeitsbereich scheiterte bereits beim Verbindungsaufbau an der Zertifikatsprüfung.
+
+## M0-EVIDENCE-TRANSIENT — lokal geprüft · Codex · 31.12.2026
+
+[Übergabe](handshakes/m0-evidence-transient.md). 46 Vertragstests bestanden. Nächster Schritt ist der Abgleich der CI/CD-Pipeline mit dem kanonischen Quality Gate am PR-Head.
+
+Lauf 52928228271 scheiterte beim Nachweisabruf mit URLError. Besitz: scripts/consume_backend_evidence.py, tests/test_consume_backend_evidence.py und eigener Handshake. Abnahme: Transportfehler begrenzt wiederholen, fehlende oder ungültige Evidenz weiterhin ablehnen.
 
 ## M2-FAHRZEUGAKTE-PDF — integriert (#598), Codex (M2)
 
@@ -75,6 +273,7 @@ Besitz: poi-preview.tsx und eigener Bedienungstest. Sichtbefund aus #571 beheben
   Einzahlung vor dem Anfangsbestand. Jetzt Identitaetsspalte `lfd` (Erfassungsfolge) in
   `domain_pos.pos_kassenbewegungen`, Kassenbuch und Geldtransit sortieren danach. Test mit simuliertem Uhrsprung
   (`test_kassenbuch_folgt_der_erfassung_auch_wenn_die_serveruhr_zurueckspringt`), ohne Korrektur rot.
+
 ## M4-VK05-LAUFVORPRUEFUNG-20261226 — zur CI-Abnahme, Codex (M4)
 
 Nachtrag zu #542. Dateibesitz: Gruppenvalidierung in `invoice_run_all` und Gegenprobe in `tests/test_o2c_kette_docflow.py`, eigener Slice und Handoff. Abnahme: Doppelte Kundengruppen werden vor dem ersten Rechnungsentwurf abgewiesen.
@@ -112,6 +311,7 @@ Dateibesitz: Restore-Evidenzchecker, eigener DB-freier Skripttest sowie dieser W
   Kunden uebernommen; verwaiste Zeilen blockieren), Vorgabe aus dem Kontext, ohne Kontext per Trigger vom Kunden,
   Schluessel `(kunden_nr, tenant_id)` statt `kunden_nr`, Zeilensicherheit. Kein Schreiber geaendert.
 - `tests/test_kunden_satelliten_mandant.py` als valeo_app je Satellit; CR-01-Luecke "Satelliten ohne tenant_id" erledigt.
+
 ## M7-NACHWEIS-PFADE — CI grün vor Workboard-Abgleich, Review offen, Codex (M7)
 
 Teilfall der Abnahmesimulation. Besitz: Dateiauflösung in simulate_external_assessors.py, test_assessor_evidence_files.py und Handshake m7-nachweis-pfade.
@@ -1499,6 +1699,7 @@ Ziel: direkten Rueckimport des Lese-Dialogs in das Mask-Builder-Paket aufloesen.
 Lese-Dialog importiert Renderer und Laufzeit direkt. 13 Vitest-Faelle bestanden. Weitere Rueckimporte und Auswirkungen auf die Rollup-Warnungen sind offen.
 
 Folgeschritt M2-READVIEW-IMPORT: direkter Import in UniversalNativeDetailPage und UniversalNativeCockpitPage; betroffene Vitest-Mocks auf dieselben Module umstellen.
+
 ## M0-I18NEXT-DEPENDENCY — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Auditbefund GHSA-6jcc-5g8w-32mx durch korrigierte i18next-Version schliessen. Dateibesitz: Frontend-Paket, pnpm-Lock und Migrationsnachweis. Abnahme: Installations- und i18n-Vertrag.
@@ -1524,6 +1725,7 @@ Verdeckten statischen Zahlarten-Handler und leeren Berichtsexport entfernt. Open
 Ziel: sechs ueberschattete CRM-Registrierungen entfernen. Dateibesitz: betroffene Dekoratoren in app/crm/router.py, API-Artefakte. Abnahme: alle HTTP-Pfade und IDs bleiben erhalten, OpenAPI beschreibt die zuerst registrierten Handler.
 
 Sechs ueberschattete CRM-Registrierungen entfernt. OpenAPI ohne Duplikatwarnungen erzeugt. 3.221 Pfade, Methoden und IDs erhalten. Das Endpoint-Inventar zur Entfernung des Reporting-Stubs nachgezogen.
+
 ## M2-ADMIN-USERS-LIST — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: /admin/users mit der bestehenden Studio-Benutzerliste verdrahten; keine zweite fachliche Liste. Dateibesitz: beide Definitionen, Routeneinstieg und abgeleitete Artefakte. Abnahme: gleiche Spalten, Datenquelle und Listenlaufzeit.
@@ -1644,6 +1846,7 @@ Die Festschreibung erfolgt über `POST /finance/datev-journal` mit einem Abrufsc
 ## M2 Einkauf – vollständiger Nachweis gespeicherter Abgleiche
 
 Jeder neue Drei-Wege-Abgleich speichert alle vom Server ermittelten Wareneingangs- und Rechnungs-IDs mit dem Ergebnis. Der Abruf gespeicherter Ergebnisse gibt diesen Stand zurück, auch wenn später weitere Teilbelege hinzukommen. Alte Zeilen haben einen unbekannten vollständigen Belegbestand. Eindeutige Alt-Einzelbezüge bleiben abrufbar.
+
 ## D3c – Belegnachweis für die Zusammenfassende Meldung (M3)
 
 Die Freigabe einer als innergemeinschaftliche Lieferung beurteilten Verkaufsrechnung hält die normalisierte USt-IdNr., den Prüfstatus, das für die Steuerentscheidung verwendete Datum und die Meldeart je Position fest. Eine spätere Änderung des Geschäftspartners ändert den Belegnachweis nicht. Die Steuerhinweise und das Abweichungsprotokoll enthalten die USt-IdNr. aus diesem Nachweis nicht. Die Auswertung gebuchter Belege, weitere Meldearten und Berichtigungen folgen separat.

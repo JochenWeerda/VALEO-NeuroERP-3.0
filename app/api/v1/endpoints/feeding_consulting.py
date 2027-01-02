@@ -104,8 +104,22 @@ class ConsultingCaseDetailOut(ConsultingCaseOut):
     observations: list[ObservationOut]
 
 
+def _actor(user: User) -> str:
+    subject = user.get("sub")
+    # Never associate a caller with historical records under the shared fallback.
+    if (
+        not isinstance(subject, str)
+        or not subject
+        or subject != subject.strip()
+        or subject.casefold() == "unknown"
+        or not subject.isprintable()
+    ):
+        raise HTTPException(status_code=403, detail="Eindeutige Benutzerkennung erforderlich.")
+    return subject
+
+
 def _service(db: Session, tenant_id: str, user: User) -> FeedingConsultingService:
-    return FeedingConsultingService(db, tenant_id, str(user.get("sub") or "unknown"))
+    return FeedingConsultingService(db, tenant_id, _actor(user))
 
 
 def _report_service(
@@ -115,7 +129,7 @@ def _report_service(
     return FeedingConsultingReportService(
         db,
         tenant_id,
-        str(user.get("sub") or "unknown"),
+        _actor(user),
         unrestricted=bool(roles.intersection({"admin", "ADMIN", "FUTTERMITTEL_ADMIN"})),
     )
 

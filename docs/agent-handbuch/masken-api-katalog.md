@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2027-01-01
+last_reviewed: 2027-01-02
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (858 Masken).
+> Generiert aus `app/core/screen_definitions.py` (860 Masken).
 
 ## Übersicht
 
@@ -692,6 +692,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `nawaro/raps-profil` | Raps-Profile | agrar | niedrig | — | `GET /api/v1/masks/nawaro/raps-profil/agent-contract` |
 | `personal/bewerbung-einwilligung` | Einwilligung zur Aufbewahrung | hr | mittel | — | `GET /api/v1/masks/personal/bewerbung-einwilligung/agent-contract` |
 | `personal/bewerbungen` | Bewerbungen | hr | niedrig | — | `GET /api/v1/masks/personal/bewerbungen/agent-contract` |
+| `personal/dienst-ankuendigung-empfaenger` | Empfänger Dienstankündigungen | hr | niedrig | — | `GET /api/v1/masks/personal/dienst-ankuendigung-empfaenger/agent-contract` |
+| `personal/dienst-ankuendigung-versand` | Versand Dienstankündigungen | hr | niedrig | — | `GET /api/v1/masks/personal/dienst-ankuendigung-versand/agent-contract` |
 | `personal/dienst-ankuendigungen` | Dienstankündigungen | hr | niedrig | — | `GET /api/v1/masks/personal/dienst-ankuendigungen/agent-contract` |
 | `personal/einwilligungserklaerungen` | Einwilligungserklärungen | hr | niedrig | — | `GET /api/v1/masks/personal/einwilligungserklaerungen/agent-contract` |
 | `personal/hrm-operations-gates` | Hrm operations gates | personal | niedrig | — | `GET /api/v1/masks/personal/hrm-operations-gates/agent-contract` |
@@ -19874,6 +19876,80 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `speichern` | Speichern | safe | nein | `/api/v1/personal/applications/actions/speichern` |
 | `neu` | Neu | safe | nein | `Leert die Eingabe fuer eine neue Bewerbung.` |
 | `erklaerungen` | Einwilligungserklärungen | safe | nein | `—` |
+
+---
+
+### `personal/dienst-ankuendigung-empfaenger` — Empfänger Dienstankündigungen
+
+**Zweck:** Festlegen, wer geaenderte Lohnparameter per Mail erhaelt; ein beendeter Empfaenger bleibt mit seinen Versandnachweisen erhalten.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/personal/dienst-ankuendigung-empfaenger/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/personal/dienst-ankuendigung-empfaenger/agent-contract` |
+| Readiness | `GET /api/v1/masks/personal/dienst-ankuendigung-empfaenger/readiness` |
+| Rollout-Route | `/mask-rollout/personal__dienst-ankuendigung-empfaenger/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/dienst-ankuendigungen/empfaenger`
+
+**MCP-Tools (Domäne):**
+
+- `hr.bewerbung.speichern` — scope `hr:write`, Risiko mittel
+- `hr.einwilligung.anlegen` — scope `hr:write`, Risiko mittel
+- `hr.onboarding.speichern` — scope `hr:write`, Risiko mittel
+- `hr.qualifikation.speichern` — scope `hr:write`, Risiko mittel
+- `hr.schulung.speichern` — scope `hr:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Wer erhaelt die Dienstankuendigungen?
+- Ist der Steuerberater eingetragen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `eintragen` | Empfänger eintragen | safe | nein | `/api/v1/dienst-ankuendigungen/empfaenger` |
+
+---
+
+### `personal/dienst-ankuendigung-versand` — Versand Dienstankündigungen
+
+**Zweck:** Pruefen, ob Lohnzustaendige und Steuerberater die Parameteraenderungen erhalten haben.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/personal/dienst-ankuendigung-versand/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/personal/dienst-ankuendigung-versand/agent-contract` |
+| Readiness | `GET /api/v1/masks/personal/dienst-ankuendigung-versand/readiness` |
+| Rollout-Route | `/mask-rollout/personal__dienst-ankuendigung-versand/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/dienst-ankuendigungen/versand`
+
+**MCP-Tools (Domäne):**
+
+- `hr.bewerbung.speichern` — scope `hr:write`, Risiko mittel
+- `hr.einwilligung.anlegen` — scope `hr:write`, Risiko mittel
+- `hr.onboarding.speichern` — scope `hr:write`, Risiko mittel
+- `hr.qualifikation.speichern` — scope `hr:write`, Risiko mittel
+- `hr.schulung.speichern` — scope `hr:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Dienstankuendigungen konnten nicht zugestellt werden?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 

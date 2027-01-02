@@ -560,9 +560,69 @@ def build_personal_dienst_ankuendigungen() -> dict[str, Any]:
     )
 
 
+def build_personal_dienst_ankuendigung_empfaenger() -> dict[str, Any]:
+    """Wer beim Mandanten Dienstankuendigungen per Mail erhaelt: Lohnzustaendige und Steuerberater."""
+    return build_stamm_list_screen(
+        screen_id="personal/dienst-ankuendigung-empfaenger", domain="hr", bundle="hr",
+        title="Empfänger Dienstankündigungen",
+        subtitle="Lohnzuständige und Steuerberater, die geänderte Lohnparameter als Sammelmail erhalten",
+        endpoint="/api/v1/dienst-ankuendigungen/empfaenger", row_route=None,
+        columns=[text("email", "E-Mail", "primary"), text("name", "Name", "primary"),
+                 status("funktion", "Funktion"), status("stand", "Stand"),
+                 text("angelegt_von", "Eingetragen von", "tertiary"), datum("angelegt_am", "Eingetragen am", "tertiary"),
+                 text("beendet_von", "Beendet von", "tertiary"), datum("beendet_am", "Beendet am", "tertiary")],
+        actions=[_EXPORT, {
+            "key": "eintragen", "label": "Empfänger eintragen", "kind": "primary", "zone": "header",
+            "dangerLevel": "safe", "permission": "hr:write", "command": "personal.dienst_ankuendigung.empfaenger.v1",
+            "commandEndpoint": "/api/v1/dienst-ankuendigungen/empfaenger", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "inputFields": [
+                {"key": "email", "label": "E-Mail", "type": "text", "required": True},
+                {"key": "name", "label": "Name", "type": "text"},
+                {"key": "funktion", "label": "Funktion", "type": "select", "required": True,
+                 "options": [{"value": "lohn", "label": "Lohnbuchhaltung"},
+                             {"value": "steuerberater", "label": "Steuerberater"}]},
+            ],
+        }],
+        row_actions=[{
+            "key": "beenden", "label": "Beenden", "dangerLevel": "moderate", "permission": "hr:write",
+            "command": "personal.dienst_ankuendigung.empfaenger_beenden.v1",
+            "commandEndpoint": "/api/v1/dienst-ankuendigungen/empfaenger/{entity_id}/beenden", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "stand", "values": ["aktiv"]},
+        }],
+        purpose="Festlegen, wer geaenderte Lohnparameter per Mail erhaelt; ein beendeter Empfaenger bleibt mit "
+                "seinen Versandnachweisen erhalten.",
+        prompts=["Wer erhaelt die Dienstankuendigungen?", "Ist der Steuerberater eingetragen?"],
+        no_workflow="Stammliste; Empfaenger werden beendet, nie geloescht.",
+        fetch_limit=500,
+    )
+
+
+def build_personal_dienst_ankuendigung_versand() -> dict[str, Any]:
+    """Nachweis jeder Zustellung und jedes Fehlschlags einer Dienstankuendigung je Empfaenger."""
+    return build_stamm_list_screen(
+        screen_id="personal/dienst-ankuendigung-versand", domain="hr", bundle="hr",
+        title="Versand Dienstankündigungen",
+        subtitle="Zustellversuche je Empfänger: versendet mit Nachrichtenkennung oder fehlgeschlagen mit Grund",
+        endpoint="/api/v1/dienst-ankuendigungen/versand", row_route=None,
+        columns=[datum("versucht_am", "Versucht am", "primary"), status("status", "Ergebnis"),
+                 text("email", "Empfänger", "primary"), status("funktion", "Funktion"), text("titel", "Änderung"),
+                 text("fehler", "Grund", "tertiary"), text("message_id", "Nachrichtenkennung", "tertiary")],
+        actions=[_EXPORT],
+        row_actions=[],
+        purpose="Pruefen, ob Lohnzustaendige und Steuerberater die Parameteraenderungen erhalten haben.",
+        prompts=["Welche Dienstankuendigungen konnten nicht zugestellt werden?"],
+        no_workflow="Nachweisliste; Versuche werden nie geaendert.",
+        fetch_limit=500,
+    )
+
+
 CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS: dict[str, Any] = {
     "personal/lohnparameter": build_personal_lohnparameter,
     "personal/dienst-ankuendigungen": build_personal_dienst_ankuendigungen,
+    "personal/dienst-ankuendigung-empfaenger": build_personal_dienst_ankuendigung_empfaenger,
+    "personal/dienst-ankuendigung-versand": build_personal_dienst_ankuendigung_versand,
     "etiketten/drucken": build_etiketten_druckauftraege,
     "genossenschaft/mitglieder": build_genossenschaft_mitglieder,
     "kontrakte/kontraktklassen": build_kontrakte_kontraktklassen,
