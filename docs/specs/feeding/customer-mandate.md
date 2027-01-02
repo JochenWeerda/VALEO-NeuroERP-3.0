@@ -48,3 +48,10 @@ Am 02.01.2027 ist der Zustandswechsel in revoke_customer_mandate implementiert. 
 Nächster Schritt ist die transaktionale Anbindung. Unter Zeilensperre den aktuellen Stand laden und eine neue Revision mit genau einem Auditereignis atomar speichern. Bei unverändertem Objekt kein weiteres Ereignis schreiben. HTTP und Portal bleiben offen. Allgemeine Betriebsrechte ersetzen kein Mandat.
 
 [PostgreSQL d27df29](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53213433856/job/164787332297) bestätigt die vier F26-Fälle einschließlich Tiergruppentrennung. Für F28 sind fünf isolierte Modultests bestanden.
+
+
+## F28 · Transaktionsgrenze am 02.01.2027
+
+withdraw_mandate benötigt eine frische Session und einen WithdrawalStore. Der Adapter muss im Mandantenkontext die aktuelle Revision sperren, beim Anhängen die Vorgängerversion prüfen und für beide Schreibvorgänge die tatsächliche Zeilenzahl liefern. Nur genau eine Revision und ein Ereignis erlauben den Abschluss. Ein bereits widerrufener Stand mit aktueller Version erzeugt keine weiteren Einträge. Das erlaubte Ereignis mandate.revoke bestätigt ausschließlich die Berechtigung zum Widerruf.
+
+Acht isolierte Tests mit simuliertem Speicher bestanden. Die Tabellen feeding_business_grants und crm_consents enthalten keine vollständige versionierte Zuordnung. Vor Anbindung müssen persistente Mandatsrevisionen und Auditablage abgestimmt werden. Danach Adapter mit konkurrierenden Sitzungen und echtem Rollback bei Auditfehler prüfen. Bis dahin keine HTTP-Freischaltung.

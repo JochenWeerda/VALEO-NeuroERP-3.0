@@ -1,5 +1,7 @@
 """Customer revocation contract without database or HTTP dependencies."""
 import unittest
+from unittest.mock import MagicMock
+from app.services.customer_mandate_audit import WithdrawalStore, withdraw_mandate
 from dataclasses import replace
 from datetime import datetime, timezone
 
@@ -49,3 +51,52 @@ class CustomerRevocationTest(unittest.TestCase):
     def test_naive_server_timestamp_rejected(self):
         with self.assertRaises(ValueError):
             revoke_customer_mandate(self.grant, **dict(self.args, now=self.now.replace(tzinfo=None)))
+
+    def withdraw(self, **overrides):
+        args = dict(self.args, **overrides)
+        del args["now"]
+        return withdraw_mandate(self.db, self.store, **args)
+
+    def prepare_store(self):
+        self.db = MagicMock()
+        self.store = MagicMock(spec=WithdrawalStore)
+        self.store.load_for_update.return_value = self.grant
+        self.store.append_revision.return_value = 1
+        self.store.append_event.return_value = 1
+
+    def test_scoped_lock_and_one_event_per_revision(self):
+        self.prepare_store()
+        result = self.withdraw()
+        self.store.load_for_update.assert_called_once_with(self.db, "t", "c", "m")
+        self.store.append_revision.assert_called_once_with(self.db, 2, result)
+        session, event = self.store.append_event.call_args.args
+        self.assertIs(session, self.db)
+        self.assertEqual((event.action, event.actor_id, event.mandate_version),
+                         ("mandate.revoke", "owner", 3))
+        self.assertEqual(event.event_at, result.revoked_at)
+        self.db.begin.return_value.__exit__.assert_called_once_with(None, None, None)
+        self.store.load_for_update.return_value = result
+        self.withdraw(expected_version=3)
+        self.store.append_revision.assert_called_once()
+        self.store.append_event.assert_called_once()
+
+    def test_invalid_write_counts_abort_transaction(self):
+        for method in ("append_revision", "append_event"):
+            for count in (0, 2, True, None):
+                with self.subTest(method=method, count=count):
+                    self.prepare_store()
+                    getattr(self.store, method).return_value = count
+                    with self.assertRaises(RuntimeError):
+                        self.withdraw()
+                    self.assertIs(self.db.begin.return_value.__exit__.call_args.args[0], RuntimeError)
+                    if method == "append_revision":
+                        self.store.append_event.assert_not_called()
+
+    def test_absent_or_foreign_mandate_never_writes(self):
+        for current in (None, replace(self.grant, tenant_id="other")):
+            self.prepare_store()
+            self.store.load_for_update.return_value = current
+            with self.assertRaisesRegex(PermissionError, "MANDATE_ACCESS_DENIED"):
+                self.withdraw()
+            self.store.append_revision.assert_not_called()
+            self.store.append_event.assert_not_called()

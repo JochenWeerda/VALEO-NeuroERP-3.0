@@ -1,8 +1,12 @@
 """Tenant-scoped audit events for mandate decisions."""
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Any
-from app.services.customer_mandate_policy import CustomerMandate, MandateDecision
+from typing import Any, Protocol, TYPE_CHECKING
+from uuid import uuid4
+from app.services.customer_mandate_policy import CustomerMandate, MandateDecision, revoke_customer_mandate
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 @dataclass(frozen=True)
 class MandateAuditEvent:
@@ -35,3 +39,44 @@ def build_mandate_audit_event(*, event_id: str, mandate: CustomerMandate,
         mandate_id=mandate.mandate_id, mandate_version=mandate.mandate_version,
         actor_id=actor_id, action=action, allowed=decision.allowed,
         decision_code=decision.code, policy_version=mandate.policy_version)
+
+
+class WithdrawalStore(Protocol):
+    """All operations use the supplied session and never commit independently."""
+
+    def load_for_update(self, db: "Session", tenant_id: str, customer_id: str,
+                        mandate_id: str) -> CustomerMandate | None: ...
+
+    def append_revision(self, db: "Session", previous_version: int,
+                        revision: CustomerMandate) -> int: ...
+
+    def append_event(self, db: "Session", event: MandateAuditEvent) -> int: ...
+
+
+def withdraw_mandate(db: "Session", store: WithdrawalStore, *, tenant_id: str,
+                      customer_id: str, customer_actor_id: str, expected_id: str,
+                      expected_version: int) -> CustomerMandate:
+    """Own a fresh session transaction. Caller supplies authenticated identities."""
+    with db.begin():
+        current = store.load_for_update(db, tenant_id, customer_id, expected_id)
+        if current is None:
+            raise PermissionError("MANDATE_ACCESS_DENIED")
+        revision = revoke_customer_mandate(
+            current, tenant_id=tenant_id, customer_id=customer_id,
+            customer_actor_id=customer_actor_id, expected_id=expected_id,
+            expected_version=expected_version, now=datetime.now(timezone.utc),
+        )
+        if revision is current:
+            return current
+        event = build_mandate_audit_event(
+            event_id=str(uuid4()), mandate=revision, actor_id=customer_actor_id,
+            action="mandate.revoke", now=revision.revoked_at,
+            decision=MandateDecision(True, "MANDATE_WITHDRAWAL_ALLOWED", "Widerruf erlaubt."),
+        )
+        written = store.append_revision(db, current.mandate_version, revision)
+        if type(written) is not int or written != 1:
+            raise RuntimeError("MANDATE_REVISION_WRITE_FAILED")
+        recorded = store.append_event(db, event)
+        if type(recorded) is not int or recorded != 1:
+            raise RuntimeError("MANDATE_AUDIT_WRITE_FAILED")
+    return revision
