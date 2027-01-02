@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from enum import Enum
+import re
 from typing import Any, Callable, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -284,9 +285,14 @@ def issue_customer_mandate(
     start = _utc(now)
     expiry = selection["valid_until"]
     if expiry is not None:
-        if type(expiry) is not str:
+        if type(expiry) is not str or not re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3}0*)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", expiry
+        ):
             raise ValueError("MANDATE_EXPIRY_INVALID")
-        expiry = _utc(datetime.fromisoformat(expiry))
+        try:
+            expiry = _utc(datetime.fromisoformat(expiry.replace("Z", "+00:00")))
+        except (ValueError, OverflowError) as exc:
+            raise ValueError("MANDATE_EXPIRY_INVALID") from exc
         if expiry <= start:
             raise ValueError("MANDATE_EXPIRY_INVALID")
     mandate = CustomerMandate(

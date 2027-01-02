@@ -71,3 +71,11 @@ Sechs Erteilungs- und acht Widerrufstests isoliert bestanden. Vor API-Freigabe m
 feeding_mandate_receipt formatiert eine vom Aufrufer nach Commit geladene Revision. Nur der freigebende Kunde darf die Bestätigung erhalten. Für aktive Erstanlagen wird die aktuelle Beraterzuordnung geprüft. Bei Widerruf bleibt der bisherige Berater in der Antwort, auch nach einem Wechsel. Ablaufzeiten entsprechen UTC mit drei Nachkommastellen. Höhere Genauigkeit vor dem Schreiben ablehnen. Keine Kunden- oder Mandantenkennung in der Rückgabe.
 
 Vier Python-Tests sowie vier isolierte Vergleiche der Python-Antworten mit matchesReceipt aus 0b27c72 bestanden. [Acht Vitest-Fälle](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/53251513753/job/164909632674) auf dem Portalzweig bestanden. HTTP, persistenter Adapter und Prüfung der vollständigen Transaktion bleiben offen.
+
+### Ablaufzeit bei Erteilung
+
+Das Portal übermittelt optional ein Datum mit Uhrzeit bis Sekunden, T als Trenner
+und Z oder einem numerischen Offset wie +01:00. Nachkommastellen dürfen über
+Millisekunden hinaus nur Nullen enthalten. Andernfalls scheitert die Erteilung
+vor dem Schreiben mit MANDATE_EXPIRY_INVALID. Die Bestätigung enthält den
+Zeitpunkt in UTC mit drei Nachkommastellen. Es wird weder gekürzt noch gerundet.
