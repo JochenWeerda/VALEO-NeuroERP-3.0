@@ -1,6 +1,9 @@
 """Explicit consent choices for feeding advice."""
 from datetime import datetime, timezone
 import unittest
+from dataclasses import replace
+from unittest.mock import MagicMock
+from app.services.customer_mandate_audit import GrantStore, grant_feeding_mandate
 
 from app.services.customer_mandate_policy import issue_customer_mandate
 
@@ -54,3 +57,59 @@ class MandateIssueTest(unittest.TestCase):
         for value in ("2027-01-02T00:00:00+00:00", "2027-01-03", True):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.issue(valid_until=value)
+
+
+class GrantTransactionTest(unittest.TestCase):
+    def setUp(self):
+        self.db = MagicMock()
+        self.store = MagicMock(spec=GrantStore)
+        self.store.lock_assignment.return_value = "rep"
+        self.store.append_revision.return_value = 1
+        self.store.append_event.return_value = 1
+        self.store.load_for_update.side_effect = lambda *_: self.store.append_revision.call_args.args[2]
+
+    def grant(self):
+        return grant_feeding_mandate(
+            self.db, self.store, tenant_id="t", customer_id="c", customer_actor_id="owner",
+            selection=dict(advisor_id="rep", purpose="feeding_advice", confirmed=True,
+                           permissions=["rations.read"], valid_until=None),
+        )
+
+    def test_receipt_and_event_reference_same_revision(self):
+        result = self.grant()
+        self.store.lock_assignment.assert_called_once_with(self.db, "t", "c", "owner")
+        event = self.store.append_event.call_args.args[1]
+        self.assertEqual((event.action, event.actor_id, event.mandate_id, event.mandate_version),
+                         ("mandate.grant", "owner", result["mandate_id"], 1))
+        self.store.load_for_update.assert_called_once_with(self.db, "t", "c", event.mandate_id)
+        self.db.begin.return_value.__exit__.assert_called_once_with(None, None, None)
+
+    def test_stale_assignment_never_writes(self):
+        for advisor in (None, "other"):
+            self.store.lock_assignment.return_value = advisor
+            with self.assertRaises(PermissionError):
+                self.grant()
+        self.store.append_revision.assert_not_called()
+
+    def test_duplicate_grant_never_audited_as_success(self):
+        self.store.append_revision.return_value = 0
+        with self.assertRaisesRegex(RuntimeError, "REVISION_WRITE_FAILED"):
+            self.grant()
+        self.store.append_event.assert_not_called()
+
+    def test_audit_failure_exits_transaction_with_error(self):
+        self.store.append_event.return_value = True
+        with self.assertRaisesRegex(RuntimeError, "AUDIT_WRITE_FAILED"):
+            self.grant()
+        self.assertIs(self.db.begin.return_value.__exit__.call_args.args[0], RuntimeError)
+
+    def test_changed_customer_rejected(self):
+        self.store.load_for_update.side_effect = lambda *_: replace(
+            self.store.append_revision.call_args.args[2], customer_id="other")
+        with self.assertRaisesRegex(RuntimeError, "REVISION_MISMATCH"):
+            self.grant()
+
+    def test_commit_failure_propagates(self):
+        self.db.begin.return_value.__exit__.side_effect = RuntimeError("commit failed")
+        with self.assertRaisesRegex(RuntimeError, "commit failed"):
+            self.grant()

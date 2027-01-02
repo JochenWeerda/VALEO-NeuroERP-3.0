@@ -11,9 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F28-ERTEILUNG-DB — reserviert · Codex
+## F28-ERTEILUNG-DB — 26 isolierte Tests bestanden, CI offen · Codex
 
-#665 · customer_mandate_audit.py, test_customer_mandate_issue.py, Mandatsspezifikation. Erteilung mit gesperrter Zuordnung, Audit und Rücklesen vor Bestätigung.
+#665 · customer_mandate_audit.py, test_customer_mandate_issue.py, Mandatsspezifikation. Erteilung mit gesperrter Zuordnung, Audit und Rücklesen vor Bestätigung. Weiter mit PostgreSQL-Adapter und Konkurrenztest. pytest lokal fehlt.
 
 ## F28-ABLAUF — 12 isolierte Tests bestanden, CI offen · Codex
 

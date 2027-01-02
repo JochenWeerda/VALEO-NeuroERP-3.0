@@ -79,3 +79,18 @@ und Z oder einem numerischen Offset wie +01:00. Nachkommastellen dürfen über
 Millisekunden hinaus nur Nullen enthalten. Andernfalls scheitert die Erteilung
 vor dem Schreiben mit MANDATE_EXPIRY_INVALID. Die Bestätigung enthält den
 Zeitpunkt in UTC mit drei Nachkommastellen. Es wird weder gekürzt noch gerundet.
+
+### Erteilung und Bestätigung in einer Transaktion
+
+grant_feeding_mandate erwartet eine frische Session. Der Adapter sperrt die
+aktive Kundenbindung und Beraterzuordnung anhand der authentifizierten Identität.
+Bei Vorversion 0 muss er konkurrierende aktive Freigaben desselben Zwecks für
+dieselbe Kombination aus Mandant, Kunde und Berater atomar ausschließen.
+Revision und Ereignis müssen jeweils genau eine Zeile schreiben. Das Rücklesen
+muss den Datenbankstand nach Flush liefern. Abweichungen lösen einen Fehler aus.
+Erst nach erfolgreichem Commit erhält der Aufrufer die Bestätigung.
+
+Offen bleiben Speicheradapter und HTTP-Anbindung. Auf dem bestehenden Prüfstand
+zwei gleichzeitige Erteilungen prüfen. Genau eine darf erfolgreich sein.
+Bei Auditfehler darf keine Revision verbleiben. Nach Widerruf muss der nächste
+Beraterzugriff scheitern. Die isolierten Vertragstests ersetzen diese Nachweise nicht.
