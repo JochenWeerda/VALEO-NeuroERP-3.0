@@ -11,9 +11,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-REVIEW-SWEEP-684 — reserviert · Codex
+## M0-REVIEW-SWEEP-684 — gemeinsame Abnahme offen · Codex
 
-02.01.2027 · Review #684 und Gegenprüfung #668. Dateibesitz nur dieser Eintrag und handshakes/m0-review-sweep-684.md.
+02.01.2027 · #684 und #668 · [Review und Übergabe](handshakes/m0-review-sweep-684.md). Beide isolierten Portaltests bestanden. Gemeinsamer Sweep und Freigabe offen.
 
 ## M0-RECHECK-2 — isoliert bestanden, Integration offen · Codex
 
