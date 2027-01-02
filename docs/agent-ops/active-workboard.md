@@ -11,7 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F28-WIDERRUF — fünf Modultests bestanden, CI offen · Codex
+## F28-TRANSAKTION — in Arbeit · Codex
+
+#665 · customer_mandate_audit.py, Widerrufstests und Spezifikation. Revision und Ereignis gemeinsam schreiben.
+
+## F28-WIDERRUF — CI bestanden auf b74de0b · Codex
 
 #665 · customer_mandate_policy.py, Widerrufstests und Spezifikation. Versionsgebundener Kundenwiderruf.
 
