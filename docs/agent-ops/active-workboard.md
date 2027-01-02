@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## F25-CRM-BASIS — reserviert · Codex
+## F25-CRM-BASIS — isoliert geprüft, CI offen · Codex
 
 #653 · Kundenbindung aus a85388ff0, Mandatspolicy, Sperr- und Policytests, Tabellenkatalog und F25-Übergabe.
 

@@ -25,6 +25,7 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
     key = str(uuid4())
     customer, group, advisor = (str(uuid4()) for _ in range(3))
     params = {"t": tenant, "k": key, "customer": customer, "group_id": group, "advisor": advisor}
+    params.update(partner=str(uuid4()), nr=key[:16])
     grant = CustomerMandate(
         mandate_id=key, mandate_version=1, tenant_id=tenant, customer_id=customer, advisor_actor_id=advisor,
         granted_by_actor_id="customer", purpose="feeding_advice",
@@ -64,9 +65,19 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
     with engine.begin() as conn:
         scope(conn)
         conn.execute(text("""
+            INSERT INTO domain_crm.business_partners
+            (partner_id,tenant_id,partner_number,name_1,status,is_customer)
+            VALUES (:partner,:t,:nr,'Testbetrieb','active',true)
+        """), params)
+        conn.execute(text("""
+            INSERT INTO domain_crm.customers
+            (id,tenant_id,customer_number,company_name,business_partner_id,is_active)
+            VALUES (:customer,:t,:nr,'Testbetrieb',:partner,true)
+        """), params)
+        conn.execute(text("""
             INSERT INTO domain_agrar.feeding_businesses
             (id,tenant_id,business_partner_id,name,created_by,updated_by)
-            VALUES (:k,:t,:customer,:k,:k,:k)
+            VALUES (:k,:t,:partner,:k,:k,:k)
         """), params)
         conn.execute(text("""
             INSERT INTO domain_agrar.feeding_groups
@@ -97,3 +108,5 @@ def test_advisor_grant_race(require_db, monkeypatch, revoke_early):
             conn.execute(text("DELETE FROM domain_agrar.feeding_business_grants WHERE tenant_id=:t AND id=:k"), params)
             conn.execute(text("DELETE FROM domain_agrar.feeding_groups WHERE tenant_id=:t AND id=:group_id"), params)
             conn.execute(text("DELETE FROM domain_agrar.feeding_businesses WHERE tenant_id=:t AND id=:k"), params)
+            conn.execute(text("DELETE FROM domain_crm.customers WHERE tenant_id=:t AND id=:customer"), params)
+            conn.execute(text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t AND partner_id=:partner"), params)

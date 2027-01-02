@@ -64,3 +64,11 @@ Vier synchronisierte Tests unterbrechen die Berechnung, während der Kunde die F
 
 Die Mandatsversion ist vom Regelwerk getrennt und wird bei der erneuten Prüfung unter Sperre verglichen. Auch identische Rechte mit neuer Version lösen einen Konflikt aus. Der Entwurf erhält ID und Version im Snapshot.
 50 isolierte Tests bestanden. Zwei PostgreSQL-Fälle nur gesammelt. Nächste Schritte sind die bestehende CI und die Prüfung der persistenten Versionsvergabe im Consent-Dienst. Keine Schemaänderung oder Freischaltung.
+
+
+## 02.01.2027 · F25-CRM-BASIS
+
+Korrektur aus #665 (a85388ff0) auf #653 vorgezogen. CRM-Kunde und Geschäftspartner
+haben verschiedene IDs. Aktiven Kunden im Mandanten prüfen und beim Speichern mitsperren.
+Acht isolierte Fälle mit Testdoubles bestanden. Vor Merge den PostgreSQL-Sperrtest
+und alle Pflichtprüfungen am neuen Head belegen. Danach #665 gegen main abgleichen.
