@@ -98,6 +98,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       
+      - name: Portal consent component tests
+        working-directory: packages/frontend-web
+        run: pnpm exec vitest run src/components/portal/FeedingConsentForm.test.tsx --reporter=verbose
+
       - name: TypeScript type check
         run: pnpm --filter @valero-neuroerp/frontend-web typecheck
       
