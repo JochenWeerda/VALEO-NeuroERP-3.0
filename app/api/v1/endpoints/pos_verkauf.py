@@ -321,9 +321,14 @@ def _ruecknahme(kasse: KassenVerkauf = Depends(_kasse)) -> KassenRuecknahme:
     return KassenRuecknahme(kasse.db, kasse.tenant_id, kasse.akteur)
 
 
+def _nicht_eingerichtet(exc: Exception) -> HTTPException:
+    """Einrichtung fehlt (kein Ausfall): ein Zustand des Mandanten, kein voruebergehender Serverfehler - 409."""
+    return HTTPException(status_code=409, detail=f"Kasse nicht eingerichtet: {exc}")
+
+
 @contextmanager
 def _fehlerweg(kasse: Any) -> Iterator[None]:
-    """Fachliche Ablehnung 422, Stand 409, TSE 503 - in jedem Fall ohne halb gespeicherten Bon."""
+    """Fachliche Ablehnung 422, Stand oder fehlende Einrichtung 409, TSE-Ausfall 503 - nie ein halb gespeicherter Bon."""
     try:
         yield
     except Exception as exc:
@@ -336,7 +341,9 @@ def _fehlerweg(kasse: Any) -> Iterator[None]:
             raise HTTPException(status_code=422, detail=exc.detail) from exc
         if isinstance(exc, FiscalTaxRateError):
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        if isinstance(exc, (FiscalNotConfiguredError, FiscalKonfigurationsfehler, FiscalProviderError)):
+        if isinstance(exc, (FiscalNotConfiguredError, FiscalKonfigurationsfehler)):
+            raise _nicht_eingerichtet(exc) from exc
+        if isinstance(exc, FiscalProviderError):
             raise HTTPException(status_code=503, detail=f"TSE: {exc}") from exc
         raise
 

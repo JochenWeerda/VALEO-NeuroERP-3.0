@@ -51,6 +51,11 @@ def _service(db: Session, tenant_id: str) -> FiscalizationService:
 
 
 def _provider_error(exc: Exception) -> HTTPException:
+    """Fehlende Einrichtung 409 (Zustand des Mandanten), Ausfall oder Fehler des Anbieters 503."""
+    from app.services.fiscalization.providers import FiscalKonfigurationsfehler
+
+    if isinstance(exc, FiscalKonfigurationsfehler):  # umfasst FiscalNotConfiguredError
+        return HTTPException(status_code=409, detail=f"Fiskalisierung nicht eingerichtet: {exc}")
     return HTTPException(status_code=503, detail=str(exc))
 
 

@@ -20,6 +20,10 @@ from ....integrations.proplanta_psm_client import (
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.core.tenant import get_tenant_id  # Mandant aus dem Token (bis 27.10.2026 ?tenant_id=system)
 
+#: Ohne Zugang ist die Anbindung nicht eingerichtet - ein Zustand des Mandanten, kein Serverausfall (409, nicht 503).
+NICHT_EINGERICHTET = "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
+OHNE_ZUGANG = {409: {"description": NICHT_EINGERICHTET}}
+
 router = APIRouter()
 
 logger = logging.getLogger(__name__)
@@ -37,7 +41,7 @@ async def get_proplanta_psm_status():
     }
 
 
-@router.post("/sync", response_model=Dict[str, Any], dependencies=SCHREIBEN["AGRAR"])
+@router.post("/sync", response_model=Dict[str, Any], dependencies=SCHREIBEN["AGRAR"], responses=OHNE_ZUGANG)
 async def sync_proplanta_psm_data(
     background_tasks: BackgroundTasks,
     force: bool = Query(False, description="Force full sync even if recently synced")
@@ -45,10 +49,7 @@ async def sync_proplanta_psm_data(
     """Synchronize PSM data from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         # Start sync in background
         background_tasks.add_task(_perform_psm_sync, force)
@@ -87,7 +88,7 @@ def _perform_psm_sync(force: bool = False):
         logger.warning("PSM sync error — Operations-Team pruefen: /agrar/psm/sync-status")
 
 
-@router.get("/list", response_model=List[Dict[str, Any]])
+@router.get("/list", response_model=List[Dict[str, Any]], responses=OHNE_ZUGANG)
 async def list_proplanta_psm(
     status: Optional[str] = Query(None, description="Filter by status (approved, expired, withdrawn)"),
     manufacturer: Optional[str] = Query(None, description="Filter by manufacturer"),
@@ -97,10 +98,7 @@ async def list_proplanta_psm(
     """List PSM data from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         # Get all cached PSM data
         all_psm = psm_client.get_all_psm()
@@ -141,7 +139,7 @@ async def list_proplanta_psm(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/search", response_model=List[Dict[str, Any]])
+@router.get("/search", response_model=List[Dict[str, Any]], responses=OHNE_ZUGANG)
 async def search_proplanta_psm(
     q: str = Query(..., min_length=2, description="Search query"),
     limit: int = Query(25, ge=1, le=100, description="Maximum number of results")
@@ -149,10 +147,7 @@ async def search_proplanta_psm(
     """Search PSM data from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         psm_results = psm_client.search_psm(q, limit)
         return [psm.to_dict() for psm in psm_results]
@@ -169,15 +164,12 @@ async def search_proplanta_psm(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/{psm_id}", response_model=Dict[str, Any])
+@router.get("/{psm_id}", response_model=Dict[str, Any], responses=OHNE_ZUGANG)
 async def get_proplanta_psm_details(psm_id: str):
     """Get detailed PSM information from Proplanta."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         psm_data = psm_client.get_psm_details(psm_id)
 
@@ -196,15 +188,12 @@ async def get_proplanta_psm_details(psm_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/stats/overview")
+@router.get("/stats/overview", responses=OHNE_ZUGANG)
 async def get_proplanta_psm_stats():
     """Get PSM statistics from Proplanta data."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         all_psm = psm_client.get_all_psm()
         active_psm = psm_client.get_active_psm()
@@ -248,7 +237,7 @@ async def get_proplanta_psm_stats():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/import-to-local", dependencies=SCHREIBEN["AGRAR"])
+@router.post("/import-to-local", dependencies=SCHREIBEN["AGRAR"], responses=OHNE_ZUGANG)
 async def import_proplanta_psm_to_local(
     background_tasks: BackgroundTasks,
     tenant_id: str = Depends(get_tenant_id),
@@ -258,10 +247,7 @@ async def import_proplanta_psm_to_local(
     """Import Proplanta PSM data into local ERP database."""
     try:
         if not is_configured():
-            raise HTTPException(
-                status_code=503,
-                detail="Proplanta PSM integration not configured"
-            )
+            raise HTTPException(status_code=409, detail=NICHT_EINGERICHTET)
 
         # Start import in background
         background_tasks.add_task(_perform_psm_import, tenant_id, update_existing)

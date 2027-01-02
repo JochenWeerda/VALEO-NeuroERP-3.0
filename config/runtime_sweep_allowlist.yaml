@@ -1,5 +1,10 @@
 # No current 503 exceptions. Missing capabilities remain failing runtime evidence.
 # Streaming routes are excluded only because a finite GET sweep cannot consume them.
+# Routes that only pass an external source through are excluded as well (Nutzerentscheidung 02.01.2027):
+# the sweep proves the own system, not the availability of FAOSTAT & Co. Their behaviour is covered by tests
+# with a simulated source (tests/test_sustainability_external_sources.py).
+# "Not set up" (no TSE provider, no Proplanta credentials) answers 409, never 503.
 allowed_503: []
 skip_paths:
 - /api/events
+- /api/v1/sustainability/nutrients/crop

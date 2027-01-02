@@ -234636,6 +234636,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -234751,6 +234754,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -234824,6 +234830,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -234861,6 +234870,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "409": {
+            "description": "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
           }
         },
         "security": [
@@ -234936,6 +234948,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -234988,6 +235003,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "409": {
+            "description": "Proplanta-Anbindung ist nicht eingerichtet (Zugangsdaten fehlen)"
           },
           "422": {
             "content": {
