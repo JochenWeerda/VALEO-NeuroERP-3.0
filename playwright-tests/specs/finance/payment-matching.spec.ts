@@ -124,7 +124,7 @@ test.describe('Bankabgleich @full', () => {
         `${new Date().toISOString().slice(0, 10)},119.00,${rechnungsnummer},${rechnungsnummer},${kundenname}`,
       ].join('\n')),
     })
-    await arbeitsbereich.getByRole('button', { name: 'Kontoauszug importieren' }).click()
+    await page.getByRole('button', { name: 'Kontoauszug importieren', exact: true }).click()
     const zeile = arbeitsbereich.getByRole('row').filter({ hasText: rechnungsnummer })
     await zeile.getByRole('button', { name: 'Zuordnen' }).click()
     const dialog = page.getByRole('dialog', { name: 'Umsatz zuordnen' })

@@ -804,32 +804,28 @@ async def get_matching_statistics(
         auto_matched = int(db.execute(auto_query, auto_params).scalar() or 0)
         manual_matched = matched_lines - auto_matched
         
-        # Get average confidence
+        # Scope both aggregates before grouping, including the line's tenant.
+        scope = {"tenant_id": tenant_id, "statement_id": statement_id or None, "all_statements": not statement_id}
         conf_query = text("""
             SELECT AVG(confidence) FROM domain_erp.bank_matches
             WHERE tenant_id = :tenant_id
+              AND (:all_statements OR statement_line_id IN (
+                  SELECT id FROM domain_erp.bank_statement_lines
+                  WHERE tenant_id = :tenant_id AND statement_id = :statement_id
+              ))
         """)
-        
-        conf_params = {"tenant_id": tenant_id}
-        if statement_id:
-            conf_query = text(str(conf_query) + " AND statement_line_id IN (SELECT id FROM domain_erp.bank_statement_lines WHERE statement_id = :statement_id)")  # nosec B608  # reviewed-safe: angehaengte SQL-Fragmente sind Code-Literale, Werte sind gebunden
-            conf_params["statement_id"] = statement_id
-        
-        avg_confidence = float(db.execute(conf_query, conf_params).scalar() or 0.0)
-        
-        # Get by match type
+        avg_confidence = float(db.execute(conf_query, scope).scalar() or 0.0)
+
         type_query = text("""
             SELECT match_type, COUNT(*) FROM domain_erp.bank_matches
             WHERE tenant_id = :tenant_id
+              AND (:all_statements OR statement_line_id IN (
+                  SELECT id FROM domain_erp.bank_statement_lines
+                  WHERE tenant_id = :tenant_id AND statement_id = :statement_id
+              ))
             GROUP BY match_type
         """)
-        
-        type_params = {"tenant_id": tenant_id}
-        if statement_id:
-            type_query = text(str(type_query) + " AND statement_line_id IN (SELECT id FROM domain_erp.bank_statement_lines WHERE statement_id = :statement_id)")  # nosec B608  # reviewed-safe: angehaengte SQL-Fragmente sind Code-Literale, Werte sind gebunden
-            type_params["statement_id"] = statement_id
-        
-        type_rows = db.execute(type_query, type_params).fetchall()
+        type_rows = db.execute(type_query, scope).fetchall()
         by_match_type = {str(row[0]): int(row[1]) for row in type_rows}
         
         match_rate = (matched_lines / total_lines) if total_lines > 0 else 0.0
@@ -845,16 +841,6 @@ async def get_matching_statistics(
             by_match_type=by_match_type
         )
         
-    except Exception as e:
-        logger.error(f"Error getting matching statistics: {e}")
-        return MatchingStatistics(
-            total_lines=0,
-            matched_lines=0,
-            unmatched_lines=0,
-            auto_matched_lines=0,
-            manual_matched_lines=0,
-            match_rate=0.0,
-            average_confidence=0.0,
-            by_match_type={}
-        )
-
+    except Exception:
+        logger.error("Bank matching statistics unavailable")
+        raise HTTPException(status_code=503, detail="Bankabgleich-Kennzahlen nicht verfügbar.") from None

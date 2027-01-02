@@ -730,6 +730,10 @@ Verantwortlich Codex. Erweiterung zur CI-Abnahme für eindeutige ZE-Journalnumme
 
 Teilfall M3-M7-ABNAHMESIMULATION. Besitz tests/test_zahlungen_fibu.py und Szenariobericht m3-op-teilzahlung. Teilzahlung, Überzahlung und Restzahlung am Prüfstand.
 
+## M3-BANK-STATISTIK — isoliert geprüft, CI offen · Codex
+
+02.01.2027 · auto_matching.py, test_bank_statistics_scope.py, payment-matching.spec.ts und Handshake m3-bank-statistik.md. Auszugsfilter und Importaktion prüfen.
+
 ## M3-BANK-REPLAY — integriert (#615), Codex (M3)
 
 Teilfall der Abnahmesimulation. Besitz tests/test_bankabgleich_bucht.py und Handshake m3-bank-replay. Doppelbuchungsschutz für zwei Bankzeilen mit gleicher Summe.
